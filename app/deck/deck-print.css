@@ -1,0 +1,358 @@
+/* Deck-only styles. Named @page so the dashboard's `@page parchi` (A5) is untouched. */
+@page slide {
+  size: 1280px 720px;
+  margin: 0;
+}
+
+.deck {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  background: #e9e6dc;
+  padding: 32px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+}
+
+.slide {
+  page: slide;
+  position: relative;
+  box-sizing: border-box;
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  break-after: page;
+  break-inside: avoid;
+  padding: 52px 72px 64px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 6px 28px rgba(11, 31, 38, 0.18);
+}
+
+/* Screen only: scale slides down to fit narrower viewports (CSS only). */
+@media screen {
+  .slide {
+    zoom: min(1, tan(atan2(100vw, 1300px)));
+  }
+}
+
+@media print {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--color-paper);
+  }
+  .deck {
+    display: block;
+    padding: 0;
+    gap: 0;
+    background: none;
+  }
+  .slide {
+    box-shadow: none;
+    zoom: 1;
+  }
+  .slide:last-child {
+    break-after: auto;
+  }
+}
+
+.slide::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  background: var(--color-teal-600);
+}
+
+.slide h1 {
+  font-size: 48px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 8px;
+  color: var(--color-teal-800);
+}
+
+.slide .kicker {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-teal-500);
+  margin: 0 0 10px;
+}
+
+.slide .lede {
+  font-size: 24px;
+  line-height: 1.35;
+  color: var(--color-muted);
+  margin: 0 0 20px;
+}
+
+.slide ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 25px;
+  line-height: 1.3;
+}
+
+.slide ul li {
+  position: relative;
+  padding-left: 28px;
+}
+
+.slide ul li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--color-teal-500);
+}
+
+.slide strong {
+  font-weight: 700;
+  color: var(--color-teal-800);
+}
+
+.slide .body {
+  flex: 1;
+  min-height: 0;
+}
+
+.slide .cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+}
+
+.slide table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 21px;
+  line-height: 1.28;
+  background: var(--color-surface);
+}
+
+.slide th,
+.slide td {
+  text-align: left;
+  vertical-align: top;
+  padding: 10px 14px;
+  border: 1px solid var(--color-line);
+}
+
+.slide th {
+  background: var(--color-teal-700);
+  color: #fff;
+  font-weight: 700;
+  font-size: 19px;
+}
+
+.slide td:first-child {
+  font-weight: 700;
+  color: var(--color-teal-800);
+}
+
+.slide .big {
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-teal-600);
+  letter-spacing: -0.02em;
+}
+
+.slide .stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.slide .stat {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-top: 5px solid var(--color-teal-500);
+  border-radius: 8px;
+  padding: 18px 20px;
+}
+
+.slide .stat .label {
+  font-size: 20px;
+  line-height: 1.3;
+  color: var(--color-muted);
+  margin-top: 8px;
+}
+
+.slide .note {
+  font-size: 17px;
+  color: var(--color-muted);
+  margin-top: 12px;
+}
+
+.slide .stage {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-top: 6px solid var(--color-teal-500);
+  border-radius: 10px;
+  padding: 22px 24px;
+}
+
+.slide .stage h2 {
+  font-size: 28px;
+  margin: 0 0 4px;
+  color: var(--color-teal-800);
+}
+
+.slide .stage .tag {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-teal-500);
+  margin-bottom: 10px;
+}
+
+.slide .stage p {
+  font-size: 22px;
+  line-height: 1.35;
+  margin: 0;
+}
+
+/* Safety slide: amber is reserved for safety. */
+.slide.safety::before {
+  background: var(--color-amber-500);
+}
+
+.slide .flag {
+  background: var(--color-amber-50);
+  border: 1px solid var(--color-amber-300);
+  border-left: 6px solid var(--color-amber-500);
+  border-radius: 8px;
+  padding: 14px 18px;
+  font-size: 22px;
+  line-height: 1.35;
+  color: var(--color-amber-800);
+}
+
+.slide .flag strong {
+  color: var(--color-amber-800);
+}
+
+/* Architecture diagram: real HTML boxes. */
+.slide .flow {
+  display: grid;
+  grid-template-columns: 1fr 34px 1.25fr 34px 1fr;
+  align-items: stretch;
+  gap: 0;
+}
+
+.slide .box {
+  background: var(--color-surface);
+  border: 2px solid var(--color-teal-500);
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.slide .box h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-teal-600);
+}
+
+.slide .box.dark {
+  background: var(--color-teal-800);
+  border-color: var(--color-teal-800);
+  color: #fff;
+}
+
+.slide .box.dark h3 {
+  color: var(--color-teal-200);
+}
+
+.slide .box.dashed {
+  border-style: dashed;
+}
+
+.slide .col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.slide .arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--color-teal-500);
+}
+
+.slide .footer {
+  position: absolute;
+  left: 72px;
+  right: 72px;
+  bottom: 22px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+  color: var(--color-muted);
+  border-top: 1px solid var(--color-line);
+  padding-top: 8px;
+}
+
+.slide.title-slide {
+  background: var(--color-teal-900);
+  color: #fff;
+  justify-content: center;
+}
+
+.slide.title-slide::before {
+  background: var(--color-teal-400);
+}
+
+.slide.title-slide h1 {
+  color: #fff;
+  font-size: 96px;
+  margin-bottom: 12px;
+}
+
+.slide.title-slide .tagline {
+  font-size: 44px;
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--color-teal-200);
+  margin: 0 0 28px;
+}
+
+.slide.title-slide .lede {
+  color: #d6ebe9;
+  font-size: 26px;
+  max-width: 900px;
+}
+
+.slide.title-slide .kicker {
+  color: var(--color-teal-300);
+}
+
+.slide.title-slide .footer {
+  color: var(--color-teal-200);
+  border-top-color: var(--color-teal-700);
+}
