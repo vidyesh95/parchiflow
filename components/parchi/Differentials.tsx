@@ -31,7 +31,9 @@ export function Differentials({ items }: DifferentialsProps) {
                   </span>
                 ) : null}
               </div>
-              <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${LIKELIHOOD[d.likelihood]}`}>
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${LIKELIHOOD[d.likelihood]}`}
+              >
                 {d.likelihood}
               </span>
             </li>

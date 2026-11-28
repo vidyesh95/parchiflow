@@ -25,8 +25,20 @@ export function CountdownRing({ stage, deadline, frozenRemainingMs }: CountdownR
   const committed = stage === "COMMITTED";
   const hold = stage === "SAFETY_HOLD";
   const progress = committed ? 1 : remaining === null ? 0 : remaining / COUNTDOWN_MS;
-  const stroke = committed ? "#15803d" : hold ? "#f59e0b" : stage === "COUNTDOWN" ? "#0e6560" : "#d9d5c9";
-  const caption = committed ? "Synced" : hold ? "Paused" : stage === "COUNTDOWN" ? "Auto-sync" : "Idle";
+  const stroke = committed
+    ? "#15803d"
+    : hold
+      ? "#f59e0b"
+      : stage === "COUNTDOWN"
+        ? "#0e6560"
+        : "#d9d5c9";
+  const caption = committed
+    ? "Synced"
+    : hold
+      ? "Paused"
+      : stage === "COUNTDOWN"
+        ? "Auto-sync"
+        : "Idle";
   const sub = committed
     ? "Parchi saved and synced"
     : hold
@@ -58,7 +70,16 @@ export function CountdownRing({ stage, deadline, frozenRemainingMs }: CountdownR
           }`}
         >
           {committed ? (
-            <svg viewBox="0 0 24 24" className="size-9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <svg
+              viewBox="0 0 24 24"
+              className="size-9"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
               <path d="m5 12.5 4.5 4.5L19 7.5" />
             </svg>
           ) : hold ? (

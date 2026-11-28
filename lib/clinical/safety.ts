@@ -68,8 +68,9 @@ function flag(row: PrescriptionRow, kind: SafetyFlagKind, message: string, promp
 
 export function validateRows(
   rows: PrescriptionRow[],
-  patient: Pick<PatientInfo, "age">,
+  patient: Pick<PatientInfo, "age"> & Partial<Pick<PatientInfo, "weightKg">>,
 ): PrescriptionRow[] {
+  const weightKg = patient.weightKg ?? null;
   const isPeds = patient.age !== null && patient.age < PEDS_AGE_CUTOFF;
   const seenMolecules = new Map<string, PrescriptionRow>();
 
@@ -123,9 +124,31 @@ export function validateRows(
       }
     }
 
-    // Overdose.
+    // Paediatric: never fall back to adult ceilings for a child.
     const perDay = strength !== null ? strength * FREQ_PER_DAY[row.frequency] : null;
-    const max = isPeds && drug.maxDailyMgPeds !== null ? drug.maxDailyMgPeds : drug.maxDailyMgAdult;
+    const hasWeightCeiling = drug.maxMgPerKgDayPeds !== undefined && weightKg !== null;
+    if (isPeds && drug.maxDailyMgPeds === null && !hasWeightCeiling) {
+      const name = moleculeLabel(drug.molecule);
+      flags.push(
+        flag(
+          row,
+          "peds_unverified",
+          `Paediatric ceiling not on file for ${name} — confirm weight-based dose manually`,
+          `Child patient. No paediatric limit on file for ${name}. Confirm weight-based dose for line ${row.line}.`,
+          [DELETE_OPTION, { label: "Dose verified for weight", action: "keep" }],
+        ),
+      );
+    }
+
+    // Overdose.
+    const weightMax =
+      isPeds && weightKg !== null && drug.maxMgPerKgDayPeds !== undefined
+        ? Math.round(drug.maxMgPerKgDayPeds * weightKg)
+        : null;
+    const fixedMax = isPeds ? drug.maxDailyMgPeds : drug.maxDailyMgAdult;
+    const max =
+      weightMax !== null && fixedMax !== null ? Math.min(weightMax, fixedMax) : (weightMax ?? fixedMax);
+    const weightBased = weightMax !== null && max === weightMax;
     if (perDay !== null && max !== null && perDay > max) {
       const standard =
         drug.strengthMg !== null && drug.strengthMg * FREQ_PER_DAY[row.frequency] <= max
@@ -136,7 +159,9 @@ export function validateRows(
         flag(
           row,
           "overdose",
-          `${name} ${perDay} mg/day exceeds the ${max} mg/day limit${isPeds ? " (paediatric)" : ""}`,
+          `${name} ${perDay} mg/day exceeds the ${max} mg/day limit${
+            weightBased ? ` (${drug.maxMgPerKgDayPeds} mg/kg/day × ${weightKg} kg)` : isPeds ? " (paediatric)" : ""
+          }`,
           `${name} ${perDay} mg per day exceeds ${limitPhrase(max)} limit. Confirm or change line ${row.line}.`,
           [...(standard ? [standard] : []), DELETE_OPTION, KEEP_OPTION],
         ),
@@ -192,7 +217,7 @@ function renumber(rows: PrescriptionRow[]): PrescriptionRow[] {
 export function deleteLine(
   rows: PrescriptionRow[],
   line: number,
-  patient: Pick<PatientInfo, "age">,
+  patient: Pick<PatientInfo, "age"> & Partial<Pick<PatientInfo, "weightKg">>,
 ): PrescriptionRow[] {
   return validateRows(renumber(rows.filter((r) => r.line !== line)), patient);
 }
@@ -202,7 +227,7 @@ export function applyFlagOption(
   rows: PrescriptionRow[],
   flagId: string,
   optionIndex: number,
-  patient: Pick<PatientInfo, "age">,
+  patient: Pick<PatientInfo, "age"> & Partial<Pick<PatientInfo, "weightKg">>,
 ): PrescriptionRow[] {
   const row = rows.find((r) => r.flags.some((f) => f.id === flagId));
   const option = row?.flags.find((f) => f.id === flagId)?.options[optionIndex];

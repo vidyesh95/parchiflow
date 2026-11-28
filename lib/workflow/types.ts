@@ -30,7 +30,13 @@ export type WorkflowEffect =
   | { id: string; type: "chime" }
   | { id: string; type: "speak"; text: string; lang: LangCode }
   | { id: string; type: "print" }
-  | { id: string; type: "analyze"; mode: "conversation" | "dictation"; text: string; lang: LangCode };
+  | {
+      id: string;
+      type: "analyze";
+      mode: "conversation" | "dictation";
+      text: string;
+      lang: LangCode;
+    };
 
 export interface WorkflowState {
   stage: Stage;
@@ -74,6 +80,6 @@ export type WorkflowAction =
   | { type: "TICK"; now: number }
   | { type: "APPLY_LLM"; analysis: LlmAnalysis; mode: "conversation" | "dictation"; now: number }
   | { type: "REOPEN"; now: number }
-  | { type: "SET_PATIENT"; patch: Partial<PatientInfo> }
+  | { type: "SET_PATIENT"; patch: Partial<PatientInfo>; now?: number }
   | { type: "SET_ENGINE"; engine: EngineSource }
   | { type: "ACK_EFFECTS"; ids: string[] };

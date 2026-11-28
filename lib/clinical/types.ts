@@ -40,6 +40,8 @@ export interface DrugRecord {
   unitsPerPack: number;
   maxDailyMgAdult: number | null;
   maxDailyMgPeds: number | null;
+  /** Weight-based paediatric ceiling (mg/kg/day); applied when weight is known. */
+  maxMgPerKgDayPeds?: number;
   /** Molecules that are look-alike/sound-alike with this one. */
   lasaWith: string[];
   /** Latin + Devanagari spoken aliases, lowercase. */
@@ -129,7 +131,13 @@ export const FREQ_PER_DAY: Record<FrequencyCode, number> = {
   STAT: 1,
 };
 
-export type SafetyFlagKind = "lasa" | "overdose" | "low_confidence" | "unknown_drug" | "duplicate";
+export type SafetyFlagKind =
+  | "lasa"
+  | "overdose"
+  | "peds_unverified"
+  | "low_confidence"
+  | "unknown_drug"
+  | "duplicate";
 
 export interface SafetyOption {
   label: string; // "Azithromycin 500mg"
@@ -188,6 +196,8 @@ export interface PatientInfo {
   sex: "M" | "F" | "O" | null;
   abhaId: string | null;
   phone: string | null;
+  /** Body weight; used for paediatric dose checks. */
+  weightKg?: number | null;
   /** Patient's spoken language → regional instructions script. */
   lang: LangCode;
 }

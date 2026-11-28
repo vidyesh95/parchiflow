@@ -4,6 +4,8 @@ import { EmptyState, Section } from "./Section";
 
 interface PrescriptionTableProps {
   rows: PrescriptionRow[];
+  /** Parchi is committed: hide edit controls. */
+  locked?: boolean;
   onResolve: (flagId: string, optionIndex: number) => void;
   onDelete: (line: number) => void;
 }
@@ -41,14 +43,28 @@ function savePct(r: PrescriptionRow): number | null {
 
 function WarnIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="mt-0.5 size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      viewBox="0 0 24 24"
+      className="mt-0.5 size-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <path d="M12 3 2 20h20L12 3Z" />
       <path d="M12 10v4M12 17.5h.01" />
     </svg>
   );
 }
 
-export function PrescriptionTable({ rows, onResolve, onDelete }: PrescriptionTableProps) {
+export function PrescriptionTable({
+  rows,
+  locked = false,
+  onResolve,
+  onDelete,
+}: PrescriptionTableProps) {
   const total = savings(rows);
   const openCount = rows.filter((r) => r.flags.length > 0 && !r.confirmed).length;
 
@@ -56,7 +72,24 @@ export function PrescriptionTable({ rows, onResolve, onDelete }: PrescriptionTab
     <Section
       title="Prescription (Rx)"
       aside={
-        openCount > 0 ? (
+        locked ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-2.5 py-0.5 text-xs font-bold text-muted">
+            <svg
+              viewBox="0 0 24 24"
+              className="size-3.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <rect x="5" y="11" width="14" height="9" rx="2" />
+              <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+            </svg>
+            Locked · Reopen to edit
+          </span>
+        ) : openCount > 0 ? (
           <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">
             {openCount} to confirm
           </span>
@@ -84,13 +117,20 @@ export function PrescriptionTable({ rows, onResolve, onDelete }: PrescriptionTab
               </thead>
               <tbody>
                 {rows.flatMap((r) => {
-                  const open = r.flags.length > 0 && !r.confirmed;
+                  const open = !locked && r.flags.length > 0 && !r.confirmed;
                   const pct = savePct(r);
-                  const bar = open ? "border-l-4 border-l-amber-500" : "border-l-4 border-l-transparent";
+                  const bar = open
+                    ? "border-l-4 border-l-amber-500"
+                    : "border-l-4 border-l-transparent";
                   const bg = open ? "bg-amber-50" : "";
                   const main = (
-                    <tr key={r.id} className={`align-top ${bg} ${open ? "" : "border-b border-line"}`}>
-                      <td className={`py-3 pr-2 pl-2 text-lg font-bold tabular-nums ${bar}`}>{r.line}</td>
+                    <tr
+                      key={r.id}
+                      className={`align-top ${bg} ${open ? "" : "border-b border-line"}`}
+                    >
+                      <td className={`py-3 pr-2 pl-2 text-lg font-bold tabular-nums ${bar}`}>
+                        {r.line}
+                      </td>
                       <td className="py-3 pr-3">
                         <p className="text-base font-bold text-ink">
                           {r.form} {r.brand}
@@ -98,7 +138,9 @@ export function PrescriptionTable({ rows, onResolve, onDelete }: PrescriptionTab
                         <p className="text-sm text-muted">
                           {r.strengthMg !== null ? `${r.strengthMg} mg` : "strength n/a"}
                           {r.brandPriceInr !== null ? (
-                            <span className="ml-2 font-semibold text-ink tabular-nums">{inr(r.brandPriceInr)}</span>
+                            <span className="ml-2 font-semibold text-ink tabular-nums">
+                              {inr(r.brandPriceInr)}
+                            </span>
                           ) : null}
                         </p>
                         {r.source === "gemini" ? (
@@ -113,7 +155,9 @@ export function PrescriptionTable({ rows, onResolve, onDelete }: PrescriptionTab
                             <p className="text-base font-semibold text-ink">{r.generic}</p>
                             <p className="flex flex-wrap items-center gap-2 text-sm">
                               {r.genericPriceInr !== null ? (
-                                <span className="font-semibold text-ok-700 tabular-nums">{inr(r.genericPriceInr)}</span>
+                                <span className="font-semibold text-ok-700 tabular-nums">
+                                  {inr(r.genericPriceInr)}
+                                </span>
                               ) : null}
                               {pct !== null ? (
                                 <span className="rounded-full bg-ok-100 px-2 py-0.5 text-xs font-bold text-ok-700">
@@ -128,21 +172,27 @@ export function PrescriptionTable({ rows, onResolve, onDelete }: PrescriptionTab
                       </td>
                       <td className="py-3 pr-3">
                         <p className="text-base font-bold text-ink">
-                          {r.frequency} <span className="font-semibold tabular-nums">({SCHEDULE[r.frequency]})</span>
+                          {r.frequency}{" "}
+                          <span className="font-semibold tabular-nums">
+                            ({SCHEDULE[r.frequency]})
+                          </span>
                         </p>
                         <p className="text-sm text-muted">
-                          {r.durationDays !== null ? `${r.durationDays} days` : "duration n/a"} · {MEAL[r.meal]}
+                          {r.durationDays !== null ? `${r.durationDays} days` : "duration n/a"} ·{" "}
+                          {MEAL[r.meal]}
                         </p>
                       </td>
                       <td className="py-3 pr-2 text-right">
-                        <button
-                          type="button"
-                          onClick={() => onDelete(r.line)}
-                          aria-label={`Delete line ${r.line}`}
-                          className="grid size-8 place-items-center rounded-md border border-line text-lg leading-none text-muted hover:bg-danger-50 hover:text-danger-700"
-                        >
-                          <span aria-hidden>×</span>
-                        </button>
+                        {locked ? null : (
+                          <button
+                            type="button"
+                            onClick={() => onDelete(r.line)}
+                            aria-label={`Delete line ${r.line}`}
+                            className="grid size-8 place-items-center rounded-md border border-line text-lg leading-none text-muted hover:bg-danger-50 hover:text-danger-700"
+                          >
+                            <span aria-hidden>×</span>
+                          </button>
+                        )}
                       </td>
                     </tr>
                   );

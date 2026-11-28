@@ -23,7 +23,12 @@ import type {
 } from "@/lib/clinical/types";
 import type { LlmAnalysis } from "@/lib/clinical/schemas";
 import { createInitialState } from "./initial";
-import { COUNTDOWN_MS, type WorkflowAction, type WorkflowEffect, type WorkflowState } from "./types";
+import {
+  COUNTDOWN_MS,
+  type WorkflowAction,
+  type WorkflowEffect,
+  type WorkflowState,
+} from "./types";
 
 /**
  * Single pipeline for mic, simulator and typed (Wispr Flow) input.
@@ -89,7 +94,11 @@ function mergeSymptoms(
   return next;
 }
 
-function applyConversation(state: WorkflowState, parse: ConversationParse, ts: number): WorkflowState {
+function applyConversation(
+  state: WorkflowState,
+  parse: ConversationParse,
+  ts: number,
+): WorkflowState {
   const symptoms = mergeSymptoms(state.symptoms, parse.symptoms, ts);
   const askedKeys = Array.from(new Set([...state.askedKeys, ...parse.askedKeys]));
   const evaluation = evaluateProtocols(symptoms, new Set(askedKeys));
@@ -132,7 +141,8 @@ function appendDictation(state: WorkflowState, parse: DictationParse): WorkflowS
  * spoken once per flag); otherwise restart the 5 s silence ring (if rows exist).
  */
 function settle(state: WorkflowState, now: number): WorkflowState {
-  if (state.stage === "COMMITTED" || state.stage === "IDLE" || state.stage === "LISTENING") return state;
+  if (state.stage === "COMMITTED" || state.stage === "IDLE" || state.stage === "LISTENING")
+    return state;
 
   if (hasOpenFlags(state.rows)) {
     const flags = allFlags(state.rows);
@@ -158,19 +168,33 @@ function settle(state: WorkflowState, now: number): WorkflowState {
   if (state.rows.length === 0) {
     return { ...state, stage: "DICTATING", countdownDeadline: null, frozenRemainingMs: null };
   }
-  return { ...state, stage: "COUNTDOWN", countdownDeadline: now + COUNTDOWN_MS, frozenRemainingMs: null };
+  return {
+    ...state,
+    stage: "COUNTDOWN",
+    countdownDeadline: now + COUNTDOWN_MS,
+    frozenRemainingMs: null,
+  };
 }
 
 function tryCommit(state: WorkflowState, now: number): WorkflowState {
   if (hasOpenFlags(state.rows)) {
     // Re-announce the first open flag; commit stays blocked.
     const first = allFlags(state.rows)[0];
-    const held = settle({ ...state, stage: state.stage === "SAFETY_HOLD" ? state.stage : "DICTATING" }, now);
+    const held = settle(
+      { ...state, stage: state.stage === "SAFETY_HOLD" ? state.stage : "DICTATING" },
+      now,
+    );
     return first ? withEffects(held, { type: "speak", text: first.prompt, lang: "en-IN" }) : held;
   }
   if (state.rows.length === 0 && state.labs.length === 0) return state;
   return withEffects(
-    { ...state, stage: "COMMITTED", committedAt: now, countdownDeadline: null, frozenRemainingMs: null },
+    {
+      ...state,
+      stage: "COMMITTED",
+      committedAt: now,
+      countdownDeadline: null,
+      frozenRemainingMs: null,
+    },
     { type: "chime" },
     { type: "speak", text: COMMIT_PROMPT, lang: "en-IN" },
     { type: "print" },
@@ -181,7 +205,11 @@ function tryCommit(state: WorkflowState, now: number): WorkflowState {
 /* Utterance handling                                                  */
 /* ------------------------------------------------------------------ */
 
-function onUtterance(prev: WorkflowState, line: TranscriptLine, source: WorkflowAction & { type: "UTTERANCE" }): WorkflowState {
+function onUtterance(
+  prev: WorkflowState,
+  line: TranscriptLine,
+  source: WorkflowAction & { type: "UTTERANCE" },
+): WorkflowState {
   const now = line.ts;
   const command = detectCommand(line.text);
   let state: WorkflowState = prev;
@@ -210,7 +238,10 @@ function onUtterance(prev: WorkflowState, line: TranscriptLine, source: Workflow
       { ...state, stage: "DICTATING", lastCommand: "write parchi", countdownDeadline: null },
       { type: "chime" },
     );
-    const withLine = { ...entered, transcript: [...entered.transcript, { ...line, speaker: "doctor" as const }] };
+    const withLine = {
+      ...entered,
+      transcript: [...entered.transcript, { ...line, speaker: "doctor" as const }],
+    };
     const parse = parseDictation(line.text, line.lang);
     if (parse.rows.length === 0 && parse.labs.length === 0 && !parse.diagnosis) return withLine;
     return settle(
@@ -227,9 +258,22 @@ function onUtterance(prev: WorkflowState, line: TranscriptLine, source: Workflow
   if (state.stage === "LISTENING") {
     const hint = source.source === "simulator" ? line.speaker : undefined;
     const parse = analyzeConversation(line.text, line.lang, hint === "system" ? undefined : hint);
-    const stamped: TranscriptLine = { ...line, speaker: parse.speaker, gloss: parse.gloss ?? undefined };
-    const next = applyConversation({ ...state, transcript: [...state.transcript, stamped] }, parse, now);
-    return withEffects(next, { type: "analyze", mode: "conversation", text: line.text, lang: line.lang });
+    const stamped: TranscriptLine = {
+      ...line,
+      speaker: parse.speaker,
+      gloss: parse.gloss ?? undefined,
+    };
+    const next = applyConversation(
+      { ...state, transcript: [...state.transcript, stamped] },
+      parse,
+      now,
+    );
+    return withEffects(next, {
+      type: "analyze",
+      mode: "conversation",
+      text: line.text,
+      lang: line.lang,
+    });
   }
 
   // Stage 2/3: DICTATING | COUNTDOWN | SAFETY_HOLD — doctor speaking
@@ -238,7 +282,12 @@ function onUtterance(prev: WorkflowState, line: TranscriptLine, source: Workflow
   if (state.stage === "SAFETY_HOLD") {
     const resolution = resolveByVoice(line.text, allFlags(state.rows));
     if (resolution) {
-      const rows = applyFlagOption(state.rows, resolution.flagId, resolution.optionIndex, state.patient);
+      const rows = applyFlagOption(
+        state.rows,
+        resolution.flagId,
+        resolution.optionIndex,
+        state.patient,
+      );
       return settle({ ...state, rows, lastCommand: `resolved: ${line.text}` }, now);
     }
   }
@@ -246,12 +295,19 @@ function onUtterance(prev: WorkflowState, line: TranscriptLine, source: Workflow
   switch (command?.type) {
     case "delete_line":
       return settle(
-        { ...state, rows: deleteLine(state.rows, command.line, state.patient), lastCommand: `line ${command.line} hatao` },
+        {
+          ...state,
+          rows: deleteLine(state.rows, command.line, state.patient),
+          lastCommand: `line ${command.line} hatao`,
+        },
         now,
       );
     case "done":
     case "confirm":
-      return tryCommit({ ...state, lastCommand: command.type === "done" ? "done parchi" : "confirm" }, now);
+      return tryCommit(
+        { ...state, lastCommand: command.type === "done" ? "done parchi" : "confirm" },
+        now,
+      );
     case "change":
       return settle({ ...state, lastCommand: "change" }, now);
     default:
@@ -261,7 +317,10 @@ function onUtterance(prev: WorkflowState, line: TranscriptLine, source: Workflow
   const parse = parseDictation(line.text, line.lang);
   const changed = parse.rows.length > 0 || parse.labs.length > 0 || parse.diagnosis !== null;
   const next = changed ? appendDictation(state, parse) : state;
-  const settled = settle({ ...next, lastCommand: command?.type === "add" ? "add" : next.lastCommand }, now);
+  const settled = settle(
+    { ...next, lastCommand: command?.type === "add" ? "add" : next.lastCommand },
+    now,
+  );
   return changed
     ? withEffects(settled, { type: "analyze", mode: "dictation", text: line.text, lang: line.lang })
     : settled;
@@ -271,7 +330,12 @@ function onUtterance(prev: WorkflowState, line: TranscriptLine, source: Workflow
 /* LLM merge (enhancement only; never bypasses validateRows)           */
 /* ------------------------------------------------------------------ */
 
-function applyLlm(state: WorkflowState, analysis: LlmAnalysis, mode: "conversation" | "dictation", now: number): WorkflowState {
+function applyLlm(
+  state: WorkflowState,
+  analysis: LlmAnalysis,
+  mode: "conversation" | "dictation",
+  now: number,
+): WorkflowState {
   if (state.stage === "COMMITTED" || state.stage === "IDLE") return state;
   let next: WorkflowState = { ...state, engine: "gemini" };
 
@@ -280,14 +344,27 @@ function applyLlm(state: WorkflowState, analysis: LlmAnalysis, mode: "conversati
     const extra = analysis.symptoms
       .filter((s) => !known.has(s.key))
       .map((s) => ({ ...s, durationDays: s.durationDays ?? undefined }));
-    return applyConversation(next, { speaker: analysis.speaker, gloss: analysis.gloss, symptoms: extra, askedKeys: analysis.askedKeys }, now);
+    return applyConversation(
+      next,
+      {
+        speaker: analysis.speaker,
+        gloss: analysis.gloss,
+        symptoms: extra,
+        askedKeys: analysis.askedKeys,
+      },
+      now,
+    );
   }
 
   // Dictation: only add rows for molecules the local parser missed.
   const presentMolecules = new Set(
     next.rows.map((r) => matchDrug(r.brand).drug?.molecule).filter((m): m is string => Boolean(m)),
   );
-  const parse: DictationParse = { diagnosis: next.diagnosis ? null : analysis.diagnosis, rows: [], labs: [] };
+  const parse: DictationParse = {
+    diagnosis: next.diagnosis ? null : analysis.diagnosis,
+    rows: [],
+    labs: [],
+  };
   for (const r of analysis.rxRows) {
     const m = matchDrug(r.drugName);
     if (m.drug && presentMolecules.has(m.drug.molecule)) continue;
@@ -324,7 +401,9 @@ function applyLlm(state: WorkflowState, analysis: LlmAnalysis, mode: "conversati
 export function workflowReducer(state: WorkflowState, action: WorkflowAction): WorkflowState {
   switch (action.type) {
     case "START_CONSULT":
-      return state.stage === "IDLE" || state.stage === "COMMITTED" ? freshConsult(state, action.now) : state;
+      return state.stage === "IDLE" || state.stage === "COMMITTED"
+        ? freshConsult(state, action.now)
+        : state;
 
     case "NEW_PATIENT":
       return { ...freshConsult(state, action.now), lastCommand: "new patient" };
@@ -349,13 +428,20 @@ export function workflowReducer(state: WorkflowState, action: WorkflowAction): W
     }
 
     case "DELETE_LINE":
-      return settle({ ...state, rows: deleteLine(state.rows, action.line, state.patient) }, action.now);
+      return settle(
+        { ...state, rows: deleteLine(state.rows, action.line, state.patient) },
+        action.now,
+      );
 
     case "CONFIRM":
       return tryCommit(state, action.now);
 
     case "TICK":
-      if (state.stage === "COUNTDOWN" && state.countdownDeadline !== null && action.now >= state.countdownDeadline) {
+      if (
+        state.stage === "COUNTDOWN" &&
+        state.countdownDeadline !== null &&
+        action.now >= state.countdownDeadline
+      ) {
         return tryCommit(state, action.now);
       }
       return state;
@@ -365,11 +451,20 @@ export function workflowReducer(state: WorkflowState, action: WorkflowAction): W
 
     case "REOPEN":
       if (state.stage !== "COMMITTED") return state;
-      return { ...state, stage: "DICTATING", committedAt: null, countdownDeadline: null, lastCommand: "reopen" };
+      return {
+        ...state,
+        stage: "DICTATING",
+        committedAt: null,
+        countdownDeadline: null,
+        lastCommand: "reopen",
+      };
 
     case "SET_PATIENT": {
       const patient = { ...state.patient, ...action.patch };
-      return { ...state, patient, rows: validateRows(state.rows, patient) };
+      // A finalized parchi is immutable; otherwise re-check doses for the new patient context.
+      if (state.stage === "COMMITTED") return { ...state, patient };
+      const next = { ...state, patient, rows: validateRows(state.rows, patient) };
+      return state.rows.length > 0 ? settle(next, action.now ?? 0) : next;
     }
 
     case "SET_ENGINE":

@@ -361,3 +361,39 @@ describe("regional, savings, FHIR", () => {
     expect(JSON.stringify(buildFhirBundle(input))).toBe(JSON.stringify(bundle));
   });
 });
+
+import { validateRows as _validate } from "../safety";
+import type { PrescriptionRow as _Row } from "../types";
+
+describe("paediatric safety", () => {
+  const row = (brand: string, strengthMg: number): _Row => ({
+    id: "r1", line: 1, drugId: null, rawText: `Tab ${brand}`, form: "Tab", brand, generic: null,
+    strengthMg, frequency: "TDS", durationDays: 3, meal: "after_food", brandPriceInr: null,
+    genericPriceInr: null, confidence: 1, source: "local", flags: [], confirmed: false,
+  });
+  it("flags a child Rx when the drug has no paediatric ceiling", () => {
+    const [r] = _validate([row("Telma 40", 40)], { age: 6 });
+    expect(r.flags.map((f) => f.kind)).toContain("peds_unverified");
+  });
+  it("does not flag adults for missing paediatric ceiling", () => {
+    const [r] = _validate([row("Telma 40", 40)], { age: 34 });
+    expect(r.flags.map((f) => f.kind)).not.toContain("peds_unverified");
+  });
+});
+
+describe("weight-based paediatric ceiling", () => {
+  const dolo = (): _Row => ({
+    id: "r1", line: 1, drugId: null, rawText: "Tab Dolo 650", form: "Tab", brand: "Dolo 650", generic: null,
+    strengthMg: 650, frequency: "TDS", durationDays: 3, meal: "after_food", brandPriceInr: null,
+    genericPriceInr: null, confidence: 1, source: "local", flags: [], confirmed: false,
+  });
+  it("Dolo 650 TDS for a 20 kg child exceeds 60 mg/kg/day", () => {
+    const [r] = _validate([dolo()], { age: 6, weightKg: 20 });
+    const f = r.flags.find((x) => x.kind === "overdose");
+    expect(f?.message).toMatch(/1200 mg\/day/);
+  });
+  it("same Rx is fine for an adult", () => {
+    const [r] = _validate([dolo()], { age: 34, weightKg: 70 });
+    expect(r.flags).toHaveLength(0);
+  });
+});

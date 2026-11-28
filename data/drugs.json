@@ -21,7 +21,8 @@
       "डोलो",
       "डोलो 650"
     ],
-    "category": "Analgesic / Antipyretic"
+    "category": "Analgesic / Antipyretic",
+    "maxMgPerKgDayPeds": 60
   },
   {
     "id": "crocin-500",
@@ -43,7 +44,8 @@
       "क्रोसिन",
       "क्रोसीन"
     ],
-    "category": "Analgesic / Antipyretic"
+    "category": "Analgesic / Antipyretic",
+    "maxMgPerKgDayPeds": 60
   },
   {
     "id": "calpol-500",
@@ -65,7 +67,8 @@
       "कालपोल",
       "कैलपोल"
     ],
-    "category": "Analgesic / Antipyretic"
+    "category": "Analgesic / Antipyretic",
+    "maxMgPerKgDayPeds": 60
   },
   {
     "id": "calpol-250-syrup",
@@ -87,7 +90,8 @@
       "calpol syp",
       "कालपोल सिरप"
     ],
-    "category": "Analgesic / Antipyretic"
+    "category": "Analgesic / Antipyretic",
+    "maxMgPerKgDayPeds": 60
   },
   {
     "id": "pan-d-40",
@@ -217,7 +221,8 @@
       "अज़िथ्रोमाइसिन",
       "अजिथ्रो"
     ],
-    "category": "Macrolide antibiotic"
+    "category": "Macrolide antibiotic",
+    "maxMgPerKgDayPeds": 10
   },
   {
     "id": "azee-500",
@@ -241,7 +246,8 @@
       "अज़ी",
       "अजी 500"
     ],
-    "category": "Macrolide antibiotic"
+    "category": "Macrolide antibiotic",
+    "maxMgPerKgDayPeds": 10
   },
   {
     "id": "erythrocin-500",
@@ -293,7 +299,8 @@
       "आगमेंटिन",
       "ऑगमेंटिन 625"
     ],
-    "category": "Penicillin antibiotic"
+    "category": "Penicillin antibiotic",
+    "maxMgPerKgDayPeds": 90
   },
   {
     "id": "mox-500",
@@ -318,7 +325,8 @@
       "मोक्स 500",
       "अमोक्सिसिलिन"
     ],
-    "category": "Penicillin antibiotic"
+    "category": "Penicillin antibiotic",
+    "maxMgPerKgDayPeds": 90
   },
   {
     "id": "taxim-o-200",
@@ -344,7 +352,8 @@
       "टैक्सिम-ओ 200",
       "सेफिक्सिम"
     ],
-    "category": "Cephalosporin antibiotic"
+    "category": "Cephalosporin antibiotic",
+    "maxMgPerKgDayPeds": 8
   },
   {
     "id": "ciplox-500",
@@ -674,7 +683,8 @@
       "सिट्रिज़िन",
       "सेट्रीजिन"
     ],
-    "category": "Antihistamine"
+    "category": "Antihistamine",
+    "maxMgPerKgDayPeds": 0.5
   },
   {
     "id": "montair-lc",
@@ -723,7 +733,8 @@
       "ब्रुफेन 400",
       "इबुप्रोफेन"
     ],
-    "category": "NSAID"
+    "category": "NSAID",
+    "maxMgPerKgDayPeds": 30
   },
   {
     "id": "combiflam",
@@ -747,7 +758,8 @@
       "कोम्बिफ्लेम",
       "कंबिफ्लेम"
     ],
-    "category": "NSAID + Analgesic"
+    "category": "NSAID + Analgesic",
+    "maxMgPerKgDayPeds": 30
   },
   {
     "id": "zerodol-p",
@@ -844,7 +856,8 @@
       "ऑनडेम",
       "ओन्डेम"
     ],
-    "category": "Antiemetic"
+    "category": "Antiemetic",
+    "maxMgPerKgDayPeds": 0.45
   },
   {
     "id": "domstal-10",
@@ -868,7 +881,8 @@
       "डोमस्टल 10",
       "डॉमस्टाल"
     ],
-    "category": "Antiemetic / Prokinetic"
+    "category": "Antiemetic / Prokinetic",
+    "maxMgPerKgDayPeds": 0.75
   },
   {
     "id": "vomikind",
@@ -892,7 +906,8 @@
       "वोमिकिंड",
       "वॉमिकाइंड"
     ],
-    "category": "Antiemetic"
+    "category": "Antiemetic",
+    "maxMgPerKgDayPeds": 0.45
   },
   {
     "id": "sporlac",
@@ -1282,7 +1297,8 @@
       "ओकेसेट",
       "ओकासेट 10"
     ],
-    "category": "Antihistamine"
+    "category": "Antihistamine",
+    "maxMgPerKgDayPeds": 0.5
   },
   {
     "id": "neurobion-forte",

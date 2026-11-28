@@ -1,54 +1,158 @@
 # ParchiFlow
 
-ParchiFlow is a Next.js 16 application configured to start cleanly with a single Docker Compose command on port `3000` without requiring a `.env` file or secret API keys.
+**Zero-typing, voice-first clinical copilot and smart prescription engine for high-volume Indian OPD clinics.**
 
-## Quick Start with Docker
+Doctors dictate the consultation in English, Hindi/Hinglish, or Marathi. ParchiFlow turns speech into a validated prescription (parchi), flags unsafe lines before they reach the patient, and commits the visit to a dual-column print, WhatsApp share, or ABDM FHIR R4 bundle.
 
-Start the app with one command (no `.env` file required):
+> Prototype for a hackathon. Not for clinical use.
+
+---
+
+## Run it in 30 seconds
 
 ```bash
 docker compose up --build
 ```
 
-Then open [http://localhost:3000](http://localhost:3000).
+Open **http://localhost:3000**. No `.env` file or API key needed.
 
-To stop the container:
-
-```bash
-docker compose down
-```
-
-## Environment Variables & Optional AI Keys
-
-The application starts and serves its main screen with zero environment configuration. Optional AI keys can be supplied when available:
-
-1. Copy the template if you want local overrides:
-
-    ```bash
-    cp .env.example .env
-    ```
-
-2. Available variables in [`.env.example`](.env.example):
-
-    | Variable               | Default      | Description                                            |
-    | ---------------------- | ------------ | ------------------------------------------------------ |
-    | `PORT`                 | `3000`       | Server port inside the container                       |
-    | `NEXT_PUBLIC_APP_NAME` | `ParchiFlow` | Application display name                               |
-    | `GEMINI_API_KEY`       | unset        | Optional Google Gemini API key                         |
-    | `GEMINI_MODEL`         | `gemini-2.5-flash` | Gemini model id                                  |
-
-When `GEMINI_API_KEY` is unset (or still a placeholder string), [`lib/env.ts`](lib/env.ts) reports the engine as `local` and [`GET /api/health`](app/api/health/route.ts) returns `"engine": "local"` so AI-backed features can degrade cleanly instead of crashing at startup.
-
-## Local Development
+Local development without Docker:
 
 ```bash
 pnpm install
-pnpm dev
+pnpm dev      # http://localhost:3000
+pnpm test     # vitest
 ```
 
-Useful scripts:
+## Demo
 
-- `pnpm build` — build the standalone production bundle
-- `pnpm start` — start the production Next.js server
-- `pnpm lint` — run `oxlint`
-- `pnpm fmt:check` — verify formatting with `oxfmt`
+- Live demo: `LIVE_URL_TBD`
+- Video: `VIDEO_URL_TBD`
+
+---
+
+## Try the 3 built-in voice simulators
+
+Use the simulator bar on the main screen. No microphone needed.
+
+| Scenario | What it shows |
+| --- | --- |
+| **Fever - Hinglish** (Ramesh Kumar) | Symptom timeline, dengue nudges, Dolo / Pan-D dictation, Jan Aushadhi generic savings, auto-commit after 5 s of silence |
+| **Gastric - Marathi** (Sunita Patil) | Marathi symptom idioms, red-flag nudges, H. pylori lab suggestion, Marathi Devanagari instructions |
+| **Noisy clinic - LASA + overdose** (Anita Sharma) | Noise gate drops ceiling-fan and crowd chatter, azithromycin look-alike (LASA) prompt, paracetamol 2000 TDS overdose hold, voice fixes such as "Azithromycin 500", "Line 2 hatao", "Done parchi" |
+
+Paediatric safety: the dose check uses the patient's age and weight. A child patient with no paediatric ceiling on file gets a hold, never the adult limit.
+
+No mic? Type commands in the command bar (Wispr Flow dictation also works there).
+
+---
+
+## Voice commands cheat-sheet
+
+Phrases are matched after normalisation, so Hinglish and Devanagari variants both work.
+
+| Action | Say (examples) |
+| --- | --- |
+| New patient | "naya patient", "new patient", "next patient", "नया पेशेंट", "नवीन रुग्ण" |
+| Start dictation | "write parchi", "prescription likho", "parchi likho", "पर्ची लिखो", "चिठ्ठी लिहा" |
+| Add a line | "add ...", "aur likho", "और लिखो" |
+| Change | "change", "badlo", "बदलो" |
+| Delete a line | "line 2 hatao", "hatao line 2", "लाइन 2 हटाओ" |
+| Resolve a flag | Name the drug, e.g. "Azithromycin 500"; "keep" / "as is" / "rehne do" keeps the original |
+| Confirm | "confirm", "haan confirm", "कन्फर्म" |
+| Done | "done parchi", "parchi ho gaya", "बस", "पर्ची डन" |
+
+---
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph Input
+        MIC["Mic<br/>Web Audio analyser + Web Speech"]
+        SIM["Simulator"]
+        TXT["Text / command bar"]
+    end
+
+    MIC --> GATE["Noise gate +<br/>TTS echo guard"]
+    SIM --> RED
+    TXT --> RED
+    GATE --> RED
+
+    RED["Workflow reducer<br/>IDLE → LISTENING → DICTATING →<br/>COUNTDOWN | SAFETY_HOLD → COMMITTED"]
+
+    RED --> ENG["Deterministic clinical engine<br/>lexicon · Rx parser · safety validator · protocols"]
+    RED -. optional .-> LLM["Gemini /api/analyze<br/>(output re-validated)"]
+    LLM -. re-validated .-> ENG
+
+    ENG --> OUT["Outputs"]
+    OUT --> P1["Dual-column parchi"]
+    OUT --> P2["A5 print"]
+    OUT --> P3["WhatsApp share (wa.me)"]
+    OUT --> P4["ABDM FHIR R4 bundle"]
+```
+
+---
+
+## Safety design
+
+- **The deterministic validator is the only authority.** Gemini output, when enabled, is re-validated and cannot override it.
+- **LLM rows are capped below the LASA confidence floor**, so an AI suggestion can never silently pass a look-alike check.
+- **Commit is impossible while any flag is open.** The button, the voice command, and the countdown all respect the same gate.
+- **Paediatric ceilings never fall back to adult limits.** Missing paediatric data raises a flag.
+
+Flag kinds (`SafetyFlagKind`):
+
+| Kind | Meaning |
+| --- | --- |
+| `lasa` | Look-alike / sound-alike drug name with low confidence or an inexact spoken name |
+| `overdose` | Per-day dose exceeds the limit (adult or paediatric) |
+| `peds_unverified` | Child patient, no paediatric limit on file; confirm weight-based dose |
+| `low_confidence` | Parsed row confidence below the floor |
+| `unknown_drug` | Spoken drug not found in the catalogue |
+| `duplicate` | Same drug appears on more than one line |
+
+---
+
+## Environment variables
+
+Everything runs with no variables set. Copy `.env.example` to `.env` only to override defaults.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | unset | Optional. Enables Gemini enhancement of the local engine |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model id |
+| `PORT` | `3000` | Server port |
+| `NEXT_PUBLIC_APP_NAME` | `ParchiFlow` | Display name |
+
+Without a key, the top bar shows a **Local Clinical Engine** badge and all features still work. `GET /api/health` reports `"engine": "local"`.
+
+---
+
+## Tech stack
+
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Zod · Vitest · Docker Compose · pnpm
+
+## Project layout
+
+```
+app/                 Next.js routes and API (/api/health, /api/analyze)
+components/parchi/   Cockpit, mic and command bar, parchi table, print, WhatsApp, FHIR modal
+lib/clinical/        Lexicon, Rx parser, drug matcher, safety validator, nudges, FHIR, WhatsApp
+lib/workflow/        Workflow state machine (reducer) and safety summary
+lib/audio/           Analyser, noise gate, speech recognition, TTS, chime
+lib/llm/             Gemini client, prompt, rate limiting
+data/                drugs.json (53 OPD drugs), lexicon, protocols, regional text, scenarios
+hooks/               Voice workflow, mic pipeline, simulator, speech support
+```
+
+---
+
+## Limitations
+
+- Live microphone input needs **Chrome or Edge** (Web Speech API).
+- Speaker diarisation is heuristic.
+- Drug prices are approximate, covering about 53 OPD drugs.
+- ABDM sync and WhatsApp are simulated. The FHIR bundle is generated locally, and WhatsApp uses a `wa.me` share link.
+- Tamil instructions are text-only.
+- This is a prototype. **Not for clinical use.**

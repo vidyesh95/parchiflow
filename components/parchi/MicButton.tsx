@@ -32,7 +32,16 @@ export function MicButton({ active, stage, onClick, disabled = false }: MicButto
               : "border-teal-700 bg-surface text-teal-700 hover:bg-teal-50"
           }`}
         >
-          <svg viewBox="0 0 24 24" className="size-9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <svg
+            viewBox="0 0 24 24"
+            className="size-9"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden
+          >
             <rect x="9" y="3" width="6" height="11" rx="3" />
             <path d="M5 11a7 7 0 0 0 14 0" />
             <path d="M12 18v3" />

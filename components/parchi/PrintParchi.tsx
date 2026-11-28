@@ -2,6 +2,7 @@
 
 import "./parchi-print.css";
 import { AbhaQr } from "./AbhaQr";
+import { SafetyStamp } from "./SafetyStamp";
 import { instructionFor, savings } from "@/lib/clinical";
 import { formatConsultDate } from "@/lib/clinical/whatsapp";
 import type { WorkflowState } from "@/lib/workflow/types";
@@ -24,7 +25,11 @@ export function PrintParchi({ state, clinicName, doctorName }: PrintParchiProps)
   const qrValue = `abdm://record/${patient.abhaId ?? "unlinked"}/${state.committedAt ?? "draft"}`;
 
   return (
-    <div className="parchi-print-root" data-printable={printable ? "true" : "false"} aria-hidden="true">
+    <div
+      className="parchi-print-root"
+      data-printable={printable ? "true" : "false"}
+      aria-hidden="true"
+    >
       <header className="parchi-head">
         <h1>{clinicName}</h1>
         <p>
@@ -57,7 +62,9 @@ export function PrintParchi({ state, clinicName, doctorName }: PrintParchiProps)
         <p>
           <strong>Symptoms:</strong>{" "}
           {activeSymptoms.length > 0
-            ? activeSymptoms.map((s) => `${s.term}${s.durationDays ? ` (${s.durationDays}d)` : ""}`).join(", ")
+            ? activeSymptoms
+                .map((s) => `${s.term}${s.durationDays ? ` (${s.durationDays}d)` : ""}`)
+                .join(", ")
             : "—"}
         </p>
         <p>
@@ -110,6 +117,12 @@ export function PrintParchi({ state, clinicName, doctorName }: PrintParchiProps)
         </p>
       ) : null}
 
+      {state.stage === "COMMITTED" ? (
+        <div style={{ marginTop: 8 }}>
+          <SafetyStamp state={state} print />
+        </div>
+      ) : null}
+
       <footer className="parchi-foot parchi-keep">
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <AbhaQr value={qrValue} size={72} />
@@ -117,7 +130,9 @@ export function PrintParchi({ state, clinicName, doctorName }: PrintParchiProps)
         </div>
         <div style={{ textAlign: "right" }}>
           <p style={{ fontSize: "8pt" }}>Digitally generated via ParchiFlow · synced to ABDM</p>
-          <div style={{ marginTop: 22, borderTop: "1px solid #000", paddingTop: 2, fontSize: "8.5pt" }}>
+          <div
+            style={{ marginTop: 22, borderTop: "1px solid #000", paddingTop: 2, fontSize: "8.5pt" }}
+          >
             {doctorName} — Signature
           </div>
         </div>

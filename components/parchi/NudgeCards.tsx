@@ -12,14 +12,21 @@ export function NudgeCards({ nudges }: NudgeCardsProps) {
   return (
     <Section
       title="AI nudges"
-      aside={open.length > 0 ? <span className="text-xs font-semibold text-teal-700">{open.length} to ask</span> : null}
+      aside={
+        open.length > 0 ? (
+          <span className="text-xs font-semibold text-teal-700">{open.length} to ask</span>
+        ) : null
+      }
     >
       {nudges.length === 0 ? (
         <EmptyState>Suggested follow-up questions appear as the consult unfolds.</EmptyState>
       ) : (
         <ul className="space-y-2">
           {open.map((n) => (
-            <li key={n.id} className="rounded-lg bg-ink px-4 py-3 text-lg leading-snug font-semibold text-white">
+            <li
+              key={n.id}
+              className="rounded-lg bg-ink px-4 py-3 text-lg leading-snug font-semibold text-white"
+            >
               <span className="mr-2 text-teal-300">Ask:</span>
               {n.question.replace(/^ask:\s*/i, "")}
             </li>

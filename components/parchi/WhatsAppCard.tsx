@@ -41,7 +41,10 @@ export function WhatsAppCard({ state, clinicName, doctorName }: WhatsAppCardProp
       </p>
       <div className="ml-auto max-w-[92%] rounded-lg rounded-tr-none bg-[#DCF8C6] p-2.5 text-[13px] leading-snug text-ink shadow-sm">
         <div className="mb-2 flex items-center gap-2 rounded-md bg-white/70 px-2 py-1.5 text-xs">
-          <span aria-hidden="true" className="rounded bg-danger-500 px-1 py-0.5 text-[10px] font-bold text-white">
+          <span
+            aria-hidden="true"
+            className="rounded bg-danger-500 px-1 py-0.5 text-[10px] font-bold text-white"
+          >
             PDF
           </span>
           <span className="truncate font-medium">PDF · {file}</span>

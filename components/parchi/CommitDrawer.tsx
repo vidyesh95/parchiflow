@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { FhirModal } from "./FhirModal";
+import { SafetyStamp } from "./SafetyStamp";
 import { WhatsAppCard } from "./WhatsAppCard";
 import type { WorkflowState } from "@/lib/workflow/types";
 
@@ -29,7 +30,14 @@ function Check() {
   return (
     <svg viewBox="0 0 20 20" className="h-5 w-5 shrink-0 text-ok-600" aria-hidden="true">
       <circle cx="10" cy="10" r="9" fill="currentColor" />
-      <path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M5.5 10.5l3 3 6-6.5"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -62,13 +70,24 @@ export function CommitDrawer({
       <header className="flex items-center gap-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ok-600 text-white">
           <svg viewBox="0 0 20 20" className="h-6 w-6" aria-hidden="true">
-            <path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M4.5 10.5l3.5 3.5 7.5-8"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </span>
         <div>
-          <h2 className="text-lg leading-tight font-bold text-ok-700">Parchi synced · ABHA {abha}</h2>
+          <h2 className="text-lg leading-tight font-bold text-ok-700">
+            Parchi synced · ABHA {abha}
+          </h2>
           <p className="text-xs text-muted">ABDM sandbox (simulated)</p>
-          {duration ? <p className="text-sm font-medium text-ink">Consult completed in {duration}</p> : null}
+          {duration ? (
+            <p className="text-sm font-medium text-ink">Consult completed in {duration}</p>
+          ) : null}
         </div>
       </header>
 
@@ -80,6 +99,8 @@ export function CommitDrawer({
           </li>
         ))}
       </ol>
+
+      <SafetyStamp state={state} />
 
       <div className="flex flex-wrap gap-2">
         <button

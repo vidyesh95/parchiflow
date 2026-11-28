@@ -6,8 +6,9 @@ interface CommandBarProps {
   onSubmit: (text: string) => void;
 }
 
+const EXAMPLES = ["Write parchi", "Tab Azithro 500 OD for 3 days", "Line 1 hatao", "Done parchi"];
+
 export function CommandBar({ onSubmit }: CommandBarProps) {
-  const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
 
   const submit = (e: FormEvent) => {
@@ -19,37 +20,44 @@ export function CommandBar({ onSubmit }: CommandBarProps) {
   };
 
   return (
-    <div>
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-controls="command-bar-form"
-        aria-label={open ? "Hide command input" : "Show command input"}
-        className="text-sm font-medium text-teal-700 underline underline-offset-2 hover:text-teal-900"
-      >
-        {open ? "Hide command input" : "Type or dictate a command"}
-      </button>
-      {open ? (
-        <form id="command-bar-form" onSubmit={submit} className="mt-2 flex gap-2">
-          <input
-            type="text"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Dictate with Wispr Flow or type a command…"
-            aria-label="Command input"
-            autoComplete="off"
-            className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted"
-          />
-          <button
-            type="submit"
-            aria-label="Send command"
-            className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
-          >
-            Send
-          </button>
-        </form>
-      ) : null}
-    </div>
+    <section
+      aria-labelledby="command-bar-heading"
+      className="rounded-xl border border-line bg-surface p-4"
+    >
+      <h2 id="command-bar-heading" className="mb-2 text-sm font-bold text-ink">
+        Dictate with Wispr Flow or type a command
+      </h2>
+      <form onSubmit={submit} className="flex gap-2">
+        <input
+          type="text"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="e.g. Tab Azithral 500 OD for 3 days · Line 2 hatao · Done parchi"
+          aria-labelledby="command-bar-heading"
+          autoComplete="off"
+          className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted"
+        />
+        <button
+          type="submit"
+          aria-label="Send command"
+          className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+        >
+          Send
+        </button>
+      </form>
+      <ul className="mt-2 flex flex-wrap gap-2" aria-label="Example commands">
+        {EXAMPLES.map((ex) => (
+          <li key={ex}>
+            <button
+              type="button"
+              onClick={() => onSubmit(ex)}
+              className="rounded-full border border-line bg-paper px-3 py-1 text-xs font-semibold text-ink hover:border-teal-500 hover:bg-teal-50"
+            >
+              {ex}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

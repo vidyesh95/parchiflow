@@ -94,16 +94,17 @@ export function FhirModal({
 
         <ul className="flex flex-wrap gap-1.5" aria-label="Resource counts">
           {counts.map(([type, n]) => (
-            <li key={type} className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-teal-800">
+            <li
+              key={type}
+              className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-teal-800"
+            >
               {type}
               {n > 1 ? ` ×${n}` : ""}
             </li>
           ))}
         </ul>
 
-        <pre
-          className="min-h-40 flex-1 overflow-auto rounded-lg bg-ink p-3 text-xs leading-relaxed text-teal-50"
-        >
+        <pre className="min-h-40 flex-1 overflow-auto rounded-lg bg-ink p-3 text-xs leading-relaxed text-teal-50">
           {json || "Bundle is generated once the parchi is committed."}
         </pre>
 

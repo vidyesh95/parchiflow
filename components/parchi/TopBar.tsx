@@ -18,6 +18,7 @@ interface TopBarProps {
   thresholdDb: number;
   currentDb: number | null;
   getLevels?: () => Uint8Array | null;
+  simulated?: boolean;
   onNewPatient: () => void;
 }
 
@@ -28,11 +29,21 @@ function formatElapsed(ms: number): string {
   return `${mm}:${ss}`;
 }
 
-function Counter({ label, value, tone = "text-ink" }: { label?: string; value: string; tone?: string }) {
+function Counter({
+  label,
+  value,
+  tone = "text-ink",
+}: {
+  label?: string;
+  value: string;
+  tone?: string;
+}) {
   return (
     <div className="flex flex-col items-end leading-tight">
       {label ? (
-        <span className="text-[10px] font-semibold tracking-wider text-muted uppercase">{label}</span>
+        <span className="text-[10px] font-semibold tracking-wider text-muted uppercase">
+          {label}
+        </span>
       ) : null}
       <span className={`text-sm font-bold whitespace-nowrap tabular-nums ${tone}`}>{value}</span>
     </div>
@@ -50,13 +61,16 @@ export function TopBar({
   thresholdDb,
   currentDb,
   getLevels,
+  simulated,
   onNewPatient,
 }: TopBarProps) {
   const timerNow = useNow(1000, consultStartedAt !== null);
   const ringNow = useNow(200, stage === "COUNTDOWN" && countdownDeadline !== null);
 
   const elapsed =
-    consultStartedAt !== null && timerNow !== null ? formatElapsed(timerNow - consultStartedAt) : "00:00";
+    consultStartedAt !== null && timerNow !== null
+      ? formatElapsed(timerNow - consultStartedAt)
+      : "00:00";
   const secondsLeft =
     countdownDeadline !== null && ringNow !== null
       ? Math.max(0, Math.ceil((countdownDeadline - ringNow) / 1000))
@@ -70,7 +84,9 @@ export function TopBar({
             <h1 className="text-2xl font-bold tracking-tight text-teal-700">
               Parchi<span className="text-ink">Flow</span>
             </h1>
-            <p className="hidden text-sm text-muted lg:block">Speak the consult. Skip the typing.</p>
+            <p className="hidden text-sm text-muted lg:block">
+              Speak the consult. Skip the typing.
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -100,7 +116,12 @@ export function TopBar({
 
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-4">
           <div className="min-w-0 flex-1">
-            <Waveform getLevels={getLevels} thresholdDb={thresholdDb} currentDb={currentDb} />
+            <Waveform
+              getLevels={getLevels}
+              thresholdDb={thresholdDb}
+              currentDb={currentDb}
+              simulated={simulated}
+            />
           </div>
           <LangBadges detectedLangs={detectedLangs} />
         </div>

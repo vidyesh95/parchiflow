@@ -99,7 +99,10 @@ export function ParchiCockpit() {
   const newPatient = () => {
     sim.stop();
     dispatch({ type: "NEW_PATIENT", now: Date.now() });
-    dispatch({ type: "SET_PATIENT", patch: { ...createInitialState().patient, lang: state.patient.lang } });
+    dispatch({
+      type: "SET_PATIENT",
+      patch: { ...createInitialState().patient, lang: state.patient.lang },
+    });
   };
 
   const confirm = () => dispatch({ type: "CONFIRM", now: Date.now() });
@@ -109,7 +112,12 @@ export function ParchiCockpit() {
     if (on) cancelSpeech();
   }, []);
 
-  const micBanner = !speechSupported || mic.status === "unsupported" ? "unsupported" : mic.status === "denied" ? "denied" : null;
+  const micBanner =
+    !speechSupported || mic.status === "unsupported"
+      ? "unsupported"
+      : mic.status === "denied"
+        ? "denied"
+        : null;
 
   return (
     <>
@@ -124,13 +132,19 @@ export function ParchiCockpit() {
         thresholdDb={noiseGateDb}
         currentDb={mic.currentDb}
         getLevels={mic.getLevels}
+        simulated={sim.runningId !== null}
         onNewPatient={newPatient}
       />
 
       <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 px-4 py-4 md:px-6">
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-            <MicButton active={micOn} stage={state.stage} onClick={toggleMic} disabled={!speechSupported} />
+            <MicButton
+              active={micOn}
+              stage={state.stage}
+              onClick={toggleMic}
+              disabled={!speechSupported}
+            />
             <LangToggle value={lang} onChange={setLang} />
             <NoiseGateSlider value={noiseGateDb} onChange={setNoiseGateDb} />
           </div>
@@ -164,6 +178,7 @@ export function ParchiCockpit() {
             onDelete={(line) => dispatch({ type: "DELETE_LINE", line, now: Date.now() })}
             onConfirm={confirm}
             onDone={confirm}
+            onSetPatient={(patch) => dispatch({ type: "SET_PATIENT", patch, now: Date.now() })}
           />
         </div>
 

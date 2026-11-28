@@ -1,9 +1,11 @@
 import { instructionFor } from "@/lib/clinical";
+import type { PatientInfo } from "@/lib/clinical/types";
 import type { WorkflowState } from "@/lib/workflow/types";
 import { CountdownRing } from "./CountdownRing";
 import { DiagnosisCard } from "./DiagnosisCard";
 import { LabList } from "./LabList";
 import { PatientCard } from "./PatientCard";
+import { PatientContextSwitcher } from "./PatientContextSwitcher";
 import { PrescriptionTable } from "./PrescriptionTable";
 import { RegionalInstructions } from "./RegionalInstructions";
 import { SmartActions } from "./SmartActions";
@@ -14,6 +16,7 @@ interface SmartParchiPanelProps {
   onDelete: (line: number) => void;
   onConfirm: () => void;
   onDone: () => void;
+  onSetPatient: (patch: Pick<PatientInfo, "age" | "sex" | "weightKg">) => void;
 }
 
 export function SmartParchiPanel({
@@ -22,6 +25,7 @@ export function SmartParchiPanel({
   onDelete,
   onConfirm,
   onDone,
+  onSetPatient,
 }: SmartParchiPanelProps) {
   const hasOpenFlag = state.rows.some((r) => r.flags.length > 0 && !r.confirmed);
   const canConfirm =
@@ -46,9 +50,19 @@ export function SmartParchiPanel({
           frozenRemainingMs={state.frozenRemainingMs}
         />
       </div>
+      <PatientContextSwitcher
+        patient={state.patient}
+        disabled={state.stage === "COMMITTED"}
+        onSelect={onSetPatient}
+      />
       <PatientCard patient={state.patient} />
       <DiagnosisCard diagnosis={state.diagnosis} />
-      <PrescriptionTable rows={state.rows} onResolve={onResolve} onDelete={onDelete} />
+      <PrescriptionTable
+        rows={state.rows}
+        locked={state.stage === "COMMITTED"}
+        onResolve={onResolve}
+        onDelete={onDelete}
+      />
       <LabList labs={state.labs} />
       <RegionalInstructions rows={instructions} english={english} lang={lang} />
       <SmartActions

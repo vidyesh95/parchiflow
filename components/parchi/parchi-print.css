@@ -15,7 +15,8 @@
    * parchi, inside the parchi, nor an ancestor of the parchi. Ancestors stay
    * so the parchi is still in the tree; collapsing the rest avoids blank pages.
    */
-  body:has(.parchi-print-root[data-printable="true"]) *:not(:has(.parchi-print-root)):not(.parchi-print-root):not(.parchi-print-root *) {
+  body:has(.parchi-print-root[data-printable="true"])
+    *:not(:has(.parchi-print-root)):not(.parchi-print-root):not(.parchi-print-root *) {
     display: none !important;
   }
 

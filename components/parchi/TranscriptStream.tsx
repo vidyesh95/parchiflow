@@ -38,7 +38,9 @@ export function TranscriptStream({ lines, interim, filtered }: TranscriptStreamP
         className="max-h-72 min-h-24 space-y-3 overflow-y-auto pr-1"
       >
         {empty ? (
-          <EmptyState>Start the mic or run a simulator. The consultation appears here live.</EmptyState>
+          <EmptyState>
+            Start the mic or run a simulator. The consultation appears here live.
+          </EmptyState>
         ) : null}
         {lines.map((l) => {
           const chip = CHIP[l.speaker];

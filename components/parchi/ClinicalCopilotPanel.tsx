@@ -14,7 +14,11 @@ export function ClinicalCopilotPanel({ state }: ClinicalCopilotPanelProps) {
       <h2 id="copilot-heading" className="text-lg font-bold text-ink">
         Live Clinical Copilot
       </h2>
-      <TranscriptStream lines={state.transcript} interim={state.interim} filtered={state.filteredLog} />
+      <TranscriptStream
+        lines={state.transcript}
+        interim={state.interim}
+        filtered={state.filteredLog}
+      />
       <SymptomTimeline symptoms={state.symptoms} />
       <NudgeCards nudges={state.nudges} />
       <Differentials items={state.differentials} />

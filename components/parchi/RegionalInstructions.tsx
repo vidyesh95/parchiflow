@@ -20,7 +20,9 @@ export function RegionalInstructions({ rows, english, lang }: RegionalInstructio
   return (
     <Section
       title="Patient instructions"
-      aside={<span className="font-deva text-sm font-semibold text-teal-700">{LANG_LABEL[lang]}</span>}
+      aside={
+        <span className="font-deva text-sm font-semibold text-teal-700">{LANG_LABEL[lang]}</span>
+      }
     >
       {rows.length === 0 ? (
         <EmptyState>Dosage instructions in the patient&rsquo;s language appear here.</EmptyState>
@@ -28,7 +30,10 @@ export function RegionalInstructions({ rows, english, lang }: RegionalInstructio
         <ol className="space-y-3">
           {rows.map((r, i) => (
             <li key={r.rowId} className="border-l-4 border-teal-500 pl-3">
-              <p lang={r.lang.slice(0, 2)} className="font-deva text-xl leading-snug font-semibold text-ink">
+              <p
+                lang={r.lang.slice(0, 2)}
+                className="font-deva text-xl leading-snug font-semibold text-ink"
+              >
                 {r.text}
               </p>
               {showEnglish && english[i] ? (

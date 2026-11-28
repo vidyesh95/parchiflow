@@ -7,7 +7,9 @@ interface SymptomTimelineProps {
 
 function chipLabel(s: SymptomChip): string {
   if (s.negated) return `No ${s.term.toLowerCase()}`;
-  return s.durationDays ? `${s.term} · ${s.durationDays} ${s.durationDays === 1 ? "day" : "days"}` : s.term;
+  return s.durationDays
+    ? `${s.term} · ${s.durationDays} ${s.durationDays === 1 ? "day" : "days"}`
+    : s.term;
 }
 
 export function SymptomTimeline({ symptoms }: SymptomTimelineProps) {
