@@ -1,16 +1,21 @@
 import { connection } from "next/server";
-import { getAiProviderStatus, getAppName } from "@/lib/env";
+import { getAppName, getEngine, getGeminiConfig } from "@/lib/env";
 
 /**
- * Runtime health and optional AI key availability check.
+ * Runtime health check. Reports the active AI engine (and Gemini model when
+ * enabled) without exposing secret values.
  * Uses `connection()` so Next.js evaluates environment variables at request time.
  */
 export async function GET() {
   await connection();
 
+  const engine = getEngine();
+  const gemini = getGeminiConfig();
+
   return Response.json({
     ok: true,
     app: getAppName(),
-    ai: getAiProviderStatus(),
+    engine,
+    ...(gemini.available ? { model: gemini.model } : {}),
   });
 }

@@ -1,0 +1,1415 @@
+[
+  {
+    "patterns": [
+      "tez bukhar",
+      "tej bukhar",
+      "तेज़ बुखार",
+      "तेज बुखार",
+      "तेज़ ताप",
+      "high fever",
+      "high grade fever",
+      "high-grade fever",
+      "jast taap",
+      "khup taap",
+      "खूप ताप",
+      "jabardast bukhar"
+    ],
+    "category": "symptom",
+    "term": "High-grade fever",
+    "key": "fever"
+  },
+  {
+    "patterns": [
+      "bukhar",
+      "bukhaar",
+      "taap",
+      "taav",
+      "fever",
+      "jvar",
+      "jwar",
+      "बुखार",
+      "ताप",
+      "ताव",
+      "kaichal",
+      "காய்ச்சல்",
+      "temperature"
+    ],
+    "category": "symptom",
+    "term": "Fever",
+    "key": "fever"
+  },
+  {
+    "patterns": [
+      "thandi taap",
+      "thandi-taap",
+      "thand lagke bukhar",
+      "thand ke saath bukhar",
+      "chills",
+      "chills and fever",
+      "kapkapi",
+      "कंपकंपी",
+      "थंडी ताप",
+      "थंडी वाजून ताप",
+      "ठंड लगकर बुखार",
+      "ठंडी ताप",
+      "थंडी ताप"
+    ],
+    "category": "symptom",
+    "term": "Fever with chills",
+    "key": "chills"
+  },
+  {
+    "patterns": [
+      "badan toot raha",
+      "badan tut raha",
+      "badan toot",
+      "badan dard",
+      "badan dukh raha",
+      "body pain",
+      "body ache",
+      "body aches",
+      "body pains",
+      "myalgia",
+      "बदन टूट रहा",
+      "बदन टूट",
+      "बदन दर्द",
+      "अंग दुखत",
+      "ang dukhat",
+      "angdukhi",
+      "haath pair dard",
+      "udambu vali",
+      "உடல் வலி"
+    ],
+    "category": "symptom",
+    "term": "Myalgia",
+    "key": "myalgia"
+  },
+  {
+    "patterns": [
+      "pet mein jalan",
+      "pet me jalan",
+      "pet jalan",
+      "pet jal raha",
+      "potat jaljal",
+      "potat jalan",
+      "potat jaljal hote",
+      "पेट में जलन",
+      "पोटात जळजळ",
+      "पोटात जलजल",
+      "epigastric burning",
+      "acidity",
+      "acidity ho rahi"
+    ],
+    "category": "symptom",
+    "term": "Epigastric burning",
+    "key": "gastritis"
+  },
+  {
+    "patterns": [
+      "ambat dhekar",
+      "aambat dhekar",
+      "khatte dakar",
+      "khatti dakar",
+      "khatta dakar",
+      "आंबट ढेकर",
+      "आंबट ढेकर येतात",
+      "खट्टे डकार",
+      "खट्टी डकार",
+      "sour belching",
+      "acid reflux"
+    ],
+    "category": "symptom",
+    "term": "Acid eructation",
+    "key": "reflux"
+  },
+  {
+    "patterns": [
+      "seene mein jalan",
+      "seene me jalan",
+      "chhati madhye jalan",
+      "heartburn",
+      "सीने में जलन",
+      "छातीत जळजळ"
+    ],
+    "category": "symptom",
+    "term": "Heartburn",
+    "key": "reflux"
+  },
+  {
+    "patterns": [
+      "gala baith gaya",
+      "gala baithla",
+      "gala baith gaya hai",
+      "awaz baith gayi",
+      "avaz basli",
+      "hoarse voice",
+      "hoarseness",
+      "गला बैठ गया",
+      "आवाज बैठ गई",
+      "आवाज बसली",
+      "आवाज बैठ गया"
+    ],
+    "category": "symptom",
+    "term": "Hoarseness",
+    "key": "pharyngitis"
+  },
+  {
+    "patterns": [
+      "gale mein kharash",
+      "gale me kharash",
+      "gale mein dard",
+      "gale me dard",
+      "gala dard",
+      "gala kharab",
+      "gale mein jalan",
+      "sore throat",
+      "throat pain",
+      "throat irritation",
+      "गले में खराश",
+      "गले में दर्द",
+      "घशात खवखव",
+      "ghashat khavkhav",
+      "ghasa dukhto",
+      "घसा दुखतो",
+      "தொண்டை வலி"
+    ],
+    "category": "symptom",
+    "term": "Sore throat",
+    "key": "sore_throat"
+  },
+  {
+    "patterns": [
+      "chakkar aana",
+      "chakkar aa raha",
+      "chakkar aa rahe",
+      "chakkar",
+      "dizziness",
+      "giddiness",
+      "dhok",
+      "चक्कर आना",
+      "चक्कर",
+      "चक्कर येणे",
+      "चक्कर येत",
+      "தலை சுற்று"
+    ],
+    "category": "symptom",
+    "term": "Dizziness",
+    "key": "dizziness"
+  },
+  {
+    "patterns": [
+      "ulti",
+      "ulti hui",
+      "ulti ho rahi",
+      "ulti hona",
+      "vomiting",
+      "vomit",
+      "vomits",
+      "ulatee",
+      "उलटी",
+      "उल्टी",
+      "उलटी होणे",
+      "vaanti",
+      "வாந்தி"
+    ],
+    "category": "symptom",
+    "term": "Vomiting",
+    "key": "vomiting"
+  },
+  {
+    "patterns": [
+      "jee machlana",
+      "ji machlana",
+      "jee machalna",
+      "ji michlana",
+      "jee ghabrana",
+      "nausea",
+      "nauseous",
+      "मळमळ",
+      "malmal",
+      "matli",
+      "जी मचलना",
+      "जी मिचलाना",
+      "जी घबराना"
+    ],
+    "category": "symptom",
+    "term": "Nausea",
+    "key": "nausea"
+  },
+  {
+    "patterns": [
+      "dast",
+      "loose motion",
+      "loose motions",
+      "loose stool",
+      "loose stools",
+      "diarrhoea",
+      "diarrhea",
+      "julab",
+      "जुलाब",
+      "दस्त",
+      "पतले दस्त",
+      "patle dast",
+      "motions"
+    ],
+    "category": "symptom",
+    "term": "Diarrhoea",
+    "key": "diarrhoea"
+  },
+  {
+    "patterns": [
+      "khansi",
+      "khasi",
+      "cough",
+      "coughing",
+      "sukhi khansi",
+      "khokla",
+      "खांसी",
+      "खोकला",
+      "खासी",
+      "खोकला येतो",
+      "irumal",
+      "இருமல்"
+    ],
+    "category": "symptom",
+    "term": "Cough",
+    "key": "cough"
+  },
+  {
+    "patterns": [
+      "sir dard",
+      "sar dard",
+      "sir mein dard",
+      "sar mein dard",
+      "sir me dard",
+      "sar me dard",
+      "headache",
+      "head ache",
+      "सिर दर्द",
+      "सिर में दर्द",
+      "सर दर्द",
+      "सर में दर्द",
+      "डोकेदुखी",
+      "dokedukhi",
+      "doke dukhte",
+      "thalai vali",
+      "தலைவலி"
+    ],
+    "category": "symptom",
+    "term": "Headache",
+    "key": "headache"
+  },
+  {
+    "patterns": [
+      "aankh ke peeche dard",
+      "aankhon ke peeche dard",
+      "aankh ke piche dard",
+      "aankhon ke peeche",
+      "aankh ke peeche",
+      "retro orbital pain",
+      "retro-orbital pain",
+      "retro orbital",
+      "आँख के पीछे दर्द",
+      "आंख के पीछे दर्द",
+      "आंखों के पीछे दर्द",
+      "आंख के पीछे",
+      "डोळ्यामागे दुखणे",
+      "dolyamage dukhne"
+    ],
+    "category": "symptom",
+    "term": "Retro-orbital pain",
+    "key": "retro_orbital"
+  },
+  {
+    "patterns": [
+      "daane",
+      "daana",
+      "dane",
+      "rash",
+      "rashes",
+      "skin rash",
+      "chakatte",
+      "दाने",
+      "चकत्ते",
+      "पुरळ",
+      "purul"
+    ],
+    "category": "symptom",
+    "term": "Rash",
+    "key": "rash"
+  },
+  {
+    "patterns": [
+      "masoodon se khoon",
+      "masudo se khoon",
+      "masude se khoon",
+      "bleeding gums",
+      "gum bleeding",
+      "gums bleeding",
+      "मसूड़ों से खून",
+      "मसूड़ों से खून आना",
+      "हिरड्यांतून रक्त",
+      "hirdyantun rakt"
+    ],
+    "category": "symptom",
+    "term": "Gum bleeding",
+    "key": "bleeding"
+  },
+  {
+    "patterns": [
+      "naak se khoon",
+      "nose bleeding",
+      "nosebleed",
+      "नाक से खून",
+      "नाकातून रक्त"
+    ],
+    "category": "symptom",
+    "term": "Epistaxis",
+    "key": "bleeding"
+  },
+  {
+    "patterns": [
+      "saans phoolna",
+      "saans phoolti",
+      "saans phool rahi",
+      "saans lene mein takleef",
+      "shortness of breath",
+      "breathlessness",
+      "dum ghutna",
+      "सांस फूलना",
+      "सांस फूलती",
+      "दम लागणे",
+      "dam lagto"
+    ],
+    "category": "symptom",
+    "term": "Dyspnoea",
+    "key": "dyspnoea"
+  },
+  {
+    "patterns": [
+      "sugar ki goli",
+      "sugar ki dawai",
+      "sugar ki tablet",
+      "diabetes ki goli",
+      "sugar chi goli",
+      "diabetes tablets",
+      "शुगर की गोली",
+      "शुगर ची गोळी",
+      "साखरेची गोळी",
+      "sugar ki goliyan"
+    ],
+    "category": "symptom",
+    "term": "On oral hypoglycemics",
+    "key": "diabetes_hx"
+  },
+  {
+    "patterns": [
+      "bp ki goli",
+      "bp ki dawai",
+      "bp ki tablet",
+      "bp chi goli",
+      "bp tablet",
+      "bp medicine",
+      "blood pressure ki goli",
+      "बीपी की गोली",
+      "बीपी ची गोळी",
+      "बीपी की दवा"
+    ],
+    "category": "symptom",
+    "term": "On antihypertensives",
+    "key": "hypertension_hx"
+  },
+  {
+    "patterns": [
+      "pet dard",
+      "pet me dard",
+      "pet mein dard",
+      "pait dard",
+      "potdukhi",
+      "pet dukh raha",
+      "stomach pain",
+      "stomach ache",
+      "abdominal pain",
+      "पेट दर्द",
+      "पेट में दर्द",
+      "पेट दुखना",
+      "पोटदुखी",
+      "पोटात दुखते",
+      "vayiru vali",
+      "வயிற்று வலி"
+    ],
+    "category": "symptom",
+    "term": "Abdominal pain",
+    "key": "abdominal_pain"
+  },
+  {
+    "patterns": [
+      "bhook nahi",
+      "bhook nahi lagti",
+      "bhookh nahi",
+      "bhuk nahi",
+      "loss of appetite",
+      "no appetite",
+      "भूख नहीं",
+      "भूक नाही",
+      "bhook kam"
+    ],
+    "category": "symptom",
+    "term": "Anorexia",
+    "key": "anorexia"
+  },
+  {
+    "patterns": [
+      "jevan zalyavar jast tras",
+      "jevan zalyavar tras",
+      "jevanantar jast tras",
+      "jevanantar tras",
+      "khane ke baad takleef",
+      "khane ke baad dard",
+      "जेवल्यावर त्रास",
+      "जेवणानंतर त्रास",
+      "जेवण झाल्यावर जास्त त्रास"
+    ],
+    "category": "symptom",
+    "term": "Post-prandial discomfort",
+    "key": "postprandial_pain"
+  },
+  {
+    "patterns": [
+      "naak behna",
+      "naak beh rahi",
+      "naak band",
+      "nose block",
+      "runny nose",
+      "sardi",
+      "jukam",
+      "zukam",
+      "cold and cough",
+      "नाक बहना",
+      "सर्दी",
+      "जुकाम",
+      "सर्दी जुकाम"
+    ],
+    "category": "symptom",
+    "term": "Coryza",
+    "key": "runny_nose"
+  },
+  {
+    "patterns": [
+      "kabz",
+      "kabj",
+      "constipation",
+      "कब्ज",
+      "बद्धकोष्ठता"
+    ],
+    "category": "symptom",
+    "term": "Constipation",
+    "key": "constipation"
+  },
+  {
+    "patterns": [
+      "kamzori",
+      "kamjori",
+      "weakness",
+      "thakan",
+      "thakawat",
+      "tiredness",
+      "fatigue",
+      "कमजोरी",
+      "अशक्तपणा",
+      "थकान",
+      "थकावट",
+      "थकवा"
+    ],
+    "category": "symptom",
+    "term": "Weakness",
+    "key": "weakness"
+  },
+  {
+    "patterns": [
+      "jodo mein dard",
+      "jodon mein dard",
+      "joint pain",
+      "joints pain",
+      "knee pain",
+      "जोड़ों में दर्द",
+      "सांधेदुखी",
+      "sandhedukhi"
+    ],
+    "category": "symptom",
+    "term": "Arthralgia",
+    "key": "joint_pain"
+  },
+  {
+    "patterns": [
+      "seene mein dard",
+      "chhati mein dukhne",
+      "chest pain",
+      "सीने में दर्द",
+      "छातीत दुखणे"
+    ],
+    "category": "symptom",
+    "term": "Chest pain",
+    "key": "chest_pain"
+  },
+  {
+    "patterns": [
+      "peshab mein jalan",
+      "burning urine",
+      "urine burning",
+      "burning micturition",
+      "पेशाब में जलन",
+      "लघवीला जळजळ"
+    ],
+    "category": "symptom",
+    "term": "Dysuria",
+    "key": "dysuria"
+  },
+  {
+    "patterns": [
+      "nahi",
+      "nahin",
+      "nai",
+      "no",
+      "not",
+      "without",
+      "koi nahi",
+      "koi bhi nahi",
+      "na",
+      "नहीं",
+      "नही",
+      "नाही",
+      "नको",
+      "illai",
+      "இல்லை"
+    ],
+    "category": "negation",
+    "term": "negation"
+  },
+  {
+    "patterns": [
+      "1 din",
+      "1 days",
+      "1 day",
+      "1 divas",
+      "1 dinon",
+      "1 roz",
+      "1 दिन",
+      "1 दिवस",
+      "1 दिवसां",
+      "1 நாள்",
+      "1 நாட்கள்"
+    ],
+    "category": "duration",
+    "term": "1"
+  },
+  {
+    "patterns": [
+      "2 din",
+      "2 days",
+      "2 day",
+      "2 divas",
+      "2 dinon",
+      "2 roz",
+      "2 दिन",
+      "2 दिवस",
+      "2 दिवसां",
+      "2 நாள்",
+      "2 நாட்கள்"
+    ],
+    "category": "duration",
+    "term": "2"
+  },
+  {
+    "patterns": [
+      "3 din",
+      "3 days",
+      "3 day",
+      "3 divas",
+      "3 dinon",
+      "3 roz",
+      "3 दिन",
+      "3 दिवस",
+      "3 दिवसां",
+      "3 நாள்",
+      "3 நாட்கள்"
+    ],
+    "category": "duration",
+    "term": "3"
+  },
+  {
+    "patterns": [
+      "4 din",
+      "4 days",
+      "4 day",
+      "4 divas",
+      "4 dinon",
+      "4 roz",
+      "4 दिन",
+      "4 दिवस",
+      "4 दिवसां",
+      "4 நாள்",
+      "4 நாட்கள்"
+    ],
+    "category": "duration",
+    "term": "4"
+  },
+  {
+    "patterns": [
+      "5 din",
+      "5 days",
+      "5 day",
+      "5 divas",
+      "5 dinon",
+      "5 roz",
+      "5 दिन",
+      "5 दिवस",
+      "5 दिवसां",
+      "5 நாள்",
+      "5 நாட்கள்"
+    ],
+    "category": "duration",
+    "term": "5"
+  },
+  {
+    "patterns": [
+      "6 din",
+      "6 days",
+      "6 day",
+      "6 divas",
+      "6 dinon",
+      "6 roz",
+      "6 दिन",
+      "6 दिवस",
+      "6 दिवसां",
+      "6 நாள்",
+      "6 நாட்கள்"
+    ],
+    "category": "duration",
+    "term": "6"
+  },
+  {
+    "patterns": [
+      "7 din",
+      "7 days",
+      "7 day",
+      "7 divas",
+      "7 dinon",
+      "7 roz",
+      "7 दिन",
+      "7 दिवस",
+      "7 दिवसां",
+      "7 நாள்",
+      "7 நாட்கள்"
+    ],
+    "category": "duration",
+    "term": "7"
+  },
+  {
+    "patterns": [
+      "8 din",
+      "8 days",
+      "8 day",
+      "8 divas",
+      "8 dinon",
+      "8 roz",
+      "8 दिन",
+      "8 दिवस",
+      "8 दिवसां",
+      "8 நாள்",
+      "8 நாட்கள்"
+    ],
+    "category": "duration",
+    "term": "8"
+  },
+  {
+    "patterns": [
+      "9 din",
+      "9 days",
+      "9 day",
+      "9 divas",
+      "9 dinon",
+      "9 roz",
+      "9 दिन",
+      "9 दिवस",
+      "9 दिवसां",
+      "9 நாள்",
+      "9 நாட்கள்"
+    ],
+    "category": "duration",
+    "term": "9"
+  },
+  {
+    "patterns": [
+      "10 din",
+      "10 days",
+      "10 day",
+      "10 divas",
+      "10 dinon",
+      "10 roz",
+      "10 दिन",
+      "10 दिवस",
+      "10 दिवसां",
+      "10 நாள்",
+      "10 நாட்கள்"
+    ],
+    "category": "duration",
+    "term": "10"
+  },
+  {
+    "patterns": [
+      "11 din",
+      "11 days",
+      "11 day",
+      "11 divas",
+      "11 dinon",
+      "11 roz",
+      "11 दिन",
+      "11 दिवस",
+      "11 दिवसां",
+      "11 நாள்",
+      "11 நாட்கள்"
+    ],
+    "category": "duration",
+    "term": "11"
+  },
+  {
+    "patterns": [
+      "12 din",
+      "12 days",
+      "12 day",
+      "12 divas",
+      "12 dinon",
+      "12 roz",
+      "12 दिन",
+      "12 दिवस",
+      "12 दिवसां",
+      "12 நாள்",
+      "12 நாட்கள்"
+    ],
+    "category": "duration",
+    "term": "12"
+  },
+  {
+    "patterns": [
+      "13 din",
+      "13 days",
+      "13 day",
+      "13 divas",
+      "13 dinon",
+      "13 roz",
+      "13 दिन",
+      "13 दिवस",
+      "13 दिवसां",
+      "13 நாள்",
+      "13 நாட்கள்"
+    ],
+    "category": "duration",
+    "term": "13"
+  },
+  {
+    "patterns": [
+      "14 din",
+      "14 days",
+      "14 day",
+      "14 divas",
+      "14 dinon",
+      "14 roz",
+      "14 दिन",
+      "14 दिवस",
+      "14 दिवसां",
+      "14 நாள்",
+      "14 நாட்கள்"
+    ],
+    "category": "duration",
+    "term": "14"
+  },
+  {
+    "patterns": [
+      "15 din",
+      "15 days",
+      "15 day",
+      "15 divas",
+      "15 dinon",
+      "15 roz",
+      "15 दिन",
+      "15 दिवस",
+      "15 दिवसां",
+      "15 நாள்",
+      "15 நாட்கள்"
+    ],
+    "category": "duration",
+    "term": "15"
+  },
+  {
+    "patterns": [
+      "20 din",
+      "20 days",
+      "20 day",
+      "20 divas",
+      "20 dinon",
+      "20 roz",
+      "20 दिन",
+      "20 दिवस",
+      "20 दिवसां",
+      "20 நாள்",
+      "20 நாட்கள்"
+    ],
+    "category": "duration",
+    "term": "20"
+  },
+  {
+    "patterns": [
+      "21 din",
+      "21 days",
+      "21 day",
+      "21 divas",
+      "21 dinon",
+      "21 roz",
+      "21 दिन",
+      "21 दिवस",
+      "21 दिवसां",
+      "21 நாள்",
+      "21 நாட்கள்"
+    ],
+    "category": "duration",
+    "term": "21"
+  },
+  {
+    "patterns": [
+      "30 din",
+      "30 days",
+      "30 day",
+      "30 divas",
+      "30 dinon",
+      "30 roz",
+      "30 दिन",
+      "30 दिवस",
+      "30 दिवसां",
+      "30 நாள்",
+      "30 நாட்கள்"
+    ],
+    "category": "duration",
+    "term": "30"
+  },
+  {
+    "patterns": [
+      "1 hafta",
+      "1 hafte",
+      "1 week",
+      "1 weeks",
+      "1 saptah",
+      "1 हफ्ता",
+      "1 हफ्ते",
+      "1 आठवडा",
+      "1 आठवडे"
+    ],
+    "category": "duration",
+    "term": "7"
+  },
+  {
+    "patterns": [
+      "2 hafta",
+      "2 hafte",
+      "2 week",
+      "2 weeks",
+      "2 saptah",
+      "2 हफ्ता",
+      "2 हफ्ते",
+      "2 आठवडा",
+      "2 आठवडे"
+    ],
+    "category": "duration",
+    "term": "14"
+  },
+  {
+    "patterns": [
+      "3 hafta",
+      "3 hafte",
+      "3 week",
+      "3 weeks",
+      "3 saptah",
+      "3 हफ्ता",
+      "3 हफ्ते",
+      "3 आठवडा",
+      "3 आठवडे"
+    ],
+    "category": "duration",
+    "term": "21"
+  },
+  {
+    "patterns": [
+      "4 hafta",
+      "4 hafte",
+      "4 week",
+      "4 weeks",
+      "4 saptah",
+      "4 हफ्ता",
+      "4 हफ्ते",
+      "4 आठवडा",
+      "4 आठवडे"
+    ],
+    "category": "duration",
+    "term": "28"
+  },
+  {
+    "patterns": [
+      "1 mahina",
+      "1 month",
+      "1 mahine",
+      "1 महीना",
+      "1 महिना",
+      "ek mahina"
+    ],
+    "category": "duration",
+    "term": "30"
+  },
+  {
+    "patterns": [
+      "kal se",
+      "kal pasun",
+      "कल से",
+      "काल पासून",
+      "since yesterday"
+    ],
+    "category": "duration",
+    "term": "1"
+  },
+  {
+    "patterns": [
+      "parso se",
+      "parson se",
+      "परसों से",
+      "परवा पासून"
+    ],
+    "category": "duration",
+    "term": "2"
+  },
+  {
+    "patterns": [
+      "od",
+      "o d",
+      "qd",
+      "once daily",
+      "once a day",
+      "once",
+      "1 time daily",
+      "1 baar",
+      "din mein 1 baar",
+      "daily",
+      "roz",
+      "subah",
+      "1 time",
+      "दिन में 1 बार",
+      "1 बार",
+      "सुबह",
+      "रोज",
+      "दिवसातून 1 वेळा",
+      "दिवसातून एकदा",
+      "1 वेळा",
+      "सकाळी"
+    ],
+    "category": "frequency",
+    "term": "OD"
+  },
+  {
+    "patterns": [
+      "bd",
+      "b d",
+      "bid",
+      "b i d",
+      "twice",
+      "twice daily",
+      "twice a day",
+      "2 baar",
+      "din mein 2 baar",
+      "2 times",
+      "2 time",
+      "subah shaam",
+      "सुबह शाम",
+      "2 बार",
+      "दिन में 2 बार",
+      "दिवसातून 2 वेळा",
+      "2 वेळा",
+      "सकाळ संध्याकाळ",
+      "morning evening"
+    ],
+    "category": "frequency",
+    "term": "BD"
+  },
+  {
+    "patterns": [
+      "tds",
+      "t d s",
+      "tid",
+      "t i d",
+      "thrice",
+      "thrice daily",
+      "3 times",
+      "3 time",
+      "3 baar",
+      "din mein 3 baar",
+      "3 बार",
+      "दिन में 3 बार",
+      "subah dopahar raat",
+      "सुबह दोपहर रात",
+      "3 वेळा",
+      "दिवसातून 3 वेळा",
+      "सकाळ दुपार रात्री",
+      "three times a day"
+    ],
+    "category": "frequency",
+    "term": "TDS"
+  },
+  {
+    "patterns": [
+      "qid",
+      "q i d",
+      "4 times",
+      "4 baar",
+      "din mein 4 baar",
+      "4 बार",
+      "4 वेळा",
+      "four times a day"
+    ],
+    "category": "frequency",
+    "term": "QID"
+  },
+  {
+    "patterns": [
+      "hs",
+      "h s",
+      "at bedtime",
+      "bedtime",
+      "raat ko",
+      "raat ko sote samay",
+      "raat me",
+      "raat ko sone se pehle",
+      "at night",
+      "रात को",
+      "रात को सोते समय",
+      "रात्री झोपताना"
+    ],
+    "category": "frequency",
+    "term": "HS"
+  },
+  {
+    "patterns": [
+      "sos",
+      "s o s",
+      "prn",
+      "if needed",
+      "as needed",
+      "when required",
+      "zarurat padne par",
+      "zarurat par",
+      "जरूरत पड़ने पर",
+      "ज़रूरत पड़ने पर",
+      "गरज पडल्यास"
+    ],
+    "category": "frequency",
+    "term": "SOS"
+  },
+  {
+    "patterns": [
+      "stat",
+      "immediately",
+      "turant",
+      "तुरंत"
+    ],
+    "category": "frequency",
+    "term": "STAT"
+  },
+  {
+    "patterns": [
+      "khane ke baad",
+      "khana khane ke baad",
+      "khane ke bad",
+      "after food",
+      "after meal",
+      "after meals",
+      "with food",
+      "after eating",
+      "खाने के बाद",
+      "जेवणानंतर",
+      "jevanantar",
+      "जेवल्यावर",
+      "jevalyavar"
+    ],
+    "category": "meal",
+    "term": "after_food"
+  },
+  {
+    "patterns": [
+      "khane se pehle",
+      "khane se pahle",
+      "before food",
+      "before meal",
+      "before meals",
+      "खाने से पहले",
+      "जेवणापूर्वी",
+      "jevanapurvi"
+    ],
+    "category": "meal",
+    "term": "before_food"
+  },
+  {
+    "patterns": [
+      "khali pet",
+      "subah khali pet",
+      "empty stomach",
+      "on empty stomach",
+      "खाली पेट",
+      "सुबह खाली पेट",
+      "सकाळी उपाशीपोटी",
+      "उपाशीपोटी",
+      "upashipoti"
+    ],
+    "category": "meal",
+    "term": "empty_stomach"
+  },
+  {
+    "patterns": [
+      "tab",
+      "tabs",
+      "tablet",
+      "tablets",
+      "goli",
+      "गोली",
+      "गोळी",
+      "टैब",
+      "टैबलेट",
+      "tabl"
+    ],
+    "category": "form",
+    "term": "Tab"
+  },
+  {
+    "patterns": [
+      "cap",
+      "caps",
+      "capsule",
+      "capsules",
+      "कैप",
+      "कैप्सूल",
+      "कॅप्सूल"
+    ],
+    "category": "form",
+    "term": "Cap"
+  },
+  {
+    "patterns": [
+      "syp",
+      "syrup",
+      "sirup",
+      "सिरप",
+      "सायरप"
+    ],
+    "category": "form",
+    "term": "Syp"
+  },
+  {
+    "patterns": [
+      "inj",
+      "injection",
+      "इंजेक्शन"
+    ],
+    "category": "form",
+    "term": "Inj"
+  },
+  {
+    "patterns": [
+      "drops",
+      "drop",
+      "ड्रॉप्स"
+    ],
+    "category": "form",
+    "term": "Drops"
+  },
+  {
+    "patterns": [
+      "inhaler",
+      "इन्हेलर"
+    ],
+    "category": "form",
+    "term": "Inhaler"
+  },
+  {
+    "patterns": [
+      "sachet",
+      "सैशे"
+    ],
+    "category": "form",
+    "term": "Sachet"
+  },
+  {
+    "patterns": [
+      "cream",
+      "ointment",
+      "क्रीम"
+    ],
+    "category": "form",
+    "term": "Cream"
+  },
+  {
+    "patterns": [
+      "bp check",
+      "bp check kiya",
+      "bp",
+      "blood pressure",
+      "बीपी",
+      "बी पी",
+      "बीपी चेक",
+      "bp tapasla",
+      "bp mapa"
+    ],
+    "category": "command",
+    "term": "ask:bp",
+    "key": "bp"
+  },
+  {
+    "patterns": [
+      "aankh",
+      "aankhon",
+      "retro orbital",
+      "retro-orbital",
+      "आंख",
+      "आंखों",
+      "आँख",
+      "डोळ्यामागे"
+    ],
+    "category": "command",
+    "term": "ask:retro_orbital",
+    "key": "retro_orbital"
+  },
+  {
+    "patterns": [
+      "khoon",
+      "bleeding",
+      "blood",
+      "खून",
+      "रक्त",
+      "raktasrav"
+    ],
+    "category": "command",
+    "term": "ask:bleeding",
+    "key": "bleeding"
+  },
+  {
+    "patterns": [
+      "travel",
+      "safar",
+      "yatra",
+      "mosquito",
+      "machhar",
+      "मच्छर",
+      "सफर",
+      "प्रवास"
+    ],
+    "category": "command",
+    "term": "ask:travel",
+    "key": "travel"
+  },
+  {
+    "patterns": [
+      "alternate day",
+      "alternate days",
+      "ek din chhod",
+      "pattern",
+      "fever pattern",
+      "bukhar kab"
+    ],
+    "category": "command",
+    "term": "ask:fever_pattern",
+    "key": "fever_pattern"
+  },
+  {
+    "patterns": [
+      "painkiller",
+      "pain killer",
+      "dard ki goli",
+      "dard ki dawai",
+      "nsaid",
+      "वेदनाशामक",
+      "दर्द की गोली",
+      "दर्द की दवा",
+      "dukhnyachi goli"
+    ],
+    "category": "command",
+    "term": "ask:nsaid",
+    "key": "nsaid"
+  },
+  {
+    "patterns": [
+      "alcohol",
+      "sharab",
+      "daru",
+      "smoking",
+      "cigarette",
+      "tobacco",
+      "शराब",
+      "दारू"
+    ],
+    "category": "command",
+    "term": "ask:alcohol",
+    "key": "alcohol"
+  },
+  {
+    "patterns": [
+      "black stool",
+      "black stools",
+      "kala latrine",
+      "kala motion",
+      "kali potty",
+      "kale dast",
+      "melena",
+      "tarry stool",
+      "काला मल",
+      "काली पॉटी",
+      "काले दस्त"
+    ],
+    "category": "command",
+    "term": "ask:black_stool",
+    "key": "black_stool"
+  },
+  {
+    "patterns": [
+      "khoon ki ulti",
+      "blood in vomit",
+      "vomiting blood",
+      "खून की उल्टी",
+      "रक्ताची उलटी"
+    ],
+    "category": "command",
+    "term": "ask:hematemesis",
+    "key": "hematemesis"
+  },
+  {
+    "patterns": [
+      "urine output",
+      "peshab kam",
+      "peshab",
+      "dehydration",
+      "hydration",
+      "pani ki kami",
+      "पेशाब",
+      "लघवी"
+    ],
+    "category": "command",
+    "term": "ask:dehydration",
+    "key": "dehydration"
+  },
+  {
+    "patterns": [
+      "nigalne mein",
+      "swallow",
+      "swallowing",
+      "khana nigalne",
+      "niglne",
+      "निगलने"
+    ],
+    "category": "command",
+    "term": "ask:dysphagia",
+    "key": "dysphagia"
+  }
+]

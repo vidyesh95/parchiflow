@@ -1,18 +1,8 @@
-export type AiProviderId = "openai" | "gemini";
-export type AiProviderChoice = "auto" | AiProviderId;
+export type Engine = "gemini" | "local";
 
-export interface AiProviderStatus {
-  configured: boolean;
-  activeProvider: AiProviderId | "none";
-  requestedProvider: AiProviderChoice;
-  providers: Record<AiProviderId, boolean>;
-  statusLabel: string;
-  message: string;
-}
-
-export type AiCredentialsResult =
-  | { available: true; provider: AiProviderId; apiKey: string }
-  | { available: false; provider: "none"; message: string };
+export type GeminiConfig =
+  | { available: true; apiKey: string; model: string }
+  | { available: false };
 
 const PLACEHOLDER_KEY_PATTERNS = [
   /^your[-_]/i,
@@ -22,6 +12,8 @@ const PLACEHOLDER_KEY_PATTERNS = [
   /^sk-xxxx/i,
   /^<.+>$/,
 ];
+
+const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
 
 function readTrimmedEnv(name: string): string {
   return (process.env[name] ?? "").trim();
@@ -40,21 +32,6 @@ export function isConfiguredKey(value: string | undefined): value is string {
   return !PLACEHOLDER_KEY_PATTERNS.some((pattern) => pattern.test(trimmed));
 }
 
-function parseProviderChoice(raw: string): AiProviderChoice {
-  const normalized = raw.toLowerCase();
-  if (normalized === "openai" || normalized === "gemini") {
-    return normalized;
-  }
-
-  return "auto";
-}
-
-function resolveProviderKey(provider: AiProviderId): string | undefined {
-  const envVar = provider === "openai" ? "OPENAI_API_KEY" : "GEMINI_API_KEY";
-  const value = readTrimmedEnv(envVar);
-  return isConfiguredKey(value) ? value : undefined;
-}
-
 /**
  * Returns the configured application display name without requiring `.env`.
  */
@@ -63,83 +40,25 @@ export function getAppName(): string {
 }
 
 /**
- * Inspects optional OpenAI/Gemini configuration without exposing secret values.
+ * Resolves server-side Gemini configuration. Returns `{ available: false }`
+ * instead of throwing when no usable API key is set.
  */
-export function getAiProviderStatus(): AiProviderStatus {
-  const requestedProvider = parseProviderChoice(readTrimmedEnv("AI_PROVIDER"));
-  const openaiKey = resolveProviderKey("openai");
-  const geminiKey = resolveProviderKey("gemini");
-  const providers: Record<AiProviderId, boolean> = {
-    openai: Boolean(openaiKey),
-    gemini: Boolean(geminiKey),
-  };
-
-  let activeProvider: AiProviderId | "none" = "none";
-  if (requestedProvider === "auto") {
-    if (providers.openai) {
-      activeProvider = "openai";
-    } else if (providers.gemini) {
-      activeProvider = "gemini";
-    }
-  } else if (providers[requestedProvider]) {
-    activeProvider = requestedProvider;
-  }
-
-  if (activeProvider !== "none") {
-    const label = activeProvider === "openai" ? "OpenAI" : "Gemini";
-    return {
-      configured: true,
-      activeProvider,
-      requestedProvider,
-      providers,
-      statusLabel: "Ready",
-      message: `AI features enabled via ${label}.`,
-    };
-  }
-
-  const missingTarget =
-    requestedProvider === "openai"
-      ? "OpenAI API key not set"
-      : requestedProvider === "gemini"
-        ? "Gemini API key not set"
-        : "API key not set";
-
-  return {
-    configured: false,
-    activeProvider: "none",
-    requestedProvider,
-    providers,
-    statusLabel: "Key not set",
-    message: `${missingTarget} — AI features are unavailable and running in fallback mode.`,
-  };
-}
-
-/**
- * Resolves server-side AI credentials if configured, returning a non-throwing
- * fallback object when no API key is set.
- */
-export function getAiCredentials(): AiCredentialsResult {
-  const status = getAiProviderStatus();
-  if (!status.configured || status.activeProvider === "none") {
-    return {
-      available: false,
-      provider: "none",
-      message: status.message,
-    };
-  }
-
-  const apiKey = resolveProviderKey(status.activeProvider);
-  if (!apiKey) {
-    return {
-      available: false,
-      provider: "none",
-      message: status.message,
-    };
+export function getGeminiConfig(): GeminiConfig {
+  const apiKey = readTrimmedEnv("GEMINI_API_KEY");
+  if (!isConfiguredKey(apiKey)) {
+    return { available: false };
   }
 
   return {
     available: true,
-    provider: status.activeProvider,
     apiKey,
+    model: readTrimmedEnv("GEMINI_MODEL") || DEFAULT_GEMINI_MODEL,
   };
+}
+
+/**
+ * Which AI engine is active: "gemini" when a key is configured, otherwise "local".
+ */
+export function getEngine(): Engine {
+  return getGeminiConfig().available ? "gemini" : "local";
 }

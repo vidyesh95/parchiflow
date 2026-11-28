@@ -34,11 +34,10 @@ The application starts and serves its main screen with zero environment configur
     | ---------------------- | ------------ | ------------------------------------------------------ |
     | `PORT`                 | `3000`       | Server port inside the container                       |
     | `NEXT_PUBLIC_APP_NAME` | `ParchiFlow` | Application display name                               |
-    | `AI_PROVIDER`          | `auto`       | AI provider preference (`auto`, `openai`, or `gemini`) |
-    | `OPENAI_API_KEY`       | unset        | Optional OpenAI API key                                |
     | `GEMINI_API_KEY`       | unset        | Optional Google Gemini API key                         |
+    | `GEMINI_MODEL`         | `gemini-2.5-flash` | Gemini model id                                  |
 
-When `OPENAI_API_KEY` and `GEMINI_API_KEY` are unset (or still placeholder strings), [`lib/env.ts`](lib/env.ts) and [`GET /api/health`](app/api/health/route.ts) report `"Key not set"` so AI-backed features can degrade cleanly instead of crashing at startup.
+When `GEMINI_API_KEY` is unset (or still a placeholder string), [`lib/env.ts`](lib/env.ts) reports the engine as `local` and [`GET /api/health`](app/api/health/route.ts) returns `"engine": "local"` so AI-backed features can degrade cleanly instead of crashing at startup.
 
 ## Local Development
 

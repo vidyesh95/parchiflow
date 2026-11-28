@@ -1,0 +1,78 @@
+{
+  "frequency": {
+    "OD": {
+      "en-IN": "Once a day",
+      "hi-IN": "दिन में एक बार",
+      "mr-IN": "दिवसातून एकदा",
+      "ta-IN": "தினமும் ஒரு முறை"
+    },
+    "BD": {
+      "en-IN": "Morning and night",
+      "hi-IN": "सुबह-रात",
+      "mr-IN": "सकाळ-रात्री",
+      "ta-IN": "காலை-இரவு"
+    },
+    "TDS": {
+      "en-IN": "Morning-afternoon-night",
+      "hi-IN": "सुबह-दोपहर-रात",
+      "mr-IN": "सकाळ-दुपार-रात्री",
+      "ta-IN": "காலை-மதியம்-இரவு"
+    },
+    "QID": {
+      "en-IN": "Four times a day",
+      "hi-IN": "दिन में चार बार",
+      "mr-IN": "दिवसातून चार वेळा",
+      "ta-IN": "தினமும் நான்கு முறை"
+    },
+    "HS": {
+      "en-IN": "At bedtime",
+      "hi-IN": "रात को सोते समय",
+      "mr-IN": "रात्री झोपताना",
+      "ta-IN": "இரவு தூங்கும் முன்"
+    },
+    "SOS": {
+      "en-IN": "Only if needed",
+      "hi-IN": "ज़रूरत पड़ने पर",
+      "mr-IN": "गरज पडल्यास",
+      "ta-IN": "தேவைப்படும்போது"
+    },
+    "STAT": {
+      "en-IN": "Immediately, once",
+      "hi-IN": "तुरंत एक बार",
+      "mr-IN": "लगेच एकदा",
+      "ta-IN": "உடனே ஒரு முறை"
+    }
+  },
+  "meal": {
+    "after_food": {
+      "en-IN": "after food",
+      "hi-IN": "खाने के बाद",
+      "mr-IN": "जेवणानंतर",
+      "ta-IN": "சாப்பாட்டுக்குப் பிறகு"
+    },
+    "before_food": {
+      "en-IN": "before food",
+      "hi-IN": "खाने से पहले",
+      "mr-IN": "जेवणापूर्वी",
+      "ta-IN": "சாப்பாட்டுக்கு முன்"
+    },
+    "empty_stomach": {
+      "en-IN": "on an empty stomach",
+      "hi-IN": "खाली पेट",
+      "mr-IN": "उपाशीपोटी",
+      "ta-IN": "வெறும் வயிற்றில்"
+    },
+    "any": {
+      "en-IN": "",
+      "hi-IN": "",
+      "mr-IN": "",
+      "ta-IN": ""
+    }
+  },
+  "duration": {
+    "en-IN": "for {n} days",
+    "hi-IN": "{n} दिन तक",
+    "mr-IN": "{n} दिवस",
+    "ta-IN": "{n} நாட்களுக்கு"
+  }
+}

@@ -1,0 +1,130 @@
+import { extractNameAndStrength, getDrugById, matchDrug } from "./drug-matcher";
+import { normalize, tokenize } from "./normalize";
+import type { SafetyFlag } from "./types";
+
+export type Command =
+  | { type: "new_patient" }
+  | { type: "start_dictation" }
+  | { type: "done" }
+  | { type: "confirm" }
+  | { type: "delete_line"; line: number }
+  | { type: "add" }
+  | { type: "change" };
+
+const NEW_PATIENT = [
+  "naya patient", "new patient", "next patient", "नया पेशेंट", "नया पेशंट", "नया मरीज", "नवीन रुग्ण", "नया patient",
+];
+const START_DICTATION = [
+  "write parchi", "write prescription", "write rx", "prescription likho", "prescription likhiye", "parchi likho",
+  "parchi likhiye", "start dictation", "पर्ची लिखो", "पर्ची लिखिए", "प्रिस्क्रिप्शन लिखो", "प्रिस्क्रिप्शन लिखिए",
+  "चिठ्ठी लिहा", "चिट्ठी लिखो",
+];
+const DONE = [
+  "done parchi", "parchi done", "parchi complete", "parchi ho gaya", "parchi ho gayi", "that is all", "that s all",
+  "bas", "bas ho gaya", "बस", "बस हो गया", "पर्ची डन", "पर्ची हो गई", "डन पर्ची",
+];
+const CONFIRM = [
+  "confirm", "confirmed", "theek hai confirm", "haan confirm", "ha confirm", "ok confirm", "कन्फर्म", "हाँ कन्फर्म",
+  "हां कन्फर्म", "ठीक है कन्फर्म",
+];
+const CHANGE = ["change", "badlo", "change karo", "बदलो", "बदल दो", "बदला"];
+
+const DELETE_WORDS = "hatao|hata do|hata dijiye|hata|delete|remove|हटाओ|हटा दो|हटाइए|हटा|काढा|काढून टाका|डिलीट";
+const LINE_WORDS = "line|lines|लाइन|ओळ|number|no";
+const DELETE_AFTER = new RegExp(`(?:${LINE_WORDS})\\s*(\\d+)\\s*(?:${DELETE_WORDS})`);
+const DELETE_BEFORE = new RegExp(`(?:${DELETE_WORDS})\\s*(?:${LINE_WORDS})\\s*(\\d+)`);
+
+const norm = (list: string[]): string[] => list.map((p) => normalize(p));
+const NEW_N = norm(NEW_PATIENT);
+const START_N = norm(START_DICTATION);
+const DONE_N = norm(DONE);
+const CONFIRM_N = norm(CONFIRM);
+const CHANGE_N = norm(CHANGE);
+
+function contains(text: string, phrase: string): boolean {
+  return ` ${text} `.includes(` ${phrase} `);
+}
+
+function startsWithPhrase(text: string, phrase: string): boolean {
+  return text === phrase || text.startsWith(`${phrase} `);
+}
+
+/** Short utterance that is (essentially) just the phrase. */
+function isShortWith(text: string, phrases: string[], maxTokens: number): boolean {
+  return tokenize(text).length <= maxTokens && phrases.some((p) => contains(text, p));
+}
+
+/**
+ * Detects a voice command. Returns null for ordinary speech/dictation.
+ * "Add Tab Cetzine 10 HS" returns {type:"add"}; the caller still parses the rows.
+ * "Prescription likho. Diagnosis ..." returns start_dictation; the caller parses the remainder.
+ */
+export function detectCommand(text: string): Command | null {
+  const n = normalize(text);
+  if (!n) return null;
+
+  const del = DELETE_AFTER.exec(n) ?? DELETE_BEFORE.exec(n);
+  if (del?.[1]) {
+    const line = Number(del[1]);
+    if (line >= 1) return { type: "delete_line", line };
+  }
+
+  if (NEW_N.some((p) => contains(n, p)) && tokenize(n).length <= 6) return { type: "new_patient" };
+  if (START_N.some((p) => startsWithPhrase(n, p)) || isShortWith(n, START_N, 5)) return { type: "start_dictation" };
+  if (isShortWith(n, DONE_N, 4)) return { type: "done" };
+  if (isShortWith(n, CONFIRM_N, 4)) return { type: "confirm" };
+  if (startsWithPhrase(n, "add") || startsWithPhrase(n, "aur likho") || startsWithPhrase(n, "और लिखो")) {
+    return { type: "add" };
+  }
+  if (isShortWith(n, CHANGE_N, 3)) return { type: "change" };
+  return null;
+}
+
+/* ------------------------------------------------------------------ */
+
+const KEEP_WORDS = ["keep", "keep it", "as is", "rehne do", "wahi rakho", "वही रखो", "रहने दो"];
+
+/**
+ * Maps a spoken answer ("Azithromycin 500") to the best option of an open flag.
+ * Returns null when nothing matches confidently.
+ */
+const keepIdx = (f: SafetyFlag) => f.options.findIndex((o) => o.action === "keep");
+
+export function resolveByVoice(
+  text: string,
+  flags: SafetyFlag[],
+): { flagId: string; optionIndex: number } | null {
+  const n = normalize(text);
+  if (!n || flags.length === 0) return null;
+
+  if (KEEP_WORDS.map(normalize).some((p) => contains(n, p))) {
+    const f = flags[0];
+    if (f && keepIdx(f) >= 0) return { flagId: f.id, optionIndex: keepIdx(f) };
+  }
+
+  const spoken = matchDrug(text);
+  const { name: spokenName } = extractNameAndStrength(text);
+  let best: { flagId: string; optionIndex: number; score: number } | null = null;
+
+  for (const f of flags) {
+    f.options.forEach((o, optionIndex) => {
+      if (o.action !== "replace" || !o.drugId) return;
+      const optDrug = getDrugById(o.drugId);
+      if (!optDrug) return;
+      let score = 0;
+      if (spoken.drug) {
+        if (spoken.drug.id === o.drugId) score = 1;
+        else if (spoken.drug.molecule === optDrug.molecule) score = 0.95;
+      }
+      if (score === 0 && spokenName) {
+        const label = extractNameAndStrength(o.label).name;
+        if (label === spokenName) score = 0.9;
+        else if (label.startsWith(spokenName) || spokenName.startsWith(label)) score = 0.75;
+      }
+      if (score > 0 && o.strengthMg !== undefined && spoken.spokenStrength === o.strengthMg) score += 0.02;
+      if (score >= 0.7 && (!best || score > best.score)) best = { flagId: f.id, optionIndex, score };
+    });
+  }
+  const chosen = best as { flagId: string; optionIndex: number; score: number } | null;
+  return chosen ? { flagId: chosen.flagId, optionIndex: chosen.optionIndex } : null;
+}

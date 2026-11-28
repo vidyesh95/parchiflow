@@ -1,0 +1,242 @@
+import {
+  extractNameAndStrength,
+  getDrugById,
+  isStrictName,
+  matchDrug,
+  representativeForMolecule,
+} from "./drug-matcher";
+import { capitalize } from "./normalize";
+import { FREQ_PER_DAY } from "./types";
+import type {
+  DrugRecord,
+  PatientInfo,
+  PrescriptionRow,
+  SafetyFlag,
+  SafetyFlagKind,
+  SafetyOption,
+} from "./types";
+
+/**
+ * Deterministic safety validator. This is the ONLY authority for flags: every
+ * row (source "local" or "gemini") passes through validateRows, and flags are
+ * recomputed from scratch on every call (idempotent; flag ids are `${rowId}:${kind}`).
+ */
+
+const LASA_CONFIDENCE_FLOOR = 0.9;
+const LOW_CONFIDENCE_FLOOR = 0.6;
+const PEDS_AGE_CUTOFF = 12;
+
+function strengthLabel(mg: number | null): string {
+  return mg === null ? "" : ` ${mg}mg`;
+}
+
+function moleculeLabel(molecule: string): string {
+  return capitalize(molecule.replace(/-/g, " "));
+}
+
+function optionFor(drug: DrugRecord, strengthMg?: number | null): SafetyOption {
+  const strength = strengthMg ?? drug.strengthMg;
+  return {
+    label: `${moleculeLabel(drug.molecule)}${strengthLabel(strength)}`,
+    drugId: drug.id,
+    ...(strength !== null ? { strengthMg: strength } : {}),
+    action: "replace",
+  };
+}
+
+const DELETE_OPTION: SafetyOption = { label: "Delete this line", action: "delete" };
+const KEEP_OPTION: SafetyOption = { label: "Keep as dictated", action: "keep" };
+
+function resolveDrug(row: PrescriptionRow): DrugRecord | null {
+  const byId = getDrugById(row.drugId);
+  if (byId) return byId;
+  if (row.drugId) return null; // id points at something we do not know -> unknown
+  return matchDrug(row.rawText || row.brand).drug ?? null;
+}
+
+function spokenName(row: PrescriptionRow): string {
+  return extractNameAndStrength(row.rawText || row.brand).name;
+}
+
+function limitPhrase(mg: number): string {
+  return mg >= 1000 && mg % 1000 === 0 ? `${mg / 1000} gram` : `${mg} mg`;
+}
+
+function flag(row: PrescriptionRow, kind: SafetyFlagKind, message: string, prompt: string, options: SafetyOption[]): SafetyFlag {
+  return { id: `${row.id}:${kind}`, rowId: row.id, kind, message, prompt, options };
+}
+
+export function validateRows(
+  rows: PrescriptionRow[],
+  patient: Pick<PatientInfo, "age">,
+): PrescriptionRow[] {
+  const isPeds = patient.age !== null && patient.age < PEDS_AGE_CUTOFF;
+  const seenMolecules = new Map<string, PrescriptionRow>();
+
+  return rows.map((row) => {
+    const drug = resolveDrug(row);
+    const flags: SafetyFlag[] = [];
+
+    if (!drug) {
+      if (!row.confirmed) {
+        const name = row.brand || row.rawText;
+        flags.push(
+          flag(
+            row,
+            "unknown_drug",
+            `Could not match "${name}" to a known medicine`,
+            `I could not recognise ${name} on line ${row.line}. Say the medicine name again or delete the line.`,
+            [DELETE_OPTION, KEEP_OPTION],
+          ),
+        );
+      }
+      return { ...row, flags };
+    }
+
+    const strength = row.strengthMg ?? drug.strengthMg;
+
+    // Duplicate molecule (first occurrence is never flagged).
+    const earlier = seenMolecules.get(drug.molecule);
+    if (!earlier) seenMolecules.set(drug.molecule, row);
+
+    if (row.confirmed) return { ...row, flags };
+
+    // LASA: partner-listed molecule AND (low confidence OR spoken name not exact).
+    if (drug.lasaWith.length > 0) {
+      const exact = isStrictName(spokenName(row), drug);
+      if (row.confidence < LASA_CONFIDENCE_FLOOR || !exact) {
+        const own = optionFor(drug, strength);
+        const partners = drug.lasaWith
+          .map((m) => representativeForMolecule(m, strength))
+          .filter((d): d is DrugRecord => d !== undefined)
+          .map((d) => optionFor(d));
+        const partnerNames = partners.map((p) => p.label.replace(/\s+\d+(\.\d+)?mg$/, ""));
+        flags.push(
+          flag(
+            row,
+            "lasa",
+            `Look-alike / sound-alike: ${own.label} or ${partnerNames.join(" / ")}?`,
+            `Confirm medicine: ${own.label} or ${partnerNames.join(" or ")}?`,
+            [own, ...partners, DELETE_OPTION, KEEP_OPTION],
+          ),
+        );
+      }
+    }
+
+    // Overdose.
+    const perDay = strength !== null ? strength * FREQ_PER_DAY[row.frequency] : null;
+    const max = isPeds && drug.maxDailyMgPeds !== null ? drug.maxDailyMgPeds : drug.maxDailyMgAdult;
+    if (perDay !== null && max !== null && perDay > max) {
+      const standard =
+        drug.strengthMg !== null && drug.strengthMg * FREQ_PER_DAY[row.frequency] <= max
+          ? optionFor(drug, drug.strengthMg)
+          : null;
+      const name = moleculeLabel(drug.molecule);
+      flags.push(
+        flag(
+          row,
+          "overdose",
+          `${name} ${perDay} mg/day exceeds the ${max} mg/day limit${isPeds ? " (paediatric)" : ""}`,
+          `${name} ${perDay} mg per day exceeds ${limitPhrase(max)} limit. Confirm or change line ${row.line}.`,
+          [...(standard ? [standard] : []), DELETE_OPTION, KEEP_OPTION],
+        ),
+      );
+    }
+
+    // Low confidence.
+    if (row.confidence < LOW_CONFIDENCE_FLOOR) {
+      const candidates = matchDrug(row.rawText || row.brand).candidates.slice(0, 3);
+      const opts = candidates.map((c) => optionFor(c.drug));
+      const names = opts.map((o) => o.label).join(" or ");
+      flags.push(
+        flag(
+          row,
+          "low_confidence",
+          `Low-confidence match for "${row.brand}"`,
+          names ? `Did you mean ${names}? Line ${row.line}.` : `I am not sure about line ${row.line}. Please repeat the medicine name.`,
+          [...opts, DELETE_OPTION, KEEP_OPTION],
+        ),
+      );
+    }
+
+    // Duplicate molecule.
+    if (earlier) {
+      flags.push(
+        flag(
+          row,
+          "duplicate",
+          `Duplicate ${moleculeLabel(drug.molecule)} (same as line ${earlier.line})`,
+          `Line ${row.line} repeats ${moleculeLabel(drug.molecule)} from line ${earlier.line}. Delete line ${row.line} or keep both?`,
+          [DELETE_OPTION, KEEP_OPTION],
+        ),
+      );
+    }
+
+    return { ...row, flags };
+  });
+}
+
+export function hasOpenFlags(rows: PrescriptionRow[]): boolean {
+  return rows.some((r) => r.flags.length > 0);
+}
+
+export function allFlags(rows: PrescriptionRow[]): SafetyFlag[] {
+  return rows.flatMap((r) => r.flags);
+}
+
+function renumber(rows: PrescriptionRow[]): PrescriptionRow[] {
+  return rows.map((r, i) => ({ ...r, line: i + 1 }));
+}
+
+/** Removes a line (1-based) and renumbers the rest. */
+export function deleteLine(
+  rows: PrescriptionRow[],
+  line: number,
+  patient: Pick<PatientInfo, "age">,
+): PrescriptionRow[] {
+  return validateRows(renumber(rows.filter((r) => r.line !== line)), patient);
+}
+
+/** Applies one of a flag's options (replace / delete / keep) and re-validates. */
+export function applyFlagOption(
+  rows: PrescriptionRow[],
+  flagId: string,
+  optionIndex: number,
+  patient: Pick<PatientInfo, "age">,
+): PrescriptionRow[] {
+  const row = rows.find((r) => r.flags.some((f) => f.id === flagId));
+  const option = row?.flags.find((f) => f.id === flagId)?.options[optionIndex];
+  if (!row || !option) return rows;
+
+  if (option.action === "delete") return deleteLine(rows, row.line, patient);
+
+  if (option.action === "keep") {
+    return validateRows(
+      rows.map((r) => (r.id === row.id ? { ...r, confirmed: true } : r)),
+      patient,
+    );
+  }
+
+  const drug = getDrugById(option.drugId);
+  if (!drug) return rows;
+  return validateRows(
+    rows.map((r) =>
+      r.id === row.id
+        ? {
+            ...r,
+            drugId: drug.id,
+            rawText: `${drug.form} ${drug.brand}`,
+            form: drug.form,
+            brand: drug.brand,
+            generic: drug.generic,
+            strengthMg: option.strengthMg ?? drug.strengthMg,
+            brandPriceInr: drug.brandPriceInr,
+            genericPriceInr: drug.genericPriceInr,
+            confidence: 1,
+            confirmed: false,
+          }
+        : r,
+    ),
+    patient,
+  );
+}

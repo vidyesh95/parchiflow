@@ -1,0 +1,158 @@
+[
+  {
+    "id": "dengue",
+    "name": "Dengue Fever",
+    "badge": "NVBDCP Dengue Protocol",
+    "triggers": ["fever", "myalgia", "headache", "retro_orbital", "rash"],
+    "minMatches": 2,
+    "nudges": [
+      { "id": "rash", "question": "Ask: Any rash on the body?", "askedKeys": ["rash"] },
+      {
+        "id": "retro_orbital",
+        "question": "Ask: Any retro-orbital (behind-the-eyes) pain?",
+        "askedKeys": ["retro_orbital"]
+      },
+      {
+        "id": "bleeding",
+        "question": "Ask: Any bleeding gums, nosebleed or black stools?",
+        "askedKeys": ["bleeding"]
+      }
+    ],
+    "suggestedLabs": ["CBC", "Dengue NS1 Antigen"]
+  },
+  {
+    "id": "viral_pyrexia",
+    "name": "Viral Pyrexia",
+    "badge": "Standard fever protocol",
+    "triggers": ["fever", "myalgia", "headache", "cough", "sore_throat", "runny_nose"],
+    "minMatches": 1,
+    "nudges": [
+      {
+        "id": "respiratory",
+        "question": "Ask: Any cough, cold or sore throat?",
+        "askedKeys": ["cough", "runny_nose", "sore_throat"]
+      },
+      {
+        "id": "bp",
+        "question": "Ask: Check BP and hydration status",
+        "askedKeys": ["bp"]
+      }
+    ],
+    "suggestedLabs": ["CBC"]
+  },
+  {
+    "id": "malaria",
+    "name": "Malaria",
+    "badge": "NVBDCP Malaria Protocol",
+    "triggers": ["fever", "chills"],
+    "minMatches": 2,
+    "nudges": [
+      {
+        "id": "travel",
+        "question": "Ask: Travel / mosquito exposure?",
+        "askedKeys": ["travel"]
+      },
+      {
+        "id": "pattern",
+        "question": "Ask: Fever pattern (alternate days)?",
+        "askedKeys": ["fever_pattern"]
+      }
+    ],
+    "suggestedLabs": ["Malaria parasite (MP) smear / RDT", "CBC"]
+  },
+  {
+    "id": "typhoid",
+    "name": "Enteric Fever (Typhoid)",
+    "badge": "Fever > 5 days: consider enteric fever",
+    "triggers": ["fever", "abdominal_pain", "anorexia", "headache", "constipation", "diarrhoea"],
+    "minMatches": 2,
+    "nudges": [
+      {
+        "id": "gi",
+        "question": "Ask: Abdominal pain, constipation or loose stools?",
+        "askedKeys": ["abdominal_pain", "constipation", "diarrhoea"]
+      }
+    ],
+    "suggestedLabs": ["Widal test", "Blood culture", "CBC"]
+  },
+  {
+    "id": "acid_peptic",
+    "name": "Acid Peptic Disease / Gastritis",
+    "badge": "Standard APD protocol",
+    "triggers": ["gastritis", "reflux", "abdominal_pain", "postprandial_pain"],
+    "minMatches": 1,
+    "nudges": [
+      {
+        "id": "nsaid",
+        "question": "Ask: NSAID / painkiller use?",
+        "askedKeys": ["nsaid"]
+      },
+      {
+        "id": "alcohol",
+        "question": "Ask: Alcohol or smoking?",
+        "askedKeys": ["alcohol"]
+      },
+      {
+        "id": "red_flag_bleed",
+        "question": "Red flag - Black stools or blood in vomit?",
+        "askedKeys": ["black_stool", "hematemesis"]
+      }
+    ],
+    "suggestedLabs": ["H. pylori stool antigen"]
+  },
+  {
+    "id": "gastroenteritis",
+    "name": "Acute Gastroenteritis",
+    "badge": "WHO ORS / zinc protocol",
+    "triggers": ["vomiting", "diarrhoea", "nausea", "abdominal_pain"],
+    "minMatches": 2,
+    "nudges": [
+      {
+        "id": "dehydration",
+        "question": "Ask: Signs of dehydration - urine output?",
+        "askedKeys": ["dehydration"]
+      },
+      {
+        "id": "blood_stool",
+        "question": "Ask: Blood or mucus in stool?",
+        "askedKeys": ["black_stool", "bleeding"]
+      }
+    ],
+    "suggestedLabs": ["Stool routine", "Serum electrolytes"]
+  },
+  {
+    "id": "urti",
+    "name": "Upper Respiratory Tract Infection",
+    "badge": "Standard URTI protocol",
+    "triggers": ["cough", "runny_nose", "sore_throat", "pharyngitis", "fever"],
+    "minMatches": 1,
+    "nudges": [
+      {
+        "id": "dyspnoea",
+        "question": "Ask: Any breathlessness or wheeze?",
+        "askedKeys": ["dyspnoea"]
+      },
+      {
+        "id": "fever",
+        "question": "Ask: Any fever?",
+        "askedKeys": ["fever"]
+      }
+    ],
+    "suggestedLabs": []
+  },
+  {
+    "id": "pharyngitis",
+    "name": "Acute Pharyngitis",
+    "badge": "Centor / McIsaac guided",
+    "triggers": ["sore_throat", "pharyngitis"],
+    "minMatches": 1,
+    "nudges": [
+      {
+        "id": "dysphagia",
+        "question": "Ask: Difficulty swallowing? White patches on tonsils?",
+        "askedKeys": ["dysphagia"]
+      }
+    ],
+    "suggestedLabs": ["Throat swab culture"]
+  }
+]

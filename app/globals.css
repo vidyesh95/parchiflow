@@ -1,26 +1,90 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * ParchiFlow design tokens.
+ * Palette intent: paper + ink + deep teal. Amber is RESERVED for safety flags,
+ * red (danger) for blocking states, green (ok) for committed/synced.
+ */
+@theme {
+  --color-ink: #0b1f26;
+  --color-paper: #f7f5ef;
+  --color-surface: #ffffff;
+  --color-line: #d9d5c9;
+  --color-muted: #4b5a60;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-teal-50: #e8f4f3;
+  --color-teal-100: #c9e6e3;
+  --color-teal-200: #9acfca;
+  --color-teal-300: #66b3ac;
+  --color-teal-400: #3a968e;
+  --color-teal-500: #1f7a73;
+  --color-teal-600: #0e6560;
+  --color-teal-700: #0a524e;
+  --color-teal-800: #073f3c;
+  --color-teal-900: #052e2c;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-200: #fde68a;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #d97706;
+  --color-amber-700: #b45309;
+  --color-amber-800: #92400e;
+
+  --color-danger-50: #fef2f2;
+  --color-danger-100: #fee2e2;
+  --color-danger-500: #dc2626;
+  --color-danger-600: #b91c1c;
+  --color-danger-700: #991b1b;
+
+  --color-ok-50: #ecfdf3;
+  --color-ok-100: #d1fadf;
+  --color-ok-500: #16a34a;
+  --color-ok-600: #15803d;
+  --color-ok-700: #166534;
+
+  --animate-pulse-ring: pulse-ring 1.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    100% {
+      transform: scale(1.7);
+      opacity: 0;
+    }
   }
 }
 
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-deva: var(--font-deva);
+}
+
+:root {
+  color-scheme: light;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-teal-600);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

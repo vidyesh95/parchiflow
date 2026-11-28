@@ -1,0 +1,146 @@
+"use client";
+
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import type { LangCode, Speaker, TranscriptLine } from "@/lib/clinical/types";
+import { AnalyzeResponseSchema } from "@/lib/clinical/schemas";
+import { playChime } from "@/lib/audio/chime";
+import { speak } from "@/lib/audio/tts";
+import { workflowReducer } from "@/lib/workflow/reducer";
+import { createInitialState } from "@/lib/workflow/initial";
+import type { InputSource, WorkflowEffect, WorkflowState } from "@/lib/workflow/types";
+
+export interface IngestOptions {
+  source: InputSource;
+  lang: LangCode;
+  speaker?: Speaker;
+  filtered?: TranscriptLine["filtered"];
+  peakDb?: number;
+}
+
+export interface VoiceWorkflow {
+  state: WorkflowState;
+  dispatch: React.Dispatch<Parameters<typeof workflowReducer>[1]>;
+  ingest(text: string, opts: IngestOptions): void;
+  interim(text: string): void;
+  geminiAvailable: boolean;
+  /** When true, analyze effects are not sent to /api/analyze (e.g. 2× simulator). */
+  setLlmPaused(paused: boolean): void;
+}
+
+let lineCounter = 0;
+const ANALYZE_DEBOUNCE_MS = 1200;
+
+export function useVoiceWorkflow(opts: { autoPrint: boolean; muted?: boolean }): VoiceWorkflow {
+  const [state, dispatch] = useReducer(workflowReducer, undefined, createInitialState);
+  const [geminiAvailable, setGeminiAvailable] = useState(false);
+
+  const stateRef = useRef(state);
+  const optsRef = useRef(opts);
+  const llmPausedRef = useRef(false);
+  const geminiRef = useRef(false);
+  const analyzeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    stateRef.current = state;
+    optsRef.current = opts;
+  });
+
+  // Engine discovery (never blocks the UI; local engine is the default).
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/health")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { engine?: string } | null) => {
+        if (cancelled) return;
+        const on = j?.engine === "gemini";
+        geminiRef.current = on;
+        setGeminiAvailable(on);
+        dispatch({ type: "SET_ENGINE", engine: on ? "gemini" : "local" });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // 5 s silence ring.
+  useEffect(() => {
+    if (state.stage !== "COUNTDOWN") return;
+    const id = setInterval(() => dispatch({ type: "TICK", now: Date.now() }), 100);
+    return () => clearInterval(id);
+  }, [state.stage]);
+
+  const runAnalyze = useCallback((effect: Extract<WorkflowEffect, { type: "analyze" }>) => {
+    if (!geminiRef.current || llmPausedRef.current) return;
+    if (analyzeTimer.current) clearTimeout(analyzeTimer.current);
+    analyzeTimer.current = setTimeout(() => {
+      const context = stateRef.current.transcript.slice(-10).map((l) => `${l.speaker}: ${l.text}`);
+      fetch("/api/analyze", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ mode: effect.mode, text: effect.text, lang: effect.lang, context }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((json: unknown) => {
+          const parsed = AnalyzeResponseSchema.safeParse(json);
+          if (parsed.success && parsed.data.source === "gemini") {
+            dispatch({ type: "APPLY_LLM", analysis: parsed.data.analysis, mode: effect.mode, now: Date.now() });
+          }
+        })
+        .catch(() => {});
+    }, ANALYZE_DEBOUNCE_MS);
+  }, []);
+
+  // Effects runner: perform side effects requested by the reducer, then ACK.
+  useEffect(() => {
+    if (state.effects.length === 0) return;
+    const effects = state.effects;
+    dispatch({ type: "ACK_EFFECTS", ids: effects.map((e) => e.id) });
+
+    const stage = state.stage;
+    (async () => {
+      for (const e of effects) {
+        if (e.type === "chime") {
+          playChime(stage === "COMMITTED" ? "confirm" : stage === "SAFETY_HOLD" ? "alert" : "enter");
+        } else if (e.type === "speak") {
+          if (!optsRef.current.muted) await speak(e.text, e.lang);
+        } else if (e.type === "print") {
+          if (optsRef.current.autoPrint) {
+            // Let React paint the committed parchi before the dialog blocks.
+            await new Promise((r) => setTimeout(r, 300));
+            window.print();
+          }
+        } else if (e.type === "analyze") {
+          runAnalyze(e);
+        }
+      }
+    })().catch(() => {});
+  }, [state.effects, state.stage, runAnalyze]);
+
+  const ingest = useCallback((text: string, o: IngestOptions) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    lineCounter += 1;
+    const line: TranscriptLine = {
+      id: `ln_${lineCounter}`,
+      speaker: o.speaker ?? "doctor",
+      text: trimmed,
+      lang: o.lang,
+      ts: Date.now(),
+      filtered: o.filtered,
+      peakDb: o.peakDb,
+    };
+    if (o.filtered) dispatch({ type: "FILTERED", line });
+    else dispatch({ type: "UTTERANCE", line, source: o.source });
+  }, []);
+
+  const interim = useCallback((text: string) => {
+    dispatch({ type: "INTERIM", text, now: Date.now() });
+  }, []);
+
+  const setLlmPaused = useCallback((paused: boolean) => {
+    llmPausedRef.current = paused;
+  }, []);
+
+  return { state, dispatch, ingest, interim, geminiAvailable, setLlmPaused };
+}

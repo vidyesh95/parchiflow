@@ -1,0 +1,43 @@
+import type { Differential } from "@/lib/clinical/types";
+import { EmptyState, Section } from "./Section";
+
+interface DifferentialsProps {
+  items: Differential[];
+}
+
+const LIKELIHOOD: Record<Differential["likelihood"], string> = {
+  high: "bg-teal-700 text-white",
+  medium: "bg-teal-100 text-teal-900",
+  low: "bg-line text-ink",
+};
+
+export function Differentials({ items }: DifferentialsProps) {
+  return (
+    <Section title="Differentials">
+      {items.length === 0 ? (
+        <EmptyState>Likely diagnoses are ranked here once enough symptoms are heard.</EmptyState>
+      ) : (
+        <ul className="space-y-2">
+          {items.map((d) => (
+            <li
+              key={d.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-paper px-3 py-2"
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-ink">{d.name}</p>
+                {d.badge ? (
+                  <span className="mt-1 inline-block rounded border border-teal-300 bg-teal-50 px-1.5 py-0.5 text-[11px] font-semibold text-teal-800">
+                    {d.badge}
+                  </span>
+                ) : null}
+              </div>
+              <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${LIKELIHOOD[d.likelihood]}`}>
+                {d.likelihood}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
+  );
+}

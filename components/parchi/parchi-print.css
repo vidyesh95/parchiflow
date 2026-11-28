@@ -1,0 +1,111 @@
+/* Named page so the deck page (1280x720) elsewhere keeps its own @page. */
+@page parchi {
+  size: A5 portrait;
+  margin: 10mm;
+}
+
+.parchi-print-root {
+  display: none;
+  page: parchi;
+}
+
+@media print {
+  /*
+   * When a printable parchi exists, drop every element that is neither the
+   * parchi, inside the parchi, nor an ancestor of the parchi. Ancestors stay
+   * so the parchi is still in the tree; collapsing the rest avoids blank pages.
+   */
+  body:has(.parchi-print-root[data-printable="true"]) *:not(:has(.parchi-print-root)):not(.parchi-print-root):not(.parchi-print-root *) {
+    display: none !important;
+  }
+
+  body:has(.parchi-print-root[data-printable="true"]) {
+    background: #fff !important;
+    margin: 0 !important;
+  }
+
+  body:has(.parchi-print-root[data-printable="true"]) :has(.parchi-print-root) {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+  }
+
+  .parchi-print-root[data-printable="true"] {
+    display: block;
+    page: parchi;
+    width: 100%;
+    color: #000;
+    background: #fff;
+    font-size: 10pt;
+    line-height: 1.35;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .parchi-print-root table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .parchi-print-root tr,
+  .parchi-print-root .parchi-keep {
+    break-inside: avoid;
+  }
+}
+
+.parchi-print-root h1,
+.parchi-print-root h2,
+.parchi-print-root p {
+  margin: 0;
+}
+
+.parchi-print-root .parchi-head {
+  text-align: center;
+  border-bottom: 2px solid #000;
+  padding-bottom: 4px;
+}
+
+.parchi-print-root .parchi-head h1 {
+  font-size: 15pt;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.parchi-print-root .parchi-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid #000;
+  padding: 4px 0;
+}
+
+.parchi-print-root .parchi-rx th,
+.parchi-print-root .parchi-rx td {
+  border: 1px solid #000;
+  padding: 2px 4px;
+  text-align: left;
+  vertical-align: top;
+  font-size: 9pt;
+}
+
+.parchi-print-root .parchi-rx th {
+  font-weight: 700;
+  background: #eee;
+}
+
+.parchi-print-root .parchi-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  border-top: 1px solid #000;
+  padding-top: 6px;
+}

@@ -1,0 +1,183 @@
+"use client";
+
+import { useCallback, useState } from "react";
+import type { LangCode } from "@/lib/clinical/types";
+import { savings } from "@/lib/clinical";
+import { cancelSpeech } from "@/lib/audio/tts";
+import { createInitialState } from "@/lib/workflow/initial";
+import { useKeystrokeCounter } from "@/hooks/useKeystrokeCounter";
+import { useMicPipeline } from "@/hooks/useMicPipeline";
+import { useSimulator } from "@/hooks/useSimulator";
+import { useSpeechSupport } from "@/hooks/useSpeechSupport";
+import { useVoiceWorkflow } from "@/hooks/useVoiceWorkflow";
+import { ClinicalCopilotPanel } from "./ClinicalCopilotPanel";
+import { CommandBar } from "./CommandBar";
+import { CommitDrawer } from "./CommitDrawer";
+import { LangToggle } from "./LangToggle";
+import { MicBanner } from "./MicBanner";
+import { MicButton } from "./MicButton";
+import { NOISE_GATE_DEFAULT_DB, NoiseGateSlider } from "./NoiseGateSlider";
+import { PrintParchi } from "./PrintParchi";
+import { SimulatorBar } from "./SimulatorBar";
+import { SmartParchiPanel } from "./SmartParchiPanel";
+import { TopBar } from "./TopBar";
+
+const CLINIC_NAME = "Shree Sai Clinic, Pune";
+const DOCTOR_NAME = "Dr. A. Deshmukh, MBBS";
+
+function Toggle({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (on: boolean) => void;
+  label: string;
+}) {
+  return (
+    <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-ink">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="size-4 accent-teal-700"
+      />
+      {label}
+    </label>
+  );
+}
+
+export function ParchiCockpit() {
+  const [lang, setLang] = useState<LangCode>("en-IN");
+  const [noiseGateDb, setNoiseGateDb] = useState(NOISE_GATE_DEFAULT_DB);
+  const [speed, setSpeed] = useState<1 | 2>(1);
+  const [ttsReadout, setTtsReadout] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [autoPrint, setAutoPrint] = useState(false);
+
+  const keystrokes = useKeystrokeCounter();
+  const speechSupported = useSpeechSupport();
+
+  const { state, dispatch, ingest, interim, setLlmPaused } = useVoiceWorkflow({ autoPrint, muted });
+
+  const mic = useMicPipeline({
+    lang,
+    thresholdDb: noiseGateDb,
+    onUtterance: (text, meta) =>
+      ingest(text, {
+        source: "mic",
+        lang,
+        filtered: meta.filtered ?? undefined,
+        peakDb: meta.peakDb,
+      }),
+    onInterim: interim,
+  });
+
+  const sim = useSimulator({
+    ingest,
+    interim,
+    speed,
+    ttsReadout,
+    setLlmPaused,
+    onStart: (scenario) => {
+      dispatch({ type: "NEW_PATIENT", now: Date.now() });
+      dispatch({ type: "SET_PATIENT", patch: scenario.patient });
+    },
+  });
+
+  const micOn = mic.running || mic.status === "starting";
+
+  const toggleMic = () => {
+    if (micOn) {
+      mic.stop();
+      return;
+    }
+    dispatch({ type: "START_CONSULT", now: Date.now() });
+    void mic.start();
+  };
+
+  const newPatient = () => {
+    sim.stop();
+    dispatch({ type: "NEW_PATIENT", now: Date.now() });
+    dispatch({ type: "SET_PATIENT", patch: { ...createInitialState().patient, lang: state.patient.lang } });
+  };
+
+  const confirm = () => dispatch({ type: "CONFIRM", now: Date.now() });
+
+  const changeMuted = useCallback((on: boolean) => {
+    setMuted(on);
+    if (on) cancelSpeech();
+  }, []);
+
+  const micBanner = !speechSupported || mic.status === "unsupported" ? "unsupported" : mic.status === "denied" ? "denied" : null;
+
+  return (
+    <>
+      <TopBar
+        stage={state.stage}
+        engine={state.engine}
+        detectedLangs={state.detectedLangs}
+        consultStartedAt={state.consultStartedAt}
+        countdownDeadline={state.countdownDeadline}
+        keystrokes={keystrokes}
+        savedInr={Math.round(savings(state.rows).saved)}
+        thresholdDb={noiseGateDb}
+        currentDb={mic.currentDb}
+        getLevels={mic.getLevels}
+        onNewPatient={newPatient}
+      />
+
+      <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 px-4 py-4 md:px-6">
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+            <MicButton active={micOn} stage={state.stage} onClick={toggleMic} disabled={!speechSupported} />
+            <LangToggle value={lang} onChange={setLang} />
+            <NoiseGateSlider value={noiseGateDb} onChange={setNoiseGateDb} />
+          </div>
+          <MicBanner variant={micBanner} />
+          <fieldset className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <legend className="sr-only">Voice settings</legend>
+            <Toggle checked={muted} onChange={changeMuted} label="Mute voice prompts" />
+            <Toggle checked={autoPrint} onChange={setAutoPrint} label="Auto-print on commit" />
+          </fieldset>
+        </div>
+
+        <SimulatorBar
+          runningId={sim.runningId}
+          onRun={sim.run}
+          onStop={sim.stop}
+          speed={speed}
+          onSpeedChange={setSpeed}
+          ttsReadout={ttsReadout}
+          onTtsReadoutChange={setTtsReadout}
+        />
+
+        <CommandBar onSubmit={(text) => ingest(text, { source: "text", lang })} />
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+          <ClinicalCopilotPanel state={state} />
+          <SmartParchiPanel
+            state={state}
+            onResolve={(flagId, optionIndex) =>
+              dispatch({ type: "RESOLVE_FLAG", flagId, optionIndex, now: Date.now() })
+            }
+            onDelete={(line) => dispatch({ type: "DELETE_LINE", line, now: Date.now() })}
+            onConfirm={confirm}
+            onDone={confirm}
+          />
+        </div>
+
+        <CommitDrawer
+          state={state}
+          autoPrint={autoPrint}
+          onAutoPrintChange={setAutoPrint}
+          onPrint={() => window.print()}
+          onReopen={() => dispatch({ type: "REOPEN", now: Date.now() })}
+          onNewPatient={newPatient}
+        />
+      </main>
+
+      <PrintParchi state={state} clinicName={CLINIC_NAME} doctorName={DOCTOR_NAME} />
+    </>
+  );
+}

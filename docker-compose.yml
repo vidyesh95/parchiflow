@@ -11,7 +11,6 @@ services:
       PORT: "3000"
       HOSTNAME: "0.0.0.0"
       NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-ParchiFlow}
-      AI_PROVIDER: ${AI_PROVIDER:-auto}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
     restart: unless-stopped
