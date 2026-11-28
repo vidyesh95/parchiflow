@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ParchiFlow
 
-## Getting Started
+ParchiFlow is a Next.js 16 application configured to start cleanly with a single Docker Compose command on port `3000` without requiring a `.env` file or secret API keys.
 
-First, run the development server:
+## Quick Start with Docker
+
+Start the app with one command (no `.env` file required):
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+docker compose up --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To stop the container:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+docker compose down
+```
 
-## Learn More
+## Environment Variables & Optional AI Keys
 
-To learn more about Next.js, take a look at the following resources:
+The application starts and serves its main screen with zero environment configuration. Optional AI keys can be supplied when available:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Copy the template if you want local overrides:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+    ```bash
+    cp .env.example .env
+    ```
 
-## Deploy on Vercel
+2. Available variables in [`.env.example`](.env.example):
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+    | Variable               | Default      | Description                                            |
+    | ---------------------- | ------------ | ------------------------------------------------------ |
+    | `PORT`                 | `3000`       | Server port inside the container                       |
+    | `NEXT_PUBLIC_APP_NAME` | `ParchiFlow` | Application display name                               |
+    | `AI_PROVIDER`          | `auto`       | AI provider preference (`auto`, `openai`, or `gemini`) |
+    | `OPENAI_API_KEY`       | unset        | Optional OpenAI API key                                |
+    | `GEMINI_API_KEY`       | unset        | Optional Google Gemini API key                         |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+When `OPENAI_API_KEY` and `GEMINI_API_KEY` are unset (or still placeholder strings), [`lib/env.ts`](lib/env.ts) and [`GET /api/health`](app/api/health/route.ts) report `"Key not set"` so AI-backed features can degrade cleanly instead of crashing at startup.
+
+## Local Development
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Useful scripts:
+
+- `pnpm build` — build the standalone production bundle
+- `pnpm start` — start the production Next.js server
+- `pnpm lint` — run `oxlint`
+- `pnpm fmt:check` — verify formatting with `oxfmt`

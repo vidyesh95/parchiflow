@@ -32,6 +32,15 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# local agent skills & analysis caches
+/.agents/
+/.claude/
+/.junie/
+/skills/
+/skills-lock.json
+/.fallow/
 
 # vercel
 .vercel
