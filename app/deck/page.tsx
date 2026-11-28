@@ -412,7 +412,15 @@ export default function DeckPage() {
       <Slide n={12} kicker="Roadmap" title="Round 3: from prototype to a Pune pilot">
         <ul>
           <li>
-            <strong>On-device speech:</strong> quantized Whisper / Indic-Conformer STT.
+            <strong>Production STT: Gemini 3.5 Transcribe Live</strong>{" "}
+            (<code>gemini-3.5-transcribe-live</code>): real-time WebSocket streaming with
+            mid-session Indic code-switching and custom drug-vocabulary biasing (Dolo 650, Pan-D,
+            Azithral), replacing browser Web Speech. On-device Indic-Conformer as offline fallback.
+          </li>
+          <li>
+            <strong>Compounder-desk vitals pre-fill</strong> (token, BP, height, weight, temp) feeding
+            weight-based dosing, plus <strong>post-chemist strip verification</strong> against the
+            parchi and its regional-script dosing instructions.
           </li>
           <li>
             <strong>True speaker diarization</strong>, replacing today&rsquo;s heuristic.
@@ -422,9 +430,6 @@ export default function DeckPage() {
           </li>
           <li>
             <strong>Real WhatsApp Business API</strong> delivery.
-          </li>
-          <li>
-            <strong>Weight capture by voice</strong> for weight-based paediatric dosing.
           </li>
           <li>
             <strong>Live clinic pilot in Pune.</strong>

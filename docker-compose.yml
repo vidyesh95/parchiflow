@@ -12,5 +12,5 @@ services:
       HOSTNAME: "0.0.0.0"
       NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-ParchiFlow}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
     restart: unless-stopped

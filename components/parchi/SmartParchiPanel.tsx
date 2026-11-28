@@ -6,6 +6,7 @@ import { DiagnosisCard } from "./DiagnosisCard";
 import { LabList } from "./LabList";
 import { PatientCard } from "./PatientCard";
 import { PatientContextSwitcher } from "./PatientContextSwitcher";
+import { VitalsStrip } from "./VitalsStrip";
 import { PrescriptionTable } from "./PrescriptionTable";
 import { RegionalInstructions } from "./RegionalInstructions";
 import { SmartActions } from "./SmartActions";
@@ -55,6 +56,7 @@ export function SmartParchiPanel({
         disabled={state.stage === "COMMITTED"}
         onSelect={onSetPatient}
       />
+      <VitalsStrip patient={state.patient} />
       <PatientCard patient={state.patient} />
       <DiagnosisCard diagnosis={state.diagnosis} />
       <PrescriptionTable

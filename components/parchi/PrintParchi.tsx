@@ -5,6 +5,7 @@ import { AbhaQr } from "./AbhaQr";
 import { SafetyStamp } from "./SafetyStamp";
 import { instructionFor, savings } from "@/lib/clinical";
 import { formatConsultDate } from "@/lib/clinical/whatsapp";
+import { vitalsFor, vitalsLine } from "@/lib/workflow/vitals";
 import type { WorkflowState } from "@/lib/workflow/types";
 
 export interface PrintParchiProps {
@@ -57,6 +58,9 @@ export function PrintParchi({ state, clinicName, doctorName }: PrintParchiProps)
           <strong>ABHA:</strong> {patient.abhaId ?? "—"}
         </p>
       </div>
+      <p className="parchi-vitals" style={{ fontSize: "8.5pt", padding: "2px 0", borderBottom: "1px solid #999" }}>
+        <strong>Vitals (intake):</strong> {vitalsLine(vitalsFor(patient))}
+      </p>
 
       <div className="parchi-keep" style={{ padding: "4px 0" }}>
         <p>

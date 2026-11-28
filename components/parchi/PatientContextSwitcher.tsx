@@ -9,8 +9,8 @@ interface Preset {
 }
 
 const PRESETS: Preset[] = [
-  { id: "adult", label: "Adult 34M", patch: { age: 34, sex: "M", weightKg: 70 } },
-  { id: "child", label: "Child 6F · 20 kg", patch: { age: 6, sex: "F", weightKg: 20 } },
+  { id: "adult", label: "Adult 34M", patch: { age: 34, sex: "M", weightKg: 68 } },
+  { id: "child", label: "Child 6F · 18 kg", patch: { age: 6, sex: "F", weightKg: 18 } },
   { id: "elderly", label: "Elderly 68M", patch: { age: 68, sex: "M", weightKg: 64 } },
 ];
 

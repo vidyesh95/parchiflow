@@ -13,7 +13,7 @@ const PLACEHOLDER_KEY_PATTERNS = [
   /^<.+>$/,
 ];
 
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 function readTrimmedEnv(name: string): string {
   return (process.env[name] ?? "").trim();
