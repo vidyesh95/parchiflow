@@ -27,7 +27,8 @@
     "oxfmt": "^0.80.0",
     "oxlint": "^1.95.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.23.0"
 }
