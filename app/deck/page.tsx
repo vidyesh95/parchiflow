@@ -45,7 +45,7 @@ export default function DeckPage() {
           A voice-first clinical copilot and smart prescription engine for Indian OPDs. English, Hindi,
           Hinglish and Marathi in, a safety-checked parchi out.
         </p>
-        <p className="lede">Team ParchiFlow</p>
+        <p className="lede">Vidyesh Churi</p>
         <p className="lede">
           Live: parchiflow.vercel.app · Code: github.com/vidyesh95/parchiflow
         </p>
@@ -439,7 +439,7 @@ export default function DeckPage() {
           </li>
         </ul>
         <p className="note" style={{ marginTop: 24 }}>
-          Team ParchiFlow · Live: parchiflow.vercel.app · Code: github.com/vidyesh95/parchiflow
+          Vidyesh Churi · Live: parchiflow.vercel.app · Code: github.com/vidyesh95/parchiflow
           <br />
           Prototype for a hackathon. Not for clinical use.
         </p>
