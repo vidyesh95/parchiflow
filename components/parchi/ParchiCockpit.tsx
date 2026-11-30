@@ -50,20 +50,23 @@ function Toggle({
 
 /**
  * Web Speech listens in ONE language per session, so steer it by consult stage.
- * Auto: Rx dictation is English; conversation is Hindi (handles Hinglish) until
- * the patient's language locks, then that language. Manual: the pick for the
- * conversation; dictation is English in both modes.
+ * Auto: English (en-IN) throughout; the patient's language is detected from the
+ * romanised text. Manual: the picked language for the conversation; dictation
+ * is English in both modes.
  */
 function recognizerLang(
   source: "auto" | "manual",
-  locked: boolean,
   patientLang: LangCode,
   stage: Stage,
 ): LangCode {
   // Rx dictation is English in both modes; the drug parser is strongest on en-IN text.
   if (stage === "DICTATING" || stage === "COUNTDOWN" || stage === "SAFETY_HOLD") return "en-IN";
   if (source === "manual") return patientLang;
-  return locked ? patientLang : "hi-IN";
+  // Auto: stay on en-IN. Chrome en-IN keeps the doctor's English (commands,
+  // drug names, TDS/BD) in Latin script and writes Hinglish/Marathi
+  // romanised, which lang-detect and the lexicon both understand. Listening
+  // in hi-IN/mr-IN turned English into Devanagari and broke dictation.
+  return "en-IN";
 }
 
 export function ParchiCockpit() {
@@ -83,7 +86,6 @@ export function ParchiCockpit() {
   const ingestLang: LangCode | "auto" = manualLang ? state.patient.lang : "auto";
   const lang = recognizerLang(
     state.patientLangSource,
-    state.patientLangLocked,
     state.patient.lang,
     state.stage,
   );

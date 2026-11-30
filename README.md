@@ -101,7 +101,7 @@ No language toggle needed. Every utterance (mic, Wispr Flow text bar, or simulat
 - The **first non-English utterance locks the patient's language** for the visit. The doctor can switch to English afterwards; the patient's language does not change.
 - The **clinical record stays English**: prescription, diagnosis, symptom timeline and the ABDM FHIR bundle (a test asserts the bundle contains no Devanagari).
 - **WhatsApp goes out bilingual**: patient's language side by side with English. English-only consults get English only.
-- The mic adapts: Hindi recogniser during the conversation (it copes with Hinglish), switching to the patient's language once detected, and to English while the doctor dictates the parchi.
+- The mic listens in Indian English (en-IN) in Auto mode, so the doctor's English, drug names and commands stay readable; Hinglish and Marathi arrive romanised and are still detected. Picking हिंदी / मराठी manually listens in that language for the conversation, and always switches to English while the doctor dictates the parchi.
 - A manual override (Auto / Hinglish / हिंदी / मराठी) sits next to the mic as a fallback.
 
 ---

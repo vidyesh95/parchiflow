@@ -408,3 +408,15 @@ describe("English commands transcribed in Devanagari", () => {
     expect(detectCommandDeva(text)?.type).toBe(type);
   });
 });
+
+describe("en-IN mis-hearings of dictation commands", () => {
+  it.each([
+    ["Write Parchi.", "start_dictation"],
+    ["right parchi", "start_dictation"],
+    ["write purchi", "start_dictation"],
+    ["Done Parchi.", "done"],
+    ["done party", "done"],
+  ])("%s → %s", (text, type) => {
+    expect(detectCommandDeva(text)?.type).toBe(type);
+  });
+});

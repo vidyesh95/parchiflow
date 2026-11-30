@@ -21,11 +21,16 @@ const START_DICTATION = [
   "चिठ्ठी लिहा", "चिट्ठी लिखो",
   // English commands as Chrome transcribes them while listening in hi-IN / mr-IN.
   "राइट पर्ची", "राईट पर्ची", "राइट परची", "राइट प्रिस्क्रिप्शन", "राइट आरएक्स", "स्टार्ट डिक्टेशन",
+  "राइट पार्टी", "राईट पार्टी",
+  // Common en-IN mis-hearings of "write parchi".
+  "right parchi", "rite parchi", "write purchi", "right purchi", "write parchee", "write perchi", "write parchy",
+  "write parchi please", "write party", "right party", "write a parchi", "write the parchi",
 ];
 const DONE = [
   "done parchi", "parchi done", "parchi complete", "parchi ho gaya", "parchi ho gayi", "that is all", "that s all",
   "bas", "bas ho gaya", "बस", "बस हो गया", "पर्ची डन", "पर्ची हो गई", "डन पर्ची", "डन परची", "दन पर्ची",
-  "दैट्स ऑल", "दैट इज ऑल",
+  "दैट्स ऑल", "दैट इज ऑल", "डन पार्टी",
+  "done purchi", "done party", "don parchi", "dan parchi", "done parchee", "done perchi", "parchi is done",
 ];
 const CONFIRM = [
   "confirm", "confirmed", "theek hai confirm", "haan confirm", "ha confirm", "ok confirm", "कन्फर्म", "हाँ कन्फर्म",
