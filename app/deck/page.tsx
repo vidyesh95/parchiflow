@@ -46,6 +46,9 @@ export default function DeckPage() {
           Hinglish and Marathi in, a safety-checked parchi out.
         </p>
         <p className="lede">Team ParchiFlow</p>
+        <p className="lede">
+          Live: parchiflow.vercel.app · Code: github.com/vidyesh95/parchiflow
+        </p>
         <div className="footer">
           <span>Hackathon prototype. Not for clinical use.</span>
           <span>
@@ -206,11 +209,11 @@ export default function DeckPage() {
             </div>
             <div className="box dark">
               <h3>State machine</h3>
-              IDLE → LISTENING → DICTATING → COUNTDOWN or SAFETY_HOLD → COMMITTED
+              IDLE → LISTENING → DICTATING → REVIEW or SAFETY_HOLD → COMMITTED
             </div>
             <div className="box">
               <h3>Local Clinical Engine</h3>
-              Lexicon: 86 entries, Latin + Devanagari. Rx parser. 53-drug Jan Aushadhi DB. 8 protocols. Safety
+              Lexicon: 145 entries, 87 common OPD symptoms in English, Hinglish, Hindi and Marathi. Rx parser. 53-drug Jan Aushadhi DB. 8 protocols. Safety
               validator.
             </div>
             <div className="box dashed">
@@ -323,8 +326,8 @@ export default function DeckPage() {
             </tr>
             <tr>
               <td>TTS</td>
-              <td>Browser speechSynthesis</td>
-              <td>On-screen amber prompt and tap</td>
+              <td>Gemini TTS (optional, natural Hindi/Marathi voice)</td>
+              <td>Browser speechSynthesis voice, then on-screen amber prompt and tap</td>
             </tr>
             <tr>
               <td>ABDM</td>
@@ -436,7 +439,9 @@ export default function DeckPage() {
           </li>
         </ul>
         <p className="note" style={{ marginTop: 24 }}>
-          Team ParchiFlow · Prototype for a hackathon. Not for clinical use.
+          Team ParchiFlow · Live: parchiflow.vercel.app · Code: github.com/vidyesh95/parchiflow
+          <br />
+          Prototype for a hackathon. Not for clinical use.
         </p>
       </Slide>
     </main>
