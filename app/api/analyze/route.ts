@@ -54,6 +54,7 @@ export async function POST(request: Request): Promise<Response> {
       return respond({ source: "local", reason: "invalid" });
     }
     // Status only (e.g. "Gemini request failed with status 400"); never the key.
+    // oxlint-disable-next-line no-console -- server-side diagnostic, status only
     console.warn("[analyze] Gemini fallback:", err instanceof Error ? err.message : "unknown error");
     return respond({ source: "local", reason: "error" });
   }

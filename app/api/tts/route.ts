@@ -75,6 +75,7 @@ export async function POST(request: Request): Promise<Response> {
       },
     );
     if (!res.ok) {
+      // oxlint-disable-next-line no-console -- server-side diagnostic, status only
       console.warn(`[tts] Gemini fallback: status ${res.status}`);
       return respond({ source: "local", reason: "error" });
     }

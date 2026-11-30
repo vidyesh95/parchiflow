@@ -79,7 +79,7 @@
     "id": "acid_peptic",
     "name": "Acid Peptic Disease / Gastritis",
     "badge": "Standard APD protocol",
-    "triggers": ["gastritis", "reflux", "abdominal_pain", "postprandial_pain"],
+    "triggers": ["gastritis", "reflux", "abdominal_pain", "postprandial_pain", "indigestion"],
     "minMatches": 1,
     "nudges": [
       {
@@ -115,7 +115,7 @@
       {
         "id": "blood_stool",
         "question": "Ask: Blood or mucus in stool?",
-        "askedKeys": ["black_stool", "bleeding"]
+        "askedKeys": ["black_stool", "bleeding", "blood_in_stool"]
       }
     ],
     "suggestedLabs": ["Stool routine", "Serum electrolytes"]
@@ -124,13 +124,13 @@
     "id": "urti",
     "name": "Upper Respiratory Tract Infection",
     "badge": "Standard URTI protocol",
-    "triggers": ["cough", "runny_nose", "sore_throat", "pharyngitis", "fever"],
+    "triggers": ["cough", "runny_nose", "sore_throat", "pharyngitis", "fever", "nasal_congestion"],
     "minMatches": 1,
     "nudges": [
       {
         "id": "dyspnoea",
         "question": "Ask: Any breathlessness or wheeze?",
-        "askedKeys": ["dyspnoea"]
+        "askedKeys": ["dyspnoea", "wheeze"]
       },
       {
         "id": "fever",
