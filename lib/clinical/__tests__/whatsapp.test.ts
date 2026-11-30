@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createInitialState } from "@/lib/workflow/initial";
-import { buildWhatsAppMessage, waMeUrl } from "@/lib/clinical/whatsapp";
+import { buildFhirBundle } from "@/lib/clinical/fhir";
+import { buildWhatsAppLayout, buildWhatsAppMessage, waMeUrl } from "@/lib/clinical/whatsapp";
+import type { LangCode } from "@/lib/clinical/types";
 import type { PrescriptionRow, SymptomChip } from "@/lib/clinical";
 import type { WorkflowState } from "@/lib/workflow/types";
 
@@ -34,21 +36,84 @@ function makeState(patch: Partial<WorkflowState>): WorkflowState {
   return { ...createInitialState(), stage: "COMMITTED", committedAt: 1_700_000_000_000, ...patch };
 }
 
+function withLang(lang: LangCode, patch: Partial<WorkflowState> = {}): WorkflowState {
+  const base = makeState(patch);
+  return { ...base, patient: { ...base.patient, name: "Sunita Patil", lang } };
+}
+
 describe("buildWhatsAppMessage", () => {
-  it("includes bold clinic, medicine with generic, and Devanagari line", () => {
+  it("is bilingual for Hindi: Hindi greeting + English, each medicine in both", () => {
     const msg = buildWhatsAppMessage(
-      makeState({ rows: [ROW], diagnosis: "Viral fever", symptoms: [fever(false)] }),
+      withLang("hi-IN", { rows: [ROW], diagnosis: "Viral fever", symptoms: [fever(false)] }),
       CTX,
     );
     expect(msg).toContain("*Shree Sai Clinic, Pune*");
+    expect(msg).toContain("Namaste Sunita Patil, your medicines:");
+    expect(msg).toContain("नमस्ते Sunita Patil, आपकी दवाइयाँ:");
     expect(msg).toContain("Paracetamol 650mg");
-    expect(msg).toMatch(/[ऀ-ॿ]/);
+    expect(msg).toContain("1. *Tab Dolo 650 - ");
+    expect(msg).toMatch(/\n {3}1\. Tab Dolo 650 - .*[ऀ-ॿ]/);
+    expect(msg).toContain("Follow up if fever persists");
+    expect(msg).toContain("बुखार 3 दिन से ज़्यादा रहे तो दोबारा दिखाएँ।");
+  });
+
+  it("is bilingual for Marathi with the Marathi greeting and follow-up", () => {
+    const msg = buildWhatsAppMessage(
+      withLang("mr-IN", { rows: [ROW], symptoms: [fever(false)] }),
+      CTX,
+    );
+    expect(msg).toContain("नमस्कार Sunita Patil, तुमची औषधे:");
+    expect(msg).toContain("ताप 3 दिवसांपेक्षा जास्त राहिल्यास पुन्हा दाखवा.");
     expect(msg).toContain("Follow up if fever persists");
   });
 
+  it("is English only for en-IN patients", () => {
+    const msg = buildWhatsAppMessage(
+      withLang("en-IN", { rows: [ROW], symptoms: [fever(false)] }),
+      CTX,
+    );
+    expect(msg).not.toMatch(/[ऀ-ॿ]/);
+    expect(msg).toContain("Namaste Sunita Patil, your medicines:");
+    expect(msg).toContain("Follow up if fever persists");
+    expect(buildWhatsAppLayout(withLang("en-IN", { rows: [ROW] }), CTX).bilingual).toBe(false);
+  });
+
+  it("layout pairs English with the patient's language per row", () => {
+    const layout = buildWhatsAppLayout(withLang("mr-IN", { rows: [ROW] }), CTX);
+    expect(layout.bilingual).toBe(true);
+    const med = layout.rows.find((r) => r.en.startsWith("1. *Tab Dolo"));
+    expect(med?.regional).toMatch(/[ऀ-ॿ]/);
+    const greeting = layout.rows[0];
+    expect(greeting.regional).toContain("नमस्कार");
+  });
+
   it("omits the fever follow-up when fever is absent or negated", () => {
-    const msg = buildWhatsAppMessage(makeState({ rows: [ROW], symptoms: [fever(true)] }), CTX);
+    const msg = buildWhatsAppMessage(
+      withLang("hi-IN", { rows: [ROW], symptoms: [fever(true)] }),
+      CTX,
+    );
     expect(msg).not.toContain("Follow up if fever");
+    expect(msg).not.toContain("दोबारा दिखाएँ");
+  });
+});
+
+describe("English-only clinical record", () => {
+  it("FHIR bundle for a Marathi patient contains no Devanagari", () => {
+    const base = withLang("mr-IN", { rows: [ROW], diagnosis: "Viral fever" });
+    const json = JSON.stringify(
+      buildFhirBundle({
+        patient: base.patient,
+        diagnosis: base.diagnosis,
+        symptoms: [fever(false)],
+        rows: [ROW],
+        labs: [{ id: "l1", name: "CBC", rawText: "cbc" }],
+        committedAt: 1_700_000_000_000,
+        doctorName: "Dr. Demo",
+        clinicName: "Demo Clinic",
+      }),
+    );
+    expect(json).not.toMatch(/[ऀ-ॿ]/);
+    expect(json).toContain("mr-IN");
   });
 });
 

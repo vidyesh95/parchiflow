@@ -94,6 +94,18 @@ flowchart LR
 
 ---
 
+## Automatic language detection
+
+No language toggle needed. Every utterance (mic, Wispr Flow text bar, or simulator) is classified locally as English, Hindi/Hinglish, or Marathi from its script and marker words (`lib/clinical/lang-detect.ts`, no API key).
+
+- The **first non-English utterance locks the patient's language** for the visit. The doctor can switch to English afterwards; the patient's language does not change.
+- The **clinical record stays English**: prescription, diagnosis, symptom timeline and the ABDM FHIR bundle (a test asserts the bundle contains no Devanagari).
+- **WhatsApp goes out bilingual**: patient's language side by side with English. English-only consults get English only.
+- The mic adapts: Hindi recogniser during the conversation (it copes with Hinglish), switching to the patient's language once detected, and to English while the doctor dictates the parchi.
+- A manual override (Auto / Hinglish / हिंदी / मराठी) sits next to the mic as a fallback.
+
+---
+
 ## Safety design
 
 - **The deterministic validator is the only authority.** Gemini output, when enabled, is re-validated and cannot override it.
@@ -152,6 +164,7 @@ hooks/               Voice workflow, mic pipeline, simulator, speech support
 
 - Live microphone input needs **Chrome or Edge** (Web Speech API).
 - Speaker diarisation is heuristic.
+- Chrome listens in one language at a time, so language detection works on the transcribed text, and the recogniser switches language by consult stage rather than per word.
 - Drug prices are approximate, covering about 53 OPD drugs.
 - ABDM sync and WhatsApp are simulated. The FHIR bundle is generated locally, and WhatsApp uses a `wa.me` share link.
 - Tamil instructions are text-only.

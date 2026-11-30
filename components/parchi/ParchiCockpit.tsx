@@ -5,6 +5,7 @@ import type { LangCode } from "@/lib/clinical/types";
 import { savings } from "@/lib/clinical";
 import { cancelSpeech } from "@/lib/audio/tts";
 import { createInitialState } from "@/lib/workflow/initial";
+import type { Stage } from "@/lib/workflow/types";
 import { useKeystrokeCounter } from "@/hooks/useKeystrokeCounter";
 import { useMicPipeline } from "@/hooks/useMicPipeline";
 import { useSimulator } from "@/hooks/useSimulator";
@@ -47,8 +48,23 @@ function Toggle({
   );
 }
 
+/**
+ * Web Speech listens in ONE language per session, so steer it by consult stage.
+ * Auto: Rx dictation is English; conversation is Hindi (handles Hinglish) until
+ * the patient's language locks, then that language. Manual: always the pick.
+ */
+function recognizerLang(
+  source: "auto" | "manual",
+  locked: boolean,
+  patientLang: LangCode,
+  stage: Stage,
+): LangCode {
+  if (source === "manual") return patientLang;
+  if (stage === "DICTATING" || stage === "COUNTDOWN" || stage === "SAFETY_HOLD") return "en-IN";
+  return locked ? patientLang : "hi-IN";
+}
+
 export function ParchiCockpit() {
-  const [lang, setLang] = useState<LangCode>("en-IN");
   const [noiseGateDb, setNoiseGateDb] = useState(NOISE_GATE_DEFAULT_DB);
   const [speed, setSpeed] = useState<1 | 2>(1);
   const [ttsReadout, setTtsReadout] = useState(false);
@@ -60,13 +76,23 @@ export function ParchiCockpit() {
 
   const { state, dispatch, ingest, interim, setLlmPaused } = useVoiceWorkflow({ autoPrint, muted });
 
+  const manualLang = state.patientLangSource === "manual";
+  // Per-utterance text detection in auto mode; the picked language in manual mode.
+  const ingestLang: LangCode | "auto" = manualLang ? state.patient.lang : "auto";
+  const lang = recognizerLang(
+    state.patientLangSource,
+    state.patientLangLocked,
+    state.patient.lang,
+    state.stage,
+  );
+
   const mic = useMicPipeline({
     lang,
     thresholdDb: noiseGateDb,
     onUtterance: (text, meta) =>
       ingest(text, {
         source: "mic",
-        lang,
+        lang: ingestLang,
         filtered: meta.filtered ?? undefined,
         peakDb: meta.peakDb,
       }),
@@ -81,7 +107,10 @@ export function ParchiCockpit() {
     setLlmPaused,
     onStart: (scenario) => {
       dispatch({ type: "NEW_PATIENT", now: Date.now() });
-      dispatch({ type: "SET_PATIENT", patch: scenario.patient });
+      // Language is detected from the scenario's speech, not preset.
+      const { lang: _scenarioLang, ...patient } = scenario.patient;
+      // Explicit weightKg so a previous preset weight never leaks into a scenario.
+      dispatch({ type: "SET_PATIENT", patch: { weightKg: undefined, ...patient } });
     },
   });
 
@@ -101,7 +130,7 @@ export function ParchiCockpit() {
     dispatch({ type: "NEW_PATIENT", now: Date.now() });
     dispatch({
       type: "SET_PATIENT",
-      patch: { ...createInitialState().patient, lang: state.patient.lang },
+      patch: { weightKg: undefined, ...createInitialState().patient },
     });
   };
 
@@ -145,7 +174,18 @@ export function ParchiCockpit() {
               onClick={toggleMic}
               disabled={!speechSupported}
             />
-            <LangToggle value={lang} onChange={setLang} />
+            <LangToggle
+              source={state.patientLangSource}
+              lang={state.patient.lang}
+              locked={state.patientLangLocked}
+              onChange={(mode) =>
+                dispatch(
+                  mode === "auto"
+                    ? { type: "SET_LANG_MODE", mode: "auto" }
+                    : { type: "SET_LANG_MODE", mode: "manual", lang: mode },
+                )
+              }
+            />
             <NoiseGateSlider value={noiseGateDb} onChange={setNoiseGateDb} />
           </div>
           <MicBanner variant={micBanner} />
@@ -166,7 +206,7 @@ export function ParchiCockpit() {
           onTtsReadoutChange={setTtsReadout}
         />
 
-        <CommandBar onSubmit={(text) => ingest(text, { source: "text", lang })} />
+        <CommandBar onSubmit={(text) => ingest(text, { source: "text", lang: ingestLang })} />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
           <ClinicalCopilotPanel state={state} />

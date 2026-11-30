@@ -8,7 +8,14 @@ const LANG_NAME: Record<LangCode, string> = {
 };
 const SEX: Record<NonNullable<PatientInfo["sex"]>, string> = { M: "Male", F: "Female", O: "Other" };
 
-export function PatientCard({ patient }: { patient: PatientInfo }) {
+interface PatientCardProps {
+  patient: PatientInfo;
+  langSource?: "auto" | "manual";
+  langLocked?: boolean;
+}
+
+export function PatientCard({ patient, langSource = "auto", langLocked = false }: PatientCardProps) {
+  const langNote = langSource === "manual" ? "(manual)" : langLocked ? "(auto-detected)" : "(auto)";
   const demo = [
     patient.age !== null ? `${patient.age} yrs` : null,
     patient.sex ? SEX[patient.sex] : null,
@@ -31,8 +38,11 @@ export function PatientCard({ patient }: { patient: PatientInfo }) {
           <dt className="text-[10px] font-semibold tracking-wider text-muted uppercase">
             Language
           </dt>
-          <dd lang={patient.lang.slice(0, 2)} className="font-deva font-semibold text-ink">
-            {LANG_NAME[patient.lang]}
+          <dd className="font-semibold text-ink">
+            <span lang={patient.lang.slice(0, 2)} className="font-deva">
+              {LANG_NAME[patient.lang]}
+            </span>{" "}
+            <span className="text-xs font-normal text-muted">{langNote}</span>
           </dd>
         </div>
       </dl>

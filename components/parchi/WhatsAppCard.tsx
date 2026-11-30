@@ -1,7 +1,13 @@
 "use client";
 
 import { Fragment } from "react";
-import { buildWhatsAppMessage, parchiFileName, waMeUrl } from "@/lib/clinical/whatsapp";
+import {
+  buildWhatsAppLayout,
+  buildWhatsAppMessage,
+  parchiFileName,
+  waMeUrl,
+} from "@/lib/clinical/whatsapp";
+import type { LangCode } from "@/lib/clinical/types";
 import type { WorkflowState } from "@/lib/workflow/types";
 
 export interface WhatsAppCardProps {
@@ -10,11 +16,18 @@ export interface WhatsAppCardProps {
   doctorName: string;
 }
 
-/** Renders WhatsApp *bold* and _italic_ markers as elements. */
-function renderInline(line: string, key: number) {
+const LANG_LABEL: Record<LangCode, string> = {
+  "en-IN": "English",
+  "hi-IN": "हिंदी",
+  "mr-IN": "मराठी",
+  "ta-IN": "தமிழ்",
+};
+
+/** Renders WhatsApp *bold* and _italic_ markers as elements (no trailing newline). */
+function renderParts(line: string) {
   const parts = line.split(/(\*[^*\n]+\*|_[^_\n]+_)/g);
   return (
-    <Fragment key={key}>
+    <>
       {parts.map((part, i) => {
         if (part.length > 2 && part.startsWith("*") && part.endsWith("*")) {
           return <strong key={i}>{part.slice(1, -1)}</strong>;
@@ -24,13 +37,13 @@ function renderInline(line: string, key: number) {
         }
         return <Fragment key={i}>{part}</Fragment>;
       })}
-      {"\n"}
-    </Fragment>
+    </>
   );
 }
 
 export function WhatsAppCard({ state, clinicName, doctorName }: WhatsAppCardProps) {
   const message = buildWhatsAppMessage(state, { clinicName, doctorName });
+  const layout = buildWhatsAppLayout(state, { clinicName, doctorName });
   const href = waMeUrl(state.patient.phone, message);
   const file = parchiFileName(state.patient.name);
 
@@ -49,8 +62,50 @@ export function WhatsAppCard({ state, clinicName, doctorName }: WhatsAppCardProp
           </span>
           <span className="truncate font-medium">PDF · {file}</span>
         </div>
-        <div className="max-h-56 overflow-y-auto font-deva break-words whitespace-pre-wrap">
-          {message.split("\n").map(renderInline)}
+        <div className="@container max-h-64 overflow-y-auto font-deva break-words">
+          <div className="whitespace-pre-wrap">{layout.header.map((l, i) => (
+              <div key={i}>{renderParts(l)}</div>
+            ))}</div>
+          {layout.bilingual && (
+            <div
+              aria-hidden="true"
+              className="mt-2 hidden grid-cols-2 gap-x-3 border-b border-black/10 pb-0.5 text-[10px] font-semibold tracking-wider text-muted uppercase @md:grid"
+            >
+              <span lang={layout.lang.slice(0, 2)}>{LANG_LABEL[layout.lang]}</span>
+              <span>English</span>
+            </div>
+          )}
+          <div className="grid grid-cols-1 gap-x-3 @md:grid-cols-2">
+            {layout.rows.map((r, i) => {
+              const gap = r.gapBefore ? "mt-2" : "mt-0.5";
+              if (r.regional === null) {
+                return (
+                  <div key={i} className={`${gap} whitespace-pre-wrap @md:col-span-2`}>
+                    {renderParts(r.en)}
+                  </div>
+                );
+              }
+              return (
+                <Fragment key={i}>
+                  <div
+                    lang={layout.lang.slice(0, 2)}
+                    className={`${gap} whitespace-pre-wrap`}
+                  >
+                    {renderParts(r.regional)}
+                  </div>
+                  <div
+                    lang="en"
+                    className={`whitespace-pre-wrap ${r.gapBefore ? "mt-0.5 @md:mt-2" : "mt-0.5"}`}
+                  >
+                    {renderParts(r.en)}
+                  </div>
+                </Fragment>
+              );
+            })}
+          </div>
+          <div className="mt-2 whitespace-pre-wrap">{layout.footer.map((l, i) => (
+              <div key={i}>{renderParts(l)}</div>
+            ))}</div>
         </div>
       </div>
       <a

@@ -103,3 +103,105 @@ describe("patient context switch", () => {
     ).toBe(true);
   });
 });
+
+const say = (
+  state: WorkflowState,
+  i: number,
+  speaker: "doctor" | "patient",
+  lang: "en-IN" | "hi-IN" | "mr-IN",
+  text: string,
+) =>
+  workflowReducer(state, {
+    type: "UTTERANCE",
+    source: "simulator",
+    line: { id: `x${i}`, speaker, text, lang, ts: 1000 + i },
+  });
+const started = () => workflowReducer(createInitialState(), { type: "START_CONSULT", now: 1 });
+
+describe("patient language auto-detection lock", () => {
+  it("starts unlocked, English, auto", () => {
+    const s = createInitialState();
+    expect(s.patient.lang).toBe("en-IN");
+    expect(s.patientLangSource).toBe("auto");
+    expect(s.patientLangLocked).toBe(false);
+  });
+
+  it("locks to the first non-English line; later lines never change it", () => {
+    let s = started();
+    s = say(s, 1, "doctor", "en-IN", "What is the problem?");
+    expect(s.patientLangLocked).toBe(false);
+    expect(s.patient.lang).toBe("en-IN");
+    s = say(s, 2, "patient", "mr-IN", "Doctor mala tap aahe");
+    expect(s.patient.lang).toBe("mr-IN");
+    expect(s.patientLangLocked).toBe(true);
+    s = say(s, 3, "doctor", "en-IN", "Any vomiting?");
+    s = say(s, 4, "patient", "hi-IN", "mujhe bukhar hai");
+    expect(s.patient.lang).toBe("mr-IN");
+  });
+
+  it("a non-English doctor line locks too when no patient line came first", () => {
+    let s = started();
+    s = say(s, 1, "doctor", "hi-IN", "Aap ko kya takleef hai?");
+    expect(s.patient.lang).toBe("hi-IN");
+    expect(s.patientLangLocked).toBe(true);
+  });
+
+  it("an English-only consult leaves the patient at en-IN, unlocked", () => {
+    let s = started();
+    s = say(s, 1, "patient", "en-IN", "I have fever for three days");
+    s = say(s, 2, "doctor", "en-IN", "Write parchi. Tab Dolo 650 TDS for 3 days");
+    expect(s.patient.lang).toBe("en-IN");
+    expect(s.patientLangLocked).toBe(false);
+  });
+
+  it("does not lock from dictation-stage lines", () => {
+    let s = started();
+    s = say(s, 1, "doctor", "en-IN", "Write parchi");
+    expect(s.stage).toBe("DICTATING");
+    s = say(s, 2, "doctor", "hi-IN", "Tab Dolo 650 TDS mujhe hai");
+    expect(s.patientLangLocked).toBe(false);
+    expect(s.patient.lang).toBe("en-IN");
+  });
+
+  it("NEW_PATIENT resets the lock and returns to auto/English", () => {
+    let s = started();
+    s = say(s, 1, "patient", "mr-IN", "Doctor mala tap aahe");
+    s = workflowReducer(s, { type: "SET_LANG_MODE", mode: "manual", lang: "hi-IN" });
+    const n = workflowReducer(s, { type: "NEW_PATIENT", now: 5000 });
+    expect(n.patientLangLocked).toBe(false);
+    expect(n.patientLangSource).toBe("auto");
+    expect(n.patient.lang).toBe("en-IN");
+  });
+
+  it("manual override wins over detection and over a later auto line", () => {
+    let s = started();
+    s = say(s, 1, "patient", "mr-IN", "Doctor mala tap aahe");
+    s = workflowReducer(s, { type: "SET_LANG_MODE", mode: "manual", lang: "hi-IN" });
+    expect(s.patient.lang).toBe("hi-IN");
+    expect(s.patientLangSource).toBe("manual");
+    s = say(s, 2, "patient", "mr-IN", "Mala tras hoto");
+    expect(s.patient.lang).toBe("hi-IN");
+    // back to auto re-derives from the first non-English line already spoken
+    s = workflowReducer(s, { type: "SET_LANG_MODE", mode: "auto" });
+    expect(s.patientLangSource).toBe("auto");
+    expect(s.patient.lang).toBe("mr-IN");
+    expect(s.patientLangLocked).toBe(true);
+  });
+
+  it("manual override before any speech sticks across the consult", () => {
+    let s = workflowReducer(createInitialState(), {
+      type: "SET_LANG_MODE",
+      mode: "manual",
+      lang: "mr-IN",
+    });
+    s = workflowReducer(s, { type: "START_CONSULT", now: 1 });
+    s = say(s, 1, "patient", "hi-IN", "mujhe bukhar hai");
+    expect(s.patient.lang).toBe("mr-IN");
+  });
+
+  it("scenario runs lock to each scenario's patient language", () => {
+    expect(run("fever-hinglish").state.patient.lang).toBe("hi-IN");
+    expect(run("gastric-marathi").state.patient.lang).toBe("mr-IN");
+    expect(run("noisy-lasa").state.patient.lang).toBe("hi-IN");
+  });
+});

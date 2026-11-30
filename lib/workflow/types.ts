@@ -23,6 +23,9 @@ export type Stage = "IDLE" | "LISTENING" | "DICTATING" | "COUNTDOWN" | "SAFETY_H
 
 export type InputSource = "mic" | "simulator" | "text";
 
+/** "auto": patient language is detected from the first non-English utterance; "manual": clinician picked it. */
+export type PatientLangSource = "auto" | "manual";
+
 export const COUNTDOWN_MS = 5000;
 
 /** Side effects the reducer requests; the hook performs then ACKs them. */
@@ -43,6 +46,9 @@ export interface WorkflowState {
   consultStartedAt: number | null;
   committedAt: number | null;
   patient: PatientInfo;
+  patientLangSource: PatientLangSource;
+  /** True once the patient's language was fixed (first non-English line, or a manual pick). */
+  patientLangLocked: boolean;
   transcript: TranscriptLine[];
   /** Live partial text from the recognizer (not yet final). */
   interim: string;
@@ -81,5 +87,7 @@ export type WorkflowAction =
   | { type: "APPLY_LLM"; analysis: LlmAnalysis; mode: "conversation" | "dictation"; now: number }
   | { type: "REOPEN"; now: number }
   | { type: "SET_PATIENT"; patch: Partial<PatientInfo>; now?: number }
+  | { type: "SET_LANG_MODE"; mode: "auto" }
+  | { type: "SET_LANG_MODE"; mode: "manual"; lang: LangCode }
   | { type: "SET_ENGINE"; engine: EngineSource }
   | { type: "ACK_EFFECTS"; ids: string[] };

@@ -188,7 +188,7 @@ export default function DeckPage() {
           <div className="col">
             <div className="box">
               <h3>Mic input</h3>
-              Web Audio analyser + noise gate. Web Speech en-IN / hi-IN / mr-IN.
+              Web Audio analyser + noise gate. Web Speech with automatic en / hi / mr detection; English record, bilingual WhatsApp.
             </div>
             <div className="box">
               <h3>Simulators</h3>3 scripted consults

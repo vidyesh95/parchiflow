@@ -1,11 +1,10 @@
 import { instructionFor } from "@/lib/clinical";
-import type { PatientInfo } from "@/lib/clinical/types";
 import type { WorkflowState } from "@/lib/workflow/types";
 import { CountdownRing } from "./CountdownRing";
 import { DiagnosisCard } from "./DiagnosisCard";
 import { LabList } from "./LabList";
 import { PatientCard } from "./PatientCard";
-import { PatientContextSwitcher } from "./PatientContextSwitcher";
+import { PatientContextSwitcher, type PresetPatch } from "./PatientContextSwitcher";
 import { VitalsStrip } from "./VitalsStrip";
 import { PrescriptionTable } from "./PrescriptionTable";
 import { RegionalInstructions } from "./RegionalInstructions";
@@ -17,7 +16,7 @@ interface SmartParchiPanelProps {
   onDelete: (line: number) => void;
   onConfirm: () => void;
   onDone: () => void;
-  onSetPatient: (patch: Pick<PatientInfo, "age" | "sex" | "weightKg">) => void;
+  onSetPatient: (patch: PresetPatch) => void;
 }
 
 export function SmartParchiPanel({
@@ -57,7 +56,11 @@ export function SmartParchiPanel({
         onSelect={onSetPatient}
       />
       <VitalsStrip patient={state.patient} />
-      <PatientCard patient={state.patient} />
+      <PatientCard
+        patient={state.patient}
+        langSource={state.patientLangSource}
+        langLocked={state.patientLangLocked}
+      />
       <DiagnosisCard diagnosis={state.diagnosis} />
       <PrescriptionTable
         rows={state.rows}

@@ -121,7 +121,8 @@ export function useSimulator(options: UseSimulatorOptions): Simulator {
           await streamWords(line.text);
         }
         if (!alive()) return;
-        optsRef.current.ingest(line.text, { source: "simulator", lang: line.lang, speaker: line.speaker });
+        // Scenario `lang` only picks the TTS voice; the transcript language is detected from the text.
+        optsRef.current.ingest(line.text, { source: "simulator", lang: "auto", speaker: line.speaker });
       };
 
       setRunningId(id);

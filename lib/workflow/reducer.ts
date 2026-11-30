@@ -55,14 +55,33 @@ function addLang(langs: LangCode[], lang: LangCode): LangCode[] {
   return langs.includes(lang) ? langs : [...langs, lang];
 }
 
-function freshConsult(prev: WorkflowState, now: number): WorkflowState {
+/**
+ * `resetLang` (new patient): clear the language lock, go back to auto mode and
+ * English until the next patient's first non-English utterance. Otherwise the
+ * same patient keeps their language state across a re-started consult.
+ */
+function freshConsult(prev: WorkflowState, now: number, resetLang = false): WorkflowState {
+  const fresh = createInitialState();
   return {
-    ...createInitialState(),
-    patient: prev.patient,
+    ...fresh,
+    patient: resetLang ? { ...prev.patient, lang: fresh.patient.lang } : prev.patient,
+    patientLangSource: resetLang ? "auto" : prev.patientLangSource,
+    patientLangLocked: resetLang ? false : prev.patientLangLocked,
     engine: prev.engine,
     stage: "LISTENING",
     consultStartedAt: now,
   };
+}
+
+/**
+ * Auto mode: the first non-English conversation line fixes the patient's
+ * language. Later lines (e.g. English from the doctor) never change it.
+ * Manual picks always win. Only called during conversation (not DICTATING).
+ */
+function lockPatientLang(state: WorkflowState, line: TranscriptLine): WorkflowState {
+  if (state.patientLangSource === "manual" || state.patientLangLocked) return state;
+  if (line.lang === "en-IN") return state;
+  return { ...state, patient: { ...state.patient, lang: line.lang }, patientLangLocked: true };
 }
 
 /* ------------------------------------------------------------------ */
@@ -216,7 +235,7 @@ function onUtterance(
 
   // Wake / reset
   if (command?.type === "new_patient") {
-    state = freshConsult(prev, now);
+    state = freshConsult(prev, now, true);
     return {
       ...state,
       transcript: [{ ...line, speaker: "doctor" }],
@@ -264,7 +283,7 @@ function onUtterance(
       gloss: parse.gloss ?? undefined,
     };
     const next = applyConversation(
-      { ...state, transcript: [...state.transcript, stamped] },
+      lockPatientLang({ ...state, transcript: [...state.transcript, stamped] }, line),
       parse,
       now,
     );
@@ -406,7 +425,7 @@ export function workflowReducer(state: WorkflowState, action: WorkflowAction): W
         : state;
 
     case "NEW_PATIENT":
-      return { ...freshConsult(state, action.now), lastCommand: "new patient" };
+      return { ...freshConsult(state, action.now, true), lastCommand: "new patient" };
 
     case "INTERIM": {
       // Voice activity during the countdown resets the ring ("Add"/"Change" semantics).
@@ -465,6 +484,25 @@ export function workflowReducer(state: WorkflowState, action: WorkflowAction): W
       if (state.stage === "COMMITTED") return { ...state, patient };
       const next = { ...state, patient, rows: validateRows(state.rows, patient) };
       return state.rows.length > 0 ? settle(next, action.now ?? 0) : next;
+    }
+
+    case "SET_LANG_MODE": {
+      if (action.mode === "manual") {
+        return {
+          ...state,
+          patient: { ...state.patient, lang: action.lang },
+          patientLangSource: "manual",
+          patientLangLocked: true,
+        };
+      }
+      // Back to auto: re-derive from what has already been said (first non-English line).
+      const first = state.transcript.find((l) => l.lang !== "en-IN" && !l.filtered);
+      return {
+        ...state,
+        patient: { ...state.patient, lang: first?.lang ?? "en-IN" },
+        patientLangSource: "auto",
+        patientLangLocked: Boolean(first),
+      };
     }
 
     case "SET_ENGINE":

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import type { LangCode, Speaker, TranscriptLine } from "@/lib/clinical/types";
 import { AnalyzeResponseSchema } from "@/lib/clinical/schemas";
+import { detectLang } from "@/lib/clinical/lang-detect";
 import { playChime } from "@/lib/audio/chime";
 import { speak } from "@/lib/audio/tts";
 import { workflowReducer } from "@/lib/workflow/reducer";
@@ -11,7 +12,8 @@ import type { InputSource, WorkflowEffect, WorkflowState } from "@/lib/workflow/
 
 export interface IngestOptions {
   source: InputSource;
-  lang: LangCode;
+  /** "auto" runs the local detector on the text; a LangCode is used as-is (manual mode). */
+  lang: LangCode | "auto";
   speaker?: Speaker;
   filtered?: TranscriptLine["filtered"];
   peakDb?: number;
@@ -125,7 +127,7 @@ export function useVoiceWorkflow(opts: { autoPrint: boolean; muted?: boolean }):
       id: `ln_${lineCounter}`,
       speaker: o.speaker ?? "doctor",
       text: trimmed,
-      lang: o.lang,
+      lang: o.lang === "auto" ? detectLang(trimmed).lang : o.lang,
       ts: Date.now(),
       filtered: o.filtered,
       peakDb: o.peakDb,

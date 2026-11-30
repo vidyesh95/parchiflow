@@ -1,17 +1,37 @@
 import type { PatientInfo } from "@/lib/clinical/types";
 
-type PresetPatch = Pick<PatientInfo, "age" | "sex" | "weightKg">;
+/** Presets never touch `lang`: the patient's language is detected (or set manually) separately. */
+export type PresetPatch = Pick<
+  PatientInfo,
+  "name" | "age" | "sex" | "weightKg" | "abhaId" | "phone"
+>;
 
 interface Preset {
   id: string;
   label: string;
-  patch: PresetPatch;
+  patch: Pick<PatientInfo, "name" | "age" | "sex" | "weightKg">;
 }
 
+// Obviously fake demo identifiers, used only when the patient has none yet.
+const DUMMY_ABHA = "91-1234-5678-9012";
+const DUMMY_PHONE = "+91 90000 00001";
+
 const PRESETS: Preset[] = [
-  { id: "adult", label: "Adult 34M", patch: { age: 34, sex: "M", weightKg: 68 } },
-  { id: "child", label: "Child 6F · 18 kg", patch: { age: 6, sex: "F", weightKg: 18 } },
-  { id: "elderly", label: "Elderly 68M", patch: { age: 68, sex: "M", weightKg: 64 } },
+  {
+    id: "adult",
+    label: "Adult 34M",
+    patch: { name: "Rahul Deshmukh", age: 34, sex: "M", weightKg: 68 },
+  },
+  {
+    id: "child",
+    label: "Child 6F · 18 kg",
+    patch: { name: "Ananya Kulkarni", age: 6, sex: "F", weightKg: 18 },
+  },
+  {
+    id: "elderly",
+    label: "Elderly 68M",
+    patch: { name: "Shankar Patil", age: 68, sex: "M", weightKg: 64 },
+  },
 ];
 
 interface PatientContextSwitcherProps {
@@ -41,7 +61,13 @@ export function PatientContextSwitcher({
                 type="button"
                 aria-pressed={active}
                 disabled={disabled}
-                onClick={() => onSelect(p.patch)}
+                onClick={() =>
+                  onSelect({
+                    ...p.patch,
+                    abhaId: patient.abhaId ?? DUMMY_ABHA,
+                    phone: patient.phone ?? DUMMY_PHONE,
+                  })
+                }
                 className={`rounded-full px-3 py-1 text-sm font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                   active ? "bg-teal-700 text-white" : "text-ink hover:bg-teal-50"
                 }`}

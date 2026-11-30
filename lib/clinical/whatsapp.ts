@@ -30,43 +30,95 @@ export function parchiFileName(name: string): string {
   return `Parchi_${slug || "Patient"}.pdf`;
 }
 
-export function buildWhatsAppMessage(state: WorkflowState, ctx: WhatsAppContext): string {
+/** One message line in English plus (for non-English patients) the same line in their language. */
+export interface WhatsAppRow {
+  en: string;
+  /** null → English-only row (clinical terms, drug names); the card spans it across both columns. */
+  regional: string | null;
+  /** Insert a blank line before this row (plain-text message / card spacing). */
+  gapBefore?: boolean;
+}
+
+export interface WhatsAppLayout {
+  lang: LangCode;
+  /** False for en-IN patients: English only, no second column. */
+  bilingual: boolean;
+  header: string[];
+  rows: WhatsAppRow[];
+  footer: string[];
+}
+
+const GREETING: Record<LangCode, { withMeds: (n: string) => string; plain: (n: string) => string }> = {
+  "en-IN": { withMeds: (n) => `Namaste ${n}, your medicines:`, plain: (n) => `Namaste ${n},` },
+  "hi-IN": { withMeds: (n) => `नमस्ते ${n}, आपकी दवाइयाँ:`, plain: (n) => `नमस्ते ${n},` },
+  "mr-IN": { withMeds: (n) => `नमस्कार ${n}, तुमची औषधे:`, plain: (n) => `नमस्कार ${n},` },
+  "ta-IN": { withMeds: (n) => `வணக்கம் ${n}, உங்கள் மருந்துகள்:`, plain: (n) => `வணக்கம் ${n},` },
+};
+
+/** Paired English | patient-language lines. Clinical content (names, diagnosis, tests) stays English. */
+export function buildWhatsAppLayout(state: WorkflowState, ctx: WhatsAppContext): WhatsAppLayout {
   const { patient, rows, labs, diagnosis, symptoms } = state;
   const lang = patient.lang;
   const regional = lang !== "en-IN";
-  const lines: string[] = [];
+  const out: WhatsAppRow[] = [];
 
-  lines.push(`*${ctx.clinicName}*`);
-  lines.push(`${ctx.doctorName} · ${formatConsultDate(state.committedAt ?? state.consultStartedAt)}`);
-  lines.push("");
-  lines.push(`Namaste ${patient.name},`);
-  lines.push("Your prescription (parchi) is attached.");
-  if (diagnosis) lines.push(`*Diagnosis:* ${diagnosis}`);
+  const hasMeds = rows.length > 0;
+  const g = GREETING[lang] ?? GREETING["en-IN"];
+  out.push({
+    en: (hasMeds ? GREETING["en-IN"].withMeds : GREETING["en-IN"].plain)(patient.name),
+    regional: regional ? (hasMeds ? g.withMeds : g.plain)(patient.name) : null,
+    gapBefore: true,
+  });
+  out.push({ en: "Your prescription (parchi) is attached.", regional: null });
+  if (diagnosis) out.push({ en: `*Diagnosis:* ${diagnosis}`, regional: null });
 
-  if (rows.length > 0) {
-    lines.push("");
-    lines.push("*Medicines*");
-    rows.forEach((row, i) => {
-      const generic = row.generic ? ` _(Jan Aushadhi: ${row.generic})_` : "";
-      lines.push(`${i + 1}. *${instructionFor(row, "en-IN").text}*${generic}`);
-      if (regional) lines.push(`   ${instructionFor(row, lang).text}`);
+  rows.forEach((row, i) => {
+    const generic = row.generic ? ` _(Jan Aushadhi: ${row.generic})_` : "";
+    out.push({
+      en: `${i + 1}. *${instructionFor(row, "en-IN").text}*${generic}`,
+      regional: regional ? `${i + 1}. ${instructionFor(row, lang).text}` : null,
+      gapBefore: i === 0,
+    });
+  });
+
+  if (labs.length > 0) {
+    out.push({
+      en: `*Tests advised:* ${labs.map((l) => l.name).join(", ")}`,
+      regional: null,
+      gapBefore: true,
     });
   }
 
-  if (labs.length > 0) {
-    lines.push("");
-    lines.push(`*Tests advised:* ${labs.map((l) => l.name).join(", ")}`);
+  if (symptoms.some((s) => s.key === "fever" && !s.negated)) {
+    out.push({
+      en: FOLLOW_UP["en-IN"],
+      regional: regional ? FOLLOW_UP[lang] : null,
+      gapBefore: true,
+    });
   }
 
-  const hasFever = symptoms.some((s) => s.key === "fever" && !s.negated);
-  if (hasFever) {
-    lines.push("");
-    lines.push(FOLLOW_UP["en-IN"]);
-    if (regional) lines.push(FOLLOW_UP[lang]);
-  }
+  return {
+    lang,
+    bilingual: regional,
+    header: [
+      `*${ctx.clinicName}*`,
+      `${ctx.doctorName} · ${formatConsultDate(state.committedAt ?? state.consultStartedAt)}`,
+    ],
+    rows: out,
+    footer: ["_Generated via ParchiFlow_"],
+  };
+}
 
-  lines.push("");
-  lines.push("_Generated via ParchiFlow_");
+/** Plain-text WhatsApp message: each English line is followed by its patient-language line. */
+export function buildWhatsAppMessage(state: WorkflowState, ctx: WhatsAppContext): string {
+  const layout = buildWhatsAppLayout(state, ctx);
+  const lines: string[] = [...layout.header];
+  for (const r of layout.rows) {
+    if (r.gapBefore) lines.push("");
+    lines.push(r.en);
+    if (r.regional) lines.push(`   ${r.regional}`);
+  }
+  lines.push("", ...layout.footer);
   return lines.join("\n");
 }
 
