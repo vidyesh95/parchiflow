@@ -87,6 +87,24 @@ describe("buildWhatsAppMessage", () => {
     expect(greeting.regional).toContain("नमस्कार");
   });
 
+  it("bilingual layout has no English-only rows; clinical terms stay English in both columns", () => {
+    const layout = buildWhatsAppLayout(
+      withLang("mr-IN", {
+        rows: [ROW],
+        diagnosis: "Acid peptic disease",
+        labs: [{ id: "l1", name: "CBC" }] as WorkflowState["labs"],
+        symptoms: [fever(false)],
+      }),
+      CTX,
+    );
+    expect(layout.rows.every((r) => r.regional !== null)).toBe(true);
+    expect(layout.rows.find((r) => r.en.includes("attached"))?.regional).toContain("जोडली");
+    expect(layout.rows.find((r) => r.en.startsWith("*Diagnosis"))?.regional).toBe(
+      "*निदान:* Acid peptic disease",
+    );
+    expect(layout.rows.find((r) => r.en.startsWith("*Tests"))?.regional).toContain("CBC");
+  });
+
   it("omits the fever follow-up when fever is absent or negated", () => {
     const msg = buildWhatsAppMessage(
       withLang("hi-IN", { rows: [ROW], symptoms: [fever(true)] }),

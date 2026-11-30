@@ -33,7 +33,7 @@ export function parchiFileName(name: string): string {
 /** One message line in English plus (for non-English patients) the same line in their language. */
 export interface WhatsAppRow {
   en: string;
-  /** null → English-only row (clinical terms, drug names); the card spans it across both columns. */
+  /** null only for English-only (en-IN) patients; the card then spans the row across both columns. */
   regional: string | null;
   /** Insert a blank line before this row (plain-text message / card spacing). */
   gapBefore?: boolean;
@@ -55,6 +55,14 @@ const GREETING: Record<LangCode, { withMeds: (n: string) => string; plain: (n: s
   "ta-IN": { withMeds: (n) => `வணக்கம் ${n}, உங்கள் மருந்துகள்:`, plain: (n) => `வணக்கம் ${n},` },
 };
 
+/** Patient-language labels. Clinical values (diagnosis, test names) stay English in both columns. */
+const LABELS: Record<LangCode, { attached: string; diagnosis: string; tests: string }> = {
+  "en-IN": { attached: "Your prescription (parchi) is attached.", diagnosis: "Diagnosis", tests: "Tests advised" },
+  "hi-IN": { attached: "आपकी पर्ची साथ में भेजी गई है।", diagnosis: "निदान", tests: "जाँच करवाएँ" },
+  "mr-IN": { attached: "तुमची चिठ्ठी (पर्ची) सोबत जोडली आहे.", diagnosis: "निदान", tests: "तपासण्या करा" },
+  "ta-IN": { attached: "உங்கள் மருந்துச் சீட்டு இணைக்கப்பட்டுள்ளது.", diagnosis: "நோய் கண்டறிதல்", tests: "பரிசோதனைகள்" },
+};
+
 /** Paired English | patient-language lines. Clinical content (names, diagnosis, tests) stays English. */
 export function buildWhatsAppLayout(state: WorkflowState, ctx: WhatsAppContext): WhatsAppLayout {
   const { patient, rows, labs, diagnosis, symptoms } = state;
@@ -69,8 +77,15 @@ export function buildWhatsAppLayout(state: WorkflowState, ctx: WhatsAppContext):
     regional: regional ? (hasMeds ? g.withMeds : g.plain)(patient.name) : null,
     gapBefore: true,
   });
-  out.push({ en: "Your prescription (parchi) is attached.", regional: null });
-  if (diagnosis) out.push({ en: `*Diagnosis:* ${diagnosis}`, regional: null });
+  const en = LABELS["en-IN"];
+  const loc = LABELS[lang] ?? en;
+  out.push({ en: en.attached, regional: regional ? loc.attached : null });
+  if (diagnosis) {
+    out.push({
+      en: `*${en.diagnosis}:* ${diagnosis}`,
+      regional: regional ? `*${loc.diagnosis}:* ${diagnosis}` : null,
+    });
+  }
 
   rows.forEach((row, i) => {
     const generic = row.generic ? ` _(Jan Aushadhi: ${row.generic})_` : "";
@@ -82,9 +97,10 @@ export function buildWhatsAppLayout(state: WorkflowState, ctx: WhatsAppContext):
   });
 
   if (labs.length > 0) {
+    const tests = labs.map((l) => l.name).join(", ");
     out.push({
-      en: `*Tests advised:* ${labs.map((l) => l.name).join(", ")}`,
-      regional: null,
+      en: `*${en.tests}:* ${tests}`,
+      regional: regional ? `*${loc.tests}:* ${tests}` : null,
       gapBefore: true,
     });
   }
