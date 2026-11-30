@@ -4,6 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { LangCode } from "@/lib/clinical/types";
 import { createMicAnalyser, MicError, type MicAnalyser } from "@/lib/audio/analyser";
 import { NoiseGate } from "@/lib/audio/noise-gate";
+
+/** Speech begins slightly before Chrome emits the first interim result. */
+const UTTERANCE_LEAD_MS = 1000;
+/** Used when a final result arrives without any interim (rare). */
+const FALLBACK_WINDOW_MS = 4000;
 import { createRecognizer, type Recognizer } from "@/lib/audio/speech-recognition";
 import { isSpeechGuardActive } from "@/lib/audio/tts";
 
@@ -47,6 +52,8 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
   const recognizerRef = useRef<Recognizer | null>(null);
   const gateRef = useRef<NoiseGate>(new NoiseGate(800));
   const gateEnabledRef = useRef(false);
+  /** Time of the first interim result of the utterance in progress (null between utterances). */
+  const utteranceStartRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
   const startingRef = useRef(false);
   const mountedRef = useRef(true);
@@ -87,6 +94,7 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
     analyserRef.current?.stop();
     analyserRef.current = null;
     gateEnabledRef.current = false;
+    utteranceStartRef.current = null;
   }, [stopLoop]);
 
   const stop = useCallback(() => {
@@ -107,15 +115,25 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
     const recognizer = createRecognizer({
       lang: optsRef.current.lang,
       onInterim: (text) => {
+        if (utteranceStartRef.current === null) utteranceStartRef.current = nowMs();
         if (isSpeechGuardActive()) return;
         optsRef.current.onInterim(text);
       },
       onFinal: (text, confidence) => {
         const t = nowMs();
-        const peakDb = gateEnabledRef.current ? gateRef.current.peakDb(t) : 0;
+        // Judge the whole utterance: from just before the first interim result
+        // (speech starts ~0.5 s before Chrome reports it) up to now. The final
+        // result arrives after the speaker stops, so a short trailing window
+        // would only see silence and wrongly filter real speech.
+        const since =
+          utteranceStartRef.current !== null
+            ? utteranceStartRef.current - UTTERANCE_LEAD_MS
+            : t - FALLBACK_WINDOW_MS;
+        utteranceStartRef.current = null;
+        const peakDb = gateEnabledRef.current ? gateRef.current.peakSince(since, t) : 0;
         let filtered: UtteranceMeta["filtered"] = null;
         if (isSpeechGuardActive(t)) filtered = "tts-echo";
-        else if (gateEnabledRef.current && !gateRef.current.isOpen(optsRef.current.thresholdDb, t)) {
+        else if (gateEnabledRef.current && peakDb < optsRef.current.thresholdDb) {
           filtered = "noise-gate";
         }
         optsRef.current.onUtterance(text, { peakDb, filtered, confidence });

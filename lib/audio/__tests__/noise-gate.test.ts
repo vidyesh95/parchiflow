@@ -33,3 +33,29 @@ describe("NoiseGate", () => {
     expect(g.isOpen(-40, 2000)).toBe(false);
   });
 });
+
+describe("NoiseGate utterance window", () => {
+  it("passes speech whose final result arrives after a trailing silence", () => {
+    const g = new NoiseGate(800);
+    // Spoken at -28 dB from t=0..1500, then silence (-70 dB) until the final result at t=2600.
+    for (let t = 0; t <= 1500; t += 50) g.push(-28, t);
+    for (let t = 1550; t <= 2600; t += 50) g.push(-70, t);
+    expect(g.isOpen(-45, 2600)).toBe(false); // old trailing-window check: wrongly closed
+    expect(g.isOpenSince(-45, -500, 2600)).toBe(true); // whole-utterance check: open
+  });
+
+  it("still filters genuinely faint background speech", () => {
+    const g = new NoiseGate(800);
+    for (let t = 0; t <= 2000; t += 50) g.push(-58, t);
+    expect(g.isOpenSince(-45, 0, 2000)).toBe(false);
+  });
+
+  it("retains samples long enough for long utterances but drops very old ones", () => {
+    const g = new NoiseGate(800, 15_000);
+    g.push(-20, 0);
+    for (let t = 50; t <= 10_000; t += 50) g.push(-70, t);
+    expect(g.peakSince(0, 10_000)).toBe(-20);
+    for (let t = 10_050; t <= 20_000; t += 50) g.push(-70, t);
+    expect(g.peakSince(0, 20_000)).toBe(-70);
+  });
+});
