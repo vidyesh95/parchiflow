@@ -51,7 +51,8 @@ function Toggle({
 /**
  * Web Speech listens in ONE language per session, so steer it by consult stage.
  * Auto: Rx dictation is English; conversation is Hindi (handles Hinglish) until
- * the patient's language locks, then that language. Manual: always the pick.
+ * the patient's language locks, then that language. Manual: the pick for the
+ * conversation; dictation is English in both modes.
  */
 function recognizerLang(
   source: "auto" | "manual",
@@ -59,8 +60,9 @@ function recognizerLang(
   patientLang: LangCode,
   stage: Stage,
 ): LangCode {
-  if (source === "manual") return patientLang;
+  // Rx dictation is English in both modes; the drug parser is strongest on en-IN text.
   if (stage === "DICTATING" || stage === "COUNTDOWN" || stage === "SAFETY_HOLD") return "en-IN";
+  if (source === "manual") return patientLang;
   return locked ? patientLang : "hi-IN";
 }
 

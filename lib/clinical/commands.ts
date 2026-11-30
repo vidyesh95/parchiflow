@@ -13,19 +13,23 @@ export type Command =
 
 const NEW_PATIENT = [
   "naya patient", "new patient", "next patient", "नया पेशेंट", "नया पेशंट", "नया मरीज", "नवीन रुग्ण", "नया patient",
+  "न्यू पेशेंट", "न्यू पेशंट", "नेक्स्ट पेशेंट", "नेक्स्ट पेशंट",
 ];
 const START_DICTATION = [
   "write parchi", "write prescription", "write rx", "prescription likho", "prescription likhiye", "parchi likho",
   "parchi likhiye", "start dictation", "पर्ची लिखो", "पर्ची लिखिए", "प्रिस्क्रिप्शन लिखो", "प्रिस्क्रिप्शन लिखिए",
   "चिठ्ठी लिहा", "चिट्ठी लिखो",
+  // English commands as Chrome transcribes them while listening in hi-IN / mr-IN.
+  "राइट पर्ची", "राईट पर्ची", "राइट परची", "राइट प्रिस्क्रिप्शन", "राइट आरएक्स", "स्टार्ट डिक्टेशन",
 ];
 const DONE = [
   "done parchi", "parchi done", "parchi complete", "parchi ho gaya", "parchi ho gayi", "that is all", "that s all",
-  "bas", "bas ho gaya", "बस", "बस हो गया", "पर्ची डन", "पर्ची हो गई", "डन पर्ची",
+  "bas", "bas ho gaya", "बस", "बस हो गया", "पर्ची डन", "पर्ची हो गई", "डन पर्ची", "डन परची", "दन पर्ची",
+  "दैट्स ऑल", "दैट इज ऑल",
 ];
 const CONFIRM = [
   "confirm", "confirmed", "theek hai confirm", "haan confirm", "ha confirm", "ok confirm", "कन्फर्म", "हाँ कन्फर्म",
-  "हां कन्फर्म", "ठीक है कन्फर्म",
+  "हां कन्फर्म", "ठीक है कन्फर्म", "कंफर्म", "कन्फर्म्ड",
 ];
 const CHANGE = ["change", "badlo", "change karo", "बदलो", "बदल दो", "बदला"];
 

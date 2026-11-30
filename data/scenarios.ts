@@ -5,7 +5,7 @@ export type ScenarioLine = {
   lang: LangCode;
   text: string;
   delayMs: number;
-  /** Ambient-noise line: peakDb is below the -45 dB gate and must be dropped by the UI. */
+  /** Ambient-noise line: peakDb is below the default -60 dB gate and must be dropped by the UI. */
   noise?: { peakDb: number; label: string };
 };
 
@@ -17,8 +17,8 @@ export type Scenario = {
   lines: ScenarioLine[];
 };
 
-const CHATTER = { peakDb: -58, label: "Ceiling fan + crowd chatter" };
-const FAN = { peakDb: -52, label: "Ceiling fan + crowd chatter" };
+const CHATTER = { peakDb: -71, label: "Ceiling fan + crowd chatter" };
+const FAN = { peakDb: -66, label: "Ceiling fan + crowd chatter" };
 
 /**
  * Each scenario ends after its last dictation line. The UI then lets the 5 s

@@ -5,7 +5,7 @@ interface NoiseGateSliderProps {
   max?: number;
 }
 
-export const NOISE_GATE_DEFAULT_DB = -45;
+export const NOISE_GATE_DEFAULT_DB = -60;
 
 export function NoiseGateSlider({ value, onChange, min = -70, max = -20 }: NoiseGateSliderProps) {
   return (

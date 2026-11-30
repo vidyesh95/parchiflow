@@ -59,3 +59,19 @@ describe("NoiseGate utterance window", () => {
     expect(g.peakSince(0, 20_000)).toBe(-70);
   });
 });
+
+describe("NoiseGate adaptive pass", () => {
+  it("passes quiet-mic speech that stands well above the room background", () => {
+    const g = new NoiseGate(800);
+    for (let t = 0; t <= 5000; t += 50) g.push(-74, t); // quiet room
+    for (let t = 5050; t <= 6500; t += 50) g.push(-58, t); // doctor on a quiet laptop mic
+    expect(g.passes(g.peakSince(5000, 6500), -45, 6500)).toBe(true);
+  });
+
+  it("filters chatter that barely rises above a noisy background", () => {
+    const g = new NoiseGate(800);
+    for (let t = 0; t <= 5000; t += 50) g.push(-66, t); // fan + crowd
+    for (let t = 5050; t <= 6500; t += 50) g.push(-62, t); // distant chatter
+    expect(g.passes(g.peakSince(5000, 6500), -60, 6500)).toBe(false);
+  });
+});

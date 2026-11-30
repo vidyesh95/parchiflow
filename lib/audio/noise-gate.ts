@@ -39,6 +39,30 @@ export class NoiseGate {
     return peak;
   }
 
+  /**
+   * Background level: the 20th-percentile sample over the retention window
+   * (speech is intermittent, so the quieter samples approximate the room).
+   * Returns null until ~1 s of samples exist.
+   */
+  floorDb(now: number): number | null {
+    this.prune(now);
+    if (this.samples.length < 30) return null;
+    const sorted = this.samples.map((s) => s.db).toSorted((a, b) => a - b);
+    return sorted[Math.floor(sorted.length * 0.2)];
+  }
+
+  /**
+   * Gate decision for an utterance: open when its peak reaches the absolute
+   * threshold OR stands at least `marginDb` above the room's background. The
+   * relative rule copes with quiet laptop mics whose speech peaks sit well
+   * below a fixed dBFS threshold.
+   */
+  passes(peak: number, thresholdDb: number, now: number, marginDb = 10): boolean {
+    if (peak >= thresholdDb) return true;
+    const floor = this.floorDb(now);
+    return floor !== null && peak - floor >= marginDb;
+  }
+
   isOpen(thresholdDb: number, now: number): boolean {
     return this.peakDb(now) >= thresholdDb;
   }

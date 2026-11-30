@@ -133,7 +133,7 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
         const peakDb = gateEnabledRef.current ? gateRef.current.peakSince(since, t) : 0;
         let filtered: UtteranceMeta["filtered"] = null;
         if (isSpeechGuardActive(t)) filtered = "tts-echo";
-        else if (gateEnabledRef.current && peakDb < optsRef.current.thresholdDb) {
+        else if (gateEnabledRef.current && !gateRef.current.passes(peakDb, optsRef.current.thresholdDb, t)) {
           filtered = "noise-gate";
         }
         optsRef.current.onUtterance(text, { peakDb, filtered, confidence });

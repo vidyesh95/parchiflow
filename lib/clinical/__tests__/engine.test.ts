@@ -397,3 +397,14 @@ describe("weight-based paediatric ceiling", () => {
     expect(r.flags).toHaveLength(0);
   });
 });
+
+import { detectCommand as detectCommandDeva } from "@/lib/clinical/commands";
+describe("English commands transcribed in Devanagari", () => {
+  it.each([
+    ["राइट पर्ची", "start_dictation"],
+    ["डन पर्ची", "done"],
+    ["न्यू पेशेंट", "new_patient"],
+  ])("%s → %s", (text, type) => {
+    expect(detectCommandDeva(text)?.type).toBe(type);
+  });
+});
