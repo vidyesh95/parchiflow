@@ -261,7 +261,9 @@ function onUtterance(
       ...entered,
       transcript: [...entered.transcript, { ...line, speaker: "doctor" as const }],
     };
-    const parse = parseDictation(line.text, line.lang);
+    // Mid-sentence command ("...lifted something heavy, write parchi"): only
+    // the words after it are dictation.
+    const parse = parseDictation(command.rest ?? line.text, line.lang);
     if (parse.rows.length === 0 && parse.labs.length === 0 && !parse.diagnosis) return withLine;
     return settle(
       withEffects(appendDictation(withLine, parse), {

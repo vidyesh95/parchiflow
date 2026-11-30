@@ -420,3 +420,25 @@ describe("en-IN mis-hearings of dictation commands", () => {
     expect(detectCommandDeva(text)?.type).toBe(type);
   });
 });
+
+describe("write/done parchi anywhere, fuzzy spelling", () => {
+  it.each([
+    ["Did you lift something heavy write parchi", "start_dictation"],
+    ["okay right purchi", "start_dictation"],
+    ["write party", "start_dictation"],
+    ["Write Parchy. Diagnosis acute bronchitis", "start_dictation"],
+    ["parchi likho", "start_dictation"],
+    ["okay done parchi", "done"],
+    ["Done Purchy.", "done"],
+    ["I wrote a letter yesterday", null],
+    ["Tab Dolo 650 TDS for 3 days", null],
+  ])("%s → %s", (text, type) => {
+    expect(detectCommandDeva(text)?.type ?? null).toBe(type);
+  });
+
+  it("returns only the text after a mid-sentence command as dictation", () => {
+    const c = detectCommandDeva("lifted a heavy bag write parchi diagnosis acute bronchitis");
+    expect(c?.type).toBe("start_dictation");
+    expect(c && "rest" in c ? c.rest : "").toBe("diagnosis acute bronchitis");
+  });
+});

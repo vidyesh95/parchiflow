@@ -4,7 +4,7 @@ import type { SafetyFlag } from "./types";
 
 export type Command =
   | { type: "new_patient" }
-  | { type: "start_dictation" }
+  | { type: "start_dictation"; /** Text after a mid-sentence command (normalised). */ rest?: string }
   | { type: "done" }
   | { type: "confirm" }
   | { type: "delete_line"; line: number }
@@ -64,6 +64,21 @@ function isShortWith(text: string, phrases: string[], maxTokens: number): boolea
 }
 
 /**
+ * Fuzzy "write parchi" / "done parchi" for live en-IN speech. Chrome spells
+ * "parchi" many ways and often glues the command onto the previous sentence,
+ * so these match anywhere in the utterance.
+ */
+const PARCHI = String.raw`(?:parchi|parchee|parchy|parchie|parchis|purchi|purchy|purchee|perchi|perchy|pachi|parshi|partchi|party|patchy|parcel|पर्ची|परची|पार्टी)`;
+const WRITE_ANYWHERE = new RegExp(
+  String.raw`(?:^|\s)(?:write|right|rite|ride|white|wright|ryte|rait|राइट|राईट)\s+(?:a\s+|the\s+|my\s+)?${PARCHI}(?:\s|$)` +
+    String.raw`|(?:^|\s)${PARCHI}\s+(?:likho|likhiye|likh|लिखो|लिखिए)(?:\s|$)` +
+    String.raw`|(?:^|\s)(?:write|start)\s+(?:the\s+)?(?:prescription|dictation)(?:\s|$)`,
+);
+const DONE_ANYWHERE = new RegExp(
+  String.raw`(?:^|\s)(?:done|don|dan|dun|डन)\s+${PARCHI}(?:\s|$)|(?:^|\s)${PARCHI}\s+(?:done|is done|complete|ho gaya|ho gayi)(?:\s|$)`,
+);
+
+/**
  * Detects a voice command. Returns null for ordinary speech/dictation.
  * "Add Tab Cetzine 10 HS" returns {type:"add"}; the caller still parses the rows.
  * "Prescription likho. Diagnosis ..." returns start_dictation; the caller parses the remainder.
@@ -81,6 +96,10 @@ export function detectCommand(text: string): Command | null {
   if (NEW_N.some((p) => contains(n, p)) && tokenize(n).length <= 6) return { type: "new_patient" };
   if (START_N.some((p) => startsWithPhrase(n, p)) || isShortWith(n, START_N, 5)) return { type: "start_dictation" };
   if (isShortWith(n, DONE_N, 4)) return { type: "done" };
+  // Done before write: "done parchi" must not be read as dictation start.
+  if (DONE_ANYWHERE.test(n) && tokenize(n).length <= 8) return { type: "done" };
+  const w = WRITE_ANYWHERE.exec(n);
+  if (w) return { type: "start_dictation", rest: n.slice(w.index + w[0].length).trim() };
   if (isShortWith(n, CONFIRM_N, 4)) return { type: "confirm" };
   if (startsWithPhrase(n, "add") || startsWithPhrase(n, "aur likho") || startsWithPhrase(n, "और लिखो")) {
     return { type: "add" };
