@@ -99,7 +99,7 @@ export function TopBar({
             </span>
           </div>
 
-          <div className="ml-auto flex items-center gap-5">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2 sm:gap-x-5">
             <Counter label="Consult" value={elapsed} />
             <Counter value={`Keystrokes: ${keystrokes}`} />
             <Counter value={`Saved via Jan Aushadhi ₹${savedInr}`} tone="text-ok-700" />

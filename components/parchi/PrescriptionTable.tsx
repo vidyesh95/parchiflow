@@ -102,7 +102,7 @@ export function PrescriptionTable({
         </EmptyState>
       ) : (
         <>
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[640px] text-left">
               <thead>
                 <tr className="border-b border-line text-xs tracking-wider text-muted uppercase">
