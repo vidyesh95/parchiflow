@@ -96,8 +96,8 @@ export function SimulatorBar({
               type="button"
               onClick={() => onRun(c.id)}
               disabled={runningId !== null && !running}
+              aria-label={`Run simulator ${c.n}: ${c.title}`}
               aria-pressed={running}
-              aria-describedby={`sim-blurb-${c.id}`}
               className={`flex min-w-0 flex-col items-start gap-0.5 rounded-lg border-2 px-3 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                 running
                   ? "border-teal-700 bg-teal-50"
@@ -105,19 +105,14 @@ export function SimulatorBar({
               }`}
             >
               <span className="flex items-center gap-2 text-xs font-bold tracking-wider text-teal-700 uppercase">
-                <span
-                  aria-hidden
-                  className="grid size-5 place-items-center rounded-full bg-teal-700 text-xs text-surface"
-                >
+                <span className="grid size-5 place-items-center rounded-full bg-teal-700 text-xs text-surface">
                   {c.n}
                 </span>
                 <span aria-hidden>{running ? "■" : "▶"}</span>
                 {running ? "Running" : "Play"}
               </span>
               <span className="text-sm font-bold text-ink">{c.title}</span>
-              <span id={`sim-blurb-${c.id}`} aria-hidden className="text-sm leading-snug text-muted">
-                {c.blurb}
-              </span>
+              <span className="text-sm leading-snug text-muted">{c.blurb}</span>
             </button>
           );
         })}
