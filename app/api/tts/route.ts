@@ -74,7 +74,10 @@ export async function POST(request: Request): Promise<Response> {
         signal: AbortSignal.timeout(TIMEOUT_MS),
       },
     );
-    if (!res.ok) return respond({ source: "local", reason: "error" });
+    if (!res.ok) {
+      console.warn(`[tts] Gemini fallback: status ${res.status}`);
+      return respond({ source: "local", reason: "error" });
+    }
 
     const data = (await res.json()) as {
       candidates?: { content?: { parts?: GeminiPart[] } }[];
