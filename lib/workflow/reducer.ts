@@ -224,14 +224,31 @@ function tryCommit(state: WorkflowState, now: number): WorkflowState {
 /* Utterance handling                                                  */
 /* ------------------------------------------------------------------ */
 
+const RX_LEAD = /^(?:diagnosis|provisional diagnosis|dx|tab|tablet|tabs|cap|capsule|syrup|syp|inj|injection|advise|advice|investigations|rx|prescribe)\b/;
+
+function looksLikeRxLine(text: string, lang: TranscriptLine["lang"]): boolean {
+  const n = text.trim().toLowerCase().replace(/^[^a-z]+/, "");
+  if (!RX_LEAD.test(n)) return false;
+  const parse = parseDictation(text, lang);
+  return parse.rows.length > 0 || parse.labs.length > 0 || parse.diagnosis !== null;
+}
+
 function onUtterance(
   prev: WorkflowState,
   line: TranscriptLine,
   source: WorkflowAction & { type: "UTTERANCE" },
 ): WorkflowState {
   const now = line.ts;
-  const command = detectCommand(line.text);
+  let command = detectCommand(line.text);
   let state: WorkflowState = prev;
+
+  // Implicit "write parchi": live speech recognition often drops the short
+  // command, so a doctor line that starts like a prescription line
+  // ("Diagnosis ...", "Tab ...", "Syrup ...", "Advise ...") during the
+  // conversation enters dictation by itself.
+  if (!command && (prev.stage === "LISTENING" || prev.stage === "IDLE") && looksLikeRxLine(line.text, line.lang)) {
+    command = { type: "start_dictation" };
+  }
 
   // Wake / reset
   if (command?.type === "new_patient") {

@@ -7112,7 +7112,14 @@
       "सीने मे कफ",
       "छाती मे कफ",
       "कफ की खाँसी",
-      "कफ वाली खाँसी"
+      "कफ वाली खाँसी",
+      "phlem",
+      "flem",
+      "any flame",
+      "flame or",
+      "some flame",
+      "flame in cough",
+      "flem in cough"
     ],
     "category": "symptom",
     "term": "Sputum / phlegm",

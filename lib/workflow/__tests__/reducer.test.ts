@@ -205,3 +205,28 @@ describe("patient language auto-detection lock", () => {
     expect(run("noisy-lasa").state.patient.lang).toBe("hi-IN");
   });
 });
+
+describe("implicit write parchi", () => {
+  it("enters dictation when the doctor starts with a prescription line", async () => {
+    const { workflowReducer: r } = await import("@/lib/workflow/reducer");
+    const { createInitialState: init } = await import("@/lib/workflow/initial");
+    let s = r(init(), { type: "START_CONSULT", now: 1 });
+    const speak = (text: string, ts: number) =>
+      (s = r(s, { type: "UTTERANCE", source: "mic", line: { id: `l${ts}`, speaker: "doctor", text, lang: "en-IN", ts } }));
+    speak("Do you have fever any flame or breathing difficulty", 10);
+    expect(s.stage).toBe("LISTENING");
+    speak("Diagnosis acute bronchitis with lumbar muscle strain", 20);
+    expect(s.stage).not.toBe("LISTENING");
+    expect(s.diagnosis?.toLowerCase()).toContain("bronchitis");
+    speak("Tab zero doll P BD for five days after food", 30);
+    expect(s.rows.some((row) => row.brand.startsWith("Zerodol"))).toBe(true);
+  });
+
+  it("does not trigger on ordinary conversation", async () => {
+    const { workflowReducer: r } = await import("@/lib/workflow/reducer");
+    const { createInitialState: init } = await import("@/lib/workflow/initial");
+    let s = r(init(), { type: "START_CONSULT", now: 1 });
+    s = r(s, { type: "UTTERANCE", source: "mic", line: { id: "a", speaker: "patient", text: "I took a tablet yesterday for fever", lang: "en-IN", ts: 5 } });
+    expect(s.stage).toBe("LISTENING");
+  });
+});

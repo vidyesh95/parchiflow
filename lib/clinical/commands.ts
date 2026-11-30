@@ -68,7 +68,7 @@ function isShortWith(text: string, phrases: string[], maxTokens: number): boolea
  * "parchi" many ways and often glues the command onto the previous sentence,
  * so these match anywhere in the utterance.
  */
-const PARCHI = String.raw`(?:parchi|parchee|parchy|parchie|parchis|purchi|purchy|purchee|perchi|perchy|pachi|parshi|partchi|party|patchy|parcel|पर्ची|परची|पार्टी)`;
+const PARCHI = String.raw`(?:parchi|paachi|pachhi|parchee|parchy|parchie|parchis|purchi|purchy|purchee|perchi|perchy|pachi|parshi|partchi|party|patchy|parcel|पर्ची|परची|पार्टी)`;
 const WRITE_ANYWHERE = new RegExp(
   String.raw`(?:^|\s)(?:write|right|rite|ride|white|wright|ryte|rait|राइट|राईट)\s+(?:a\s+|the\s+|my\s+)?${PARCHI}(?:\s|$)` +
     String.raw`|(?:^|\s)${PARCHI}\s+(?:likho|likhiye|likh|लिखो|लिखिए)(?:\s|$)` +
