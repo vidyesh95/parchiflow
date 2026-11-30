@@ -5,6 +5,7 @@ import type { LangCode } from "@/lib/clinical/types";
 import { savings } from "@/lib/clinical";
 import { unlockChime } from "@/lib/audio/chime";
 import { cancelSpeech } from "@/lib/audio/tts";
+import { createEarlyCommandTracker } from "@/lib/workflow/early-command";
 import { createInitialState } from "@/lib/workflow/initial";
 import type { Stage } from "@/lib/workflow/types";
 import { useKeystrokeCounter } from "@/hooks/useKeystrokeCounter";
@@ -98,17 +99,34 @@ export function ParchiCockpit() {
     state.stage,
   );
 
+  // Fires "write parchi" / "done parchi" from interim speech so the chime is
+  // immediate instead of waiting for Chrome's end-of-phrase silence.
+  const [earlyCommands] = useState(createEarlyCommandTracker);
+
   const mic = useMicPipeline({
     lang,
     thresholdDb: noiseGateDb,
-    onUtterance: (text, meta) =>
-      ingest(text, {
+    onUtterance: (text, meta) => {
+      const toIngest = earlyCommands.onFinal(text, Date.now());
+      if (toIngest === null) return; // duplicate of a command already fired
+      ingest(toIngest, {
         source: "mic",
         lang: ingestLang,
         filtered: meta.filtered ?? undefined,
         peakDb: meta.peakDb,
-      }),
-    onInterim: interim,
+      });
+    },
+    onInterim: (text) => {
+      interim(text);
+      const early = earlyCommands.onInterim(text, Date.now());
+      if (early) {
+        ingest(early === "done" ? "Done parchi" : "Write parchi", {
+          source: "mic",
+          lang: "en-IN",
+          speaker: "doctor",
+        });
+      }
+    },
   });
 
   const sim = useSimulator({

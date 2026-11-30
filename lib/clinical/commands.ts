@@ -4,7 +4,13 @@ import type { SafetyFlag } from "./types";
 
 export type Command =
   | { type: "new_patient" }
-  | { type: "start_dictation"; /** Text after a mid-sentence command (normalised). */ rest?: string }
+  | {
+      type: "start_dictation";
+      /** Normalised text after the command phrase. */
+      rest?: string;
+      /** True when speech preceded the command in the same utterance. */
+      mid?: boolean;
+    }
   | { type: "done" }
   | { type: "confirm" }
   | { type: "delete_line"; line: number }
@@ -94,12 +100,20 @@ export function detectCommand(text: string): Command | null {
   }
 
   if (NEW_N.some((p) => contains(n, p)) && tokenize(n).length <= 6) return { type: "new_patient" };
-  if (START_N.some((p) => startsWithPhrase(n, p)) || isShortWith(n, START_N, 5)) return { type: "start_dictation" };
+  const startPhrase = START_N.find((p) => startsWithPhrase(n, p));
+  if (startPhrase) return { type: "start_dictation", rest: n.slice(startPhrase.length).trim() };
+  if (isShortWith(n, START_N, 5)) return { type: "start_dictation" };
   if (isShortWith(n, DONE_N, 4)) return { type: "done" };
   // Done before write: "done parchi" must not be read as dictation start.
   if (DONE_ANYWHERE.test(n) && tokenize(n).length <= 8) return { type: "done" };
   const w = WRITE_ANYWHERE.exec(n);
-  if (w) return { type: "start_dictation", rest: n.slice(w.index + w[0].length).trim() };
+  if (w) {
+    return {
+      type: "start_dictation",
+      rest: n.slice(w.index + w[0].length).trim(),
+      mid: n.slice(0, w.index).trim().length > 0,
+    };
+  }
   if (isShortWith(n, CONFIRM_N, 4)) return { type: "confirm" };
   if (startsWithPhrase(n, "add") || startsWithPhrase(n, "aur likho") || startsWithPhrase(n, "और लिखो")) {
     return { type: "add" };

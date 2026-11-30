@@ -83,7 +83,7 @@ describe("scenario dictations", () => {
   it("gastric scenario parses incl. leading command sentence", () => {
     const g = SCENARIOS.find((s) => s.id === "gastric-marathi")!;
     const text = g.lines.find((l) => l.text.startsWith("Prescription likho"))!.text;
-    expect(detectCommand(text)).toEqual({ type: "start_dictation" });
+    expect(detectCommand(text)?.type).toBe("start_dictation");
     const p = parseDictation(text, "mr-IN");
     expect(p.diagnosis).toBe("Acid peptic disease");
     expect(p.rows.map((r) => [r.drugId, r.frequency, r.durationDays, r.meal])).toEqual([
@@ -292,9 +292,9 @@ describe("commands", () => {
     expect(detectCommand("remove line 2")).toEqual({ type: "delete_line", line: 2 });
     expect(detectCommand("लाइन 2 हटाओ")).toEqual({ type: "delete_line", line: 2 });
     expect(detectCommand("ParchiFlow, naya patient")).toEqual({ type: "new_patient" });
-    expect(detectCommand("Write parchi.")).toEqual({ type: "start_dictation" });
-    expect(detectCommand("पर्ची लिखो")).toEqual({ type: "start_dictation" });
-    expect(detectCommand("parchi likho")).toEqual({ type: "start_dictation" });
+    expect(detectCommand("Write parchi.")?.type).toBe("start_dictation");
+    expect(detectCommand("पर्ची लिखो")?.type).toBe("start_dictation");
+    expect(detectCommand("parchi likho")?.type).toBe("start_dictation");
     expect(detectCommand("Done parchi")).toEqual({ type: "done" });
     expect(detectCommand("bas")).toEqual({ type: "done" });
     expect(detectCommand("theek hai confirm")).toEqual({ type: "confirm" });

@@ -297,17 +297,26 @@ function onUtterance(
 
   // Stage 1 → 2
   if (command?.type === "start_dictation") {
-    const entered = withEffects(
-      { ...state, stage: "DICTATING", lastCommand: "write parchi", countdownDeadline: null },
-      { type: "chime" },
-    );
+    // Already dictating (e.g. the command fired early from interim speech and
+    // the final result repeats it): no second chime, no stage reset.
+    const alreadyDictating =
+      state.stage === "DICTATING" ||
+      state.stage === "COUNTDOWN" ||
+      state.stage === "REVIEW" ||
+      state.stage === "SAFETY_HOLD";
+    const entered = alreadyDictating
+      ? { ...state, lastCommand: "write parchi" }
+      : withEffects(
+          { ...state, stage: "DICTATING", lastCommand: "write parchi", countdownDeadline: null },
+          { type: "chime" },
+        );
     const withLine = {
       ...entered,
       transcript: [...entered.transcript, { ...line, speaker: "doctor" as const }],
     };
     // Mid-sentence command ("...lifted something heavy, write parchi"): only
     // the words after it are dictation.
-    const parse = parseDictation(command.rest ?? line.text, line.lang);
+    const parse = parseDictation(command.mid && command.rest !== undefined ? command.rest : line.text, line.lang);
     if (parse.rows.length === 0 && parse.labs.length === 0 && !parse.diagnosis) return withLine;
     return settle(
       withEffects(appendDictation(withLine, parse), {
