@@ -14,7 +14,6 @@ export function SmartActions({ canConfirm, committed, onConfirm, onDone }: Smart
           type="button"
           onClick={onConfirm}
           disabled={disabled}
-          aria-label="Confirm and sync parchi"
           className="flex-1 rounded-xl bg-teal-700 px-5 py-3.5 text-lg font-bold text-surface transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
         >
           {committed ? "Synced ✓" : "Confirm & Sync"}
@@ -23,7 +22,6 @@ export function SmartActions({ canConfirm, committed, onConfirm, onDone }: Smart
           type="button"
           onClick={onDone}
           disabled={disabled}
-          aria-label="Done parchi"
           className="rounded-xl border-2 border-teal-700 bg-surface px-5 py-3.5 text-lg font-bold text-teal-700 transition-colors hover:bg-teal-50 disabled:cursor-not-allowed disabled:border-line disabled:text-muted"
         >
           Done parchi
