@@ -27,7 +27,8 @@ export type InputSource = "mic" | "simulator" | "text";
 /** "auto": patient language is detected from the first non-English utterance; "manual": clinician picked it. */
 export type PatientLangSource = "auto" | "manual";
 
-export const COUNTDOWN_MS = 5000;
+/** Silence before ParchiFlow asks the doctor to confirm the sync. */
+export const COUNTDOWN_MS = 10_000;
 
 /** Side effects the reducer requests; the hook performs then ACKs them. */
 export type WorkflowEffect =

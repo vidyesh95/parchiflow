@@ -33,7 +33,7 @@ function run(
 }
 
 describe("workflow reducer — scenarios", () => {
-  it("fever: listens, dictates, asks for review after 5s silence, commits on Confirm", () => {
+  it("fever: listens, dictates, asks for review after 10s silence; Done parchi syncs", () => {
     const { state, now } = run("fever-hinglish", "Done parchi");
     expect(state.symptoms.some((s) => s.key === "fever" && !s.negated)).toBe(true);
     expect(state.differentials.length).toBeGreaterThan(0);
@@ -41,9 +41,9 @@ describe("workflow reducer — scenarios", () => {
     expect(state.rows).toHaveLength(2);
     expect(state.labs.length).toBe(2);
     expect(state.effects.some((e) => e.type === "chime")).toBe(true);
-    const early = workflowReducer(state, { type: "TICK", now: now + 4000 });
+    const early = workflowReducer(state, { type: "TICK", now: now + 9000 });
     expect(early.stage).toBe("COUNTDOWN");
-    const review = workflowReducer(state, { type: "TICK", now: now + 5001 });
+    const review = workflowReducer(state, { type: "TICK", now: now + 10_001 });
     expect(review.stage).toBe("REVIEW");
     expect(review.effects.some((e) => e.type === "print")).toBe(false);
     expect(review.effects.some((e) => e.type === "speak" && e.text === REVIEW_PROMPT)).toBe(true);
@@ -58,16 +58,13 @@ describe("workflow reducer — scenarios", () => {
     expect(full.state.effects.some((e) => e.type === "print")).toBe(true);
   });
 
-  it("every scenario ends Synced after Done parchi -> review -> Confirm", () => {
+  it("every scenario ends Synced on Done parchi", () => {
     for (const sc of SCENARIOS) {
       const before = run(sc.id, "Done parchi");
       expect(["COUNTDOWN", "REVIEW"]).toContain(before.state.stage);
-      const { state, trace } = run(sc.id);
-      expect(trace).toContain("REVIEW");
+      const { state } = run(sc.id);
       expect(state.stage).toBe("COMMITTED");
-      const last = sc.lines[sc.lines.length - 1]!;
-      expect(last.text).toBe("Confirm");
-      expect(last.delayMs).toBeGreaterThanOrEqual(3500);
+      expect(sc.lines[sc.lines.length - 1]!.text).toBe("Done parchi");
     }
   });
 
@@ -297,12 +294,12 @@ describe("confirm before sync (REVIEW)", () => {
     expect(reviewPrompts(again)).toBe(1);
   });
 
-  it("'Done parchi' with no open flags goes to REVIEW", () => {
+  it("'Done parchi' with no open flags syncs immediately (no review)", () => {
     const { s } = counting();
     const r = speakText(s, "Done parchi", 2000);
-    expect(r.stage).toBe("REVIEW");
-    expect(reviewPrompts(r)).toBe(1);
-    expect(r.effects.some((e) => e.type === "print")).toBe(false);
+    expect(r.stage).toBe("COMMITTED");
+    expect(reviewPrompts(r)).toBe(0);
+    expect(r.effects.some((e) => e.type === "print")).toBe(true);
   });
 
   it("'Confirm' / 'haan confirm' / 'Done parchi' in REVIEW commit", () => {

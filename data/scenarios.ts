@@ -21,12 +21,10 @@ const CHATTER = { peakDb: -71, label: "Ceiling fan + crowd chatter" };
 const FAN = { peakDb: -66, label: "Ceiling fan + crowd chatter" };
 
 /**
- * Every scenario ends with the confirm-before-sync flow: "Done parchi" moves the
- * parchi to REVIEW (prompt spoken), then a final "Confirm" syncs it. The LASA
+ * Every scenario ends with "Done parchi", the doctor's explicit sign-off, which
+ * syncs the parchi (silence alone only asks for review). The LASA
  * scenario first plays safety hold -> resolve -> delete -> add line by line.
- * CONFIRM_DELAY_MS leaves room for the spoken review prompt.
  */
-const CONFIRM_DELAY_MS = 4500;
 
 export const SCENARIOS: Scenario[] = [
   {
@@ -59,7 +57,6 @@ export const SCENARIOS: Scenario[] = [
         delayMs: 2000,
       },
       { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2200 },
-      { speaker: "doctor", lang: "en-IN", text: "Confirm", delayMs: CONFIRM_DELAY_MS },
     ],
   },
   {
@@ -91,7 +88,6 @@ export const SCENARIOS: Scenario[] = [
         delayMs: 2400,
       },
       { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2200 },
-      { speaker: "doctor", lang: "en-IN", text: "Confirm", delayMs: CONFIRM_DELAY_MS },
     ],
   },
   {
@@ -131,7 +127,6 @@ export const SCENARIOS: Scenario[] = [
       { speaker: "doctor", lang: "en-IN", text: "Line 2 hatao", delayMs: 3000 },
       { speaker: "doctor", lang: "en-IN", text: "Tab Dolo 650 TDS for 3 days", delayMs: 2200 },
       { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2200 },
-      { speaker: "doctor", lang: "en-IN", text: "Confirm", delayMs: CONFIRM_DELAY_MS },
     ],
   },
 ];

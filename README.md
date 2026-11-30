@@ -37,7 +37,7 @@ Use the simulator bar on the main screen. No microphone needed.
 
 | Scenario | What it shows |
 | --- | --- |
-| **Fever - Hinglish** (Ramesh Kumar) | Symptom timeline, dengue nudges, Dolo / Pan-D dictation, Jan Aushadhi generic savings, "Done parchi" then review then "Confirm" |
+| **Fever - Hinglish** (Ramesh Kumar) | Symptom timeline, dengue nudges, Dolo / Pan-D dictation, Jan Aushadhi generic savings, "Done parchi" syncs (10 s of silence asks for review first) |
 | **Gastric - Marathi** (Sunita Patil) | Marathi symptom idioms, red-flag nudges, H. pylori lab suggestion, Marathi Devanagari instructions |
 | **Noisy clinic - LASA + overdose** (Anita Sharma) | Noise gate drops ceiling-fan and crowd chatter, azithromycin look-alike (LASA) prompt, paracetamol 2000 TDS overdose hold, voice fixes such as "Azithromycin 500", "Line 2 hatao", "Done parchi", "Confirm" |
 
@@ -59,9 +59,10 @@ Phrases are matched after normalisation, so Hinglish and Devanagari variants bot
 | Change | "change", "badlo", "बदलो" |
 | Delete a line | "line 2 hatao", "hatao line 2", "लाइन 2 हटाओ" |
 | Resolve a flag | Name the drug, e.g. "Azithromycin 500"; "keep" / "as is" / "rehne do" keeps the original |
-| Done (ask for review) | "done parchi", "parchi ho gaya", "बस", "पर्ची डन". The parchi goes to **Review** and ParchiFlow says "Parchi ready for review. Say confirm to sync, or keep dictating to edit." The same happens after 5 s of silence. Nothing syncs yet. |
-| Confirm (sync) | While in Review: "confirm", "haan confirm", "कन्फर्म", or "done parchi" again; or tap **Confirm & Sync** |
-| Edit during Review | "line 2 hatao" (delete), "add Tab Pan 40 OD for 5 days" (add), or just dictate another line (the 5 s ring restarts, then Review again); or tap × on a row |
+| Done (sync) | "done parchi", "parchi ho gaya", "बस", "पर्ची डन". The doctor's sign-off: the parchi syncs immediately (blocked only by an open safety flag). |
+| Silence (ask for review) | After 10 s of silence the parchi goes to **Review** and ParchiFlow says "Parchi ready for review. Say confirm to sync, or keep dictating to edit." Nothing syncs on silence alone. |
+| Confirm (sync) | "confirm", "haan confirm", "कन्फर्म", or "done parchi"; or tap **Confirm & Sync** |
+| Edit during Review | "line 2 hatao" (delete), "add Tab Pan 40 OD for 5 days" (add), or just dictate another line (the 10 s ring restarts, then Review again); or tap × on a row |
 
 ---
 
@@ -111,7 +112,7 @@ No language toggle needed. Every utterance (mic, Wispr Flow text bar, or simulat
 
 - **The deterministic validator is the only authority.** Gemini output, when enabled, is re-validated and cannot override it.
 - **LLM rows are capped below the LASA confidence floor**, so an AI suggestion can never silently pass a look-alike check.
-- **Commit is impossible while any flag is open.** The button, the voice command, and the review step all respect the same gate. Nothing syncs without an explicit Confirm.
+- **Commit is impossible while any flag is open.** The button, the voice command, and the review step all respect the same gate. Nothing syncs without the doctor's explicit "Done parchi" / Confirm.
 - **Paediatric ceilings never fall back to adult limits.** Missing paediatric data raises a flag.
 
 Flag kinds (`SafetyFlagKind`):

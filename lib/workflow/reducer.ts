@@ -368,9 +368,9 @@ function onUtterance(
         now,
       );
     case "done": {
-      const marked = { ...state, lastCommand: "done parchi" };
-      // First "Done parchi" asks for review; a second one (in REVIEW) confirms.
-      return state.stage === "REVIEW" ? tryCommit(marked, now) : enterReview(marked, now);
+      // "Done parchi" is the doctor's explicit sign-off: sync now (still
+      // blocked by any open safety flag). Silence only asks for review.
+      return tryCommit({ ...state, lastCommand: "done parchi" }, now);
     }
     case "confirm":
       return tryCommit({ ...state, lastCommand: "confirm" }, now);

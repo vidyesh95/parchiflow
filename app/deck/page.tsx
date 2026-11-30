@@ -99,8 +99,8 @@ export default function DeckPage() {
             <div className="tag">Stage 3</div>
             <h2>Review, then confirm</h2>
             <p>
-              After "Done parchi" or 5 seconds of silence the parchi goes to review; the doctor says
-              <strong> "Confirm"</strong> to sync, and only if there are zero safety flags. Then print, WhatsApp or ABDM FHIR.
+              "Done parchi" syncs; 10 seconds of silence only asks the doctor to confirm. Sync happens
+              <strong> only if there are zero safety flags</strong>. Then print, WhatsApp or ABDM FHIR.
             </p>
           </div>
         </div>
@@ -122,7 +122,7 @@ export default function DeckPage() {
           <tbody>
             <tr>
               <td>Simulator: Fever, Hinglish</td>
-              <td>Symptom timeline, dengue nudges, Dolo / Pan-D dictation, generic savings, review then confirm</td>
+              <td>Symptom timeline, dengue nudges, Dolo / Pan-D dictation, generic savings, Done parchi to sync</td>
             </tr>
             <tr>
               <td>Simulator: Gastric, Marathi</td>
