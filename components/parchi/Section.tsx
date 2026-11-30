@@ -7,11 +7,12 @@ interface SectionProps {
   className?: string;
 }
 
+/** A titled block separated by a hairline. Panels own the card; sections never nest cards. */
 export function Section({ title, aside, children, className = "" }: SectionProps) {
   return (
-    <section className={`rounded-xl border border-line bg-surface p-4 ${className}`}>
-      <header className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="text-xs font-semibold tracking-wider text-muted uppercase">{title}</h3>
+    <section className={`min-w-0 border-t border-line pt-3 ${className}`}>
+      <header className="mb-2 flex items-center justify-between gap-2">
+        <h3 className="text-xs font-bold tracking-wider text-muted uppercase">{title}</h3>
         {aside}
       </header>
       {children}

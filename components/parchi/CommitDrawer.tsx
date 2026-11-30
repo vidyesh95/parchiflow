@@ -33,7 +33,7 @@ function Check() {
       <path
         d="M5.5 10.5l3 3 6-6.5"
         fill="none"
-        stroke="#fff"
+        stroke="var(--color-surface)"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -65,10 +65,10 @@ export function CommitDrawer({
   return (
     <section
       aria-label="Parchi synced"
-      className="flex flex-col gap-4 rounded-2xl border-2 border-ok-500 bg-ok-50 p-4"
+      className="flex flex-col gap-4 rounded-xl border-2 border-ok-700 bg-ok-50 p-4"
     >
       <header className="flex items-center gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ok-600 text-white">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ok-600 text-surface">
           <svg viewBox="0 0 20 20" className="h-6 w-6" aria-hidden="true">
             <path
               d="M4.5 10.5l3.5 3.5 7.5-8"
@@ -106,39 +106,39 @@ export function CommitDrawer({
         <button
           type="button"
           onClick={onPrint}
-          className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700"
+          className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-surface hover:bg-teal-800"
         >
           Print parchi
         </button>
         <button
           type="button"
           onClick={() => setFhirOpen(true)}
-          className="rounded-lg border border-teal-600 bg-surface px-4 py-2 text-sm font-semibold text-teal-700 hover:bg-teal-50"
+          className="rounded-lg border border-teal-700 bg-surface px-4 py-2 text-sm font-semibold text-teal-700 hover:bg-teal-50"
         >
           View ABDM FHIR bundle
         </button>
         <button
           type="button"
           onClick={onReopen}
-          className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-paper"
+          className="rounded-lg border border-edge bg-surface px-4 py-2 text-sm font-medium hover:bg-paper"
         >
           Reopen
         </button>
         <button
           type="button"
           onClick={onNewPatient}
-          className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-paper"
+          className="rounded-lg border border-edge bg-surface px-4 py-2 text-sm font-medium hover:bg-paper"
         >
           Next patient
         </button>
       </div>
 
-      <label className="flex items-center gap-2 text-sm">
+      <label className="cursor-pointer gap-2 text-sm">
         <input
           type="checkbox"
           checked={autoPrint}
           onChange={(e) => onAutoPrintChange(e.target.checked)}
-          className="h-4 w-4 accent-teal-600"
+          className="size-5 accent-teal-700"
         />
         Auto-print on commit
       </label>

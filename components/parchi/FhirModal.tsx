@@ -33,6 +33,30 @@ export function FhirModal({
     if (!open && dlg.open) dlg.close();
   }, [open]);
 
+  // closedby="any" (light dismiss) is unsupported in Safari: emulate it there only.
+  useEffect(() => {
+    const dlg = ref.current;
+    if (!dlg || "closedBy" in HTMLDialogElement.prototype) return;
+    // Compare the pointer position, not event.target: the dialog is also the target for its padding.
+    const outside = (e: PointerEvent) => {
+      const r = dlg.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    const down = (e: PointerEvent) => {
+      pressedOutside = outside(e);
+    };
+    const up = (e: PointerEvent) => {
+      if (pressedOutside && outside(e)) dlg.close();
+    };
+    dlg.addEventListener("pointerdown", down);
+    dlg.addEventListener("pointerup", up);
+    return () => {
+      dlg.removeEventListener("pointerdown", down);
+      dlg.removeEventListener("pointerup", up);
+    };
+  }, []);
+
   const bundle = useMemo(() => {
     if (!open || state.committedAt === null) return null;
     return buildFhirBundle({
@@ -73,20 +97,21 @@ export function FhirModal({
       ref={ref}
       onClose={onClose}
       aria-labelledby="fhir-modal-title"
-      className="m-auto w-[min(760px,92vw)] rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-ink/50"
+      {...({ closedby: "any" } as object)}
+      className="m-auto w-[min(760px,92vw)] rounded-xl border border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-ink/50"
     >
       <div className="flex max-h-[85vh] flex-col gap-3 p-5">
         <header className="flex items-start justify-between gap-3">
           <div>
-            <h2 id="fhir-modal-title" className="text-lg font-semibold">
+            <h1 id="fhir-modal-title" className="text-lg font-bold">
               ABDM FHIR R4 Bundle
-            </h2>
-            <p className="text-xs text-muted">Prescription record · ABDM sandbox (simulated)</p>
+            </h1>
+            <p className="text-sm text-muted">Prescription record · ABDM sandbox (simulated)</p>
           </div>
           <button
             type="button"
             onClick={() => ref.current?.close()}
-            className="rounded-lg border border-line px-3 py-1.5 text-sm font-medium hover:bg-paper"
+            className="rounded-lg border border-edge px-3 py-1.5 text-sm font-medium hover:bg-paper"
           >
             Close
           </button>
@@ -104,7 +129,7 @@ export function FhirModal({
           ))}
         </ul>
 
-        <pre className="min-h-40 flex-1 overflow-auto rounded-lg bg-ink p-3 text-xs leading-relaxed text-teal-50">
+        <pre className="min-h-40 flex-1 overflow-auto rounded-lg bg-ink p-3 text-sm leading-relaxed text-teal-50">
           {json || "Bundle is generated once the parchi is committed."}
         </pre>
 
@@ -113,11 +138,11 @@ export function FhirModal({
             type="button"
             onClick={copy}
             disabled={!json}
-            className="rounded-lg bg-teal-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-50"
+            className="rounded-lg bg-teal-700 px-3 py-1.5 text-sm font-semibold text-surface hover:bg-teal-800 disabled:opacity-50"
           >
             {copied ? "Copied" : "Copy JSON"}
           </button>
-          <span aria-live="polite" className="text-xs text-muted">
+          <span aria-live="polite" className="text-sm text-muted">
             {copied ? "Copied to clipboard" : ""}
           </span>
         </div>

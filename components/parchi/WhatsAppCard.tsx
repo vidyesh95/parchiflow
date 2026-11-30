@@ -52,24 +52,26 @@ export function WhatsAppCard({ state, clinicName, doctorName }: WhatsAppCardProp
       <p className="mb-2 text-xs font-semibold tracking-wider text-muted uppercase">
         WhatsApp preview{state.patient.phone ? ` · ${state.patient.phone}` : " · no phone on file"}
       </p>
-      <div className="ml-auto max-w-[92%] rounded-lg rounded-tr-none bg-[#DCF8C6] p-2.5 text-[13px] leading-snug text-ink shadow-sm">
-        <div className="mb-2 flex items-center gap-2 rounded-md bg-white/70 px-2 py-1.5 text-xs">
+      <div className="ml-auto max-w-[92%] rounded-lg rounded-tr-none bg-[#DCF8C6] p-2.5 text-sm leading-snug text-ink shadow-sm">
+        <div className="mb-2 flex items-center gap-2 rounded-md bg-surface/70 px-2 py-1.5 text-xs">
           <span
             aria-hidden="true"
-            className="rounded bg-danger-500 px-1 py-0.5 text-[10px] font-bold text-white"
+            className="rounded bg-danger-600 px-1 py-0.5 text-xs font-bold text-surface"
           >
             PDF
           </span>
           <span className="truncate font-medium">PDF · {file}</span>
         </div>
         <div className="@container max-h-64 overflow-y-auto font-deva break-words">
-          <div className="whitespace-pre-wrap">{layout.header.map((l, i) => (
+          <div className="whitespace-pre-wrap">
+            {layout.header.map((l, i) => (
               <div key={i}>{renderParts(l)}</div>
-            ))}</div>
+            ))}
+          </div>
           {layout.bilingual && (
             <div
               aria-hidden="true"
-              className="mt-2 hidden grid-cols-2 gap-x-3 border-b border-black/10 pb-0.5 text-[10px] font-semibold tracking-wider text-muted uppercase @md:grid"
+              className="mt-2 hidden grid-cols-2 gap-x-3 border-b border-black/10 pb-0.5 text-xs font-semibold tracking-wider text-muted uppercase @md:grid"
             >
               <span lang={layout.lang.slice(0, 2)}>{LANG_LABEL[layout.lang]}</span>
               <span>English</span>
@@ -87,10 +89,7 @@ export function WhatsAppCard({ state, clinicName, doctorName }: WhatsAppCardProp
               }
               return (
                 <Fragment key={i}>
-                  <div
-                    lang={layout.lang.slice(0, 2)}
-                    className={`${gap} whitespace-pre-wrap`}
-                  >
+                  <div lang={layout.lang.slice(0, 2)} className={`${gap} whitespace-pre-wrap`}>
                     {renderParts(r.regional)}
                   </div>
                   <div
@@ -103,16 +102,18 @@ export function WhatsAppCard({ state, clinicName, doctorName }: WhatsAppCardProp
               );
             })}
           </div>
-          <div className="mt-2 whitespace-pre-wrap">{layout.footer.map((l, i) => (
+          <div className="mt-2 whitespace-pre-wrap">
+            {layout.footer.map((l, i) => (
               <div key={i}>{renderParts(l)}</div>
-            ))}</div>
+            ))}
+          </div>
         </div>
       </div>
       <a
         href={href}
         target="_blank"
         rel="noopener"
-        className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#128C7E] px-3 py-2 text-sm font-semibold text-white hover:bg-[#0f776b]"
+        className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#0b6b5f] px-3 py-2 text-sm font-semibold text-surface hover:bg-[#095b51]"
       >
         Send on WhatsApp
         <span aria-hidden="true">→</span>

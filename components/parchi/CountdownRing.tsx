@@ -42,14 +42,14 @@ export function CountdownRing({ stage, deadline, frozenRemainingMs }: CountdownR
   const sub = committed
     ? "Parchi saved and synced"
     : hold
-      ? "Paused — confirm flagged line"
+      ? "Paused. Confirm the flagged line."
       : stage === "COUNTDOWN"
         ? "Speak to add or change a line"
         : "Pauses on any safety flag";
 
   return (
-    <output className="flex items-center gap-3">
-      <div className="relative size-20 shrink-0">
+    <div className="flex items-center gap-3">
+      <div className="relative size-16 shrink-0">
         <svg viewBox="0 0 80 80" className="size-full -rotate-90" aria-hidden>
           <circle cx="40" cy="40" r={R} fill="none" stroke="#d9d5c9" strokeWidth="6" />
           <circle
@@ -65,14 +65,14 @@ export function CountdownRing({ stage, deadline, frozenRemainingMs }: CountdownR
           />
         </svg>
         <span
-          className={`absolute inset-0 grid place-items-center text-xl font-bold tabular-nums ${
+          className={`absolute inset-0 grid place-items-center text-lg font-bold tabular-nums ${
             committed ? "text-ok-600" : hold ? "text-amber-700" : "text-ink"
           }`}
         >
           {committed ? (
             <svg
               viewBox="0 0 24 24"
-              className="size-9"
+              className="size-7"
               fill="none"
               stroke="currentColor"
               strokeWidth="3"
@@ -83,21 +83,21 @@ export function CountdownRing({ stage, deadline, frozenRemainingMs }: CountdownR
               <path d="m5 12.5 4.5 4.5L19 7.5" />
             </svg>
           ) : hold ? (
-            <svg viewBox="0 0 24 24" className="size-8" fill="currentColor" aria-hidden>
+            <svg viewBox="0 0 24 24" className="size-6" fill="currentColor" aria-hidden>
               <rect x="6" y="5" width="4" height="14" rx="1" />
               <rect x="14" y="5" width="4" height="14" rx="1" />
             </svg>
           ) : remaining === null ? (
-            <span className="text-muted">—</span>
+            <span className="text-muted">–</span>
           ) : (
             Math.ceil(remaining / 1000)
           )}
         </span>
       </div>
       <div className="leading-tight">
-        <p className={`text-base font-bold ${hold ? "text-amber-800" : "text-ink"}`}>{caption}</p>
-        <p className={`text-sm ${hold ? "font-semibold text-amber-800" : "text-muted"}`}>{sub}</p>
+        <p className={`text-base font-bold ${hold ? "text-amber-900" : "text-ink"}`}>{caption}</p>
+        <p className={`text-sm ${hold ? "font-semibold text-amber-900" : "text-muted"}`}>{sub}</p>
       </div>
-    </output>
+    </div>
   );
 }

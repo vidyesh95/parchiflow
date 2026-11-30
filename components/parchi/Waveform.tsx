@@ -104,10 +104,10 @@ export function Waveform({ getLevels, thresholdDb, currentDb, simulated = false 
   const live = currentDb !== null;
   const gateLabel = `gate ${String(thresholdDb).replace("-", "\u2212")} dB`;
   const pill =
-    "pointer-events-none absolute rounded-full border border-line bg-surface/90 px-2 py-0.5 text-[10px] font-semibold text-muted tabular-nums";
+    "pointer-events-none absolute max-w-[calc(100%-1rem)] rounded-lg border border-line bg-surface/90 px-2 py-0.5 text-xs leading-tight font-semibold text-muted tabular-nums";
 
   return (
-    <div className="relative h-14 w-full overflow-hidden rounded-lg border border-line bg-surface">
+    <div className="relative h-12 w-full overflow-hidden rounded-lg border border-line bg-paper sm:h-14">
       <canvas
         ref={canvasRef}
         aria-label={
@@ -124,7 +124,9 @@ export function Waveform({ getLevels, thresholdDb, currentDb, simulated = false 
       ) : simulated ? (
         <span className={`${pill} top-1 left-2 text-teal-700`}>Simulated voice</span>
       ) : (
-        <span className={`${pill} top-1 left-2`}>Mic standby — click mic or run a simulator</span>
+        <span className={`${pill} top-1 left-2`}>
+          Mic standby. Tap the mic or run a demo consult.
+        </span>
       )}
     </div>
   );

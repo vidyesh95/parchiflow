@@ -4,8 +4,9 @@ interface MicBannerProps {
 
 const COPY = {
   unsupported:
-    "Live mic needs Chrome/Edge (Web Speech API). Use the 3 Live Voice Simulators below — they run the full pipeline.",
-  denied: "Mic permission blocked — use the simulators below or allow mic in the address bar.",
+    "Live mic needs Chrome/Edge (Web Speech API). Use the 3 demo consults below. They run the full pipeline.",
+  denied:
+    "Mic permission blocked. Use the demo consults below or allow the mic in the address bar.",
 } as const;
 
 export function MicBanner({ variant }: MicBannerProps) {

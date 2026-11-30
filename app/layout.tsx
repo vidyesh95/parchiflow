@@ -14,7 +14,7 @@ const notoDevanagari = Noto_Sans_Devanagari({
 });
 
 export const metadata: Metadata = {
-  title: "ParchiFlow — Voice-first Clinical Copilot",
+  title: "ParchiFlow: voice-first clinical copilot",
   description: "Zero-typing voice prescription engine for Indian OPD clinics",
 };
 
