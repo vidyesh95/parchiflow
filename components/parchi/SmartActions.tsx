@@ -15,7 +15,7 @@ export function SmartActions({ canConfirm, committed, onConfirm, onDone }: Smart
           onClick={onConfirm}
           disabled={disabled}
           aria-label="Confirm and sync parchi"
-          className="flex-1 rounded-xl bg-teal-700 px-5 py-3.5 text-lg font-bold text-surface transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
+          className="flex-1 rounded-xl bg-teal-700 px-5 py-3.5 text-lg font-bold text-white transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
         >
           {committed ? "Synced ✓" : "Confirm & Sync"}
         </button>
@@ -31,7 +31,7 @@ export function SmartActions({ canConfirm, committed, onConfirm, onDone }: Smart
       </div>
       <p className="text-sm text-muted">
         or say &ldquo;Done parchi&rdquo;
-        {!canConfirm && !committed ? ". Enabled once all safety flags are resolved." : ""}
+        {!canConfirm && !committed ? " — enabled once all safety flags are resolved" : ""}
       </p>
     </div>
   );

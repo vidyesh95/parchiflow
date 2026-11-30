@@ -13,11 +13,11 @@ export function MicButton({ active, stage, onClick, disabled = false }: MicButto
 
   return (
     <div className="flex items-center gap-3">
-      <div className="relative size-16 shrink-0 sm:size-20">
+      <div className="relative size-20 shrink-0">
         {pulsing ? (
           <span
             aria-hidden
-            className="absolute inset-0 rounded-full bg-teal-400/60 motion-safe:animate-pulse-ring"
+            className="absolute inset-0 animate-pulse-ring rounded-full bg-teal-400/60"
           />
         ) : null}
         <button
@@ -26,15 +26,15 @@ export function MicButton({ active, stage, onClick, disabled = false }: MicButto
           disabled={disabled}
           aria-label={label}
           aria-pressed={active}
-          className={`relative grid size-16 place-items-center rounded-full border-2 shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:size-20 ${
+          className={`relative grid size-20 place-items-center rounded-full border-2 shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
             active
-              ? "border-teal-800 bg-teal-700 text-surface hover:bg-teal-800"
+              ? "border-teal-800 bg-teal-700 text-white hover:bg-teal-800"
               : "border-teal-700 bg-surface text-teal-700 hover:bg-teal-50"
           }`}
         >
           <svg
             viewBox="0 0 24 24"
-            className="size-8 sm:size-9"
+            className="size-9"
             fill="none"
             stroke="currentColor"
             strokeWidth="1.8"
@@ -48,9 +48,10 @@ export function MicButton({ active, stage, onClick, disabled = false }: MicButto
           </svg>
         </button>
       </div>
-      <p className="text-base leading-tight font-semibold text-ink">
-        {active ? "Tap to stop" : "Tap to start"}
-      </p>
+      <div className="leading-tight">
+        <p className="text-base font-semibold text-ink">{active ? "Listening…" : "Tap to start"}</p>
+        <p className="text-xs text-muted">Say &ldquo;Write parchi&rdquo; to begin dictation</p>
+      </div>
     </div>
   );
 }

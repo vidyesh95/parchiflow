@@ -14,21 +14,39 @@ import { useVoiceWorkflow } from "@/hooks/useVoiceWorkflow";
 import { ClinicalCopilotPanel } from "./ClinicalCopilotPanel";
 import { CommandBar } from "./CommandBar";
 import { CommitDrawer } from "./CommitDrawer";
-import { ControlBar } from "./ControlBar";
 import { LangToggle } from "./LangToggle";
 import { MicBanner } from "./MicBanner";
 import { MicButton } from "./MicButton";
-import { NOISE_GATE_DEFAULT_DB } from "./NoiseGateSlider";
+import { NOISE_GATE_DEFAULT_DB, NoiseGateSlider } from "./NoiseGateSlider";
 import { PrintParchi } from "./PrintParchi";
-import { SettingsMenu } from "./SettingsMenu";
 import { SimulatorBar } from "./SimulatorBar";
 import { SmartParchiPanel } from "./SmartParchiPanel";
 import { TopBar } from "./TopBar";
-import { Waveform } from "./Waveform";
-import { LangBadges } from "./LangBadges";
 
 const CLINIC_NAME = "Shree Sai Clinic, Pune";
 const DOCTOR_NAME = "Dr. A. Deshmukh, MBBS";
+
+function Toggle({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (on: boolean) => void;
+  label: string;
+}) {
+  return (
+    <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-ink">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="size-4 accent-teal-700"
+      />
+      {label}
+    </label>
+  );
+}
 
 /**
  * Web Speech listens in ONE language per session, so steer it by consult stage.
@@ -133,72 +151,65 @@ export function ParchiCockpit() {
   return (
     <>
       <TopBar
+        stage={state.stage}
         engine={state.engine}
+        detectedLangs={state.detectedLangs}
         consultStartedAt={state.consultStartedAt}
+        countdownDeadline={state.countdownDeadline}
         keystrokes={keystrokes}
         savedInr={Math.round(savings(state.rows).saved)}
+        thresholdDb={noiseGateDb}
+        currentDb={mic.currentDb}
+        getLevels={mic.getLevels}
+        simulated={sim.runningId !== null}
         onNewPatient={newPatient}
       />
 
-      <main className="cockpit mx-auto grid w-full max-w-[1600px] flex-1 grid-cols-1 content-start gap-4 px-4 py-4 md:px-6">
-        <div className="area-control">
-          <ControlBar
-            stage={state.stage}
-            countdownDeadline={state.countdownDeadline}
-            mic={
-              <MicButton
-                active={micOn}
-                stage={state.stage}
-                onClick={toggleMic}
-                disabled={!speechSupported}
-              />
-            }
-            lang={
-              <LangToggle
-                source={state.patientLangSource}
-                lang={state.patient.lang}
-                locked={state.patientLangLocked}
-                onChange={(mode) =>
-                  dispatch(
-                    mode === "auto"
-                      ? { type: "SET_LANG_MODE", mode: "auto" }
-                      : { type: "SET_LANG_MODE", mode: "manual", lang: mode },
-                  )
-                }
-              />
-            }
-            settings={
-              <SettingsMenu
-                noiseGateDb={noiseGateDb}
-                onNoiseGateChange={setNoiseGateDb}
-                muted={muted}
-                onMutedChange={changeMuted}
-                autoPrint={autoPrint}
-                onAutoPrintChange={setAutoPrint}
-              />
-            }
-            waveform={
-              <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-                <div className="min-w-0 flex-1">
-                  <Waveform
-                    getLevels={mic.getLevels}
-                    thresholdDb={noiseGateDb}
-                    currentDb={mic.currentDb}
-                    simulated={sim.runningId !== null}
-                  />
-                </div>
-                <LangBadges detectedLangs={state.detectedLangs} />
-              </div>
-            }
-            banner={<MicBanner variant={micBanner} />}
-          />
+      <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 px-4 py-4 md:px-6">
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+            <MicButton
+              active={micOn}
+              stage={state.stage}
+              onClick={toggleMic}
+              disabled={!speechSupported}
+            />
+            <LangToggle
+              source={state.patientLangSource}
+              lang={state.patient.lang}
+              locked={state.patientLangLocked}
+              onChange={(mode) =>
+                dispatch(
+                  mode === "auto"
+                    ? { type: "SET_LANG_MODE", mode: "auto" }
+                    : { type: "SET_LANG_MODE", mode: "manual", lang: mode },
+                )
+              }
+            />
+            <NoiseGateSlider value={noiseGateDb} onChange={setNoiseGateDb} />
+          </div>
+          <MicBanner variant={micBanner} />
+          <fieldset className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <legend className="sr-only">Voice settings</legend>
+            <Toggle checked={muted} onChange={changeMuted} label="Mute voice prompts" />
+            <Toggle checked={autoPrint} onChange={setAutoPrint} label="Auto-print on commit" />
+          </fieldset>
         </div>
 
-        <div className="area-wispr">
-          <CommandBar onSubmit={(text) => ingest(text, { source: "text", lang: ingestLang })} />
-        </div>
+        <SimulatorBar
+          runningId={sim.runningId}
+          onRun={sim.run}
+          onStop={sim.stop}
+          speed={speed}
+          onSpeedChange={setSpeed}
+          ttsReadout={ttsReadout}
+          onTtsReadoutChange={setTtsReadout}
+        />
 
-        <div className="area-parchi">
+        <CommandBar onSubmit={(text) => ingest(text, { source: "text", lang: ingestLang })} />
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+          <ClinicalCopilotPanel state={state} />
           <SmartParchiPanel
             state={state}
             onResolve={(flagId, optionIndex) =>
@@ -211,32 +222,14 @@ export function ParchiCockpit() {
           />
         </div>
 
-        <div className="area-commit empty:hidden">
-          <CommitDrawer
-            state={state}
-            autoPrint={autoPrint}
-            onAutoPrintChange={setAutoPrint}
-            onPrint={() => window.print()}
-            onReopen={() => dispatch({ type: "REOPEN", now: Date.now() })}
-            onNewPatient={newPatient}
-          />
-        </div>
-
-        <div className="area-copilot">
-          <ClinicalCopilotPanel state={state} />
-        </div>
-
-        <div className="area-demo">
-          <SimulatorBar
-            runningId={sim.runningId}
-            onRun={sim.run}
-            onStop={sim.stop}
-            speed={speed}
-            onSpeedChange={setSpeed}
-            ttsReadout={ttsReadout}
-            onTtsReadoutChange={setTtsReadout}
-          />
-        </div>
+        <CommitDrawer
+          state={state}
+          autoPrint={autoPrint}
+          onAutoPrintChange={setAutoPrint}
+          onPrint={() => window.print()}
+          onReopen={() => dispatch({ type: "REOPEN", now: Date.now() })}
+          onNewPatient={newPatient}
+        />
       </main>
 
       <PrintParchi state={state} clinicName={CLINIC_NAME} doctorName={DOCTOR_NAME} />

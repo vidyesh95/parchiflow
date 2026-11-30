@@ -14,7 +14,7 @@ export function NudgeCards({ nudges }: NudgeCardsProps) {
       title="AI nudges"
       aside={
         open.length > 0 ? (
-          <span className="text-sm font-semibold text-teal-700">{open.length} to ask</span>
+          <span className="text-xs font-semibold text-teal-700">{open.length} to ask</span>
         ) : null
       }
     >
@@ -25,7 +25,7 @@ export function NudgeCards({ nudges }: NudgeCardsProps) {
           {open.map((n) => (
             <li
               key={n.id}
-              className="rounded-lg bg-ink px-4 py-3 text-lg leading-snug font-semibold text-surface"
+              className="rounded-lg bg-ink px-4 py-3 text-lg leading-snug font-semibold text-white"
             >
               <span className="mr-2 text-teal-300">Ask:</span>
               {n.question.replace(/^ask:\s*/i, "")}

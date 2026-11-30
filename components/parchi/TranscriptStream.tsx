@@ -11,8 +11,8 @@ interface TranscriptStreamProps {
 }
 
 const CHIP: Record<Speaker, { label: string; cls: string }> = {
-  doctor: { label: "Doctor", cls: "bg-teal-700 text-surface" },
-  patient: { label: "Patient", cls: "bg-ink text-surface" },
+  doctor: { label: "Doctor", cls: "bg-teal-700 text-white" },
+  patient: { label: "Patient", cls: "bg-ink text-white" },
   system: { label: "System", cls: "bg-line text-ink" },
 };
 
@@ -47,32 +47,30 @@ export function TranscriptStream({ lines, interim, filtered }: TranscriptStreamP
           return (
             <div key={l.id} className="flex items-start gap-2">
               <span
-                className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-xs font-semibold ${chip.cls}`}
+                className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[11px] font-semibold ${chip.cls}`}
               >
                 {chip.label}
               </span>
               <div className="min-w-0">
-                <p className={`text-base leading-snug text-ink ${isDeva(l) ? "font-deva" : ""}`}>
-                  {l.text}
-                </p>
-                {l.gloss ? <p className="text-sm text-muted">{l.gloss}</p> : null}
+                <p className={`text-sm text-ink ${isDeva(l) ? "font-deva" : ""}`}>{l.text}</p>
+                {l.gloss ? <p className="text-xs text-muted">{l.gloss}</p> : null}
               </div>
             </div>
           );
         })}
-        {interim ? <p className="text-base text-muted italic">{interim}</p> : null}
+        {interim ? <p className="text-sm text-muted italic">{interim}</p> : null}
       </div>
 
-      <details className="mt-2 border-t border-line pt-1">
-        <summary className="cursor-pointer py-2 text-sm font-medium text-muted pointer-coarse:py-3">
+      <details className="mt-3 border-t border-line pt-2">
+        <summary className="cursor-pointer text-sm font-medium text-muted">
           Noise filtered ({filtered.length})
         </summary>
         <ul className="mt-2 space-y-1">
           {filtered.length === 0 ? (
-            <li className="text-sm text-muted">Nothing filtered yet.</li>
+            <li className="text-xs text-muted">Nothing filtered yet.</li>
           ) : (
             filtered.map((l) => (
-              <li key={l.id} className="text-sm text-muted">
+              <li key={l.id} className="text-xs text-muted">
                 <span className={`line-through ${isDeva(l) ? "font-deva" : ""}`}>{l.text}</span>{" "}
                 <span>
                   ({l.filtered === "tts-echo" ? "TTS echo" : "noise gate"}

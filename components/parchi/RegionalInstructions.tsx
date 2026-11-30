@@ -27,9 +27,9 @@ export function RegionalInstructions({ rows, english, lang }: RegionalInstructio
       {rows.length === 0 ? (
         <EmptyState>Dosage instructions in the patient&rsquo;s language appear here.</EmptyState>
       ) : (
-        <ol className="list-decimal space-y-3 pl-6 marker:font-bold marker:text-teal-700">
+        <ol className="space-y-3">
           {rows.map((r, i) => (
-            <li key={r.rowId} className="pl-1">
+            <li key={r.rowId} className="border-l-4 border-teal-500 pl-3">
               <p
                 lang={r.lang.slice(0, 2)}
                 className="font-deva text-xl leading-snug font-semibold text-ink"

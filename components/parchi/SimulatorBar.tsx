@@ -15,19 +15,19 @@ const CARDS: { id: SimulatorId; n: number; title: string; blurb: string }[] = [
     id: "fever-hinglish",
     n: 1,
     title: "Hindi/Hinglish Fever Case",
-    blurb: "Bukhar and body ache: nudges, dengue differential, full parchi.",
+    blurb: "Bukhar + body ache. Nudges, dengue differential, full parchi.",
   },
   {
     id: "gastric-marathi",
     n: 2,
     title: "Marathi Gastric Case",
-    blurb: "Marathi consult with regional instructions in मराठी.",
+    blurb: "Marathi consult. Regional instructions in मराठी.",
   },
   {
     id: "noisy-lasa",
     n: 3,
     title: "Noisy Clinic + Drug Ambiguity Test",
-    blurb: "Noise gate drops chatter; a look-alike drug triggers a safety hold.",
+    blurb: "Noise gate drops chatter. Look-alike drug triggers a safety hold.",
   },
 ];
 
@@ -41,53 +41,52 @@ export function SimulatorBar({
   onTtsReadoutChange,
 }: SimulatorBarProps) {
   return (
-    <section
-      aria-labelledby="sim-heading"
-      className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-3 xl:flex-row xl:items-center"
-    >
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 xl:w-48 xl:shrink-0 xl:flex-col xl:items-start">
-        <h2 id="sim-heading" className="text-base font-bold text-ink">
-          Demo consults
+    <section aria-labelledby="sim-heading" className="rounded-xl border border-line bg-surface p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="sim-heading" className="text-lg font-bold text-ink">
+          Simulate Live Voice
         </h2>
-        <fieldset className="inline-flex rounded-full border border-edge p-0.5">
-          <legend className="sr-only">Simulator speed</legend>
-          {([1, 2] as const).map((s) => (
+        <div className="flex flex-wrap items-center gap-4">
+          <fieldset className="inline-flex rounded-full border border-line p-0.5">
+            <legend className="sr-only">Simulator speed</legend>
+            {([1, 2] as const).map((s) => (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={speed === s}
+                aria-label={`Simulator speed ${s}x`}
+                onClick={() => onSpeedChange(s)}
+                className={`rounded-full px-3 py-1 text-sm font-semibold ${
+                  speed === s ? "bg-teal-700 text-white" : "text-ink hover:bg-teal-50"
+                }`}
+              >
+                {s}x
+              </button>
+            ))}
+          </fieldset>
+          <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-ink">
+            <input
+              type="checkbox"
+              checked={ttsReadout}
+              onChange={(e) => onTtsReadoutChange(e.target.checked)}
+              className="size-4 accent-teal-700"
+            />
+            Read aloud (TTS)
+          </label>
+          {runningId ? (
             <button
-              key={s}
               type="button"
-              aria-pressed={speed === s}
-              aria-label={`Simulator speed ${s}x`}
-              onClick={() => onSpeedChange(s)}
-              className={`rounded-full px-3 py-1 text-sm font-semibold ${
-                speed === s ? "bg-teal-700 text-surface" : "text-ink hover:bg-teal-50"
-              }`}
+              onClick={onStop}
+              aria-label="Stop simulator"
+              className="rounded-lg border border-danger-600 bg-danger-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-danger-700"
             >
-              {s}x
+              Stop
             </button>
-          ))}
-        </fieldset>
-        <label className="cursor-pointer gap-2 text-sm font-medium text-ink">
-          <input
-            type="checkbox"
-            checked={ttsReadout}
-            onChange={(e) => onTtsReadoutChange(e.target.checked)}
-            className="size-5 shrink-0 accent-teal-700"
-          />
-          Read aloud (TTS)
-        </label>
-        {runningId ? (
-          <button
-            type="button"
-            onClick={onStop}
-            aria-label="Stop simulator"
-            className="rounded-lg border border-danger-600 bg-danger-600 px-3 py-1.5 text-sm font-semibold text-surface hover:bg-danger-700"
-          >
-            Stop
-          </button>
-        ) : null}
+          ) : null}
+        </div>
       </div>
 
-      <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {CARDS.map((c) => {
           const running = runningId === c.id;
           return (
@@ -98,21 +97,20 @@ export function SimulatorBar({
               disabled={runningId !== null && !running}
               aria-label={`Run simulator ${c.n}: ${c.title}`}
               aria-pressed={running}
-              className={`flex min-w-0 flex-col items-start gap-0.5 rounded-lg border-2 px-3 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+              className={`flex flex-col items-start gap-1 rounded-xl border-2 p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                 running
                   ? "border-teal-700 bg-teal-50"
-                  : "border-edge bg-paper hover:border-teal-600 hover:bg-teal-50"
+                  : "border-line bg-paper hover:border-teal-500 hover:bg-teal-50"
               }`}
             >
-              <span className="flex items-center gap-2 text-xs font-bold tracking-wider text-teal-700 uppercase">
-                <span className="grid size-5 place-items-center rounded-full bg-teal-700 text-xs text-surface">
+              <span className="flex items-center gap-2 text-xs font-semibold tracking-wider text-teal-700 uppercase">
+                <span className="grid size-5 place-items-center rounded-full bg-teal-700 text-[11px] text-white">
                   {c.n}
                 </span>
-                <span aria-hidden>{running ? "■" : "▶"}</span>
-                {running ? "Running" : "Play"}
+                {running ? "Running…" : "Play"}
               </span>
-              <span className="text-sm font-bold text-ink">{c.title}</span>
-              <span className="text-sm leading-snug text-muted">{c.blurb}</span>
+              <span className="text-base font-bold text-ink">{c.title}</span>
+              <span className="text-sm text-muted">{c.blurb}</span>
             </button>
           );
         })}

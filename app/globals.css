@@ -8,17 +8,9 @@
 @theme {
   --color-ink: #0b1f26;
   --color-paper: #f7f5ef;
-  --color-surface: #fdfcf8;
+  --color-surface: #ffffff;
   --color-line: #d9d5c9;
   --color-muted: #4b5a60;
-  /* Control boundaries (inputs, outlined buttons): >= 3:1 on surface and paper. */
-  --color-edge: #76837f;
-  --color-focus: #0e6560;
-
-  /* Motion: one easing (ease-out-quart), short durations, colour/opacity only. */
-  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
-  --default-transition-duration: 180ms;
-  --default-transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
 
   --color-teal-50: #e8f4f3;
   --color-teal-100: #c9e6e3;
@@ -72,141 +64,27 @@
   --font-deva: var(--font-deva);
 }
 
-/* Hit-target size: 24px (WCAG 2.5.8) with a mouse, 44px on touch screens. */
 :root {
   color-scheme: light;
-  --target-size: 24px;
-}
-
-@media (pointer: coarse) {
-  :root {
-    --target-size: 44px;
-  }
 }
 
 body {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 1rem;
-  line-height: 1.5;
-  overflow-wrap: break-word;
 }
 
-h1,
-h2,
-h3 {
-  text-wrap: balance;
-}
-
-p,
-li {
-  text-wrap: pretty;
-}
-
-@layer base {
-  :where(
-    button,
-    select,
-    textarea,
-    input:not([type="checkbox"], [type="radio"]),
-    [role="button"],
-    label:has(input[type="checkbox"], input[type="radio"])
-  ) {
-    min-block-size: var(--target-size);
-    min-inline-size: var(--target-size);
-  }
-
-  :where(label:has(input[type="checkbox"], input[type="radio"])) {
-    display: inline-flex;
-    align-items: center;
-  }
-
-  /* Flex/grid children may shrink below their content so wide text never widens the page. */
-  :where(fieldset) {
-    min-inline-size: 0;
-  }
-}
-
-/* One visible focus ring for every interactive element. */
 :focus-visible {
-  outline: 2px solid var(--color-focus);
+  outline: 2px solid var(--color-teal-600);
   outline-offset: 2px;
 }
 
-/* Modal dialogs: contain scroll so the page behind does not move. */
-dialog:modal {
-  overscroll-behavior: contain;
-}
-
-dialog::backdrop {
-  overflow: hidden;
-  overscroll-behavior: contain;
-}
-
-/*
- * Cockpit layout. DOM order is the small-screen order (controls, Wispr bar, parchi,
- * commit, copilot, demo consults); from lg the two clinical columns sit directly under
- * the control bar with the demo strip between.
- */
-.cockpit > * {
-  min-inline-size: 0;
-}
-
-@media (min-width: 64rem) {
-  .cockpit {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    grid-template-rows: auto auto auto 1fr auto;
-    grid-template-areas:
-      "control control"
-      "demo demo"
-      "wispr parchi"
-      "copilot parchi"
-      "commit commit";
-    align-items: start;
-  }
-  .area-control {
-    grid-area: control;
-  }
-  .area-demo {
-    grid-area: demo;
-  }
-  .area-wispr {
-    grid-area: wispr;
-  }
-  .area-copilot {
-    grid-area: copilot;
-  }
-  .area-parchi {
-    grid-area: parchi;
-  }
-  .area-commit {
-    grid-area: commit;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
 }
-
-/* Settings popover: anchored under its trigger where supported, centred otherwise. */
-.settings-trigger {
-  anchor-name: --settings-trigger;
-}
-
-.settings-popover {
-  position-anchor: --settings-trigger;
-  max-inline-size: calc(100vw - 2rem);
-}
-
-@media (min-width: 40rem) {
-  @supports (top: anchor(bottom)) {
-    .settings-popover {
-      inset: auto;
-      top: anchor(bottom);
-      right: anchor(right);
-      margin: 0.5rem 0 0;
-    }
-  }
-}
-
-/*
- * Reduced motion: decorative motion (pulse ring) is opted in with motion-safe: in markup.
- * Colour/opacity transitions stay; nothing spatial animates, so no global override is needed.
- */

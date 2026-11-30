@@ -41,11 +41,11 @@ function savePct(r: PrescriptionRow): number | null {
   return pct > 0 ? pct : null;
 }
 
-function WarnIcon({ small = false }: { small?: boolean }) {
+function WarnIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
-      className={small ? "size-4 shrink-0" : "mt-0.5 size-5 shrink-0"}
+      className="mt-0.5 size-5 shrink-0"
       fill="none"
       stroke="currentColor"
       strokeWidth="2.2"
@@ -90,8 +90,7 @@ export function PrescriptionTable({
             Locked · Reopen to edit
           </span>
         ) : openCount > 0 ? (
-          <span className="inline-flex items-center gap-1 rounded-full border border-amber-700 bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">
-            <WarnIcon small />
+          <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">
             {openCount} to confirm
           </span>
         ) : null
@@ -103,13 +102,7 @@ export function PrescriptionTable({
         </EmptyState>
       ) : (
         <>
-          {/* A scrollable region must be keyboard reachable (WCAG 2.1.1). */}
-          <section
-            aria-label="Prescription table, scrolls sideways on small screens"
-            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-            tabIndex={0}
-            className="overflow-x-auto"
-          >
+          <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left">
               <thead>
                 <tr className="border-b border-line text-xs tracking-wider text-muted uppercase">
@@ -126,20 +119,19 @@ export function PrescriptionTable({
                 {rows.flatMap((r) => {
                   const open = !locked && r.flags.length > 0 && !r.confirmed;
                   const pct = savePct(r);
+                  const bar = open
+                    ? "border-l-4 border-l-amber-500"
+                    : "border-l-4 border-l-transparent";
                   const bg = open ? "bg-amber-50" : "";
                   const main = (
                     <tr
                       key={r.id}
                       className={`align-top ${bg} ${open ? "" : "border-b border-line"}`}
                     >
-                      <td className="py-3 pr-2 pl-2 text-lg font-bold tabular-nums">{r.line}</td>
+                      <td className={`py-3 pr-2 pl-2 text-lg font-bold tabular-nums ${bar}`}>
+                        {r.line}
+                      </td>
                       <td className="py-3 pr-3">
-                        {open ? (
-                          <p className="mb-1 inline-flex items-center gap-1 text-xs font-bold tracking-wider text-amber-900 uppercase">
-                            <WarnIcon small />
-                            Hold: needs confirmation
-                          </p>
-                        ) : null}
                         <p className="text-base font-bold text-ink">
                           {r.form} {r.brand}
                         </p>
@@ -152,7 +144,7 @@ export function PrescriptionTable({
                           ) : null}
                         </p>
                         {r.source === "gemini" ? (
-                          <span className="mt-1 inline-block rounded bg-teal-50 px-1.5 py-0.5 text-xs font-semibold text-teal-700">
+                          <span className="mt-1 inline-block rounded bg-teal-50 px-1.5 py-0.5 text-[11px] font-semibold text-teal-700">
                             Gemini
                           </span>
                         ) : null}
@@ -175,7 +167,7 @@ export function PrescriptionTable({
                             </p>
                           </>
                         ) : (
-                          <span className="text-sm text-muted">None</span>
+                          <span className="text-sm text-muted">—</span>
                         )}
                       </td>
                       <td className="py-3 pr-3">
@@ -196,7 +188,7 @@ export function PrescriptionTable({
                             type="button"
                             onClick={() => onDelete(r.line)}
                             aria-label={`Delete line ${r.line}`}
-                            className="grid size-9 place-items-center rounded-md border border-edge text-lg leading-none text-muted hover:bg-danger-50 hover:text-danger-700"
+                            className="grid size-8 place-items-center rounded-md border border-line text-lg leading-none text-muted hover:bg-danger-50 hover:text-danger-700"
                           >
                             <span aria-hidden>×</span>
                           </button>
@@ -210,14 +202,14 @@ export function PrescriptionTable({
                           key={f.id}
                           className={`bg-amber-50 ${fi === r.flags.length - 1 ? "border-b border-amber-300" : ""}`}
                         >
-                          <td aria-hidden="true" />
+                          <td aria-hidden="true" className="border-l-4 border-l-amber-500" />
                           <td colSpan={4} className="pr-2 pb-3">
                             <div
                               role="alert"
                               aria-label={`Safety flag for line ${r.line}`}
-                              className="rounded-lg border-2 border-amber-700 bg-amber-100 p-3"
+                              className="rounded-lg border border-amber-400 bg-amber-100 p-3"
                             >
-                              <p className="flex gap-2 text-base font-bold text-amber-900">
+                              <p className="flex gap-2 text-base font-bold text-amber-800">
                                 <WarnIcon />
                                 <span>{f.message}</span>
                               </p>
@@ -228,7 +220,7 @@ export function PrescriptionTable({
                                     type="button"
                                     onClick={() => onResolve(f.id, i)}
                                     aria-label={`Line ${r.line}: ${optionLabel(o)}`}
-                                    className="rounded-md border border-amber-700 bg-surface px-3 py-1.5 text-sm font-semibold text-amber-900 hover:bg-amber-200"
+                                    className="rounded-md border border-amber-600 bg-surface px-3 py-1.5 text-sm font-semibold text-amber-800 hover:bg-amber-200"
                                   >
                                     {optionLabel(o)}
                                   </button>
@@ -243,7 +235,7 @@ export function PrescriptionTable({
                 })}
               </tbody>
             </table>
-          </section>
+          </div>
           {total.saved > 0 ? (
             <p className="mt-3 inline-flex items-center rounded-full bg-ok-100 px-4 py-1.5 text-base font-bold text-ok-700">
               Save {inr(total.saved)} ({total.pct}%) with Jan Aushadhi

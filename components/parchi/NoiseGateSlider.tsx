@@ -9,7 +9,7 @@ export const NOISE_GATE_DEFAULT_DB = -45;
 
 export function NoiseGateSlider({ value, onChange, min = -70, max = -20 }: NoiseGateSliderProps) {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <div className="flex items-center gap-3">
       <label htmlFor="noise-gate" className="text-sm font-semibold whitespace-nowrap text-ink">
         Noise gate
       </label>
@@ -23,9 +23,9 @@ export function NoiseGateSlider({ value, onChange, min = -70, max = -20 }: Noise
         onChange={(e) => onChange(Number(e.target.value))}
         aria-label="Noise gate threshold in decibels"
         aria-valuetext={`${value} dB`}
-        className="min-w-0 flex-1 basis-32 cursor-pointer accent-teal-700"
+        className="h-2 w-36 cursor-pointer accent-teal-700"
       />
-      <span className="w-16 text-sm font-semibold text-ink tabular-nums">{value} dB</span>
+      <span className="w-14 text-sm font-semibold text-ink tabular-nums">{value} dB</span>
     </div>
   );
 }

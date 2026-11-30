@@ -38,7 +38,7 @@ export function SmartParchiPanel({
   return (
     <section
       aria-labelledby="parchi-heading"
-      className="flex min-w-0 flex-col gap-3 rounded-xl border-2 border-teal-700 bg-surface p-4"
+      className="flex min-w-0 flex-col gap-4 rounded-2xl border-2 border-teal-700 bg-surface p-4 md:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="parchi-heading" className="text-lg font-bold text-ink">

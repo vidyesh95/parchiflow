@@ -6,7 +6,7 @@ interface DifferentialsProps {
 }
 
 const LIKELIHOOD: Record<Differential["likelihood"], string> = {
-  high: "bg-teal-700 text-surface",
+  high: "bg-teal-700 text-white",
   medium: "bg-teal-100 text-teal-900",
   low: "bg-line text-ink",
 };
@@ -21,12 +21,12 @@ export function Differentials({ items }: DifferentialsProps) {
           {items.map((d) => (
             <li
               key={d.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-paper px-3 py-2"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-paper px-3 py-2"
             >
               <div className="min-w-0">
-                <p className="text-base font-semibold text-ink">{d.name}</p>
+                <p className="text-sm font-semibold text-ink">{d.name}</p>
                 {d.badge ? (
-                  <span className="mt-1 inline-block rounded border border-teal-300 bg-teal-50 px-1.5 py-0.5 text-xs font-semibold text-teal-800">
+                  <span className="mt-1 inline-block rounded border border-teal-300 bg-teal-50 px-1.5 py-0.5 text-[11px] font-semibold text-teal-800">
                     {d.badge}
                   </span>
                 ) : null}

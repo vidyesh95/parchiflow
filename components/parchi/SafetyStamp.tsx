@@ -52,7 +52,7 @@ export function SafetyStamp({ state, print = false }: SafetyStampProps) {
       <div className="min-w-0">
         <p className="text-sm font-bold text-ok-700">Safety Verified</p>
         <p className="text-sm text-ink">{text}</p>
-        <p className="mt-0.5 text-xs text-muted">Checked by ParchiFlow Safety Engine v1</p>
+        <p className="mt-0.5 text-[11px] text-muted">Checked by ParchiFlow Safety Engine v1</p>
       </div>
     </output>
   );
