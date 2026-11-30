@@ -26,7 +26,7 @@ pnpm test     # vitest
 
 ## Demo
 
-- Live demo: `LIVE_URL_TBD`
+- Live demo: https://parchiflow.vercel.app
 - Video: `VIDEO_URL_TBD`
 
 ---
