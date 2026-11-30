@@ -16,10 +16,11 @@ import type { LlmAnalysis } from "@/lib/clinical/schemas";
  * LISTENING   → Stage 1 ambient (silent; symptoms + nudges)
  * DICTATING   → Stage 2 after "write parchi" (chime played)
  * COUNTDOWN   → Stage 3 5s silence ring running, no open flags
+ * REVIEW      → ring ended / "Done parchi": waiting for the doctor to say Confirm (no auto-sync)
  * SAFETY_HOLD → ring frozen, amber row(s), TTS prompt; needs voice/tap resolve
  * COMMITTED   → finalized; print / WhatsApp / ABDM outputs shown
  */
-export type Stage = "IDLE" | "LISTENING" | "DICTATING" | "COUNTDOWN" | "SAFETY_HOLD" | "COMMITTED";
+export type Stage = "IDLE" | "LISTENING" | "DICTATING" | "COUNTDOWN" | "REVIEW" | "SAFETY_HOLD" | "COMMITTED";
 
 export type InputSource = "mic" | "simulator" | "text";
 

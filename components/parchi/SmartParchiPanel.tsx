@@ -19,6 +19,36 @@ interface SmartParchiPanelProps {
   onSetPatient: (patch: PresetPatch) => void;
 }
 
+function ReviewBanner() {
+  return (
+    <output className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-ink">
+      <svg
+        viewBox="0 0 24 24"
+        className="mt-0.5 size-6 shrink-0 text-amber-700"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+      >
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7.5v5M12 16h.01" />
+      </svg>
+      <div className="text-sm leading-snug">
+        <p className="font-bold text-amber-900">Review before sync</p>
+        <p>
+          Say &ldquo;Confirm&rdquo; or tap Confirm &amp; Sync to finish.
+        </p>
+        <p className="text-muted">
+          To edit: say &ldquo;Line 2 hatao&rdquo;, &ldquo;Add Tab &hellip;&rdquo;, dictate another
+          line, or tap &times; on a row.
+        </p>
+      </div>
+    </output>
+  );
+}
+
 export function SmartParchiPanel({
   state,
   onResolve,
@@ -70,6 +100,7 @@ export function SmartParchiPanel({
       />
       <LabList labs={state.labs} />
       <RegionalInstructions rows={instructions} english={english} lang={lang} />
+      {state.stage === "REVIEW" ? <ReviewBanner /> : null}
       <SmartActions
         canConfirm={canConfirm}
         committed={state.stage === "COMMITTED"}

@@ -24,26 +24,33 @@ export function CountdownRing({ stage, deadline, frozenRemainingMs }: CountdownR
 
   const committed = stage === "COMMITTED";
   const hold = stage === "SAFETY_HOLD";
-  const progress = committed ? 1 : remaining === null ? 0 : remaining / COUNTDOWN_MS;
+  const review = stage === "REVIEW";
+  const progress = committed || review ? 1 : remaining === null ? 0 : remaining / COUNTDOWN_MS;
   const stroke = committed
     ? "#15803d"
     : hold
       ? "#f59e0b"
-      : stage === "COUNTDOWN"
+      : review
+        ? "#b45309"
+        : stage === "COUNTDOWN"
         ? "#0e6560"
         : "#d9d5c9";
   const caption = committed
     ? "Synced"
     : hold
       ? "Paused"
-      : stage === "COUNTDOWN"
-        ? "Auto-sync"
+      : review
+        ? "Review"
+        : stage === "COUNTDOWN"
+        ? "Review soon"
         : "Idle";
   const sub = committed
     ? "Parchi saved and synced"
     : hold
       ? "Paused — confirm flagged line"
-      : stage === "COUNTDOWN"
+      : review
+        ? "Waiting for your confirmation"
+        : stage === "COUNTDOWN"
         ? "Speak to add or change a line"
         : "Pauses on any safety flag";
 
@@ -66,7 +73,7 @@ export function CountdownRing({ stage, deadline, frozenRemainingMs }: CountdownR
         </svg>
         <span
           className={`absolute inset-0 grid place-items-center text-xl font-bold tabular-nums ${
-            committed ? "text-ok-600" : hold ? "text-amber-700" : "text-ink"
+            committed ? "text-ok-600" : hold || review ? "text-amber-700" : "text-ink"
           }`}
         >
           {committed ? (
@@ -87,6 +94,18 @@ export function CountdownRing({ stage, deadline, frozenRemainingMs }: CountdownR
               <rect x="6" y="5" width="4" height="14" rx="1" />
               <rect x="14" y="5" width="4" height="14" rx="1" />
             </svg>
+          ) : review ? (
+            <svg
+              viewBox="0 0 24 24"
+              className="size-8"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              aria-hidden
+            >
+              <path d="M5 7h14M5 12h14M5 17h9" />
+            </svg>
           ) : remaining === null ? (
             <span className="text-muted">—</span>
           ) : (
@@ -95,7 +114,7 @@ export function CountdownRing({ stage, deadline, frozenRemainingMs }: CountdownR
         </span>
       </div>
       <div className="leading-tight">
-        <p className={`text-base font-bold ${hold ? "text-amber-800" : "text-ink"}`}>{caption}</p>
+        <p className={`text-base font-bold ${hold || review ? "text-amber-800" : "text-ink"}`}>{caption}</p>
         <p className={`text-sm ${hold ? "font-semibold text-amber-800" : "text-muted"}`}>{sub}</p>
       </div>
     </output>

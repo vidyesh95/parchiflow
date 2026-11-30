@@ -37,9 +37,9 @@ Use the simulator bar on the main screen. No microphone needed.
 
 | Scenario | What it shows |
 | --- | --- |
-| **Fever - Hinglish** (Ramesh Kumar) | Symptom timeline, dengue nudges, Dolo / Pan-D dictation, Jan Aushadhi generic savings, auto-commit after 5 s of silence |
+| **Fever - Hinglish** (Ramesh Kumar) | Symptom timeline, dengue nudges, Dolo / Pan-D dictation, Jan Aushadhi generic savings, "Done parchi" then review then "Confirm" |
 | **Gastric - Marathi** (Sunita Patil) | Marathi symptom idioms, red-flag nudges, H. pylori lab suggestion, Marathi Devanagari instructions |
-| **Noisy clinic - LASA + overdose** (Anita Sharma) | Noise gate drops ceiling-fan and crowd chatter, azithromycin look-alike (LASA) prompt, paracetamol 2000 TDS overdose hold, voice fixes such as "Azithromycin 500", "Line 2 hatao", "Done parchi" |
+| **Noisy clinic - LASA + overdose** (Anita Sharma) | Noise gate drops ceiling-fan and crowd chatter, azithromycin look-alike (LASA) prompt, paracetamol 2000 TDS overdose hold, voice fixes such as "Azithromycin 500", "Line 2 hatao", "Done parchi", "Confirm" |
 
 Paediatric safety: the dose check uses the patient's age and weight. A child patient with no paediatric ceiling on file gets a hold, never the adult limit.
 
@@ -59,8 +59,9 @@ Phrases are matched after normalisation, so Hinglish and Devanagari variants bot
 | Change | "change", "badlo", "बदलो" |
 | Delete a line | "line 2 hatao", "hatao line 2", "लाइन 2 हटाओ" |
 | Resolve a flag | Name the drug, e.g. "Azithromycin 500"; "keep" / "as is" / "rehne do" keeps the original |
-| Confirm | "confirm", "haan confirm", "कन्फर्म" |
-| Done | "done parchi", "parchi ho gaya", "बस", "पर्ची डन" |
+| Done (ask for review) | "done parchi", "parchi ho gaya", "बस", "पर्ची डन". The parchi goes to **Review** and ParchiFlow says "Parchi ready for review. Say confirm to sync, or keep dictating to edit." The same happens after 5 s of silence. Nothing syncs yet. |
+| Confirm (sync) | While in Review: "confirm", "haan confirm", "कन्फर्म", or "done parchi" again; or tap **Confirm & Sync** |
+| Edit during Review | "line 2 hatao" (delete), "add Tab Pan 40 OD for 5 days" (add), or just dictate another line (the 5 s ring restarts, then Review again); or tap × on a row |
 
 ---
 
@@ -79,7 +80,7 @@ flowchart LR
     TXT --> RED
     GATE --> RED
 
-    RED["Workflow reducer<br/>IDLE → LISTENING → DICTATING →<br/>COUNTDOWN | SAFETY_HOLD → COMMITTED"]
+    RED["Workflow reducer<br/>IDLE → LISTENING → DICTATING →<br/>COUNTDOWN → REVIEW | SAFETY_HOLD → COMMITTED"]
 
     RED --> ENG["Deterministic clinical engine<br/>lexicon · Rx parser · safety validator · protocols"]
     RED -. optional .-> LLM["Gemini /api/analyze<br/>(output re-validated)"]
@@ -110,7 +111,7 @@ No language toggle needed. Every utterance (mic, Wispr Flow text bar, or simulat
 
 - **The deterministic validator is the only authority.** Gemini output, when enabled, is re-validated and cannot override it.
 - **LLM rows are capped below the LASA confidence floor**, so an AI suggestion can never silently pass a look-alike check.
-- **Commit is impossible while any flag is open.** The button, the voice command, and the countdown all respect the same gate.
+- **Commit is impossible while any flag is open.** The button, the voice command, and the review step all respect the same gate. Nothing syncs without an explicit Confirm.
 - **Paediatric ceilings never fall back to adult limits.** Missing paediatric data raises a flag.
 
 Flag kinds (`SafetyFlagKind`):

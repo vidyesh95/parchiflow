@@ -19,6 +19,20 @@ function getCtx(): AudioContext | null {
   return sharedCtx;
 }
 
+/**
+ * Create/resume the shared AudioContext inside a user gesture (mic tap,
+ * simulator click). Chrome's autoplay policy keeps a context created later,
+ * outside a gesture, suspended, so the chime would never sound.
+ */
+export function unlockChime(): void {
+  try {
+    const ctx = getCtx();
+    if (ctx && ctx.state === "suspended") void ctx.resume().catch(() => undefined);
+  } catch {
+    /* best effort */
+  }
+}
+
 function tone(ctx: AudioContext, freq: number, type: OscillatorType, start: number, dur: number, peak: number): void {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
@@ -42,16 +56,16 @@ export function playChime(kind: ChimeKind): void {
       const d = 0.12;
       switch (kind) {
         case "enter":
-          tone(ctx, 660, "sine", t0, d, 0.12);
-          tone(ctx, 880, "sine", t0 + d, d, 0.12);
+          tone(ctx, 660, "sine", t0, d, 0.25);
+          tone(ctx, 880, "sine", t0 + d, d, 0.25);
           break;
         case "confirm":
-          tone(ctx, 880, "sine", t0, d, 0.12);
-          tone(ctx, 1320, "sine", t0 + d, d, 0.12);
+          tone(ctx, 880, "sine", t0, d, 0.25);
+          tone(ctx, 1320, "sine", t0 + d, d, 0.25);
           break;
         case "alert":
-          tone(ctx, 440, "triangle", t0, d, 0.14);
-          tone(ctx, 440, "triangle", t0 + d + 0.06, d, 0.14);
+          tone(ctx, 440, "triangle", t0, d, 0.3);
+          tone(ctx, 440, "triangle", t0 + d + 0.06, d, 0.3);
           break;
       }
     };

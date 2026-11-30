@@ -38,6 +38,8 @@ import {
  */
 
 export const COMMIT_PROMPT = "Parchi ready. Printing now.";
+export const REVIEW_PROMPT =
+  "Parchi ready for review. Say confirm to sync, or keep dictating to edit.";
 
 type EffectInput =
   | { type: "chime" }
@@ -195,6 +197,31 @@ function settle(state: WorkflowState, now: number): WorkflowState {
   };
 }
 
+/** Like settle(), but a parchi already in REVIEW stays in REVIEW (no auto countdown after a delete). */
+function settleKeepReview(state: WorkflowState, now: number): WorkflowState {
+  const next = settle(state, now);
+  if (state.stage === "REVIEW" && next.stage === "COUNTDOWN") {
+    return { ...next, stage: "REVIEW", countdownDeadline: null, frozenRemainingMs: null };
+  }
+  return next;
+}
+
+/**
+ * Silence / "Done parchi": ask the doctor to confirm before syncing. Open flags
+ * keep the existing hold behaviour (via tryCommit). The prompt is emitted once
+ * per entry into REVIEW.
+ */
+function enterReview(state: WorkflowState, now: number): WorkflowState {
+  if (state.stage === "REVIEW") return state;
+  if (hasOpenFlags(state.rows)) return tryCommit(state, now);
+  if (state.rows.length === 0 && state.labs.length === 0) return state;
+  return withEffects(
+    { ...state, stage: "REVIEW", countdownDeadline: null, frozenRemainingMs: null },
+    { type: "chime" },
+    { type: "speak", text: REVIEW_PROMPT, lang: "en-IN" },
+  );
+}
+
 function tryCommit(state: WorkflowState, now: number): WorkflowState {
   if (hasOpenFlags(state.rows)) {
     // Re-announce the first open flag; commit stays blocked.
@@ -314,7 +341,7 @@ function onUtterance(
     });
   }
 
-  // Stage 2/3: DICTATING | COUNTDOWN | SAFETY_HOLD — doctor speaking
+  // Stage 2/3: DICTATING | COUNTDOWN | REVIEW | SAFETY_HOLD — doctor speaking
   state = { ...state, transcript: [...state.transcript, { ...line, speaker: "doctor" }] };
 
   if (state.stage === "SAFETY_HOLD") {
@@ -332,7 +359,7 @@ function onUtterance(
 
   switch (command?.type) {
     case "delete_line":
-      return settle(
+      return settleKeepReview(
         {
           ...state,
           rows: deleteLine(state.rows, command.line, state.patient),
@@ -340,12 +367,13 @@ function onUtterance(
         },
         now,
       );
-    case "done":
+    case "done": {
+      const marked = { ...state, lastCommand: "done parchi" };
+      // First "Done parchi" asks for review; a second one (in REVIEW) confirms.
+      return state.stage === "REVIEW" ? tryCommit(marked, now) : enterReview(marked, now);
+    }
     case "confirm":
-      return tryCommit(
-        { ...state, lastCommand: command.type === "done" ? "done parchi" : "confirm" },
-        now,
-      );
+      return tryCommit({ ...state, lastCommand: "confirm" }, now);
     case "change":
       return settle({ ...state, lastCommand: "change" }, now);
     default:
@@ -355,7 +383,8 @@ function onUtterance(
   const parse = parseDictation(line.text, line.lang);
   const changed = parse.rows.length > 0 || parse.labs.length > 0 || parse.diagnosis !== null;
   const next = changed ? appendDictation(state, parse) : state;
-  const settled = settle(
+  // Chatter that adds nothing must not knock a parchi out of REVIEW.
+  const settled = (changed ? settle : settleKeepReview)(
     { ...next, lastCommand: command?.type === "add" ? "add" : next.lastCommand },
     now,
   );
@@ -466,7 +495,7 @@ export function workflowReducer(state: WorkflowState, action: WorkflowAction): W
     }
 
     case "DELETE_LINE":
-      return settle(
+      return settleKeepReview(
         { ...state, rows: deleteLine(state.rows, action.line, state.patient) },
         action.now,
       );
@@ -480,7 +509,7 @@ export function workflowReducer(state: WorkflowState, action: WorkflowAction): W
         state.countdownDeadline !== null &&
         action.now >= state.countdownDeadline
       ) {
-        return tryCommit(state, action.now);
+        return enterReview(state, action.now);
       }
       return state;
 
@@ -502,7 +531,7 @@ export function workflowReducer(state: WorkflowState, action: WorkflowAction): W
       // A finalized parchi is immutable; otherwise re-check doses for the new patient context.
       if (state.stage === "COMMITTED") return { ...state, patient };
       const next = { ...state, patient, rows: validateRows(state.rows, patient) };
-      return state.rows.length > 0 ? settle(next, action.now ?? 0) : next;
+      return state.rows.length > 0 ? settleKeepReview(next, action.now ?? 0) : next;
     }
 
     case "SET_LANG_MODE": {

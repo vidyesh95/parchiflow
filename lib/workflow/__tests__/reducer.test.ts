@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { SCENARIOS } from "@/data/scenarios";
-import { workflowReducer } from "../reducer";
+import { REVIEW_PROMPT, workflowReducer } from "../reducer";
 import { createInitialState } from "../initial";
 import type { WorkflowState } from "../types";
 
-function run(id: string): { state: WorkflowState; now: number; trace: string[] } {
+/** Plays a scenario; `stopBefore` halts at the first line starting with that text. */
+function run(
+  id: string,
+  stopBefore?: string,
+): { state: WorkflowState; now: number; trace: string[] } {
   const scenario = SCENARIOS.find((s) => s.id === id);
   if (!scenario) throw new Error(id);
   let state = workflowReducer(createInitialState(), {
@@ -14,6 +18,7 @@ function run(id: string): { state: WorkflowState; now: number; trace: string[] }
   let now = 1_000_000;
   const trace: string[] = [];
   for (const [i, l] of scenario.lines.entries()) {
+    if (stopBefore && l.text.startsWith(stopBefore)) break;
     now += l.delayMs;
     const line = { id: `l${i}`, speaker: l.speaker, text: l.text, lang: l.lang, ts: now };
     state = l.noise
@@ -28,8 +33,8 @@ function run(id: string): { state: WorkflowState; now: number; trace: string[] }
 }
 
 describe("workflow reducer — scenarios", () => {
-  it("fever: listens, dictates, auto-commits after 5s silence", () => {
-    const { state, now } = run("fever-hinglish");
+  it("fever: listens, dictates, asks for review after 5s silence, commits on Confirm", () => {
+    const { state, now } = run("fever-hinglish", "Done parchi");
     expect(state.symptoms.some((s) => s.key === "fever" && !s.negated)).toBe(true);
     expect(state.differentials.length).toBeGreaterThan(0);
     expect(state.stage).toBe("COUNTDOWN");
@@ -38,16 +43,36 @@ describe("workflow reducer — scenarios", () => {
     expect(state.effects.some((e) => e.type === "chime")).toBe(true);
     const early = workflowReducer(state, { type: "TICK", now: now + 4000 });
     expect(early.stage).toBe("COUNTDOWN");
-    const done = workflowReducer(state, { type: "TICK", now: now + 5001 });
-    expect(done.stage).toBe("COMMITTED");
+    const review = workflowReducer(state, { type: "TICK", now: now + 5001 });
+    expect(review.stage).toBe("REVIEW");
+    expect(review.effects.some((e) => e.type === "print")).toBe(false);
+    expect(review.effects.some((e) => e.type === "speak" && e.text === REVIEW_PROMPT)).toBe(true);
+
+    const full = run("fever-hinglish");
+    expect(full.state.stage).toBe("COMMITTED");
     expect(
-      done.effects.some((e) => e.type === "speak" && e.text === "Parchi ready. Printing now."),
+      full.state.effects.some(
+        (e) => e.type === "speak" && e.text === "Parchi ready. Printing now.",
+      ),
     ).toBe(true);
-    expect(done.effects.some((e) => e.type === "print")).toBe(true);
+    expect(full.state.effects.some((e) => e.type === "print")).toBe(true);
+  });
+
+  it("every scenario ends Synced after Done parchi -> review -> Confirm", () => {
+    for (const sc of SCENARIOS) {
+      const before = run(sc.id, "Done parchi");
+      expect(["COUNTDOWN", "REVIEW"]).toContain(before.state.stage);
+      const { state, trace } = run(sc.id);
+      expect(trace).toContain("REVIEW");
+      expect(state.stage).toBe("COMMITTED");
+      const last = sc.lines[sc.lines.length - 1]!;
+      expect(last.text).toBe("Confirm");
+      expect(last.delayMs).toBeGreaterThanOrEqual(3500);
+    }
   });
 
   it("gastric marathi: one-shot 'Prescription likho' dictation", () => {
-    const { state } = run("gastric-marathi");
+    const { state } = run("gastric-marathi", "Done parchi");
     expect(state.rows.map((r) => r.brand)).toEqual(
       expect.arrayContaining([expect.stringMatching(/Pan 40/)]),
     );
@@ -88,7 +113,7 @@ describe("workflow reducer — scenarios", () => {
 
 describe("patient context switch", () => {
   it("switching to a child mid-countdown freezes the ring with a paediatric hold", () => {
-    const { state, now } = run("fever-hinglish");
+    const { state, now } = run("fever-hinglish", "Done parchi");
     expect(state.stage).toBe("COUNTDOWN");
     const child = workflowReducer(state, {
       type: "SET_PATIENT",
@@ -228,5 +253,131 @@ describe("implicit write parchi", () => {
     let s = r(init(), { type: "START_CONSULT", now: 1 });
     s = r(s, { type: "UTTERANCE", source: "mic", line: { id: "a", speaker: "patient", text: "I took a tablet yesterday for fever", lang: "en-IN", ts: 5 } });
     expect(s.stage).toBe("LISTENING");
+  });
+});
+
+const speakText = (state: WorkflowState, text: string, ts: number) =>
+  workflowReducer(state, {
+    type: "UTTERANCE",
+    source: "text",
+    line: { id: `r${ts}`, speaker: "doctor", text, lang: "en-IN", ts },
+  });
+const reviewPrompts = (state: WorkflowState) =>
+  state.effects.filter((e) => e.type === "speak" && e.text === REVIEW_PROMPT).length;
+const ack = (state: WorkflowState) =>
+  workflowReducer(state, { type: "ACK_EFFECTS", ids: state.effects.map((e) => e.id) });
+
+/** Two clean lines dictated, ring running. */
+function counting() {
+  let s = workflowReducer(createInitialState(), { type: "START_CONSULT", now: 1 });
+  s = speakText(s, "Write parchi. Tab Dolo 650 TDS for 5 days. Cap Pan-D 40 OD for 5 days", 1000);
+  expect(s.stage).toBe("COUNTDOWN");
+  expect(s.rows).toHaveLength(2);
+  return { s: ack(s), deadline: s.countdownDeadline! };
+}
+function inReview() {
+  const { s, deadline } = counting();
+  const r = workflowReducer(s, { type: "TICK", now: deadline + 1 });
+  expect(r.stage).toBe("REVIEW");
+  return ack(r);
+}
+
+describe("confirm before sync (REVIEW)", () => {
+  it("TICK expiry goes to REVIEW, not COMMITTED, and prompts once", () => {
+    const { s, deadline } = counting();
+    const r = workflowReducer(s, { type: "TICK", now: deadline + 1 });
+    expect(r.stage).toBe("REVIEW");
+    expect(r.committedAt).toBeNull();
+    expect(r.effects.some((e) => e.type === "print")).toBe(false);
+    expect(reviewPrompts(r)).toBe(1);
+    expect(r.effects.some((e) => e.type === "chime")).toBe(true);
+    // Further ticks do not re-prompt or commit.
+    const again = workflowReducer(r, { type: "TICK", now: deadline + 60_000 });
+    expect(again.stage).toBe("REVIEW");
+    expect(reviewPrompts(again)).toBe(1);
+  });
+
+  it("'Done parchi' with no open flags goes to REVIEW", () => {
+    const { s } = counting();
+    const r = speakText(s, "Done parchi", 2000);
+    expect(r.stage).toBe("REVIEW");
+    expect(reviewPrompts(r)).toBe(1);
+    expect(r.effects.some((e) => e.type === "print")).toBe(false);
+  });
+
+  it("'Confirm' / 'haan confirm' / 'Done parchi' in REVIEW commit", () => {
+    for (const phrase of ["Confirm", "haan confirm", "Done parchi"]) {
+      const c = speakText(inReview(), phrase, 9000);
+      expect(c.stage).toBe("COMMITTED");
+      expect(c.effects.some((e) => e.type === "print")).toBe(true);
+    }
+  });
+
+  it("CONFIRM action commits from REVIEW and directly from COUNTDOWN", () => {
+    expect(workflowReducer(inReview(), { type: "CONFIRM", now: 9000 }).stage).toBe("COMMITTED");
+    expect(workflowReducer(counting().s, { type: "CONFIRM", now: 2000 }).stage).toBe("COMMITTED");
+  });
+
+  it("deleting a line in REVIEW stays in REVIEW", () => {
+    const viaVoice = speakText(inReview(), "Line 1 hatao", 9000);
+    expect(viaVoice.stage).toBe("REVIEW");
+    expect(viaVoice.rows).toHaveLength(1);
+    expect(viaVoice.countdownDeadline).toBeNull();
+    const viaTap = workflowReducer(inReview(), { type: "DELETE_LINE", line: 2, now: 9000 });
+    expect(viaTap.stage).toBe("REVIEW");
+    expect(viaTap.rows).toHaveLength(1);
+  });
+
+  it("deleting every row in REVIEW falls back to DICTATING", () => {
+    let s = speakText(inReview(), "Line 1 hatao", 9000);
+    s = speakText(s, "Line 1 hatao", 9001);
+    expect(s.rows).toHaveLength(0);
+    expect(s.stage).toBe("DICTATING");
+  });
+
+  it("a new Rx line in REVIEW restarts the countdown, then reaches REVIEW again", () => {
+    const r = inReview();
+    const t = speakText(r, "Tab Levocet 5 HS for 5 days", 9000);
+    expect(t.stage).toBe("COUNTDOWN");
+    expect(t.rows).toHaveLength(3);
+    const again = workflowReducer(t, { type: "TICK", now: t.countdownDeadline! + 1 });
+    expect(again.stage).toBe("REVIEW");
+    expect(reviewPrompts(again)).toBe(1);
+    const added = speakText(inReview(), "Add Tab Cetzine 10 HS for 5 days", 9100);
+    expect(added.stage).toBe("COUNTDOWN");
+  });
+
+  it("chatter that adds nothing does not leave REVIEW", () => {
+    const r = speakText(inReview(), "okay wait a moment please", 9000);
+    expect(r.stage).toBe("REVIEW");
+    expect(reviewPrompts(r)).toBe(0);
+  });
+
+  it("an open flag blocks Confirm (voice and button) and Done parchi", () => {
+    let s = workflowReducer(createInitialState(), { type: "START_CONSULT", now: 1 });
+    s = speakText(s, "Write parchi. Tab Paracetamol 2000 TDS for 3 days", 1000);
+    expect(s.stage).toBe("SAFETY_HOLD");
+    for (const phrase of ["Confirm", "Done parchi"]) {
+      expect(speakText(s, phrase, 2000).stage).toBe("SAFETY_HOLD");
+    }
+    expect(workflowReducer(s, { type: "CONFIRM", now: 2000 }).stage).toBe("SAFETY_HOLD");
+    expect(workflowReducer(s, { type: "TICK", now: 999_999 }).stage).toBe("SAFETY_HOLD");
+  });
+
+  it("resolving the last flag restarts the countdown (then REVIEW), not a commit", () => {
+    let s = workflowReducer(createInitialState(), { type: "START_CONSULT", now: 1 });
+    s = speakText(s, "Write parchi. Tab Paracetamol 2000 TDS for 3 days", 1000);
+    const flag = s.rows[0]!.flags[0]!;
+    const keep = flag.options.findIndex((o) => o.action === "keep");
+    expect(keep).toBeGreaterThanOrEqual(0);
+    const r = workflowReducer(s, {
+      type: "RESOLVE_FLAG",
+      flagId: flag.id,
+      optionIndex: keep,
+      now: 3000,
+    });
+    expect(r.stage).toBe("COUNTDOWN");
+    const t = workflowReducer(r, { type: "TICK", now: r.countdownDeadline! + 1 });
+    expect(t.stage).toBe("REVIEW");
   });
 });

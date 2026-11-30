@@ -21,15 +21,18 @@ const CHATTER = { peakDb: -71, label: "Ceiling fan + crowd chatter" };
 const FAN = { peakDb: -66, label: "Ceiling fan + crowd chatter" };
 
 /**
- * Each scenario ends after its last dictation line. The UI then lets the 5 s
- * silence ring run (auto-commit) or, for the LASA scenario, plays the safety
- * hold -> resolve -> delete -> add -> "Done parchi" sequence line by line.
+ * Every scenario ends with the confirm-before-sync flow: "Done parchi" moves the
+ * parchi to REVIEW (prompt spoken), then a final "Confirm" syncs it. The LASA
+ * scenario first plays safety hold -> resolve -> delete -> add line by line.
+ * CONFIRM_DELAY_MS leaves room for the spoken review prompt.
  */
+const CONFIRM_DELAY_MS = 4500;
+
 export const SCENARIOS: Scenario[] = [
   {
     id: "fever-hinglish",
     title: "Fever - Hinglish",
-    subtitle: "Dengue nudges, regional instructions, generic savings, silence auto-commit",
+    subtitle: "Dengue nudges, regional instructions, generic savings, review then confirm",
     patient: {
       name: "Ramesh Kumar",
       age: 34,
@@ -55,7 +58,8 @@ export const SCENARIOS: Scenario[] = [
         text: "Diagnosis viral fever. Tab Dolo 650 TDS for 5 days khane ke baad. Cap Pan-D 40 OD subah khali pet for 5 days. Advise CBC and Dengue NS1 test.",
         delayMs: 2000,
       },
-      // silence -> 5 s countdown -> auto-commit
+      { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2200 },
+      { speaker: "doctor", lang: "en-IN", text: "Confirm", delayMs: CONFIRM_DELAY_MS },
     ],
   },
   {
@@ -86,7 +90,8 @@ export const SCENARIOS: Scenario[] = [
         text: "Prescription likho. Diagnosis acid peptic disease. Tab Pan 40 OD subah khali pet for 14 days. Tab Digene TDS khane ke baad for 7 days. Advise H pylori test.",
         delayMs: 2400,
       },
-      // silence -> 5 s countdown -> auto-commit
+      { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2200 },
+      { speaker: "doctor", lang: "en-IN", text: "Confirm", delayMs: CONFIRM_DELAY_MS },
     ],
   },
   {
@@ -126,6 +131,7 @@ export const SCENARIOS: Scenario[] = [
       { speaker: "doctor", lang: "en-IN", text: "Line 2 hatao", delayMs: 3000 },
       { speaker: "doctor", lang: "en-IN", text: "Tab Dolo 650 TDS for 3 days", delayMs: 2200 },
       { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2200 },
+      { speaker: "doctor", lang: "en-IN", text: "Confirm", delayMs: CONFIRM_DELAY_MS },
     ],
   },
 ];

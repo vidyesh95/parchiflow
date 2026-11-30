@@ -82,7 +82,7 @@ describe("scenario dictations", () => {
 
   it("gastric scenario parses incl. leading command sentence", () => {
     const g = SCENARIOS.find((s) => s.id === "gastric-marathi")!;
-    const text = g.lines[g.lines.length - 1]!.text;
+    const text = g.lines.find((l) => l.text.startsWith("Prescription likho"))!.text;
     expect(detectCommand(text)).toEqual({ type: "start_dictation" });
     const p = parseDictation(text, "mr-IN");
     expect(p.diagnosis).toBe("Acid peptic disease");

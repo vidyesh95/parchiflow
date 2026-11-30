@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import type { LangCode } from "@/lib/clinical/types";
 import { savings } from "@/lib/clinical";
+import { unlockChime } from "@/lib/audio/chime";
 import { cancelSpeech } from "@/lib/audio/tts";
 import { createInitialState } from "@/lib/workflow/initial";
 import type { Stage } from "@/lib/workflow/types";
@@ -60,7 +61,14 @@ function recognizerLang(
   stage: Stage,
 ): LangCode {
   // Rx dictation is English in both modes; the drug parser is strongest on en-IN text.
-  if (stage === "DICTATING" || stage === "COUNTDOWN" || stage === "SAFETY_HOLD") return "en-IN";
+  if (
+    stage === "DICTATING" ||
+    stage === "COUNTDOWN" ||
+    stage === "REVIEW" ||
+    stage === "SAFETY_HOLD"
+  ) {
+    return "en-IN";
+  }
   if (source === "manual") return patientLang;
   // Auto: stay on en-IN. Chrome en-IN keeps the doctor's English (commands,
   // drug names, TDS/BD) in Latin script and writes Hinglish/Marathi
@@ -125,6 +133,7 @@ export function ParchiCockpit() {
       mic.stop();
       return;
     }
+    unlockChime(); // inside the tap gesture, so later chimes are audible
     dispatch({ type: "START_CONSULT", now: Date.now() });
     void mic.start();
   };
@@ -139,6 +148,9 @@ export function ParchiCockpit() {
   };
 
   const confirm = () => dispatch({ type: "CONFIRM", now: Date.now() });
+  // "Done parchi" button behaves like the voice command: first press opens
+  // review (doctor confirms there); pressing it again in review syncs.
+  const done = () => ingest("Done parchi", { source: "text", lang: "en-IN", speaker: "doctor" });
 
   const changeMuted = useCallback((on: boolean) => {
     setMuted(on);
@@ -202,7 +214,10 @@ export function ParchiCockpit() {
 
         <SimulatorBar
           runningId={sim.runningId}
-          onRun={sim.run}
+          onRun={(id) => {
+            unlockChime();
+            sim.run(id);
+          }}
           onStop={sim.stop}
           speed={speed}
           onSpeedChange={setSpeed}
@@ -221,7 +236,7 @@ export function ParchiCockpit() {
             }
             onDelete={(line) => dispatch({ type: "DELETE_LINE", line, now: Date.now() })}
             onConfirm={confirm}
-            onDone={confirm}
+            onDone={done}
             onSetPatient={(patch) => dispatch({ type: "SET_PATIENT", patch, now: Date.now() })}
           />
         </div>

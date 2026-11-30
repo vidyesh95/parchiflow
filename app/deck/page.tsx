@@ -97,10 +97,10 @@ export default function DeckPage() {
           </div>
           <div className="stage">
             <div className="tag">Stage 3</div>
-            <h2>Silence to commit</h2>
+            <h2>Review, then confirm</h2>
             <p>
-              A 5-second silence ring auto-commits <strong>only if there are zero safety flags</strong>. Then print,
-              WhatsApp or ABDM FHIR.
+              After "Done parchi" or 5 seconds of silence the parchi goes to review; the doctor says
+              <strong> "Confirm"</strong> to sync, and only if there are zero safety flags. Then print, WhatsApp or ABDM FHIR.
             </p>
           </div>
         </div>
@@ -122,7 +122,7 @@ export default function DeckPage() {
           <tbody>
             <tr>
               <td>Simulator: Fever, Hinglish</td>
-              <td>Symptom timeline, dengue nudges, Dolo / Pan-D dictation, generic savings, silence auto-commit</td>
+              <td>Symptom timeline, dengue nudges, Dolo / Pan-D dictation, generic savings, review then confirm</td>
             </tr>
             <tr>
               <td>Simulator: Gastric, Marathi</td>

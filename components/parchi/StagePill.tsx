@@ -11,6 +11,7 @@ const STYLE: Record<Stage, { dot: string; pill: string }> = {
   LISTENING: { dot: "bg-teal-500", pill: "border-teal-300 bg-teal-50 text-teal-800" },
   DICTATING: { dot: "bg-teal-700", pill: "border-teal-700 bg-teal-700 text-white" },
   COUNTDOWN: { dot: "bg-ink", pill: "border-ink bg-ink text-white" },
+  REVIEW: { dot: "bg-amber-500", pill: "border-amber-300 bg-amber-50 text-ink" },
   SAFETY_HOLD: { dot: "bg-amber-500", pill: "border-amber-400 bg-amber-100 text-amber-800" },
   COMMITTED: { dot: "bg-ok-500", pill: "border-ok-500 bg-ok-100 text-ok-700" },
 };
@@ -24,7 +25,9 @@ function labelFor(stage: Stage, secondsLeft?: number | null): string {
     case "DICTATING":
       return "Dictating parchi";
     case "COUNTDOWN":
-      return `Auto-syncing in ${secondsLeft ?? 5}s…`;
+      return `Review in ${secondsLeft ?? 5}s…`;
+    case "REVIEW":
+      return "Review: say Confirm";
     case "SAFETY_HOLD":
       return "Safety check — confirm";
     case "COMMITTED":

@@ -64,7 +64,8 @@ function getCtor(): SRCtor | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
-const RESTART_BACKOFF_MS = 300;
+// Short: Chrome is deaf between sessions, so every ms here can swallow words.
+const RESTART_BACKOFF_MS = 50;
 const MAX_RESTARTS_PER_MIN = 20;
 
 export function createRecognizer(opts: RecognizerOptions): Recognizer {
@@ -86,6 +87,19 @@ export function createRecognizer(opts: RecognizerOptions): Recognizer {
   let rec: SRInstance | null = null;
   let restartTimer: ReturnType<typeof setTimeout> | null = null;
   let restartStamps: number[] = [];
+  /** Latest interim text with no final yet; recovered if the session ends first. */
+  let pendingInterim = "";
+
+  const flushPending = () => {
+    const text = pendingInterim;
+    pendingInterim = "";
+    if (!text) return;
+    try {
+      opts.onFinal(text, 0.5);
+    } catch {
+      /* callback errors must not kill recognition */
+    }
+  };
 
   const setRunning = (v: boolean) => {
     if (running === v) return;
@@ -128,8 +142,13 @@ export function createRecognizer(opts: RecognizerOptions): Recognizer {
           if (!alt) continue;
           const text = alt.transcript.trim();
           if (!text) continue;
-          if (res.isFinal) opts.onFinal(text, alt.confidence || 0);
-          else opts.onInterim(text);
+          if (res.isFinal) {
+            pendingInterim = "";
+            opts.onFinal(text, alt.confidence || 0);
+          } else {
+            pendingInterim = text;
+            opts.onInterim(text);
+          }
         }
       } catch {
         /* callback errors must not kill recognition */
@@ -157,6 +176,7 @@ export function createRecognizer(opts: RecognizerOptions): Recognizer {
     };
     r.onend = () => {
       if (rec === r) rec = null;
+      flushPending();
       setRunning(false);
       if (!wantRunning) return;
       const t = Date.now();
@@ -193,6 +213,11 @@ export function createRecognizer(opts: RecognizerOptions): Recognizer {
       clearRestart();
       const r = rec;
       if (r) {
+        if (pendingInterim) {
+          // Recover the pending words now; ignore the late final stop() may emit for them.
+          flushPending();
+          r.onresult = null;
+        }
         try {
           r.stop();
         } catch {
@@ -207,6 +232,8 @@ export function createRecognizer(opts: RecognizerOptions): Recognizer {
       clearRestart();
       const r = rec;
       if (r) {
+        // abort() drops pending results, so recover them first.
+        flushPending();
         // onend will relaunch with the new lang
         try {
           r.abort();

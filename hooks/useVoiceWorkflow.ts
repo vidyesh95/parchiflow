@@ -6,7 +6,7 @@ import { AnalyzeResponseSchema } from "@/lib/clinical/schemas";
 import { detectLang } from "@/lib/clinical/lang-detect";
 import { playChime } from "@/lib/audio/chime";
 import { prewarmSpeech, setCloudTtsEnabled, speak } from "@/lib/audio/tts";
-import { COMMIT_PROMPT, workflowReducer } from "@/lib/workflow/reducer";
+import { COMMIT_PROMPT, REVIEW_PROMPT, workflowReducer } from "@/lib/workflow/reducer";
 import { createInitialState } from "@/lib/workflow/initial";
 import type { InputSource, WorkflowEffect, WorkflowState } from "@/lib/workflow/types";
 
@@ -58,7 +58,10 @@ export function useVoiceWorkflow(opts: { autoPrint: boolean; muted?: boolean }):
         geminiRef.current = on;
         setGeminiAvailable(on);
         setCloudTtsEnabled(on);
-        if (on) prewarmSpeech(COMMIT_PROMPT, "en-IN");
+        if (on) {
+          prewarmSpeech(COMMIT_PROMPT, "en-IN");
+          prewarmSpeech(REVIEW_PROMPT, "en-IN");
+        }
         dispatch({ type: "SET_ENGINE", engine: on ? "gemini" : "local" });
       })
       .catch(() => {});
