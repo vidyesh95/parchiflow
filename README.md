@@ -134,6 +134,8 @@ Everything runs with no variables set. Copy `.env.example` to `.env` only to ove
 | --- | --- | --- |
 | `GEMINI_API_KEY` | unset | Optional. Enables Gemini enhancement of the local engine |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model id |
+| `GEMINI_TTS_MODEL` | `gemini-3.8-flash-lite-tts` | Gemini TTS model for spoken prompts (only with a key; browser voices otherwise) |
+| `GEMINI_TTS_VOICE` | `Kore` | Gemini prebuilt voice name |
 | `PORT` | `3000` | Server port |
 | `NEXT_PUBLIC_APP_NAME` | `ParchiFlow` | Display name |
 

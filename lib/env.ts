@@ -56,6 +56,17 @@ export function getGeminiConfig(): GeminiConfig {
   };
 }
 
+const DEFAULT_GEMINI_TTS_MODEL = "gemini-3.8-flash-lite-tts";
+const DEFAULT_GEMINI_TTS_VOICE = "Kore";
+
+/** Optional overrides for Gemini text-to-speech (model and prebuilt voice name). */
+export function getGeminiTtsConfig(): { model: string; voice: string } {
+  return {
+    model: readTrimmedEnv("GEMINI_TTS_MODEL") || DEFAULT_GEMINI_TTS_MODEL,
+    voice: readTrimmedEnv("GEMINI_TTS_VOICE") || DEFAULT_GEMINI_TTS_VOICE,
+  };
+}
+
 /**
  * Which AI engine is active: "gemini" when a key is configured, otherwise "local".
  */

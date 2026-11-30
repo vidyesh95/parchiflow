@@ -37,7 +37,7 @@ import {
  * via applyFlagOption/deleteLine). Commit is impossible while any flag is open.
  */
 
-const COMMIT_PROMPT = "Parchi ready. Printing now.";
+export const COMMIT_PROMPT = "Parchi ready. Printing now.";
 
 type EffectInput =
   | { type: "chime" }
