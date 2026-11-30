@@ -92,7 +92,7 @@ export function TopBar({
           <div className="flex flex-wrap items-center gap-2">
             <StagePill stage={stage} secondsLeft={secondsLeft} />
             <span
-              className="rounded-full border border-line bg-paper px-3 py-1 text-xs font-semibold text-ink"
+              className="min-w-[10.5rem] rounded-full border border-line bg-paper px-3 py-1 text-center text-xs font-semibold whitespace-nowrap text-ink sm:min-w-0"
               aria-label={`Engine: ${engine === "gemini" ? "Gemini" : "Local Clinical Engine"}`}
             >
               {engine === "gemini" ? "Gemini" : "Local Clinical Engine"}
