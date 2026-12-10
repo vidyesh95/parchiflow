@@ -307,6 +307,7 @@ export function ParchiCockpit() {
           record={consult.record}
           commitHash={consult.commitHash}
           verifyUrl={consult.verifyUrl}
+          showGeneric={showGeneric}
         />
       </main>
 

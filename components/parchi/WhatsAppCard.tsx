@@ -18,6 +18,7 @@ export interface WhatsAppCardProps {
   state: WorkflowState;
   clinicName: string;
   doctorName: string;
+  showGeneric?: boolean;
 }
 
 const LANG_LABEL: Record<LangCode, string> = {
@@ -45,7 +46,7 @@ function renderParts(line: string) {
   );
 }
 
-export function WhatsAppCard({ state, clinicName, doctorName }: WhatsAppCardProps) {
+export function WhatsAppCard({ state, clinicName, doctorName, showGeneric }: WhatsAppCardProps) {
   const explainUrl = explainUrlFor(state);
   const explain = buildExplainPayload({
     rows: state.rows,
@@ -54,7 +55,7 @@ export function WhatsAppCard({ state, clinicName, doctorName }: WhatsAppCardProp
     patientLang: state.patient.lang,
   });
   const caption = explainCaption(explain.lang);
-  const ctx = { clinicName, doctorName, explainUrl };
+  const ctx = { clinicName, doctorName, explainUrl, showGeneric };
   const message = buildWhatsAppMessage(state, ctx);
   const layout = buildWhatsAppLayout(state, ctx);
   const href = waMeUrl(state.patient.phone, message);

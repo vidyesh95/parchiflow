@@ -158,3 +158,12 @@ describe("waMeUrl", () => {
     expect(waMeUrl(null, "x")).toBe("https://wa.me/?text=x");
   });
 });
+
+describe("Jan Aushadhi toggle", () => {
+  it("shares the generic name only when the doctor's toggle is on", () => {
+    const state = withLang("en-IN", { rows: [ROW] });
+    expect(buildWhatsAppMessage(state, CTX)).toContain("Jan Aushadhi: Paracetamol 650mg");
+    expect(buildWhatsAppMessage(state, { ...CTX, showGeneric: true })).toContain("Jan Aushadhi");
+    expect(buildWhatsAppMessage(state, { ...CTX, showGeneric: false })).not.toContain("Jan Aushadhi");
+  });
+});

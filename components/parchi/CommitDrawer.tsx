@@ -18,6 +18,8 @@ export interface CommitDrawerProps {
   record?: ConsultRecord | null;
   commitHash?: string | null;
   verifyUrl?: string | null;
+  /** Jan Aushadhi toggle; the WhatsApp message follows it. */
+  showGeneric?: boolean;
 }
 
 const CLINIC_NAME = "Shree Sai Clinic, Pune";
@@ -57,6 +59,7 @@ export function CommitDrawer({
   record,
   commitHash,
   verifyUrl,
+  showGeneric,
 }: CommitDrawerProps) {
   const [fhirOpen, setFhirOpen] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -190,7 +193,7 @@ export function CommitDrawer({
         Auto-print on commit
       </label>
 
-      <WhatsAppCard state={state} clinicName={CLINIC_NAME} doctorName={DOCTOR_NAME} />
+      <WhatsAppCard state={state} clinicName={CLINIC_NAME} doctorName={DOCTOR_NAME} showGeneric={showGeneric} />
       <FhirModal
         state={state}
         open={fhirOpen}

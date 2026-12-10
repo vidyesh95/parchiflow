@@ -7,6 +7,8 @@ export interface WhatsAppContext {
   doctorName: string;
   /** Family-explainer link (`${origin}/explain#...`); appended to the message when present. */
   explainUrl?: string;
+  /** Doctor's Jan Aushadhi toggle; generic names are only shared when it is on (default on). */
+  showGeneric?: boolean;
 }
 
 const FOLLOW_UP: Record<LangCode, string> = {
@@ -97,7 +99,7 @@ export function buildWhatsAppLayout(state: WorkflowState, ctx: WhatsAppContext):
   }
 
   rows.forEach((row, i) => {
-    const generic = row.generic ? ` _(Jan Aushadhi: ${row.generic})_` : "";
+    const generic = row.generic && ctx.showGeneric !== false ? ` _(Jan Aushadhi: ${row.generic})_` : "";
     out.push({
       en: `${i + 1}. *${instructionFor(row, "en-IN").text}*${generic}`,
       regional: regional ? `${i + 1}. ${instructionFor(row, lang).text}` : null,
