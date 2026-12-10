@@ -17,7 +17,8 @@
     "tts:prewarm": "node --experimental-strip-types scripts/prewarm-tts.ts",
     "tts:prewarm:dry": "node --experimental-strip-types scripts/prewarm-tts.ts --dry-run",
     "tts:prune": "node --experimental-strip-types scripts/prewarm-tts.ts --prune",
-    "tts:sample": "node --experimental-strip-types scripts/sample-voices.ts"
+    "tts:sample": "node --experimental-strip-types scripts/sample-voices.ts",
+    "tts:finish": "bash scripts/finish-voices.sh"
   },
   "dependencies": {
     "next": "16.4.6",
