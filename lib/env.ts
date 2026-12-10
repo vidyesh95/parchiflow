@@ -56,7 +56,17 @@ export function getGeminiConfig(): GeminiConfig {
   };
 }
 
-const DEFAULT_GEMINI_TTS_MODEL = "gemini-3.8-flash-lite-tts";
+// 2.5-flash follows a natural-language style prefix; the 3.8 TTS models read it aloud.
+const DEFAULT_GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts";
+
+/**
+ * Whether a Gemini TTS model treats a leading style instruction as direction rather than
+ * speaking it. Measured 10 Dec 2026: 2.5-flash and 3.1-flash follow it; 3.8-flash and
+ * 3.8-flash-lite read the instruction out loud. Unknown models get plain text.
+ */
+export function ttsModelFollowsStyle(model: string): boolean {
+  return /gemini-2\.5-flash|gemini-3\.1-flash/.test(model);
+}
 const DEFAULT_GEMINI_TTS_VOICE = "Kore";
 
 /** Optional overrides for Gemini text-to-speech (model and prebuilt voice name). */

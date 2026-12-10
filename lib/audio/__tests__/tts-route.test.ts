@@ -151,6 +151,18 @@ describe("GET /api/tts role resolution", () => {
     expect(sent.startsWith("Speak in a calm, precise, warm British English accent")).toBe(true);
   });
 
+  it("a model that would read the style aloud gets the plain line in the cast voice", async () => {
+    vi.stubEnv("GEMINI_TTS_MODEL", "gemini-3.8-flash-lite-tts");
+    const { GET } = await route();
+    const text = uniq("Dropped. Paracetamol stays for fever.");
+    const res = await GET(new Request(rurl(text, "assistant"), { headers: { "x-forwarded-for": "10.1.0.9" } }));
+    expect(res.status).toBe(200);
+    const { url, body } = geminiBody();
+    expect(url).toContain("gemini-3.8-flash-lite-tts");
+    expect(body.contents[0].parts[0].text).toBe(text);
+    expect(body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).toBe("Charon");
+  });
+
   it("gnani role: uses the cast voice (and speed) and is publicly cacheable", async () => {
     gnani.gnaniSynthesize.mockResolvedValue(MP3);
     const { GET } = await route();

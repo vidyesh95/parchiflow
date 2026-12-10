@@ -4,7 +4,7 @@ import { DEFAULT_TTS_VOICE, normalizeTtsText, ttsCacheKey } from "@/lib/audio/tt
 import { LangCodeSchema } from "@/lib/clinical/schemas";
 import type { VoiceRole } from "@/lib/contracts";
 import { VOICE_CAST } from "@/data/voices";
-import { getGeminiConfig, getGeminiTtsConfig } from "@/lib/env";
+import { getGeminiConfig, getGeminiTtsConfig, ttsModelFollowsStyle } from "@/lib/env";
 import { checkRateLimit, getClientIp } from "@/lib/llm/rate-limit";
 
 const TIMEOUT_MS = 8000; // client gives up at 2.5 s; the server keeps going so the LRU is warm for the repeat
@@ -69,8 +69,9 @@ async function geminiSynthesize(
 
   const { model, voice: defaultVoice } = getGeminiTtsConfig();
   const voice = override?.voice || defaultVoice;
-  // Gemini TTS follows natural-language style instructions placed before the text.
-  const prompt = override?.style ? `${override.style} ${text}` : text;
+  // Style instructions go before the text, but only for models that follow them: others would
+  // read "Speak in a calm, precise..." out loud. Without it the cast voice still speaks plain text.
+  const prompt = override?.style && ttsModelFollowsStyle(model) ? `${override.style} ${text}` : text;
   const started = Date.now();
   try {
     const res = await fetch(
