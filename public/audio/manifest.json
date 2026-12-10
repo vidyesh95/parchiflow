@@ -69,11 +69,6 @@
     "provider": "gnani",
     "voice": "Rajeev"
   },
-  "34432c3866fb88c2": {
-    "lang": "en-IN",
-    "voice": "Shivani",
-    "text": "Parchi ready for review."
-  },
   "3916aa9a61c52f3e": {
     "lang": "en-IN",
     "text": "Ghasa dukhto ka? Ulti hui kya?",
@@ -97,9 +92,9 @@
   },
   "4b13c2abbf5cbc12": {
     "lang": "mr-IN",
-    "voice": "Shivani",
     "text": "डेंग्यूची शक्यता. तुमची औषधे. Dolo 650: ताप आणि दुखण्यासाठी. सकाळ-दुपार-रात्री, जेवणानंतर, 5 दिवस. यापैकी कोणतेही लक्षण दिसल्यास लगेच रुग्णालयात जा: हिरड्या किंवा नाकातून रक्त येणे; काळ्या रंगाची शौच किंवा शौचातून रक्त जाणे; पोटात तीव्र दुखणे; वारंवार उलट्या होणे, पोटात काहीही न टिकणे; खूप झोप येणे, सुस्ती किंवा अस्वस्थता; हात-पाय थंड आणि चिकट पडणे.",
-    "provider": "gnani"
+    "provider": "gnani",
+    "voice": "Shivani"
   },
   "4eaeb266982b06e7": {
     "lang": "en-IN",
@@ -129,11 +124,6 @@
     "provider": "gnani",
     "voice": "Sneha"
   },
-  "84de83b3a1495fd6": {
-    "lang": "en-IN",
-    "voice": "Shivani",
-    "text": "Parchi ready. Printing now."
-  },
   "86e0cb036651ed1b": {
     "lang": "en-IN",
     "text": "Listening, doctor.",
@@ -143,9 +133,9 @@
   },
   "9868be4e9921e660": {
     "lang": "hi-IN",
-    "voice": "Shivani",
     "text": "डेंगू की आशंका। आपकी दवाइयाँ। Dolo 650: बुखार और दर्द के लिए। सुबह-दोपहर-रात, खाने के बाद, 5 दिन तक। इनमें से कोई भी लक्षण दिखे तो तुरंत अस्पताल जाएँ: मसूड़ों या नाक से खून आना; काले रंग का मल या मल में खून; पेट में तेज़ दर्द; बार-बार उल्टी होना, कुछ भी पेट में न टिकना; बहुत नींद आना, सुस्ती या बेचैनी; हाथ-पैर ठंडे और चिपचिपे पड़ना।",
-    "provider": "gnani"
+    "provider": "gnani",
+    "voice": "Shivani"
   },
   "a74883a19db3a2f2": {
     "lang": "hi-IN",
@@ -191,9 +181,9 @@
   },
   "ce0b49c2e2e582e5": {
     "lang": "en-IN",
-    "voice": "Shivani",
     "text": "Suspected dengue. Your medicines. Dolo 650: For fever and pain. Morning-afternoon-night, after food, for 5 days. Go to a hospital right away if you notice any of these: Bleeding from the gums or nose; Black-coloured stools or blood in stools; Severe pain in the belly; Repeated vomiting, unable to keep anything down; Unusual sleepiness, weakness or restlessness; Cold and clammy hands and feet.",
-    "provider": "gnani"
+    "provider": "gnani",
+    "voice": "Shivani"
   },
   "ce8f3aefa2526976": {
     "lang": "en-IN",
@@ -222,11 +212,6 @@
     "role": "parent_f",
     "provider": "gnani",
     "voice": "Sneha"
-  },
-  "e893f7d85dcfb3ea": {
-    "lang": "en-IN",
-    "voice": "Shivani",
-    "text": "Second opinion: Ibuprofen is risky in suspected dengue. Paracetamol is suggested."
   },
   "e8c81ae50baa33b7": {
     "lang": "en-IN",
