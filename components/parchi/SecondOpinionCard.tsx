@@ -6,14 +6,28 @@ import type { WorkflowState } from "@/lib/workflow/types";
 import { EmptyState, Section } from "./Section";
 
 interface SecondOpinionCardProps {
-  state: Pick<WorkflowState, "findings" | "rows" | "transcript">;
+  state: Pick<
+    WorkflowState,
+    "findings" | "rows" | "transcript" | "askedFindingId" | "answerOpenAt"
+  >;
   onResolve: (findingId: string, decision: "accept" | "override", reason?: string) => void;
 }
 
-const SEVERITY_STYLE: Record<SecondOpinionFinding["severity"], { pill: string; card: string }> = {
-  critical: { pill: "bg-danger-600 text-white", card: "border-danger-600 bg-danger-50" },
-  major: { pill: "bg-amber-500 text-white", card: "border-amber-400 bg-amber-50" },
-  minor: { pill: "bg-line text-muted", card: "border-line bg-paper" },
+const SEVERITY_STYLE: Record<
+  SecondOpinionFinding["severity"],
+  { pill: string; card: string; ring: string }
+> = {
+  critical: {
+    pill: "bg-danger-600 text-white",
+    card: "border-danger-600 bg-danger-50",
+    ring: "before:ring-danger-600",
+  },
+  major: {
+    pill: "bg-amber-500 text-white",
+    card: "border-amber-400 bg-amber-50",
+    ring: "before:ring-amber-500",
+  },
+  minor: { pill: "bg-line text-muted", card: "border-line bg-paper", ring: "before:ring-amber-400" },
 };
 
 function chipsFor(f: SecondOpinionFinding, state: SecondOpinionCardProps["state"]): string[] {
@@ -68,10 +82,16 @@ function FindingItem({
   f,
   state,
   onResolve,
+  asked,
+  answerOpen,
 }: {
   f: SecondOpinionFinding;
   state: SecondOpinionCardProps["state"];
   onResolve: SecondOpinionCardProps["onResolve"];
+  /** This finding is the one ParchiFlow just asked the doctor about. */
+  asked: boolean;
+  /** The answer window is open (the question has finished speaking). */
+  answerOpen: boolean;
 }) {
   const [overriding, setOverriding] = useState(false);
 
@@ -90,7 +110,13 @@ function FindingItem({
 
   const style = SEVERITY_STYLE[f.severity];
   return (
-    <li className={`space-y-2 rounded-lg border-2 px-4 py-3 ${style.card}`}>
+    <li
+      className={`relative space-y-2 rounded-lg border-2 px-4 py-3 ${style.card} ${
+        asked
+          ? `before:pointer-events-none before:absolute before:inset-0 before:-m-0.5 before:rounded-lg before:ring-4 before:content-[''] motion-safe:before:animate-pulse ${style.ring}`
+          : ""
+      }`}
+    >
       <div className="flex items-center gap-2">
         <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold uppercase ${style.pill}`}>
           {f.severity}
@@ -114,6 +140,13 @@ function FindingItem({
       </div>
       <p className="text-sm font-semibold text-ink">Suggestion: {f.suggestion}</p>
       <p className="text-xs text-muted">Source: {f.source}</p>
+      {asked && (
+        <p role="status" className="text-sm font-bold text-danger-700">
+          {answerOpen
+            ? "Waiting for your answer — say \"haan\" or \"no, because…\""
+            : "Asking…"}
+        </p>
+      )}
       {overriding ? (
         <OverrideForm
           onCancel={() => setOverriding(false)}
@@ -159,7 +192,14 @@ export function SecondOpinionCard({ state, onResolve }: SecondOpinionCardProps) 
         <>
           <ul className="space-y-2">
             {state.findings.map((f) => (
-              <FindingItem key={f.id} f={f} state={state} onResolve={onResolve} />
+              <FindingItem
+                key={f.id}
+                f={f}
+                state={state}
+                onResolve={onResolve}
+                asked={f.status === "open" && f.id === state.askedFindingId}
+                answerOpen={state.answerOpenAt !== null}
+              />
             ))}
           </ul>
           {open > 0 && (

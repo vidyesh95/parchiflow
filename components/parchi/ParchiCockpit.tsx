@@ -17,6 +17,7 @@ import { useSimulator } from "@/hooks/useSimulator";
 import { useSpeechSupport } from "@/hooks/useSpeechSupport";
 import { useConsultRecord } from "@/hooks/useConsultRecord";
 import { useVoiceWorkflow } from "@/hooks/useVoiceWorkflow";
+import { AssistantCaption } from "./AssistantCaption";
 import { ClinicalCopilotPanel } from "./ClinicalCopilotPanel";
 import { DebugPanel, debugRowsFromLines } from "./DebugPanel";
 import { DictatingBanner } from "./DictatingBanner";
@@ -201,6 +202,7 @@ export function ParchiCockpit() {
 
   return (
     <>
+      <AssistantCaption />
       <TopBar
         stage={state.stage}
         engine={state.engine}
