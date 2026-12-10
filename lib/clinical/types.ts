@@ -198,6 +198,8 @@ export interface PatientInfo {
   phone: string | null;
   /** Body weight; used for paediatric dose checks. */
   weightKg?: number | null;
+  /** Recorded allergies as molecule or class keys, e.g. ["penicillin", "ibuprofen"]. */
+  allergies?: string[];
   /** Patient's spoken language → regional instructions script. */
   lang: LangCode;
 }

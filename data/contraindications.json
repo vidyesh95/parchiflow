@@ -1,0 +1,574 @@
+[
+  {
+    "id": "dengue-nsaid",
+    "kind": "drug_disease",
+    "severity": "critical",
+    "title": "NSAID in suspected dengue",
+    "trigger": {
+      "conditions": [
+        "dengue"
+      ],
+      "molecules": [
+        "ibuprofen",
+        "aceclofenac",
+        "mefenamic acid"
+      ]
+    },
+    "rationale": "NSAIDs can worsen bleeding and platelet dysfunction in dengue.",
+    "suggestion": "Use paracetamol for fever; avoid NSAIDs until dengue is excluded.",
+    "source": "NVBDCP National Guidelines for Clinical Management of Dengue",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "dengue-aspirin",
+    "kind": "drug_disease",
+    "severity": "critical",
+    "title": "Aspirin in suspected dengue",
+    "trigger": {
+      "conditions": [
+        "dengue"
+      ],
+      "molecules": [
+        "aspirin"
+      ]
+    },
+    "rationale": "Aspirin impairs platelet function and raises bleeding risk in dengue.",
+    "suggestion": "Avoid aspirin until dengue is excluded; use paracetamol for fever.",
+    "source": "NVBDCP National Guidelines for Clinical Management of Dengue",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "urti-antibiotic",
+    "kind": "stewardship",
+    "severity": "major",
+    "title": "Antibiotic in likely viral URTI",
+    "trigger": {
+      "conditions": [
+        "urti",
+        "cough",
+        "runny_nose",
+        "sore_throat",
+        "nasal_congestion",
+        "sneezing",
+        "pharyngitis"
+      ],
+      "molecules": [
+        "azithromycin",
+        "erythromycin",
+        "amoxicillin",
+        "amoxicillin-clavulanate",
+        "cefixime",
+        "ciprofloxacin"
+      ],
+      "excludeFeverMinDays": 4,
+      "excludes": [
+        "sputum",
+        "dyspnoea",
+        "hemoptysis",
+        "wheeze",
+        "chest_pain",
+        "ear_discharge",
+        "ear_pain",
+        "dysuria",
+        "urinary_frequency",
+        "diarrhoea",
+        "skin_infection",
+        "toothache",
+        "blood_in_stool",
+        "vaginal_discharge",
+        "pneumonia",
+        "bacterial",
+        "tonsillitis",
+        "sinusitis",
+        "otitis",
+        "bronchitis",
+        "strep"
+      ]
+    },
+    "rationale": "Cough, cold and sore throat are mostly viral and do not need antibiotics.",
+    "suggestion": "Consider withholding the antibiotic; treat symptoms, and reserve antibiotics for clear bacterial features.",
+    "source": "ICMR Treatment Guidelines for Antimicrobial Use in Common Syndromes 2022",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "fever-no-workup",
+    "kind": "missing_test",
+    "severity": "major",
+    "title": "Fever over 3 days with no basic work-up",
+    "trigger": {
+      "conditions": [
+        "fever"
+      ],
+      "expects": [
+        "CBC",
+        "Dengue NS1 Antigen",
+        "Malaria parasite (MP) smear / RDT"
+      ],
+      "minDurationDays": 4
+    },
+    "rationale": "Fever lasting more than 3 days needs a cause looked for, not just symptomatic treatment.",
+    "suggestion": "Consider CBC, dengue NS1 and a malaria test before or alongside treatment.",
+    "source": "NVBDCP guidance on dengue and malaria case management; ICMR Standard Treatment Workflows (fever)",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "fq-child",
+    "kind": "age",
+    "severity": "critical",
+    "title": "Fluoroquinolone in a child",
+    "trigger": {
+      "molecules": [
+        "ciprofloxacin",
+        "norfloxacin"
+      ],
+      "maxAgeYears": 18
+    },
+    "rationale": "Fluoroquinolones are generally avoided under 18 because of joint and tendon toxicity risk.",
+    "suggestion": "Choose a non-quinolone antibiotic unless no safe alternative exists.",
+    "source": "ICMR Treatment Guidelines for Antimicrobial Use in Common Syndromes 2022; IAP paediatric prescribing guidance; drug labelling",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "aspirin-child",
+    "kind": "age",
+    "severity": "critical",
+    "title": "Aspirin in a child (Reye syndrome)",
+    "trigger": {
+      "molecules": [
+        "aspirin"
+      ],
+      "maxAgeYears": 16
+    },
+    "rationale": "Aspirin in children with viral illness is linked to Reye syndrome.",
+    "suggestion": "Use paracetamol for fever or pain; avoid aspirin in children unless specifically indicated.",
+    "source": "Standard drug labelling (Reye syndrome warning); IAP paediatric prescribing guidance",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "gastroenteritis-no-ors",
+    "kind": "missing_drug",
+    "severity": "major",
+    "title": "Diarrhoea / gastroenteritis without ORS",
+    "trigger": {
+      "conditions": [
+        "gastroenteritis",
+        "diarrhoea"
+      ],
+      "expects": [
+        "ors"
+      ]
+    },
+    "rationale": "Oral rehydration is the mainstay of treatment for acute diarrhoea.",
+    "suggestion": "Add ORS; in children under 5 also consider zinc supplementation.",
+    "source": "WHO ORS and zinc guidance for acute diarrhoea; IAP guidelines on acute diarrhoea",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "sick-day-dehydration",
+    "kind": "drug_disease",
+    "severity": "major",
+    "title": "Kidney-risk drug during dehydration",
+    "trigger": {
+      "conditions": [
+        "dehydration",
+        "gastroenteritis",
+        "diarrhoea",
+        "vomiting"
+      ],
+      "molecules": [
+        "losartan",
+        "valsartan",
+        "telmisartan",
+        "metformin",
+        "ibuprofen",
+        "aceclofenac",
+        "mefenamic acid"
+      ]
+    },
+    "rationale": "ARBs, NSAIDs and metformin raise kidney-injury risk when the patient is dehydrated.",
+    "suggestion": "Consider holding this drug until fluid intake recovers, and review when well.",
+    "source": "Standard sick-day medication guidance for ARBs, NSAIDs and metformin",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "nsaid-gastritis",
+    "kind": "drug_disease",
+    "severity": "minor",
+    "title": "NSAID with acidity / gastritis symptoms",
+    "trigger": {
+      "conditions": [
+        "gastritis",
+        "reflux",
+        "indigestion",
+        "postprandial_pain"
+      ],
+      "molecules": [
+        "ibuprofen",
+        "aceclofenac",
+        "mefenamic acid"
+      ]
+    },
+    "rationale": "NSAIDs irritate the stomach lining and can aggravate gastritis or acid symptoms.",
+    "suggestion": "Prefer paracetamol if suitable; otherwise add gastroprotection and use the shortest course.",
+    "source": "Standard drug labelling and gastroenterology references (NSAID gastropathy)",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "nsaid-nsaid",
+    "kind": "drug_drug",
+    "severity": "major",
+    "title": "Two NSAIDs together",
+    "trigger": {
+      "molecules": [
+        "ibuprofen",
+        "aceclofenac",
+        "mefenamic acid"
+      ],
+      "withMolecules": [
+        "ibuprofen",
+        "aceclofenac",
+        "mefenamic acid"
+      ]
+    },
+    "rationale": "Combining NSAIDs adds gastric bleeding and kidney risk without extra pain relief.",
+    "suggestion": "Keep only one NSAID.",
+    "source": "Standard drug-interaction references (product labelling / Stockley's-type compendia)",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "nsaid-aspirin",
+    "kind": "drug_drug",
+    "severity": "major",
+    "title": "NSAID with aspirin",
+    "trigger": {
+      "molecules": [
+        "ibuprofen",
+        "aceclofenac",
+        "mefenamic acid"
+      ],
+      "withMolecules": [
+        "aspirin"
+      ]
+    },
+    "rationale": "NSAIDs raise bleeding risk with aspirin and ibuprofen can blunt aspirin's antiplatelet effect.",
+    "suggestion": "Avoid the NSAID if aspirin is taken for heart protection; consider paracetamol.",
+    "source": "Standard drug-interaction references (product labelling / Stockley's-type compendia)",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "nsaid-arb",
+    "kind": "drug_drug",
+    "severity": "major",
+    "title": "NSAID with an ARB",
+    "trigger": {
+      "molecules": [
+        "ibuprofen",
+        "aceclofenac",
+        "mefenamic acid"
+      ],
+      "withMolecules": [
+        "losartan",
+        "valsartan",
+        "telmisartan"
+      ]
+    },
+    "rationale": "NSAIDs can reduce the blood-pressure effect of ARBs and raise kidney-injury risk.",
+    "suggestion": "Prefer paracetamol; if an NSAID is needed keep it short and monitor kidney function and BP.",
+    "source": "Standard drug-interaction references (product labelling / Stockley's-type compendia)",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "macrolide-qt",
+    "kind": "drug_drug",
+    "severity": "major",
+    "title": "Macrolide with a QT-prolonging drug",
+    "trigger": {
+      "molecules": [
+        "azithromycin",
+        "erythromycin"
+      ],
+      "withMolecules": [
+        "ondansetron",
+        "domperidone"
+      ]
+    },
+    "rationale": "Both drugs can prolong the QT interval, raising the risk of dangerous heart rhythms.",
+    "suggestion": "Choose a non-QT-prolonging alternative or check ECG and electrolytes first.",
+    "source": "Standard drug-interaction references (product labelling / Stockley's-type compendia)",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "fq-theophylline",
+    "kind": "drug_drug",
+    "severity": "major",
+    "title": "Ciprofloxacin or erythromycin with theophylline",
+    "trigger": {
+      "molecules": [
+        "ciprofloxacin",
+        "erythromycin"
+      ],
+      "withMolecules": [
+        "theophylline"
+      ]
+    },
+    "rationale": "These antibiotics slow theophylline clearance and can cause theophylline toxicity.",
+    "suggestion": "Choose another antibiotic, or reduce the theophylline dose and monitor levels.",
+    "source": "Standard drug-interaction references (product labelling / Stockley's-type compendia)",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "sulfonylurea-duplicate",
+    "kind": "drug_drug",
+    "severity": "major",
+    "title": "Two sulfonylureas together",
+    "trigger": {
+      "molecules": [
+        "glimepiride",
+        "glipizide"
+      ],
+      "withMolecules": [
+        "glimepiride",
+        "glipizide"
+      ]
+    },
+    "rationale": "Two sulfonylureas duplicate therapy and raise the risk of low blood sugar.",
+    "suggestion": "Keep only one sulfonylurea.",
+    "source": "Standard drug-interaction references (product labelling / Stockley's-type compendia)",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "arb-duplicate",
+    "kind": "drug_drug",
+    "severity": "major",
+    "title": "Two ARBs together",
+    "trigger": {
+      "molecules": [
+        "losartan",
+        "valsartan",
+        "telmisartan"
+      ],
+      "withMolecules": [
+        "losartan",
+        "valsartan",
+        "telmisartan"
+      ]
+    },
+    "rationale": "Two ARBs duplicate therapy and raise the risk of low BP, high potassium and kidney injury.",
+    "suggestion": "Keep only one ARB.",
+    "source": "Standard drug-interaction references (product labelling / Stockley's-type compendia)",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "fq-polyvalent-cation",
+    "kind": "drug_drug",
+    "severity": "minor",
+    "title": "Quinolone with calcium or antacid",
+    "trigger": {
+      "molecules": [
+        "ciprofloxacin",
+        "norfloxacin"
+      ],
+      "withMolecules": [
+        "calcium",
+        "antacid"
+      ]
+    },
+    "rationale": "Calcium and antacids bind quinolones in the gut and lower their absorption.",
+    "suggestion": "Space the doses: quinolone at least 2 hours before or 6 hours after the calcium or antacid.",
+    "source": "Standard drug-interaction references (product labelling / Stockley's-type compendia)",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "allergy-penicillin",
+    "kind": "allergy",
+    "severity": "critical",
+    "title": "Penicillin-class drug with recorded penicillin allergy",
+    "trigger": {
+      "conditions": [
+        "penicillin",
+        "penicillins",
+        "beta-lactam",
+        "amoxicillin",
+        "amoxicillin-clavulanate",
+        "augmentin",
+        "amoxyclav"
+      ],
+      "molecules": [
+        "amoxicillin",
+        "amoxicillin-clavulanate"
+      ]
+    },
+    "rationale": "The patient has a recorded penicillin-class allergy.",
+    "suggestion": "Do not prescribe; choose a non-penicillin antibiotic and confirm the allergy history.",
+    "source": "Documented patient allergy; standard drug labelling contraindication",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "allergy-penicillin-cephalosporin",
+    "kind": "allergy",
+    "severity": "major",
+    "title": "Cephalosporin with recorded penicillin allergy",
+    "trigger": {
+      "conditions": [
+        "penicillin",
+        "penicillins",
+        "beta-lactam",
+        "amoxicillin",
+        "amoxicillin-clavulanate",
+        "augmentin",
+        "amoxyclav"
+      ],
+      "molecules": [
+        "cefixime"
+      ]
+    },
+    "rationale": "Cephalosporins can cross-react in some patients with penicillin allergy.",
+    "suggestion": "Confirm the allergy type and severity; consider a non-beta-lactam alternative.",
+    "source": "Documented patient allergy; standard drug labelling contraindication",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "allergy-cephalosporin",
+    "kind": "allergy",
+    "severity": "critical",
+    "title": "Cephalosporin with recorded cephalosporin allergy",
+    "trigger": {
+      "conditions": [
+        "cephalosporin",
+        "cephalosporins",
+        "cefixime",
+        "ceftriaxone",
+        "cefuroxime",
+        "cefpodoxime"
+      ],
+      "molecules": [
+        "cefixime"
+      ]
+    },
+    "rationale": "The patient has a recorded cephalosporin allergy.",
+    "suggestion": "Do not prescribe; choose a different antibiotic class.",
+    "source": "Documented patient allergy; standard drug labelling contraindication",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "allergy-nsaid",
+    "kind": "allergy",
+    "severity": "critical",
+    "title": "NSAID or aspirin with recorded NSAID/aspirin allergy",
+    "trigger": {
+      "conditions": [
+        "nsaid",
+        "nsaids",
+        "aspirin",
+        "ibuprofen",
+        "aceclofenac",
+        "mefenamic-acid",
+        "diclofenac",
+        "naproxen",
+        "ecosprin",
+        "brufen"
+      ],
+      "molecules": [
+        "ibuprofen",
+        "aceclofenac",
+        "mefenamic acid",
+        "aspirin"
+      ]
+    },
+    "rationale": "The patient has a recorded NSAID or aspirin allergy; NSAIDs can cross-react.",
+    "suggestion": "Do not prescribe; use paracetamol and confirm the allergy history.",
+    "source": "Documented patient allergy; standard drug labelling contraindication",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "allergy-macrolide",
+    "kind": "allergy",
+    "severity": "critical",
+    "title": "Macrolide with recorded macrolide allergy",
+    "trigger": {
+      "conditions": [
+        "macrolide",
+        "macrolides",
+        "azithromycin",
+        "erythromycin",
+        "clarithromycin"
+      ],
+      "molecules": [
+        "azithromycin",
+        "erythromycin"
+      ]
+    },
+    "rationale": "The patient has a recorded macrolide allergy.",
+    "suggestion": "Do not prescribe; choose a different antibiotic class.",
+    "source": "Documented patient allergy; standard drug labelling contraindication",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "allergy-fluoroquinolone",
+    "kind": "allergy",
+    "severity": "critical",
+    "title": "Quinolone with recorded quinolone allergy",
+    "trigger": {
+      "conditions": [
+        "fluoroquinolone",
+        "fluoroquinolones",
+        "quinolone",
+        "quinolones",
+        "ciprofloxacin",
+        "norfloxacin",
+        "levofloxacin",
+        "ofloxacin"
+      ],
+      "molecules": [
+        "ciprofloxacin",
+        "norfloxacin"
+      ]
+    },
+    "rationale": "The patient has a recorded quinolone allergy.",
+    "suggestion": "Do not prescribe; choose a different antibiotic class.",
+    "source": "Documented patient allergy; standard drug labelling contraindication",
+    "reviewedBy": null,
+    "reviewNote": null
+  },
+  {
+    "id": "allergy-exact-drug",
+    "kind": "allergy",
+    "severity": "critical",
+    "title": "Prescribed drug matches a recorded allergy",
+    "trigger": {
+      "conditions": [
+        "*"
+      ],
+      "molecules": [
+        "*"
+      ]
+    },
+    "rationale": "The patient's recorded allergy names this exact drug.",
+    "suggestion": "Do not prescribe; choose an alternative and confirm the allergy history.",
+    "source": "Documented patient allergy; standard drug labelling contraindication",
+    "reviewedBy": null,
+    "reviewNote": null
+  }
+]

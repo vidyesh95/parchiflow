@@ -39,6 +39,10 @@ export interface ContraRule {
     minDurationDays?: number;
     /** age rule: applies below this age in years. */
     maxAgeYears?: number;
+    /** stewardship: rule is suppressed when fever has lasted at least this many days. */
+    excludeFeverMinDays?: number;
+    /** Rule is suppressed when any of these symptom keys (non-negated) or diagnosis words are present. */
+    excludes?: string[];
   };
   rationale: string; // one line, plain English
   suggestion: string; // "Use paracetamol; avoid NSAIDs until dengue excluded"
