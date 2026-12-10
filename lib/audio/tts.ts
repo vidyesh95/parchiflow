@@ -1,4 +1,6 @@
 import type { LangCode } from "@/lib/clinical/types";
+import type { TtsRequest } from "@/lib/contracts";
+import { getTtsManifest, preloadTtsManifest, ttsAudioUrl, ttsAudioUrlSync } from "./tts-client";
 
 /**
  * Speaker output keeps ringing in the room and Web Speech finals arrive
@@ -47,7 +49,12 @@ function now(): number {
   return typeof performance !== "undefined" ? performance.now() : Date.now();
 }
 
-function setSpeaking(v: boolean): void {
+/**
+ * `discard` ends the guard without recording a window or starting the echo tail: used when
+ * audio never actually began (autoplay blocked, 204, decode error) so a failed attempt does
+ * not mute the mic for nothing before the browser-voice fallback takes over.
+ */
+function setSpeaking(v: boolean, discard = false): void {
   if (speaking === v) return;
   speaking = v;
   const t = now();
@@ -55,8 +62,10 @@ function setSpeaking(v: boolean): void {
     // Provisional start (guard raised); markPlayStart() refines it to real audio start.
     openStart = t;
   } else {
-    lastEndAt = t;
-    if (openStart !== null) pushWindow(speakWindows, { start: openStart, end: t });
+    if (!discard) {
+      lastEndAt = t;
+      if (openStart !== null) pushWindow(speakWindows, { start: openStart, end: t });
+    }
     openStart = null;
   }
   listeners.forEach((cb) => {
@@ -73,7 +82,7 @@ function synth(): SpeechSynthesis | null {
   return window.speechSynthesis;
 }
 
-/** Called when audio actually begins playing (Gemini source.start / utterance onstart). */
+/** Called when audio actually begins playing (audio `playing` event / utterance onstart). */
 function markPlayStart(): void {
   if (openStart !== null) openStart = now();
 }
@@ -163,104 +172,130 @@ export function pickVoice(
 }
 
 // ---------------------------------------------------------------------------
-// Optional Gemini TTS (only enabled when /api/health reports the gemini engine).
-// Any failure falls back to the browser voices below.
+// Cloud voice (Gnani -> Gemini, decided server-side by GET /api/tts) plus prewarmed static
+// mp3s from /audio/manifest.json, played through an HTMLAudioElement. Any failure -- 204 (no
+// provider), HTTP error, decode error, autoplay block -- falls back silently to the browser
+// voices below. Provider errors are never shown.
 // ---------------------------------------------------------------------------
 
-const CLOUD_TIMEOUT_MS = 4500;
-const CLOUD_BACKOFF_MS = 20_000;
-const CACHE_MAX = 30;
+const CLOUD_TIMEOUT_MS = 6000;
+const CLOUD_BACKOFF_MS = 8000;
+const PRESTART_TIMEOUT_MS = 9000;
+const MIN_AUDIO_BYTES = 256;
 
-let cloudEnabled = false;
 let cloudBackoffUntil = 0;
-let audioCtx: AudioContext | null = null;
-const bufferCache = new Map<string, AudioBuffer>();
-const inflight = new Map<string, Promise<AudioBuffer | null>>();
+const prewarmed = new Set<string>();
 
 /** Bumped by every speak()/cancelSpeech() so superseded async work stays silent. */
 let gen = 0;
 let fetchCtl: AbortController | null = null;
-let activeSrc: AudioBufferSourceNode | null = null;
-let activeDone: (() => void) | null = null;
 
-export function setCloudTtsEnabled(on: boolean): void {
-  cloudEnabled = on;
+interface ActiveAudio {
+  el: HTMLAudioElement;
+  /** Settles the pending play promise; `played` is false only if audio never started. */
+  stop: () => void;
+}
+let activeAudio: ActiveAudio | null = null;
+
+if (typeof window !== "undefined") void preloadTtsManifest();
+
+/**
+ * Legacy switch. The cloud path is now always attempted (prewarmed files work with no key;
+ * the server answers 204 when no provider is configured), so `false` is ignored.
+ */
+export function setCloudTtsEnabled(_on: boolean): void {}
+
+const isApiUrl = (url: string) => url.startsWith("/api/tts");
+
+/** Warm the HTTP cache for a prompt ahead of time. Never throws, never plays. */
+export function prewarmSpeech(text: string, lang: LangCode): void {
+  if (typeof window === "undefined" || !text.trim()) return;
+  const url = ttsAudioUrlSync({ text, lang }, getTtsManifest());
+  if (!isApiUrl(url) || prewarmed.has(url) || Date.now() < cloudBackoffUntil) return;
+  prewarmed.add(url);
+  void fetch(url)
+    .then((r) => {
+      if (r.status !== 200) prewarmed.delete(url);
+      return r.arrayBuffer();
+    })
+    .catch(() => prewarmed.delete(url));
 }
 
-function getAudioCtx(): AudioContext | null {
-  if (audioCtx) return audioCtx;
-  if (typeof window === "undefined") return null;
-  const Ctor =
-    window.AudioContext ??
-    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Ctor) return null;
-  try {
-    audioCtx = new Ctor();
-  } catch {
-    audioCtx = null;
-  }
-  return audioCtx;
+function stopAudio(): void {
+  const a = activeAudio;
+  if (!a) return;
+  activeAudio = null;
+  a.stop();
 }
 
 /**
- * 16-bit little-endian mono PCM (base64) to an AudioBuffer. Gemini may return
- * either raw L16 or a WAV (RIFF) container; for WAV we read the sample rate
- * from the fmt chunk and skip to the data chunk so the header isn't played.
+ * Plays `el` (whose src is already set) synchronously from the caller's stack. Resolves
+ * false only if audio never started (so the caller should fall back); true once it played,
+ * was cancelled, or failed mid-way (never re-speak half-heard audio).
+ * Speak window: guard raised now, refined to the real `playing` moment, closed on ended /
+ * cancel (+ ECHO_TAIL_MS via the shared guard). A start that never happens is discarded.
  */
-function decodePcm(base64: string, sampleRate: number): AudioBuffer | null {
-  const ctx = getAudioCtx();
-  if (!ctx) return null;
-  const bin = atob(base64);
-  const all = new Uint8Array(bin.length);
-  for (let i = 0; i < all.length; i++) all[i] = bin.charCodeAt(i);
-  const view = new DataView(all.buffer);
-  let offset = 0;
-  let end = all.length;
-  let rate = sampleRate;
-  if (all.length > 44 && bin.startsWith("RIFF") && bin.slice(8, 12) === "WAVE") {
-    let p = 12;
-    while (p + 8 <= all.length) {
-      const id = bin.slice(p, p + 4);
-      const size = view.getUint32(p + 4, true);
-      if (id === "fmt ") rate = view.getUint32(p + 12, true) || rate;
-      if (id === "data") {
-        offset = p + 8;
-        end = Math.min(all.length, offset + size);
-        break;
+function playElement(el: HTMLAudioElement, cleanup?: () => void): Promise<boolean> {
+  stopAudio();
+  return new Promise<boolean>((resolve) => {
+    let started = false;
+    let settled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const finish = (result: boolean) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      el.removeEventListener("playing", onPlaying);
+      el.removeEventListener("ended", onEnded);
+      el.removeEventListener("error", onError);
+      try {
+        el.pause();
+      } catch {
+        /* ignore */
       }
-      p += 8 + size + (size % 2);
+      cleanup?.();
+      if (activeAudio?.el === el) activeAudio = null;
+      setSpeaking(false, !started);
+      resolve(result);
+    };
+    const onPlaying = () => {
+      if (started) return;
+      started = true;
+      markPlayStart();
+      clearTimeout(timer);
+      const d = Number.isFinite(el.duration) && el.duration > 0 ? el.duration * 1000 : 30_000;
+      timer = setTimeout(() => finish(true), d + 1500);
+    };
+    const onEnded = () => finish(true);
+    const onError = () => finish(started);
+
+    el.addEventListener("playing", onPlaying);
+    el.addEventListener("ended", onEnded);
+    el.addEventListener("error", onError);
+    timer = setTimeout(() => finish(started), PRESTART_TIMEOUT_MS);
+    activeAudio = { el, stop: () => finish(true) };
+
+    setSpeaking(true);
+    try {
+      const p = el.play();
+      if (p && typeof p.catch === "function") p.catch(() => finish(started));
+    } catch {
+      finish(started);
     }
-  }
-  const frames = Math.floor((end - offset) / 2);
-  if (frames <= 0) return null;
-  const buf = ctx.createBuffer(1, frames, rate);
-  const ch = buf.getChannelData(0);
-  for (let i = 0; i < frames; i++) ch[i] = view.getInt16(offset + i * 2, true) / 32768;
-  return buf;
+  });
 }
 
-async function requestCloudBuffer(
-  text: string,
-  lang: LangCode,
-  ctl: AbortController,
-): Promise<AudioBuffer | null> {
+/** GET the cloud audio; null on 204 / any error / non-audio body. Never throws. */
+async function fetchAudioBlob(url: string, ctl: AbortController): Promise<Blob | null> {
   const timer = setTimeout(() => ctl.abort(), CLOUD_TIMEOUT_MS);
   try {
-    const res = await fetch("/api/tts", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text, lang }),
-      signal: ctl.signal,
-    });
-    if (!res.ok) return null;
-    const j = (await res.json()) as {
-      source?: string;
-      pcmBase64?: unknown;
-      sampleRate?: unknown;
-    };
-    if (j.source !== "gemini" || typeof j.pcmBase64 !== "string") return null;
-    const rate = Number(j.sampleRate);
-    return decodePcm(j.pcmBase64, rate >= 8000 && rate <= 48000 ? rate : 24000);
+    const res = await fetch(url, { signal: ctl.signal });
+    if (res.status !== 200) return null;
+    const type = res.headers.get("content-type") ?? "";
+    if (type && !type.startsWith("audio/")) return null;
+    const blob = await res.blob();
+    return blob.size >= MIN_AUDIO_BYTES ? blob : null;
   } catch {
     return null;
   } finally {
@@ -268,107 +303,11 @@ async function requestCloudBuffer(
   }
 }
 
-function getCloudBuffer(
-  text: string,
-  lang: LangCode,
-  ctl: AbortController,
-): Promise<AudioBuffer | null> {
-  const key = `${lang}|${text}`;
-  const cached = bufferCache.get(key);
-  if (cached) return Promise.resolve(cached);
-  const pending = inflight.get(key);
-  if (pending) return pending;
-  const p = requestCloudBuffer(text, lang, ctl)
-    .then((buf) => {
-      if (buf) {
-        bufferCache.set(key, buf);
-        if (bufferCache.size > CACHE_MAX) {
-          const oldest = bufferCache.keys().next().value;
-          if (oldest !== undefined) bufferCache.delete(oldest);
-        }
-      } else {
-        cloudBackoffUntil = Date.now() + CLOUD_BACKOFF_MS;
-      }
-      return buf;
-    })
-    .finally(() => inflight.delete(key));
-  inflight.set(key, p);
-  return p;
-}
-
-/** Fetch and cache a prompt ahead of time. Never throws, never plays. */
-export function prewarmSpeech(text: string, lang: LangCode): void {
-  if (!cloudEnabled || !text.trim() || Date.now() < cloudBackoffUntil) return;
-  void getCloudBuffer(text, lang, new AbortController()).catch(() => {});
-}
-
-function stopBuffer(): void {
-  const src = activeSrc;
-  if (!src) return;
-  const done = activeDone;
-  activeSrc = null;
-  activeDone = null;
-  if (done) src.removeEventListener("ended", done);
-  try {
-    src.stop();
-  } catch {
-    /* already stopped */
-  }
-  try {
-    src.disconnect();
-  } catch {
-    /* ignore */
-  }
-  setSpeaking(false);
-  done?.();
-}
-
-async function playBuffer(buf: AudioBuffer): Promise<boolean> {
-  const ctx = getAudioCtx();
-  if (!ctx) return false;
-  try {
-    if (ctx.state === "suspended") await ctx.resume();
-  } catch {
-    return false;
-  }
-  if (ctx.state !== "running") return false;
-  stopBuffer();
-  await new Promise<void>((resolve) => {
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.connect(ctx.destination);
-    let settled = false;
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      if (activeSrc === src) {
-        activeSrc = null;
-        activeDone = null;
-        setSpeaking(false);
-      }
-      resolve();
-    };
-    const timer = setTimeout(finish, buf.duration * 1000 + 1500);
-    src.addEventListener("ended", finish);
-    activeSrc = src;
-    activeDone = finish;
-    setSpeaking(true);
-    try {
-      src.start();
-      markPlayStart();
-    } catch {
-      finish();
-    }
-  });
-  return true;
-}
-
 export function cancelSpeech(): void {
   gen++;
   fetchCtl?.abort();
   fetchCtl = null;
-  stopBuffer();
+  stopAudio();
   const s = synth();
   if (!s) return;
   try {
@@ -379,29 +318,8 @@ export function cancelSpeech(): void {
   setSpeaking(false);
 }
 
-export async function speak(text: string, lang: LangCode, opts?: { rate?: number }): Promise<void> {
-  if (!text.trim()) return;
-  const my = ++gen;
-  fetchCtl?.abort();
-  fetchCtl = null;
-  stopBuffer();
-
-  if (cloudEnabled && Date.now() >= cloudBackoffUntil) {
-    const ctl = new AbortController();
-    fetchCtl = ctl;
-    const buf = await getCloudBuffer(text, lang, ctl);
-    if (fetchCtl === ctl) fetchCtl = null;
-    if (my !== gen) return; // superseded or cancelled while fetching
-    if (buf) {
-      try {
-        if (await playBuffer(buf)) return;
-      } catch {
-        setSpeaking(false);
-      }
-      if (my !== gen) return;
-    }
-  }
-
+/** Browser speechSynthesis path. Window: guard now, refined at onstart, closed at onend/error. */
+async function speakBrowser(text: string, lang: LangCode, my: number, rate?: number): Promise<void> {
   const s = synth();
   if (!s || typeof SpeechSynthesisUtterance === "undefined") return;
   try {
@@ -424,7 +342,7 @@ export async function speak(text: string, lang: LangCode, opts?: { rate?: number
       };
       const u = new SpeechSynthesisUtterance(text);
       u.lang = lang;
-      u.rate = opts?.rate ?? 0.95;
+      u.rate = rate ?? 0.95;
       const voice = pickVoice(voices, lang);
       if (voice) {
         u.voice = voice;
@@ -447,4 +365,65 @@ export async function speak(text: string, lang: LangCode, opts?: { rate?: number
   } catch {
     setSpeaking(false);
   }
+}
+
+/** Workflow speech (non-gesture): prewarmed mp3 / Gnani / Gemini, else browser voice. */
+export async function speak(text: string, lang: LangCode, opts?: { rate?: number }): Promise<void> {
+  if (!text.trim()) return;
+  const my = ++gen;
+  fetchCtl?.abort();
+  fetchCtl = null;
+  stopAudio();
+
+  if (typeof window !== "undefined" && typeof Audio !== "undefined") {
+    const url = await ttsAudioUrl({ text, lang });
+    if (my !== gen) return;
+    if (!isApiUrl(url) || Date.now() >= cloudBackoffUntil) {
+      const ctl = new AbortController();
+      fetchCtl = ctl;
+      const blob = await fetchAudioBlob(url, ctl);
+      if (fetchCtl === ctl) fetchCtl = null;
+      if (my !== gen) return; // superseded or cancelled while fetching
+      if (blob) {
+        const objectUrl = URL.createObjectURL(blob);
+        const el = new Audio();
+        el.src = objectUrl;
+        const played = await playElement(el, () => URL.revokeObjectURL(objectUrl));
+        if (played || my !== gen) return;
+      }
+      if (isApiUrl(url)) cloudBackoffUntil = Date.now() + CLOUD_BACKOFF_MS;
+    }
+  }
+
+  await speakBrowser(text, lang, my, opts?.rate);
+}
+
+/**
+ * Gesture-safe playback for tap handlers (Family Explainer "Listen"). Sets the audio src from
+ * the already-loaded manifest and calls play() synchronously, which iOS Safari requires.
+ * On any failure it silently falls back to the browser voice. Returns the element so the
+ * caller can pause it or observe progress.
+ */
+export function playTtsInGesture(req: TtsRequest): HTMLAudioElement {
+  const my = ++gen;
+  fetchCtl?.abort();
+  fetchCtl = null;
+  stopAudio();
+  const s = synth();
+  if (s) {
+    try {
+      s.cancel();
+    } catch {
+      /* ignore */
+    }
+  }
+  setSpeaking(false);
+
+  const el = new Audio();
+  el.preload = "auto";
+  el.src = ttsAudioUrlSync(req, getTtsManifest());
+  void playElement(el).then((played) => {
+    if (!played && my === gen) return speakBrowser(req.text, req.lang, my);
+  });
+  return el;
 }
