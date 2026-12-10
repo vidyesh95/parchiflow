@@ -965,6 +965,31 @@
     "category": "Oral rehydration"
   },
   {
+    "id": "zinc-20-dt",
+    "brand": "Zinc 20 DT",
+    "form": "Tab",
+    "generic": "Zinc sulphate 20 mg dispersible",
+    "molecule": "zinc",
+    "strengthMg": 20,
+    "brandPriceInr": 25,
+    "genericPriceInr": 10,
+    "unitsPerPack": 14,
+    "maxDailyMgAdult": 50,
+    "maxDailyMgPeds": 20,
+    "lasaWith": [],
+    "aliases": [
+      "zinc",
+      "zinc 20",
+      "zinc dt",
+      "zinc dispersible",
+      "zinc sulphate",
+      "zinc sulfate",
+      "ज़िंक",
+      "जिंक"
+    ],
+    "category": "Mineral supplement"
+  },
+  {
     "id": "benadryl-syrup",
     "brand": "Benadryl Syrup",
     "form": "Syp",

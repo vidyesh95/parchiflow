@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { workflowReducer } from "@/lib/workflow/reducer";
+import { fromState, verifyGrounding } from "@/lib/verify";
 import { openFlags, playScenario, questions, spokenTexts } from "./scenario-player";
 
 describe("child-mother demo through the reducer", () => {
   const { scenario, snaps } = playScenario("child-mother");
   const idx = (text: string) => scenario.lines.findIndex((l) => l.text === text);
   const afterDictation = snaps[idx(scenario.lines.find((l) => l.text.startsWith("Diagnosis"))!.text)]!;
-  const afterAnswer = snaps[idx("Haan, hata do.")]!;
+  const afterAnswer = snaps[idx("Haan, badal do.")]!;
   const afterDone = snaps[idx("Done parchi")]!;
 
   it("marks mother and child lines so the voices and transcript labels differ", () => {
@@ -40,15 +41,51 @@ describe("child-mother demo through the reducer", () => {
     expect(afterDictation.rows.filter((r) => r !== ciplox).flatMap((r) => r.flags)).toEqual([]);
   });
 
-  it("'Haan, hata do.' drops Ciplox, acknowledges, leaves no open critical", () => {
+  it("raises the diarrhoea symptom from the loose-motion lines", () => {
+    expect(afterDictation.symptoms.some((x) => x.key === "diarrhoea" && !x.negated)).toBe(true);
+  });
+
+  it("the question offers zinc, in full", () => {
+    expect(questions(afterDictation)).toEqual([
+      "Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I replace it with Zinc 20 mg for 14 days?",
+    ]);
+  });
+
+  it("'Haan, badal do.' swaps Ciplox for Zinc 20 DT (OD, 14 days, source rule), acknowledges, leaves no open critical", () => {
     expect(afterAnswer.rows.some((r) => /ciplox/i.test(r.brand))).toBe(false);
-    expect(afterAnswer.rows).toHaveLength(2);
+    expect(afterAnswer.rows.map((r) => r.brand)).toEqual([
+      expect.stringMatching(/calpol/i),
+      "Zinc 20 DT",
+      expect.stringMatching(/ors/i),
+    ]);
+    const zinc = afterAnswer.rows[1]!;
+    expect(zinc).toMatchObject({
+      drugId: "zinc-20-dt",
+      frequency: "OD",
+      durationDays: 14,
+      meal: "after_food",
+      source: "rule",
+      ruleId: "fq-child",
+      flags: [],
+    });
     expect(afterAnswer.findings.find((f) => f.ruleId === "fq-child")?.status).toBe("accepted");
     expect(afterAnswer.findings.filter((f) => f.status === "open" && f.severity === "critical")).toHaveLength(0);
     expect(openFlags(afterAnswer)).toEqual([]);
     expect(afterAnswer.stage).not.toBe("SAFETY_HOLD");
-    // The "paracetamol stays" line belongs to a rule alternative (dengue); fq-child carries the antibiotic hint instead.
-    expect(spokenTexts(afterAnswer)).toEqual(["Dropped. If an antibiotic is needed, choose a non-quinolone."]);
+    expect(spokenTexts(afterAnswer)).toEqual(["Swapped. Zinc 20 mg, once a day for 14 days."]);
+  });
+
+  it("the swapped zinc row is grounded and the parchi verifies and syncs", () => {
+    const g = verifyGrounding(fromState(afterAnswer));
+    expect(g.passed).toBe(g.total);
+    expect(afterAnswer.rows[1]!.source).toBe("rule");
+    expect(afterDone.stage).toBe("COMMITTED");
+    expect(afterDone.rows.some((r) => r.drugId === "zinc-20-dt")).toBe(true);
+  });
+
+  it("exactly one assistant question in the whole demo", () => {
+    const asked = snaps.flatMap((x) => spokenTexts(x)).filter((x) => x.startsWith("Doctor, ") && x.endsWith("?"));
+    expect(asked).toHaveLength(1);
   });
 
   it("Done parchi commits", () => {

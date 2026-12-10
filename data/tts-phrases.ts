@@ -26,13 +26,15 @@ export const TTS_PHRASES: TtsRequest[] = [
   // Stage B: Second Opinion question once the Rx is settled, findingPrompt({ ruleId: "dengue-nsaid" },
   // "Ibuprofen", Paracetamol already on the Rx). ramesh-stage.
   A("Doctor, Ibuprofen may worsen bleeding in suspected dengue. Paracetamol already covers the fever. Shall I drop Ibuprofen?"),
-  // Second Opinion question for a 6-year-old on Ciprofloxacin. child-mother.
-  A("Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I drop it from the prescription?"),
+  // Second Opinion question for a 6-year-old on Ciprofloxacin with diarrhoea: fq-child's zinc alternative. child-mother.
+  A("Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I replace it with Zinc 20 mg for 14 days?"),
   // LASA look-alike question (flag.prompt). marathi-clinic.
   A("Doctor, did you mean Azithromycin 500mg or Erythromycin?"),
   // ackFor(accept) when the rule's alternative (paracetamol) is already on the Rx. ramesh-stage.
   A("Dropped. Paracetamol stays for fever."),
-  // ackFor(accept) with the rule's ackHint (fq-child). child-mother.
+  // ackFor(accept) when fq-child's conditional alternative (zinc, 14 days) replaced the row. child-mother.
+  A("Swapped. Zinc 20 mg, once a day for 14 days."),
+  // ackFor(accept) with the rule's ackHint (fq-child without diarrhoea). Not in a featured demo; still spoken live.
   A("Dropped. If an antibiotic is needed, choose a non-quinolone."),
   // ackFor(accept) when the rule's alternative replaced the row (swap). Not in a featured demo; live-mic fallback.
   A("Swapped. Paracetamol 650, three times a day."),

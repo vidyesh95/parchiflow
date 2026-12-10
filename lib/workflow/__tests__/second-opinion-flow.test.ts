@@ -46,7 +46,7 @@ describe("Second Opinion in the workflow", () => {
     expect(crit.map((f) => f.ruleId)).toEqual(["dengue-nsaid"]);
     const prompts = spoken(s).filter(isQuestion);
     expect(prompts).toEqual([
-      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I swap it for Paracetamol 650?",
+      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I replace it with Paracetamol 650?",
     ]);
     // unrelated chatter re-settles but never repeats the prompt
     s = act(s, { type: "ACK_EFFECTS", ids: s.effects.map((e) => e.id) });

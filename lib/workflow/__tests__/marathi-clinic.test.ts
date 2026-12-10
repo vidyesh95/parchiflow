@@ -42,6 +42,16 @@ describe("marathi-clinic demo through the reducer", () => {
     expect(asked).toEqual([LASA_QUESTION]);
   });
 
+  it("patient is 68 and that raises no finding (age-independent stewardship note aside) or flag beyond the LASA look-alike", () => {
+    expect(scenario.patient).toMatchObject({ name: "Sunita Patil", age: 68, sex: "F" });
+    for (const snap of snaps) {
+      expect(snap.findings.filter((f) => f.status === "open").map((f) => f.ruleId)).toSatisfy((ids: string[]) =>
+        ids.every((id) => id === "urti-antibiotic"),
+      );
+    }
+    expect(afterDictation.rows.flatMap((r) => r.flags.map((f) => f.kind))).toEqual(["lasa"]);
+  });
+
   it("'Azithromycin.' resolves the LASA flag, leaves SAFETY_HOLD", () => {
     expect(openFlags(afterAnswer)).toEqual([]);
     expect(afterAnswer.rows).toHaveLength(1);

@@ -18,6 +18,7 @@ import {
   getContraRule,
   isConsultFinding,
   findingAnchorRowId,
+  alternativeAck,
   applicableAlternative,
 } from "@/lib/clinical";
 import { getDrugById, representativeForMolecule } from "@/lib/clinical/drug-matcher";
@@ -264,6 +265,7 @@ function promptForFinding(state: WorkflowState, f: SecondOpinionFinding): string
     days: fever?.durationDays ?? null,
     labs: getContraRule(f.ruleId)?.trigger.expects ?? [],
     rxMolecules: [...rowMolecules(state.rows)],
+    scope: state,
   });
 }
 
@@ -284,12 +286,10 @@ function ackFor(
   const kind = rule?.kind;
   if (kind === "missing_test") return "Ordered.";
   if (kind === "missing_drug") return "ORS is on the prescription.";
-  const alt = applicableAlternative(rule, before.patient.age);
-  if (alt && kind !== "age" && kind !== "stewardship" && kind !== "allergy") {
+  const alt = applicableAlternative(rule, before.patient.age, before);
+  if (alt) {
     const covered = rowMolecules(before.rows).has(alt.drug.molecule);
-    if (!covered) {
-      return `Swapped. ${moleculeName(alt.drug.molecule)}${alt.drug.strengthMg ? ` ${alt.drug.strengthMg}` : ""}, ${FREQUENCY_WORDS[alt.frequency]}.`;
-    }
+    if (!covered) return `Swapped. ${alternativeAck(alt, FREQUENCY_WORDS[alt.frequency] ?? "")}.`;
     return `Dropped. ${moleculeName(alt.drug.molecule)} stays for ${alt.covers ? alt.covers.replace(/^the /, "") : "the same use"}.`;
   }
   return rule?.ackHint ? `Dropped. ${rule.ackHint}` : "Dropped.";
@@ -425,7 +425,7 @@ function applyAccept(state: WorkflowState, f: SecondOpinionFinding): WorkflowSta
       const row = state.rows.find((r) => r.id === findingAnchorRowId(f));
       if (!row) return state;
       // Safer alternative not yet on the Rx: swap the row in place (same line and duration).
-      const alt = rule.kind === "drug_disease" ? applicableAlternative(rule, state.patient.age) : null;
+      const alt = applicableAlternative(rule, state.patient.age, state);
       if (alt && !rowMolecules(state.rows).has(alt.drug.molecule)) {
         const swapped: PrescriptionRow = {
           ...row,
@@ -437,6 +437,7 @@ function applyAccept(state: WorkflowState, f: SecondOpinionFinding): WorkflowSta
           strengthMg: alt.drug.strengthMg,
           frequency: alt.frequency,
           meal: alt.meal ?? "any",
+          durationDays: alt.durationDays ?? row.durationDays,
           brandPriceInr: alt.drug.brandPriceInr,
           genericPriceInr: alt.drug.genericPriceInr,
           confidence: 1,

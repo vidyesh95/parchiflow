@@ -49,7 +49,7 @@ const clearEffects = (s: WorkflowState): WorkflowState =>
 const QUESTION =
   "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Paracetamol already covers the fever. Shall I drop Ibuprofen?";
 const SWAP_QUESTION =
-  "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I swap it for Paracetamol 650?";
+  "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I replace it with Paracetamol 650?";
 
 describe("assistant asks, the doctor answers by voice", () => {
   it("asks one question when Ibuprofen meets suspected dengue and remembers it", () => {

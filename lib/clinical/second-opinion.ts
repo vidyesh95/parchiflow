@@ -47,6 +47,15 @@ export interface FindingPromptContext {
   labs?: string[];
   /** Molecules currently on the Rx (decides "already covers" vs "swap"). */
   rxMolecules?: string[];
+  /** What is active in the consult (decides alternatives with `whenConditions`). */
+  scope?: AlternativeScope;
+}
+
+/** The consult facts a conditional alternative is matched against. */
+export interface AlternativeScope {
+  symptoms: Pick<SymptomChip, "key" | "negated">[];
+  differentials: Pick<Differential, "id">[];
+  diagnosis: string | null;
 }
 
 export interface ResolvedAlternative {
@@ -54,16 +63,32 @@ export interface ResolvedAlternative {
   frequency: FrequencyCode;
   meal?: MealTiming;
   covers?: string;
+  durationDays?: number;
+}
+
+const normWords = (s: string): string => s.toLowerCase().replace(/[_-]+/g, " ");
+
+function anyConditionActive(conditions: string[], scope: AlternativeScope | undefined): boolean {
+  if (!scope) return false;
+  const dx = scope.diagnosis ? normWords(scope.diagnosis) : "";
+  return conditions.some(
+    (c) =>
+      scope.symptoms.some((s) => !s.negated && s.key === c) ||
+      scope.differentials.some((d) => d.id === c) ||
+      (dx !== "" && dx.includes(normWords(c))),
+  );
 }
 
 /** The rule's safer drug when it applies to this patient (age unknown counts as applying). */
 export function applicableAlternative(
   rule: ContraRule | undefined,
   age: number | null | undefined,
+  scope?: AlternativeScope,
 ): ResolvedAlternative | null {
   const alt = rule?.alternative;
   if (!alt) return null;
   if (typeof age === "number" && alt.minAgeYears !== undefined && age < alt.minAgeYears) return null;
+  if (alt.whenConditions && !anyConditionActive(alt.whenConditions, scope)) return null;
   const drug = getDrugById(alt.drugId);
   if (!drug) return null;
   return {
@@ -71,7 +96,25 @@ export function applicableAlternative(
     frequency: alt.frequency,
     ...(alt.meal ? { meal: alt.meal } : {}),
     ...(alt.covers ? { covers: alt.covers } : {}),
+    ...(alt.durationDays ? { durationDays: alt.durationDays } : {}),
   };
+}
+
+/** Molecule + strength as spoken: "Paracetamol 650"; with a fixed course "Zinc 20 mg". */
+function alternativeName(alt: ResolvedAlternative): string {
+  const name = capitalise(alt.drug.molecule);
+  if (!alt.drug.strengthMg) return name;
+  return `${name} ${alt.drug.strengthMg}${alt.durationDays ? " mg" : ""}`;
+}
+
+/** The question label for a swap: "Paracetamol 650" or "Zinc 20 mg for 14 days". */
+export function alternativeQuestionLabel(alt: ResolvedAlternative): string {
+  return `${alternativeName(alt)}${alt.durationDays ? ` for ${alt.durationDays} days` : ""}`;
+}
+
+/** The ack after a swap: "Paracetamol 650, three times a day" / "Zinc 20 mg, once a day for 14 days". */
+export function alternativeAck(alt: ResolvedAlternative, frequencyWords: string): string {
+  return `${alternativeName(alt)}, ${frequencyWords}${alt.durationDays ? ` for ${alt.durationDays} days` : ""}`;
 }
 
 const capitalise = (s: string): string => {
@@ -100,19 +143,24 @@ export function findingPrompt(
     case "dengue-nsaid":
     case "dengue-aspirin": {
       const why = `Doctor, ${drug} may worsen bleeding in suspected dengue.`;
-      const alt = applicableAlternative(getContraRule(f.ruleId), ctx.age);
+      const alt = applicableAlternative(getContraRule(f.ruleId), ctx.age, ctx.scope);
       if (!alt) return `${why} ${drop}`;
       const name = capitalise(alt.drug.molecule);
       if (ctx.rxMolecules?.includes(alt.drug.molecule)) {
         return `${why} ${name} already covers ${alt.covers ?? "it"}. Shall I drop ${drug}?`;
       }
-      return `${why} Shall I swap it for ${name}${alt.drug.strengthMg ? ` ${alt.drug.strengthMg}` : ""}?`;
+      return `${why} Shall I replace it with ${alternativeQuestionLabel(alt)}?`;
     }
     case "fq-child":
     case "aspirin-child": {
       const an = typeof ctx.age === "number" && /^(8|11|18)/.test(String(ctx.age));
       const who = typeof ctx.age === "number" ? `${an ? "an" : "a"} ${ctx.age}-year-old` : "a child";
-      return `Doctor, ${drug} is not recommended for ${who}. ${drop}`;
+      const base = `Doctor, ${drug} is not recommended for ${who}.`;
+      const alt = applicableAlternative(getContraRule(f.ruleId), ctx.age, ctx.scope);
+      if (alt && !ctx.rxMolecules?.includes(alt.drug.molecule)) {
+        return `${base} Shall I replace it with ${alternativeQuestionLabel(alt)}?`;
+      }
+      return `${base} ${drop}`;
     }
     case "fever-no-workup": {
       const days = typeof ctx.days === "number" ? `${ctx.days} days` : "several days";

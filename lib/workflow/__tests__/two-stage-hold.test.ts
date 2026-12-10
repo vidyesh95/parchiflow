@@ -162,7 +162,7 @@ describe("spoken alternative: swap when the safer drug is missing", () => {
 
   it("asks to swap, accept replaces the row with the rule's drug, and says so", () => {
     let s = swapState();
-    expect(questions(s)).toEqual(["Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I swap it for Paracetamol 650?"]);
+    expect(questions(s)).toEqual(["Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I replace it with Paracetamol 650?"]);
     s = clear(openWindow(s));
     s = say(s, "haan");
     expect(s.rows).toHaveLength(1);
@@ -227,7 +227,7 @@ describe("spoken alternative: swap when the safer drug is missing", () => {
   });
 
   it("unknown age counts as 'applies'", () => {
-    expect(findingPrompt({ ruleId: "dengue-nsaid", title: "" }, "Ibuprofen", { age: null })).toMatch(/swap it for Paracetamol 650/);
+    expect(findingPrompt({ ruleId: "dengue-nsaid", title: "" }, "Ibuprofen", { age: null })).toMatch(/replace it with Paracetamol 650/);
   });
 
   it("drop without alternative but with an ack hint (fq-child): 'Dropped.' + hint", () => {
@@ -235,6 +235,37 @@ describe("spoken alternative: swap when the safer drug is missing", () => {
     s = clear(openWindow(s));
     s = say(s, "haan, hata do");
     expect(spoken(s)).toEqual(["Dropped. If an antibiotic is needed, choose a non-quinolone."]);
+  });
+
+  it("fq-child without diarrhoea / gastroenteritis (e.g. a UTI) keeps the drop prompt and the hint", () => {
+    let s = act(createInitialState(), { type: "START_CONSULT", now: t });
+    s = act(s, { type: "SET_PATIENT", patch: { age: 6 } });
+    s = say(s, "burning urine since 2 days", "patient");
+    s = dictate(s, "Tab Ciplox 500 BD for 5 days");
+    expect(s.symptoms.some((x) => x.key === "diarrhoea")).toBe(false);
+    expect(questions(s)).toEqual([
+      "Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I drop it from the prescription?",
+    ]);
+    s = clear(openWindow(s));
+    s = say(s, "haan, badal do");
+    expect(s.rows).toHaveLength(0);
+    expect(spoken(s)).toEqual(["Dropped. If an antibiotic is needed, choose a non-quinolone."]);
+  });
+
+  it("fq-child offers zinc only while diarrhoea / gastroenteritis is active", () => {
+    const scope = (key: string) => ({ symptoms: [{ key, negated: false }], differentials: [], diagnosis: null });
+    const base = { age: 6, rxMolecules: ["paracetamol"] };
+    const rule = { ruleId: "fq-child", title: "" };
+    expect(findingPrompt(rule, "Ciprofloxacin", { ...base, scope: scope("diarrhoea") })).toMatch(
+      /Shall I replace it with Zinc 20 mg for 14 days\?$/,
+    );
+    expect(findingPrompt(rule, "Ciprofloxacin", { ...base, scope: scope("cough") })).toMatch(/Shall I drop it from the prescription\?$/);
+    expect(findingPrompt(rule, "Ciprofloxacin", base)).toMatch(/Shall I drop it from the prescription\?$/);
+    const negated = { symptoms: [{ key: "diarrhoea", negated: true }], differentials: [], diagnosis: null };
+    expect(findingPrompt(rule, "Ciprofloxacin", { ...base, scope: negated })).toMatch(/drop it/);
+    expect(
+      findingPrompt(rule, "Ciprofloxacin", { ...base, scope: { symptoms: [], differentials: [], diagnosis: "acute gastroenteritis" } }),
+    ).toMatch(/replace it with Zinc/);
   });
 
   it("REMINDER_AFTER_MS reminder still fires for an asked finding", () => {

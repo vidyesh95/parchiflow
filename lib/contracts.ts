@@ -62,6 +62,13 @@ export interface ContraRule {
     minAgeYears?: number;
     /** What the alternative already covers, spoken as "X already covers the fever". */
     covers?: string;
+    /**
+     * Offer only while one of these is active: a protocol id, a non-negated symptom key,
+     * or a diagnosis word (same matching as the rule trigger's `conditions`).
+     */
+    whenConditions?: string[];
+    /** Swap uses this course length instead of the replaced row's duration. */
+    durationDays?: number;
   };
   /** One sentence appended to the "Dropped." ack when no alternative applies. */
   ackHint?: string;

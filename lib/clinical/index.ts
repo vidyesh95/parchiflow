@@ -30,11 +30,13 @@ export {
   secondOpinion,
   findingPrompt,
   applicableAlternative,
+  alternativeAck,
+  alternativeQuestionLabel,
   getContraRule,
   isConsultFinding,
   findingAnchorRowId,
 } from "./second-opinion";
-export type { SecondOpinionInput } from "./second-opinion";
+export type { SecondOpinionInput, AlternativeScope } from "./second-opinion";
 export type { Command } from "./commands";
 export { buildFhirBundle } from "./fhir";
 export type { FhirBundleInput } from "./fhir";

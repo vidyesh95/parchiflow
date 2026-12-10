@@ -47,10 +47,21 @@ describe("TTS_PHRASES drift guard", () => {
     expect(hasAssistant(text)).toBe(true);
   });
 
+  it("contains the child-mother zinc question verbatim as an assistant phrase", () => {
+    const text = findingPrompt({ ruleId: "fq-child", title: "" }, "Ciprofloxacin", {
+      age: 6,
+      rxMolecules: ["paracetamol", "ors"],
+      scope: { symptoms: [{ key: "diarrhoea", negated: false }], differentials: [], diagnosis: null },
+    });
+    expect(text).toBe("Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I replace it with Zinc 20 mg for 14 days?");
+    expect(hasAssistant(text)).toBe(true);
+  });
+
   it("contains the misheard prompt and the drop / swap acks verbatim", () => {
     expect(hasAssistant(misheardPrompt(2, ["Dolo 650"]))).toBe(true);
     expect(hasAssistant("Dropped. Paracetamol stays for fever.")).toBe(true);
     expect(hasAssistant("Dropped. If an antibiotic is needed, choose a non-quinolone.")).toBe(true);
     expect(hasAssistant("Swapped. Paracetamol 650, three times a day.")).toBe(true);
+    expect(hasAssistant("Swapped. Zinc 20 mg, once a day for 14 days.")).toBe(true);
   });
 });

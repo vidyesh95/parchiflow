@@ -146,6 +146,16 @@
     "source": "ICMR Treatment Guidelines for Antimicrobial Use in Common Syndromes 2022; IAP paediatric prescribing guidance; drug labelling",
     "reviewedBy": null,
     "reviewNote": null,
+    "alternative": {
+      "drugId": "zinc-20-dt",
+      "frequency": "OD",
+      "meal": "after_food",
+      "durationDays": 14,
+      "whenConditions": [
+        "gastroenteritis",
+        "diarrhoea"
+      ]
+    },
     "ackHint": "If an antibiotic is needed, choose a non-quinolone."
   },
   {

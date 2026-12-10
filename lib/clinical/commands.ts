@@ -286,7 +286,7 @@ export interface FindingAnswer {
 
 const YES_PHRASES = norm([
   "yes", "yeah", "yep", "haan", "ha", "haanji", "ji haan", "ok", "okay", "theek hai", "thik hai", "sure",
-  "go ahead", "do it", "kar do", "hata do", "take it off", "हाँ", "हां", "ठीक है", "हटा दो", "कर दो",
+  "go ahead", "do it", "kar do", "hata do", "badal do", "badal dijiye", "take it off", "हाँ", "हां", "ठीक है", "हटा दो", "कर दो", "बदल दो",
   // STT mis-hearings of "accept"
   "accept", "except", "expect",
 ]);
