@@ -1,12 +1,16 @@
 "use client";
 
 import { Fragment } from "react";
+import { ExplainQr } from "./ExplainQr";
 import {
   buildWhatsAppLayout,
   buildWhatsAppMessage,
   parchiFileName,
   waMeUrl,
 } from "@/lib/clinical/whatsapp";
+import { buildExplainPayload } from "@/lib/explain/codec";
+import { explainCaption } from "@/lib/explain/compose";
+import { explainUrlFor } from "@/lib/explain/url";
 import type { LangCode } from "@/lib/clinical/types";
 import type { WorkflowState } from "@/lib/workflow/types";
 
@@ -42,8 +46,17 @@ function renderParts(line: string) {
 }
 
 export function WhatsAppCard({ state, clinicName, doctorName }: WhatsAppCardProps) {
-  const message = buildWhatsAppMessage(state, { clinicName, doctorName });
-  const layout = buildWhatsAppLayout(state, { clinicName, doctorName });
+  const explainUrl = explainUrlFor(state);
+  const explain = buildExplainPayload({
+    rows: state.rows,
+    diagnosis: state.diagnosis,
+    differentials: state.differentials,
+    patientLang: state.patient.lang,
+  });
+  const caption = explainCaption(explain.lang);
+  const ctx = { clinicName, doctorName, explainUrl };
+  const message = buildWhatsAppMessage(state, ctx);
+  const layout = buildWhatsAppLayout(state, ctx);
   const href = waMeUrl(state.patient.phone, message);
   const file = parchiFileName(state.patient.name);
 
@@ -117,6 +130,20 @@ export function WhatsAppCard({ state, clinicName, doctorName }: WhatsAppCardProp
         Send on WhatsApp
         <span aria-hidden="true">→</span>
       </a>
+      {explain.meds.length > 0 && (
+        <div className="mt-3 flex items-center gap-3 rounded-lg bg-white/70 p-2">
+          <ExplainQr value={explainUrl} size={112} className="rounded border border-line" />
+          <div className="min-w-0 text-xs leading-snug">
+            <p className="font-semibold">{caption.en}</p>
+            {caption.native && (
+              <p lang={explain.lang} className="font-deva">
+                {caption.native}
+              </p>
+            )}
+            <p className="mt-1 text-muted">Family explainer · same QR as on the printed parchi</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

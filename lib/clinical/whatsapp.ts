@@ -5,6 +5,8 @@ import type { WorkflowState } from "@/lib/workflow/types";
 export interface WhatsAppContext {
   clinicName: string;
   doctorName: string;
+  /** Family-explainer link (`${origin}/explain#...`); appended to the message when present. */
+  explainUrl?: string;
 }
 
 const FOLLOW_UP: Record<LangCode, string> = {
@@ -47,6 +49,13 @@ export interface WhatsAppLayout {
   rows: WhatsAppRow[];
   footer: string[];
 }
+
+const EXPLAIN_LINE: Record<LangCode, string> = {
+  "en-IN": "Medicine instructions for the family (tap to read or listen):",
+  "hi-IN": "दवाइयों की जानकारी, परिवार के लिए (पढ़ें या सुनें):",
+  "mr-IN": "औषधांची माहिती, कुटुंबासाठी (वाचा किंवा ऐका):",
+  "ta-IN": "குடும்பத்திற்கான மருந்து வழிமுறைகள் (படிக்க அல்லது கேட்க):",
+};
 
 const GREETING: Record<LangCode, { withMeds: (n: string) => string; plain: (n: string) => string }> = {
   "en-IN": { withMeds: (n) => `Namaste ${n}, your medicines:`, plain: (n) => `Namaste ${n},` },
@@ -109,6 +118,14 @@ export function buildWhatsAppLayout(state: WorkflowState, ctx: WhatsAppContext):
     out.push({
       en: FOLLOW_UP["en-IN"],
       regional: regional ? FOLLOW_UP[lang] : null,
+      gapBefore: true,
+    });
+  }
+
+  if (ctx.explainUrl && hasMeds) {
+    out.push({
+      en: `${EXPLAIN_LINE["en-IN"]}\n${ctx.explainUrl}`,
+      regional: regional ? EXPLAIN_LINE[lang] : null,
       gapBefore: true,
     });
   }

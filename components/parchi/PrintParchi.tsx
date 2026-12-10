@@ -2,9 +2,13 @@
 
 import "./parchi-print.css";
 import { AbhaQr } from "./AbhaQr";
+import { ExplainQr } from "./ExplainQr";
 import { SafetyStamp } from "./SafetyStamp";
 import { instructionFor, savings } from "@/lib/clinical";
 import { formatConsultDate } from "@/lib/clinical/whatsapp";
+import { buildExplainPayload } from "@/lib/explain/codec";
+import { explainCaption } from "@/lib/explain/compose";
+import { explainUrlFor } from "@/lib/explain/url";
 import { vitalsFor, vitalsLine } from "@/lib/workflow/vitals";
 import type { WorkflowState } from "@/lib/workflow/types";
 
@@ -23,6 +27,13 @@ export function PrintParchi({ state, clinicName, doctorName }: PrintParchiProps)
   const date = formatConsultDate(state.committedAt ?? state.consultStartedAt);
   const save = savings(rows);
   const activeSymptoms = symptoms.filter((s) => !s.negated);
+  const explain = buildExplainPayload({
+    rows,
+    diagnosis,
+    differentials: state.differentials,
+    patientLang: patient.lang,
+  });
+  const caption = explainCaption(explain.lang);
   const qrValue = `abdm://record/${patient.abhaId ?? "unlinked"}/${state.committedAt ?? "draft"}`;
 
   return (
@@ -124,6 +135,21 @@ export function PrintParchi({ state, clinicName, doctorName }: PrintParchiProps)
       {state.stage === "COMMITTED" ? (
         <div style={{ marginTop: 8 }}>
           <SafetyStamp state={state} print />
+        </div>
+      ) : null}
+
+      {explain.meds.length > 0 ? (
+        <div
+          className="parchi-keep"
+          style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 8 }}
+        >
+          <ExplainQr value={explainUrlFor(state)} size="28mm" />
+          <div style={{ fontSize: "8.5pt", lineHeight: 1.3 }}>
+            <p>
+              <strong>{caption.en}</strong>
+            </p>
+            {caption.native ? <p className="font-deva">{caption.native}</p> : null}
+          </div>
         </div>
       ) : null}
 

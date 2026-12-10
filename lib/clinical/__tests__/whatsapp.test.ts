@@ -115,6 +115,21 @@ describe("buildWhatsAppMessage", () => {
   });
 });
 
+describe("explain link", () => {
+  const URL = "https://parchiflow.vercel.app/explain#p=dengue&l=hi&m=dolo-650:tds:3:af";
+
+  it("appends the family-explainer link once, with a Hindi lead-in", () => {
+    const msg = buildWhatsAppMessage(withLang("hi-IN", { rows: [ROW] }), { ...CTX, explainUrl: URL });
+    expect(msg.split(URL).length - 1).toBe(1);
+    expect(msg).toContain("दवाइयों की जानकारी");
+  });
+
+  it("omits the link when no url is given or there are no medicines", () => {
+    expect(buildWhatsAppMessage(withLang("hi-IN", { rows: [ROW] }), CTX)).not.toContain("/explain");
+    expect(buildWhatsAppMessage(withLang("en-IN", { rows: [] }), { ...CTX, explainUrl: URL })).not.toContain("/explain");
+  });
+});
+
 describe("English-only clinical record", () => {
   it("FHIR bundle for a Marathi patient contains no Devanagari", () => {
     const base = withLang("mr-IN", { rows: [ROW], diagnosis: "Viral fever" });
