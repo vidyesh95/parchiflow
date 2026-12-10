@@ -15,7 +15,7 @@
       {
         "id": "bleeding",
         "question": "Ask: Any bleeding gums, nosebleed or black stools?",
-        "askedKeys": ["bleeding"]
+        "askedKeys": ["bleeding", "black_stool"]
       }
     ],
     "suggestedLabs": ["CBC", "Dengue NS1 Antigen"]

@@ -18,7 +18,13 @@
     "suggestion": "Use paracetamol for fever; avoid NSAIDs until dengue is excluded.",
     "source": "NVBDCP National Guidelines for Clinical Management of Dengue",
     "reviewedBy": null,
-    "reviewNote": null
+    "reviewNote": null,
+    "alternative": {
+      "drugId": "dolo-650",
+      "frequency": "TDS",
+      "meal": "after_food",
+      "minAgeYears": 12
+    }
   },
   {
     "id": "dengue-aspirin",
@@ -37,7 +43,13 @@
     "suggestion": "Avoid aspirin until dengue is excluded; use paracetamol for fever.",
     "source": "NVBDCP National Guidelines for Clinical Management of Dengue",
     "reviewedBy": null,
-    "reviewNote": null
+    "reviewNote": null,
+    "alternative": {
+      "drugId": "dolo-650",
+      "frequency": "TDS",
+      "meal": "after_food",
+      "minAgeYears": 12
+    }
   },
   {
     "id": "urti-antibiotic",
@@ -131,7 +143,8 @@
     "suggestion": "Choose a non-quinolone antibiotic unless no safe alternative exists.",
     "source": "ICMR Treatment Guidelines for Antimicrobial Use in Common Syndromes 2022; IAP paediatric prescribing guidance; drug labelling",
     "reviewedBy": null,
-    "reviewNote": null
+    "reviewNote": null,
+    "ackHint": "If an antibiotic is needed, choose a non-quinolone."
   },
   {
     "id": "aspirin-child",

@@ -3,7 +3,7 @@
  * Gnani TTS (T2), Verifiers + Evals (T3), Consult Record + Family Explainer (T4)
  * all exchange these shapes. Extend with optional fields only; never rename.
  */
-import type { FrequencyCode, LangCode } from "@/lib/clinical/types";
+import type { FrequencyCode, LangCode, MealTiming } from "@/lib/clinical/types";
 
 /* ------------------------------------------------------------------ */
 /* Second Opinion (T1)                                                 */
@@ -50,6 +50,19 @@ export interface ContraRule {
   /** Set only when a practising doctor actually reviewed this rule. */
   reviewedBy?: string | null;
   reviewNote?: string | null;
+  /**
+   * Safer drug the assistant offers when it drops the flagged one. Spoken as
+   * "X already covers it" when the molecule is on the Rx, else offered as a swap.
+   */
+  alternative?: {
+    drugId: string; // data/drugs.json id, e.g. "dolo-650"
+    frequency: FrequencyCode;
+    meal?: MealTiming;
+    /** Offer only at or above this age (adult strengths). */
+    minAgeYears?: number;
+  };
+  /** One sentence appended to the "Dropped." ack when no alternative applies. */
+  ackHint?: string;
 }
 
 export interface SecondOpinionFinding {
