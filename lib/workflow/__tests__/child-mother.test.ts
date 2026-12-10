@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { workflowReducer } from "@/lib/workflow/reducer";
 import { openFlags, playScenario, questions, spokenTexts } from "./scenario-player";
 
 describe("child-mother demo through the reducer", () => {
@@ -45,5 +46,29 @@ describe("child-mother demo through the reducer", () => {
 
   it("Done parchi commits", () => {
     expect(afterDone.stage).toBe("COMMITTED");
+  });
+
+  it("a late Gemini analysis never puts the dropped Ciplox back", () => {
+    const late = workflowReducer(afterAnswer, {
+      type: "APPLY_LLM",
+      mode: "dictation",
+      now: 999_999,
+      analysis: {
+        speaker: "doctor",
+        gloss: null,
+        symptoms: [],
+        askedKeys: [],
+        diagnosis: "Acute gastroenteritis",
+        rxRows: [
+          { rawText: "Syp Calpol 250 TDS for 3 days", drugName: "Calpol 250", strengthMg: 250, frequency: "TDS", durationDays: 3, meal: "any" },
+          { rawText: "Tab Ciplox 500 BD for 5 days", drugName: "Ciplox 500", strengthMg: 500, frequency: "BD", durationDays: 5, meal: "any" },
+        ],
+        labs: [],
+      },
+    });
+    expect(afterAnswer.removedMolecules).toContain("ciprofloxacin");
+    expect(late.rows.some((r) => /ciplox|cipro/i.test(r.brand))).toBe(false);
+    expect(openFlags(late)).toEqual([]);
+    expect(late.stage).not.toBe("SAFETY_HOLD");
   });
 });

@@ -749,7 +749,9 @@ function applyLlm(
     );
   }
 
-  // Dictation: only add rows for molecules the local parser missed.
+  // Dictation: only add rows for molecules the local parser missed, and never one the doctor
+  // already removed (the analysis can land after "haan, hata do").
+  const removed = new Set(next.removedMolecules);
   const presentMolecules = new Set(
     next.rows.map((r) => matchDrug(r.brand).drug?.molecule).filter((m): m is string => Boolean(m)),
   );
@@ -760,7 +762,7 @@ function applyLlm(
   };
   for (const r of analysis.rxRows) {
     const m = matchDrug(r.drugName);
-    if (m.drug && presentMolecules.has(m.drug.molecule)) continue;
+    if (m.drug && (presentMolecules.has(m.drug.molecule) || removed.has(m.drug.molecule))) continue;
     parse.rows.push({
       drugId: m.drug?.id ?? null,
       rawText: r.rawText,
@@ -791,7 +793,19 @@ function applyLlm(
 
 /* ------------------------------------------------------------------ */
 
+const rowMolecules = (rows: WorkflowState["rows"]): Set<string> =>
+  new Set(rows.map((r) => matchDrug(r.brand).drug?.molecule).filter((m): m is string => Boolean(m)));
+
 export function workflowReducer(state: WorkflowState, action: WorkflowAction): WorkflowState {
+  const next = reduce(state, action);
+  // Same consult, rows changed: remember any molecule the doctor's action took off the Rx.
+  if (next === state || next.rows === state.rows || next.consultStartedAt !== state.consultStartedAt) return next;
+  const after = rowMolecules(next.rows);
+  const gone = [...rowMolecules(state.rows)].filter((m) => !after.has(m) && !next.removedMolecules.includes(m));
+  return gone.length ? { ...next, removedMolecules: [...next.removedMolecules, ...gone] } : next;
+}
+
+function reduce(state: WorkflowState, action: WorkflowAction): WorkflowState {
   switch (action.type) {
     case "START_CONSULT":
       return state.stage === "IDLE" || state.stage === "COMMITTED"

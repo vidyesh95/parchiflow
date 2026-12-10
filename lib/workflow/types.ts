@@ -83,6 +83,11 @@ export interface WorkflowState {
    * at a time). Cleared when it is resolved (voice or tap) or no longer open.
    */
   askedFindingId: string | null;
+  /**
+   * Molecules the doctor took off the Rx this consult (voice/tap delete, accepted finding,
+   * look-alike swap). A late Gemini analysis must never put them back.
+   */
+  removedMolecules: string[];
   /** When the question was emitted (reducer clock). */
   askedAt: number | null;
   /** Id of the question's `speak` effect; ANSWER_WINDOW_OPEN names it. */
