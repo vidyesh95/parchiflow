@@ -29,6 +29,7 @@ export type { FindingVoiceDecision } from "./commands";
 export {
   secondOpinion,
   findingPrompt,
+  applicableAlternative,
   getContraRule,
   isConsultFinding,
   findingAnchorRowId,

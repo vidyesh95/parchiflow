@@ -21,14 +21,21 @@ const A = (text: string): TtsRequest => ({ text, lang: "en-IN", role: "assistant
 
 export const TTS_PHRASES: TtsRequest[] = [
   // ---- Assistant (role "assistant", en-IN as the reducer emits it) ----------------------------
-  // Second Opinion question, findingPrompt({ ruleId: "dengue-nsaid" }, "Ibuprofen"). ramesh-stage.
-  A("Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop it from the prescription?"),
+  // Stage A of the hold: misheard-medicine confirmation (misheardPrompt, line 2 = "Dola" -> Dolo 650). ramesh-stage.
+  A("Doctor, I may have misheard line 2. Did you mean Dolo 650?"),
+  // Stage B: Second Opinion question once the Rx is settled, findingPrompt({ ruleId: "dengue-nsaid" },
+  // "Ibuprofen", Paracetamol already on the Rx). ramesh-stage.
+  A("Doctor, Ibuprofen may worsen bleeding in suspected dengue. Paracetamol already covers the fever. Shall I drop Ibuprofen?"),
   // Second Opinion question for a 6-year-old on Ciprofloxacin. child-mother.
   A("Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I drop it from the prescription?"),
   // LASA look-alike question (flag.prompt). marathi-clinic.
   A("Doctor, did you mean Azithromycin 500mg or Erythromycin?"),
-  // ackFor(accept) when paracetamol stays. ramesh-stage, child-mother.
+  // ackFor(accept) when the rule's alternative (paracetamol) is already on the Rx. ramesh-stage.
   A("Dropped. Paracetamol stays for fever."),
+  // ackFor(accept) with the rule's ackHint (fq-child). child-mother.
+  A("Dropped. If an antibiotic is needed, choose a non-quinolone."),
+  // ackFor(accept) when the rule's alternative replaced the row (swap). Not in a featured demo; live-mic fallback.
+  A("Swapped. Paracetamol 650, three times a day."),
   // commitPrompt(lang): Hindi (ramesh-stage, child-mother), Marathi (marathi-clinic), English
   // (also the COMMIT_PROMPT that useVoiceWorkflow prewarms at load).
   A("Prescription synced. Family instructions are ready in Hindi."),

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TTS_PHRASES } from "@/data/tts-phrases";
 import type { LangCode } from "@/lib/clinical/types";
+import { misheardPrompt } from "@/lib/clinical/safety";
 import { findingPrompt } from "@/lib/clinical/second-opinion";
 import { composeExplain } from "@/lib/explain/compose";
 import { decodeExplain } from "@/lib/explain/codec";
@@ -35,8 +36,21 @@ describe("TTS_PHRASES drift guard", () => {
     expect(missing).toEqual([]);
   });
 
-  it("contains the Second Opinion prompt verbatim as an assistant phrase", () => {
-    const text = findingPrompt({ ruleId: "dengue-nsaid", title: "" }, "Ibuprofen");
-    expect(TTS_PHRASES.some((p) => p.role === "assistant" && p.text === text && p.lang === "en-IN")).toBe(true);
+  const hasAssistant = (text: string) =>
+    TTS_PHRASES.some((p) => p.role === "assistant" && p.text === text && p.lang === "en-IN");
+
+  it("contains the Second Opinion prompt (alternative already on the Rx) verbatim as an assistant phrase", () => {
+    const text = findingPrompt({ ruleId: "dengue-nsaid", title: "" }, "Ibuprofen", { age: 34, rxMolecules: ["paracetamol"] });
+    expect(text).toBe(
+      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Paracetamol already covers the fever. Shall I drop Ibuprofen?",
+    );
+    expect(hasAssistant(text)).toBe(true);
+  });
+
+  it("contains the misheard prompt and the drop / swap acks verbatim", () => {
+    expect(hasAssistant(misheardPrompt(2, ["Dolo 650"]))).toBe(true);
+    expect(hasAssistant("Dropped. Paracetamol stays for fever.")).toBe(true);
+    expect(hasAssistant("Dropped. If an antibiotic is needed, choose a non-quinolone.")).toBe(true);
+    expect(hasAssistant("Swapped. Paracetamol 650, three times a day.")).toBe(true);
   });
 });

@@ -18,6 +18,7 @@ import {
   getContraRule,
   isConsultFinding,
   findingAnchorRowId,
+  applicableAlternative,
 } from "@/lib/clinical";
 import { getDrugById, representativeForMolecule } from "@/lib/clinical/drug-matcher";
 import type { FindingSeverity, SecondOpinionFinding } from "@/lib/contracts";
@@ -27,6 +28,7 @@ import type {
   LabTest,
   LangCode,
   PrescriptionRow,
+  SafetyFlag,
   SymptomChip,
   TranscriptLine,
 } from "@/lib/clinical/types";
@@ -261,6 +263,7 @@ function promptForFinding(state: WorkflowState, f: SecondOpinionFinding): string
     age: state.patient.age,
     days: fever?.durationDays ?? null,
     labs: getContraRule(f.ruleId)?.trigger.expects ?? [],
+    rxMolecules: [...rowMolecules(state.rows)],
   });
 }
 
@@ -277,12 +280,29 @@ function ackFor(
     const why = reason.trim() ? "; your reason is logged" : "";
     return drug ? `Understood. ${drug} stays${why}.` : `Understood${why || ". Noted"}.`;
   }
-  const kind = getContraRule(f.ruleId)?.kind;
+  const rule = getContraRule(f.ruleId);
+  const kind = rule?.kind;
   if (kind === "missing_test") return "Ordered.";
   if (kind === "missing_drug") return "ORS is on the prescription.";
-  const paracetamolStays = after.rows.some((r) => getDrugById(r.drugId)?.molecule === "paracetamol");
-  return paracetamolStays ? "Dropped. Paracetamol stays for fever." : "Dropped.";
+  const alt = applicableAlternative(rule, before.patient.age);
+  if (alt && kind !== "age" && kind !== "stewardship" && kind !== "allergy") {
+    const covered = rowMolecules(before.rows).has(alt.drug.molecule);
+    if (!covered) {
+      return `Swapped. ${moleculeName(alt.drug.molecule)}${alt.drug.strengthMg ? ` ${alt.drug.strengthMg}` : ""}, ${FREQUENCY_WORDS[alt.frequency]}.`;
+    }
+    return `Dropped. ${moleculeName(alt.drug.molecule)} stays for ${alt.covers ? alt.covers.replace(/^the /, "") : "the same use"}.`;
+  }
+  return rule?.ackHint ? `Dropped. ${rule.ackHint}` : "Dropped.";
 }
+
+const FREQUENCY_WORDS: Record<string, string> = {
+  OD: "once a day",
+  BD: "twice a day",
+  TDS: "three times a day",
+  QID: "four times a day",
+  HS: "at bedtime",
+  SOS: "when needed",
+};
 
 /* Asked-question state ------------------------------------------------ */
 
@@ -318,6 +338,18 @@ function coveredRowIds(state: WorkflowState): Set<string> {
     if (rowId && kind !== "missing_test" && kind !== "missing_drug") ids.add(rowId);
   }
   return ids;
+}
+
+const IDENTITY_KINDS: ReadonlySet<string> = new Set(["low_confidence", "lasa", "unknown_drug"]);
+
+/**
+ * Open "which medicine is this?" flags (stage A). While any is open no Second Opinion
+ * question is asked: the finding is only worded and asked once the rows are settled.
+ * Flags on rows an open critical would drop anyway do not count (the finding goes first).
+ */
+function openIdentityFlags(state: WorkflowState) {
+  const covered = coveredRowIds(state);
+  return allFlags(state.rows).filter((f) => IDENTITY_KINDS.has(f.kind) && !covered.has(f.rowId));
 }
 
 /** Window fallback + one-shot reminder; runs on every TICK. */
@@ -379,7 +411,8 @@ function applyAccept(state: WorkflowState, f: SecondOpinionFinding): WorkflowSta
           brandPriceInr: drug.brandPriceInr,
           genericPriceInr: drug.genericPriceInr,
           confidence: 1,
-          source: "local",
+          source: "rule",
+          ruleId: rule.id,
           flags: [],
           confirmed: false,
         });
@@ -390,7 +423,31 @@ function applyAccept(state: WorkflowState, f: SecondOpinionFinding): WorkflowSta
       // drug_disease / age / allergy / stewardship: delete the offending row;
       // drug_drug: the id's row is the later (anchored) row of the pair.
       const row = state.rows.find((r) => r.id === findingAnchorRowId(f));
-      return row ? { ...state, rows: deleteLine(state.rows, row.line, state.patient) } : state;
+      if (!row) return state;
+      // Safer alternative not yet on the Rx: swap the row in place (same line and duration).
+      const alt = rule.kind === "drug_disease" ? applicableAlternative(rule, state.patient.age) : null;
+      if (alt && !rowMolecules(state.rows).has(alt.drug.molecule)) {
+        const swapped: PrescriptionRow = {
+          ...row,
+          drugId: alt.drug.id,
+          rawText: `${alt.drug.form} ${alt.drug.brand}`,
+          form: alt.drug.form,
+          brand: alt.drug.brand,
+          generic: alt.drug.generic,
+          strengthMg: alt.drug.strengthMg,
+          frequency: alt.frequency,
+          meal: alt.meal ?? "any",
+          brandPriceInr: alt.drug.brandPriceInr,
+          genericPriceInr: alt.drug.genericPriceInr,
+          confidence: 1,
+          source: "rule",
+          ruleId: rule.id,
+          flags: [],
+          confirmed: false,
+        };
+        return { ...state, rows: validateRows(state.rows.map((r) => (r.id === row.id ? swapped : r)), state.patient) };
+      }
+      return { ...state, rows: deleteLine(state.rows, row.line, state.patient) };
     }
   }
 }
@@ -432,8 +489,19 @@ function resolveFinding(
  */
 function settle(prev: WorkflowState, now: number): WorkflowState {
   if (prev.stage === "COMMITTED" || prev.stage === "IDLE" || prev.stage === "LISTENING") return prev;
-  const state = clearStaleAsked(refreshFindings(prev));
+  let state = clearStaleAsked(refreshFindings(prev));
   const criticals = openCriticals(state);
+  // Two-stage hold: while a medicine is unidentified no finding is asked. A question that was
+  // already asked is withdrawn (and re-asked once the identity flags are settled).
+  const identityOpen = openIdentityFlags(state).length > 0;
+  if (identityOpen && state.askedFindingId !== null) {
+    const withdrawn = state.askedFindingId;
+    state = {
+      ...state,
+      ...NOT_ASKED,
+      announcedFindingIds: state.announcedFindingIds.filter((id) => id !== withdrawn),
+    };
+  }
 
   if (hasOpenFlags(state.rows) || criticals.length > 0) {
     const covered = coveredRowIds(state);
@@ -442,7 +510,7 @@ function settle(prev: WorkflowState, now: number): WorkflowState {
     );
     // One question at a time: the next critical waits until the asked one is answered.
     const freshFinding =
-      state.askedFindingId === null
+      state.askedFindingId === null && !identityOpen
         ? criticals.find((f) => !state.announcedFindingIds.includes(f.id))
         : undefined;
     const frozenRemainingMs =
@@ -653,31 +721,42 @@ function onUtterance(
   // Any doctor utterance also silences the pending "still on hold" reminder.
   state = { ...state, transcript: [...state.transcript, { ...line, speaker: "doctor" }], reminded: true };
 
-  // Second Opinion: "accept" / "override because ..." targets the asked finding (else the first open one).
+  // Stage A of the hold: an unidentified medicine is resolved by voice BEFORE any finding
+  // answer, so "Haan, Dolo 650." can never be read as a yes to a Second Opinion question.
+  const identity = openIdentityFlags(state);
+  const resolveFlagByVoice = (flags: SafetyFlag[]): WorkflowState | null => {
+    const resolution = resolveByVoice(line.text, flags);
+    if (!resolution) return null;
+    const rows = applyFlagOption(state.rows, resolution.flagId, resolution.optionIndex, state.patient);
+    return settle({ ...state, rows, lastCommand: `resolved: ${line.text}` }, now);
+  };
+  if (state.stage === "SAFETY_HOLD" && identity.length > 0) {
+    const announced = (f: SafetyFlag) => {
+      const i = state.announcedFlagIds.indexOf(f.id);
+      return i === -1 ? Number.MAX_SAFE_INTEGER : i;
+    };
+    const resolved = resolveFlagByVoice(identity.toSorted((a, b) => announced(a) - announced(b)));
+    if (resolved) return resolved;
+  }
+
+  // Second Opinion: "accept" / "override because ..." targets the asked finding (else the first open
+  // one, but never while a medicine is still unidentified).
   const asked = askedFinding(state);
-  const targetFinding = asked ?? openFindings(state)[0];
+  const targetFinding = asked ?? (identity.length > 0 ? undefined : openFindings(state)[0]);
   if (targetFinding) {
     const decision = resolveFindingByVoice(line.text);
     if (decision) return resolveFinding(state, targetFinding.id, decision.decision, decision.reason, now);
   }
-  // Spoken yes / no ("haan, hata do" / "no, because ..."): only once the assistant has
-  // finished asking. Before that a short yes / no is not an answer (it may be chatter).
+  // Spoken yes / no ("haan, hata do" / "no, because ..."): only for the finding actually asked, and only
+  // once the assistant has finished asking. Before that a short yes / no is not an answer (it may be chatter).
   if (asked && state.answerOpenAt !== null && now >= state.answerOpenAt) {
     const answer = resolveFindingAnswer(line.text);
     if (answer) return resolveFinding(state, asked.id, answer.decision, answer.reason ?? "", now);
   }
 
   if (state.stage === "SAFETY_HOLD") {
-    const resolution = resolveByVoice(line.text, allFlags(state.rows));
-    if (resolution) {
-      const rows = applyFlagOption(
-        state.rows,
-        resolution.flagId,
-        resolution.optionIndex,
-        state.patient,
-      );
-      return settle({ ...state, rows, lastCommand: `resolved: ${line.text}` }, now);
-    }
+    const resolved = resolveFlagByVoice(allFlags(state.rows));
+    if (resolved) return resolved;
   }
 
   switch (command?.type) {

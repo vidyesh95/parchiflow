@@ -23,7 +23,11 @@ import type {
  */
 
 const LASA_CONFIDENCE_FLOOR = 0.9;
-const LOW_CONFIDENCE_FLOOR = 0.6;
+/**
+ * Below this a drug match is confirmed with the doctor. Fuzzy-only matches score <= 0.8
+ * (drug-matcher), exact brand / generic 1.0, loose alias 0.85: so every "may have misheard" is asked.
+ */
+const LOW_CONFIDENCE_FLOOR = 0.82;
 const PEDS_AGE_CUTOFF = 12;
 
 function strengthLabel(mg: number | null): string {
@@ -64,6 +68,13 @@ function limitPhrase(mg: number): string {
 
 function flag(row: PrescriptionRow, kind: SafetyFlagKind, message: string, prompt: string, options: SafetyOption[]): SafetyFlag {
   return { id: `${row.id}:${kind}`, rowId: row.id, kind, message, prompt, options };
+}
+
+/** Spoken question for a fuzzy-matched medicine. Must stay free of command / answer words. */
+export function misheardPrompt(line: number, names: string[]): string {
+  if (names.length === 0) return `Doctor, I didn't catch the medicine on line ${line}. Please say it again.`;
+  const list = names.length > 2 ? `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}` : names.join(" or ");
+  return `Doctor, I may have misheard line ${line}. Did you mean ${list}?`;
 }
 
 export function validateRows(
@@ -168,17 +179,19 @@ export function validateRows(
       );
     }
 
-    // Low confidence.
-    if (row.confidence < LOW_CONFIDENCE_FLOOR) {
-      const candidates = matchDrug(row.rawText || row.brand).candidates.slice(0, 3);
-      const opts = candidates.map((c) => optionFor(c.drug));
-      const names = opts.map((o) => o.label).join(" or ");
+    // Low confidence (misheard?). A row that already has a LASA flag is asked about once, there.
+    if (row.confidence < LOW_CONFIDENCE_FLOOR && !flags.some((f) => f.kind === "lasa")) {
+      const seen = new Set<string>();
+      const candidates = matchDrug(row.rawText || row.brand)
+        .candidates.filter((c) => (seen.has(c.drug.id) ? false : (seen.add(c.drug.id), true)))
+        .slice(0, 3);
+      const opts = candidates.map((c) => ({ ...optionFor(c.drug), label: c.drug.brand }));
       flags.push(
         flag(
           row,
           "low_confidence",
           `Low-confidence match for "${row.brand}"`,
-          names ? `Did you mean ${names}? Line ${row.line}.` : `I am not sure about line ${row.line}. Please repeat the medicine name.`,
+          misheardPrompt(row.line, opts.map((o) => o.label)),
           [...opts, DELETE_OPTION, KEEP_OPTION],
         ),
       );

@@ -174,10 +174,26 @@ const KEEP_WORDS = ["keep", "keep it", "as is", "rehne do", "wahi rakho", "рд╡рд
  */
 const keepIdx = (f: SafetyFlag) => f.options.findIndex((o) => o.action === "keep");
 
+/** Leading yes-words are dropped before matching ("Haan, Dolo 650." -> "Dolo 650"). */
+const LEADING_YES = /^(?:(?:haanji|haan|haa|han|ha|yes|ji)\b[\s,.!?;:-]*)+/i;
+const YES_ONLY = /^(?:(?:haanji|haan|haa|han|ha|yes|yeah|ji)\b[\s,.!?;:-]*)+$/i;
+
 export function resolveByVoice(
   text: string,
   flags: SafetyFlag[],
 ): { flagId: string; optionIndex: number } | null {
+  const trimmed = text.trim();
+  // A bare "haan" answers a yes / no "Did you mean X?" (low_confidence with one candidate only; never LASA).
+  if (YES_ONLY.test(trimmed)) {
+    const f = flags[0];
+    const replaces = f?.options.filter((o) => o.action === "replace") ?? [];
+    if (f?.kind === "low_confidence" && replaces.length === 1) {
+      return { flagId: f.id, optionIndex: f.options.indexOf(replaces[0]!) };
+    }
+    return null;
+  }
+  const stripped = trimmed.replace(LEADING_YES, "").trim();
+  text = stripped || trimmed;
   const n = normalizeForCommand(text);
   if (!n || flags.length === 0) return null;
 

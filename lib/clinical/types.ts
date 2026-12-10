@@ -174,7 +174,10 @@ export interface PrescriptionRow {
   genericPriceInr: number | null;
   /** 0..1 match confidence from the drug matcher. */
   confidence: number;
-  source: EngineSource;
+  /** "rule": added by an accepted Second Opinion suggestion (swap / missing drug); see `ruleId`. */
+  source: EngineSource | "rule";
+  /** The contraindication rule that added this row (source "rule"). */
+  ruleId?: string;
   flags: SafetyFlag[];
   /** True once the doctor explicitly confirmed a flagged row. */
   confirmed: boolean;

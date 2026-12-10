@@ -241,7 +241,24 @@ function rowChecks(
   row: PrescriptionRow,
   all: PrescriptionRow[],
   sentences: Sentence[],
+  findings: VerifyInput["findings"] = [],
 ): VerifierCheck[] {
+  // A row the assistant added through an ACCEPTED suggestion (swap / ORS) is grounded in that
+  // decision, not in speech. A rule row without an accepted finding gets no exemption.
+  if (row.source === "rule" && row.ruleId) {
+    const ruleId = row.ruleId;
+    if (findings.some((f) => f.ruleId === ruleId && f.status === "accepted")) {
+      return [
+        {
+          id: `grounding:${row.id}:drug`,
+          label: `${row.brand || row.rawText || "Row"}: drug`,
+          ok: true,
+          detail: `added by accepted suggestion (${ruleId})`,
+          rowId: row.id,
+        },
+      ];
+    }
+  }
   const drug = drugOf(row);
   const name = row.brand || row.rawText || "Row";
   const segs = segmentsFor(row, all, sentences);
@@ -330,7 +347,7 @@ export function verifyGrounding(input: VerifyInput): VerifierResult {
   const sentences = sentencesOf(lines);
   const checks: VerifierCheck[] = [];
 
-  for (const row of input.rows) checks.push(...rowChecks(row, input.rows, sentences));
+  for (const row of input.rows) checks.push(...rowChecks(row, input.rows, sentences, input.findings));
 
   if (input.diagnosis) checks.push(diagnosisCheck(input.diagnosis, sentences));
 

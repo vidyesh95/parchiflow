@@ -34,6 +34,14 @@ describe("marathi-clinic demo through the reducer", () => {
     expect(spokenTexts(afterDictation).filter((x) => x.endsWith("?"))).toEqual([LASA_QUESTION]);
   });
 
+  it("no low_confidence flag at any point; exactly one assistant question (the LASA one)", () => {
+    for (const snap of snaps) {
+      expect(snap.rows.flatMap((r) => r.flags).filter((f) => f.kind === "low_confidence")).toEqual([]);
+    }
+    const asked = snaps.flatMap((s) => spokenTexts(s)).filter((x) => x.startsWith("Doctor, ") && x.endsWith("?"));
+    expect(asked).toEqual([LASA_QUESTION]);
+  });
+
   it("'Azithromycin.' resolves the LASA flag, leaves SAFETY_HOLD", () => {
     expect(openFlags(afterAnswer)).toEqual([]);
     expect(afterAnswer.rows).toHaveLength(1);

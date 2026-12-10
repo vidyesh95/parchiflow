@@ -36,7 +36,7 @@ export const SCENARIOS: Scenario[] = [
     id: "ramesh-stage",
     featured: true,
     title: "▶ Stage demo",
-    subtitle: "Ramesh: ParchiFlow asks about Ibuprofen in suspected dengue, doctor says haan, synced",
+    subtitle: "Ramesh: ParchiFlow confirms a misheard Dolo, then asks about Ibuprofen in suspected dengue, synced",
     patient: {
       name: "Ramesh Kumar",
       age: 34,
@@ -60,14 +60,20 @@ export const SCENARIOS: Scenario[] = [
         text: "Haan sir, sir mein dard hai aur aankhon ke peeche bhi dard hai.",
         delayMs: 2400,
       },
+      // Bleeding red-flag question: closes the dengue "ask about bleeding" nudge (raises no finding).
+      { speaker: "doctor", lang: "en-IN", text: "Masoodon se khoon, ya kaala potty?", delayMs: 2400 },
+      { speaker: "patient", lang: "hi-IN", text: "Nahi sir, aisa kuch nahi.", delayMs: 2000 },
       { speaker: "doctor", lang: "en-IN", text: "Write parchi.", delayMs: 2200 },
+      // "Dola" is a deliberate mishearing of Dolo: ParchiFlow asks which medicine was meant first.
       {
         speaker: "doctor",
         lang: "en-IN",
-        text: "Diagnosis viral fever. Tab Ibuprofen 400 BD for 3 days khane ke baad. Tab Dolo 650 TDS for 5 days khane ke baad.",
+        text: "Diagnosis viral fever. Tab Ibuprofen 400 BD for 3 days khane ke baad. Tab Dola 650 TDS for 5 days khane ke baad.",
         delayMs: 2000,
       },
-      // ParchiFlow asks "Shall I drop it?"; useSimulator waits for the assistant to finish before this plays.
+      // ParchiFlow asks "Did you mean Dolo 650?"; useSimulator waits for the assistant to finish before each answer plays.
+      { speaker: "doctor", lang: "en-IN", text: "Haan, Dolo 650.", delayMs: 1200 },
+      // Then "Shall I drop Ibuprofen?"
       { speaker: "doctor", lang: "en-IN", text: "Haan, hata do.", delayMs: 1200 },
       { speaker: "doctor", lang: "en-IN", text: "Advise CBC and Dengue NS1 test.", delayMs: 2200 },
       { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2400 },

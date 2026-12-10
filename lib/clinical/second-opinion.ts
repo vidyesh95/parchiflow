@@ -1,6 +1,7 @@
 import contraData from "@/data/contraindications.json";
 import protocolData from "@/data/protocols.json";
 import type { ContraRule, FindingSeverity, SecondOpinionFinding } from "@/lib/contracts";
+import type { FrequencyCode, MealTiming } from "./types";
 import { getDrugById, matchDrug } from "./drug-matcher";
 import { normalizeForCommand } from "./normalize";
 import type {
@@ -44,7 +45,39 @@ export interface FindingPromptContext {
   days?: number | null;
   /** Lab names the suggestion would order (missing-test rule). */
   labs?: string[];
+  /** Molecules currently on the Rx (decides "already covers" vs "swap"). */
+  rxMolecules?: string[];
 }
+
+export interface ResolvedAlternative {
+  drug: DrugRecord;
+  frequency: FrequencyCode;
+  meal?: MealTiming;
+  covers?: string;
+}
+
+/** The rule's safer drug when it applies to this patient (age unknown counts as applying). */
+export function applicableAlternative(
+  rule: ContraRule | undefined,
+  age: number | null | undefined,
+): ResolvedAlternative | null {
+  const alt = rule?.alternative;
+  if (!alt) return null;
+  if (typeof age === "number" && alt.minAgeYears !== undefined && age < alt.minAgeYears) return null;
+  const drug = getDrugById(alt.drugId);
+  if (!drug) return null;
+  return {
+    drug,
+    frequency: alt.frequency,
+    ...(alt.meal ? { meal: alt.meal } : {}),
+    ...(alt.covers ? { covers: alt.covers } : {}),
+  };
+}
+
+const capitalise = (s: string): string => {
+  const w = s.replace(/-/g, " ");
+  return w.charAt(0).toUpperCase() + w.slice(1);
+};
 
 function joinNames(names: string[]): string {
   if (names.length <= 1) return names.join("");
@@ -65,8 +98,16 @@ export function findingPrompt(
   const drop = "Shall I drop it from the prescription?";
   switch (f.ruleId) {
     case "dengue-nsaid":
-    case "dengue-aspirin":
-      return `Doctor, ${drug} may worsen bleeding in suspected dengue. ${drop}`;
+    case "dengue-aspirin": {
+      const why = `Doctor, ${drug} may worsen bleeding in suspected dengue.`;
+      const alt = applicableAlternative(getContraRule(f.ruleId), ctx.age);
+      if (!alt) return `${why} ${drop}`;
+      const name = capitalise(alt.drug.molecule);
+      if (ctx.rxMolecules?.includes(alt.drug.molecule)) {
+        return `${why} ${name} already covers ${alt.covers ?? "it"}. Shall I drop ${drug}?`;
+      }
+      return `${why} Shall I swap it for ${name}${alt.drug.strengthMg ? ` ${alt.drug.strengthMg}` : ""}?`;
+    }
     case "fq-child":
     case "aspirin-child": {
       const an = typeof ctx.age === "number" && /^(8|11|18)/.test(String(ctx.age));

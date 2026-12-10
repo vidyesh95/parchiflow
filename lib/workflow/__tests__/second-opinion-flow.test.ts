@@ -46,7 +46,7 @@ describe("Second Opinion in the workflow", () => {
     expect(crit.map((f) => f.ruleId)).toEqual(["dengue-nsaid"]);
     const prompts = spoken(s).filter(isQuestion);
     expect(prompts).toEqual([
-      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop it from the prescription?",
+      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I swap it for Paracetamol 650?",
     ]);
     // unrelated chatter re-settles but never repeats the prompt
     s = act(s, { type: "ACK_EFFECTS", ids: s.effects.map((e) => e.id) });
@@ -62,9 +62,9 @@ describe("Second Opinion in the workflow", () => {
     expect(say(s, "Done parchi").stage).toBe("SAFETY_HOLD");
   });
 
-  it("'accept' deletes the offending row and leaves SAFETY_HOLD", () => {
+  it("'accept' swaps the offending row for the safer drug and leaves SAFETY_HOLD", () => {
     const s = say(withIbuprofen(), "accept");
-    expect(s.rows).toHaveLength(0);
+    expect(s.rows.map((r) => r.brand)).toEqual(["Dolo 650"]);
     expect(s.findings.find((f) => f.ruleId === "dengue-nsaid")).toMatchObject({
       status: "accepted",
       resolvedAt: expect.any(Number),
@@ -89,7 +89,7 @@ describe("Second Opinion in the workflow", () => {
   it("tap equivalent: RESOLVE_FINDING accept / override with empty reason", () => {
     const base = withIbuprofen();
     const id = base.findings[0]!.id;
-    expect(act(base, { type: "RESOLVE_FINDING", findingId: id, decision: "accept", now: t }).rows).toHaveLength(0);
+    expect(act(base, { type: "RESOLVE_FINDING", findingId: id, decision: "accept", now: t }).rows.map((r) => r.brand)).toEqual(["Dolo 650"]);
     const o = act(base, { type: "RESOLVE_FINDING", findingId: id, decision: "override", now: t });
     expect(o.findings[0]).toMatchObject({ status: "overridden", overrideReason: "" });
   });

@@ -15,6 +15,12 @@ describe("child-mother demo through the reducer", () => {
     expect(scenario.patient).toMatchObject({ age: 6, sex: "F", weightKg: 18 });
   });
 
+  it("no medicine in the dictation needs a misheard confirmation (no low_confidence flag anywhere)", () => {
+    for (const snap of snaps) {
+      expect(snap.rows.flatMap((r) => r.flags).filter((f) => f.kind === "low_confidence")).toEqual([]);
+    }
+  });
+
   it("raises the gastroenteritis differential from the history", () => {
     const afterHistory = snaps[idx("Mumma, pet mein dard ho raha hai.")]!;
     expect(afterHistory.differentials.some((d) => d.id === "gastroenteritis")).toBe(true);
@@ -41,7 +47,8 @@ describe("child-mother demo through the reducer", () => {
     expect(afterAnswer.findings.filter((f) => f.status === "open" && f.severity === "critical")).toHaveLength(0);
     expect(openFlags(afterAnswer)).toEqual([]);
     expect(afterAnswer.stage).not.toBe("SAFETY_HOLD");
-    expect(spokenTexts(afterAnswer)).toEqual(["Dropped. Paracetamol stays for fever."]);
+    // The "paracetamol stays" line belongs to a rule alternative (dengue); fq-child carries the antibiotic hint instead.
+    expect(spokenTexts(afterAnswer)).toEqual(["Dropped. If an antibiotic is needed, choose a non-quinolone."]);
   });
 
   it("Done parchi commits", () => {

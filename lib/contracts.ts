@@ -60,6 +60,8 @@ export interface ContraRule {
     meal?: MealTiming;
     /** Offer only at or above this age (adult strengths). */
     minAgeYears?: number;
+    /** What the alternative already covers, spoken as "X already covers the fever". */
+    covers?: string;
   };
   /** One sentence appended to the "Dropped." ack when no alternative applies. */
   ackHint?: string;

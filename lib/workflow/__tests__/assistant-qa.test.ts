@@ -46,7 +46,10 @@ const dengue = (s: WorkflowState) => s.findings.find((f) => f.ruleId === "dengue
 const clearEffects = (s: WorkflowState): WorkflowState =>
   act(s, { type: "ACK_EFFECTS", ids: s.effects.map((e) => e.id) });
 
-const QUESTION = "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop it from the prescription?";
+const QUESTION =
+  "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Paracetamol already covers the fever. Shall I drop Ibuprofen?";
+const SWAP_QUESTION =
+  "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I swap it for Paracetamol 650?";
 
 describe("assistant asks, the doctor answers by voice", () => {
   it("asks one question when Ibuprofen meets suspected dengue and remembers it", () => {
@@ -97,13 +100,15 @@ describe("assistant asks, the doctor answers by voice", () => {
     expect(spokenTexts(s)).toEqual(["Dropped. Paracetamol stays for fever."]);
   });
 
-  it("acknowledges a plain 'Dropped.' when no paracetamol is on the prescription", () => {
+  it("offers a swap and acknowledges it when no paracetamol is on the prescription", () => {
     let s = asking(false);
+    expect(questions(s)).toEqual([SWAP_QUESTION]);
     s = act(s, { type: "ANSWER_WINDOW_OPEN", now: t });
     s = clearEffects(s);
     s = say(s, "yes");
-    expect(s.rows).toHaveLength(0);
-    expect(spokenTexts(s)).toEqual(["Dropped."]);
+    expect(s.rows).toHaveLength(1);
+    expect(s.rows[0]).toMatchObject({ brand: "Dolo 650", frequency: "TDS", meal: "after_food", durationDays: 3, source: "rule", ruleId: "dengue-nsaid" });
+    expect(spokenTexts(s)).toEqual(["Swapped. Paracetamol 650, three times a day."]);
   });
 
   it("'no, platelets were normal yesterday' overrides with that reason", () => {
@@ -245,7 +250,7 @@ describe("one question per row", () => {
     s = say(s, "haan, hata do");
     expect(s.rows).toHaveLength(0);
     expect(s.stage).not.toBe("SAFETY_HOLD");
-    expect(spokenTexts(s)).toEqual(["Dropped."]);
+    expect(spokenTexts(s)).toEqual(["Dropped. If an antibiotic is needed, choose a non-quinolone."]);
   });
 
   it("overriding the finding then asks about the row's own flag", () => {
