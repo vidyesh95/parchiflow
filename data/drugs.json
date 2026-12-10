@@ -949,7 +949,7 @@
     "genericPriceInr": 8,
     "unitsPerPack": 1,
     "maxDailyMgAdult": null,
-    "maxDailyMgPeds": null,
+    "maxDailyMgPeds": 65400,
     "lasaWith": [],
     "aliases": [
       "ors",

@@ -12,7 +12,9 @@ export type ScenarioLine = {
 };
 
 export type Scenario = {
-  id: "ramesh-stage" | "fever-hinglish" | "gastric-marathi" | "noisy-lasa";
+  id: "ramesh-stage" | "child-mother" | "marathi-clinic" | "fever-hinglish" | "gastric-marathi" | "noisy-lasa";
+  /** Shown as a card in the simulator bar (in array order). Others stay as test fixtures / extras. */
+  featured?: boolean;
   title: string;
   subtitle: string;
   patient: PatientInfo;
@@ -32,6 +34,7 @@ export const SCENARIOS: Scenario[] = [
   // Source of truth for the 3-minute pitch script — change the deck/video script if you change these lines.
   {
     id: "ramesh-stage",
+    featured: true,
     title: "▶ Stage demo",
     subtitle: "Ramesh: Second Opinion catches Ibuprofen in suspected dengue, accept, sync",
     patient: {
@@ -64,9 +67,95 @@ export const SCENARIOS: Scenario[] = [
         text: "Diagnosis viral fever. Tab Ibuprofen 400 BD for 3 days khane ke baad. Tab Dolo 650 TDS for 5 days khane ke baad.",
         delayMs: 2000,
       },
-      { speaker: "doctor", lang: "en-IN", text: "Accept.", delayMs: 6500 },
+      // ParchiFlow asks "Shall I drop it?"; useSimulator waits for the assistant to finish before this plays.
+      { speaker: "doctor", lang: "en-IN", text: "Haan, hata do.", delayMs: 1200 },
       { speaker: "doctor", lang: "en-IN", text: "Advise CBC and Dengue NS1 test.", delayMs: 2200 },
       { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2400 },
+    ],
+  },
+  {
+    id: "child-mother",
+    featured: true,
+    title: "Child + mother",
+    subtitle: "Mother and child speak in their own voices; ParchiFlow asks about Ciplox for a 6-year-old, doctor says yes",
+    patient: {
+      name: "Ananya Kulkarni",
+      age: 6,
+      sex: "F",
+      weightKg: 18,
+      abhaId: "91-5502-3318-7740",
+      phone: "+91 98221 33445",
+      lang: "hi-IN",
+    },
+    lines: [
+      { speaker: "doctor", lang: "en-IN", text: "ParchiFlow, naya patient", delayMs: 800 },
+      {
+        speaker: "patient",
+        role: "parent",
+        lang: "hi-IN",
+        text: "Doctor sahab, isko do din se bukhar hai aur dast ho rahe hain.",
+        delayMs: 2200,
+      },
+      { speaker: "doctor", lang: "en-IN", text: "Ulti ho rahi hai? Din mein kitni baar dast?", delayMs: 2400 },
+      {
+        speaker: "patient",
+        role: "parent",
+        lang: "hi-IN",
+        text: "Ulti nahi hai, din mein chaar paanch baar dast.",
+        delayMs: 2200,
+      },
+      {
+        speaker: "patient",
+        role: "child",
+        lang: "hi-IN",
+        text: "Mumma, pet mein dard ho raha hai.",
+        delayMs: 1800,
+      },
+      { speaker: "doctor", lang: "en-IN", text: "Write parchi.", delayMs: 2200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Diagnosis acute gastroenteritis. Syp Calpol 250 TDS for 3 days. Tab Ciplox 500 BD for 5 days. ORS SOS after every loose motion.",
+        delayMs: 2000,
+      },
+      { speaker: "doctor", lang: "en-IN", text: "Haan, hata do.", delayMs: 1200 },
+      { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2400 },
+    ],
+  },
+  {
+    id: "marathi-clinic",
+    featured: true,
+    title: "Marathi clinic · noisy",
+    subtitle: "Marathi consult over crowd noise; look-alike Azithromycin question, doctor answers by voice",
+    patient: {
+      name: "Sunita Patil",
+      age: 46,
+      sex: "F",
+      abhaId: "91-7731-6402-1198",
+      phone: "+91 98900 44556",
+      lang: "mr-IN",
+    },
+    lines: [
+      { speaker: "doctor", lang: "en-IN", text: "ParchiFlow, naya patient", delayMs: 800 },
+      { speaker: "patient", lang: "en-IN", text: "...[crowd chatter]...", delayMs: 1200, noise: CHATTER },
+      {
+        speaker: "patient",
+        lang: "mr-IN",
+        text: "Doctor, don divas pasun khup taap ahe ani khokla yeto.",
+        delayMs: 2000,
+      },
+      { speaker: "patient", lang: "en-IN", text: "...[crowd chatter]...", delayMs: 1000, noise: FAN },
+      { speaker: "doctor", lang: "en-IN", text: "Ghasa dukhto ka? Ulti hui kya?", delayMs: 2200 },
+      { speaker: "patient", lang: "mr-IN", text: "Ho doctor, ghasa dukhto ahe.", delayMs: 1800 },
+      { speaker: "doctor", lang: "en-IN", text: "Write parchi.", delayMs: 2000 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Diagnosis pharyngitis. Tab Azithro 500 OD for 3 days.",
+        delayMs: 1800,
+      },
+      { speaker: "doctor", lang: "en-IN", text: "Azithromycin.", delayMs: 1200 },
+      { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2200 },
     ],
   },
   {

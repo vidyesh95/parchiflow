@@ -1,4 +1,6 @@
-export type SimulatorId = "ramesh-stage" | "fever-hinglish" | "gastric-marathi" | "noisy-lasa";
+import { SCENARIOS, type Scenario } from "@/data/scenarios";
+
+export type SimulatorId = Scenario["id"];
 
 interface SimulatorBarProps {
   runningId: SimulatorId | null;
@@ -10,32 +12,12 @@ interface SimulatorBarProps {
   onTtsReadoutChange: (on: boolean) => void;
 }
 
-const CARDS: { id: SimulatorId; n: number; title: string; blurb: string }[] = [
-  {
-    id: "ramesh-stage",
-    n: 0,
-    title: "▶ Stage demo",
-    blurb: "Ramesh: Second Opinion catches Ibuprofen in suspected dengue, accept, sync.",
-  },
-  {
-    id: "fever-hinglish",
-    n: 1,
-    title: "Hindi/Hinglish Fever Case",
-    blurb: "Bukhar + body ache. Nudges, dengue differential, full parchi.",
-  },
-  {
-    id: "gastric-marathi",
-    n: 2,
-    title: "Marathi Gastric Case",
-    blurb: "Marathi consult. Regional instructions in मराठी.",
-  },
-  {
-    id: "noisy-lasa",
-    n: 3,
-    title: "Noisy Clinic + Drug Ambiguity Test",
-    blurb: "Noise gate drops chatter. Look-alike drug triggers a safety hold.",
-  },
-];
+const CARDS = SCENARIOS.filter((s) => s.featured).map((s, n) => ({
+  id: s.id,
+  n,
+  title: s.title,
+  blurb: s.subtitle,
+}));
 
 export function SimulatorBar({
   runningId,
@@ -92,7 +74,7 @@ export function SimulatorBar({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {CARDS.map((c) => {
           const running = runningId === c.id;
           return (

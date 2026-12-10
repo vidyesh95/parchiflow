@@ -1,41 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { SCENARIOS } from "@/data/scenarios";
-import { detectLang } from "@/lib/clinical/lang-detect";
-import type { TranscriptLine } from "@/lib/clinical/types";
-import { createInitialState } from "../initial";
-import { workflowReducer } from "../reducer";
 import type { WorkflowState } from "../types";
+import { playScenario } from "./scenario-player";
 
-/**
- * Plays the "ramesh-stage" pitch script through the real reducer, mirroring
- * ParchiCockpit's onStart (NEW_PATIENT + SET_PATIENT) and useVoiceWorkflow's
- * ingest (UTTERANCE, lang detected from the text). Delays are ignored.
- */
-function playStage(): WorkflowState[] {
-  const scenario = SCENARIOS.find((s) => s.id === "ramesh-stage");
-  if (!scenario) throw new Error("ramesh-stage scenario missing");
-
-  const { lang: _scenarioLang, ...patient } = scenario.patient;
-  let now = 1_000_000;
-  let state = workflowReducer(createInitialState(), { type: "NEW_PATIENT", now });
-  state = workflowReducer(state, { type: "SET_PATIENT", patch: { weightKg: undefined, ...patient } });
-
-  const snaps: WorkflowState[] = [];
-  scenario.lines.forEach((l, i) => {
-    if (l.noise) throw new Error("ramesh-stage has no noise lines");
-    now += l.delayMs;
-    const line: TranscriptLine = {
-      id: `ramesh${i}`,
-      speaker: l.speaker,
-      text: l.text,
-      lang: detectLang(l.text).lang,
-      ts: now,
-    };
-    state = workflowReducer(state, { type: "UTTERANCE", line, source: "simulator" });
-    snaps.push(state);
-  });
-  return snaps;
-}
+// Plays the "ramesh-stage" pitch script through the real reducer (see scenario-player.ts): the
+// answer window opens when the spoken question ends, then "Haan, hata do." is the doctor's yes.
 
 const SECOND_OPINION = (s: WorkflowState): string[] =>
   s.effects.flatMap((e) => (e.type === "speak" && e.text.startsWith("Doctor, ") && e.text.endsWith("?") ? [e.text] : []));
@@ -44,7 +12,7 @@ const isIbuprofen = (r: { brand: string; generic: string | null }): boolean =>
   /brufen|ibuprofen/i.test(`${r.brand} ${r.generic ?? ""}`);
 
 describe("ramesh-stage pitch script through the reducer", () => {
-  const snaps = playStage();
+  const { snaps } = playScenario("ramesh-stage");
   // Index = line number in data/scenarios.ts ramesh-stage.lines (0-based).
   const afterSymptoms = snaps[3]!;
   const afterDictation = snaps[5]!;
@@ -65,12 +33,15 @@ describe("ramesh-stage pitch script through the reducer", () => {
     expect(SECOND_OPINION(afterDictation)).toHaveLength(1);
   });
 
-  it("Accept: Ibuprofen row deleted, finding accepted, out of SAFETY_HOLD, prompt not repeated", () => {
+  it("Haan, hata do.: Ibuprofen row deleted, finding accepted, out of SAFETY_HOLD, prompt not repeated, assistant acknowledges", () => {
     expect(afterAccept.rows.some(isIbuprofen)).toBe(false);
     expect(afterAccept.rows.some((r) => /dolo 650/i.test(r.brand))).toBe(true);
     expect(afterAccept.findings.find((f) => f.ruleId === "dengue-nsaid")?.status).toBe("accepted");
     expect(afterAccept.stage).not.toBe("SAFETY_HOLD");
-    expect(SECOND_OPINION(afterAccept)).toHaveLength(1);
+    expect(SECOND_OPINION(afterAccept)).toHaveLength(0);
+    expect(afterAccept.effects.flatMap((e) => (e.type === "speak" ? [e.text] : []))).toEqual([
+      "Dropped. Paracetamol stays for fever.",
+    ]);
   });
 
   it("Advise CBC and Dengue NS1: both labs recorded", () => {

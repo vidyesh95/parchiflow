@@ -20,6 +20,10 @@ function run(
   for (const [i, l] of scenario.lines.entries()) {
     if (stopBefore && l.text.startsWith(stopBefore)) break;
     now += l.delayMs;
+    // The audio side opens the answer window once the spoken question ends.
+    if (state.askedEffectId && state.answerOpenAt === null) {
+      state = workflowReducer(state, { type: "ANSWER_WINDOW_OPEN", effectId: state.askedEffectId, now });
+    }
     const line = { id: `l${i}`, speaker: l.speaker, text: l.text, lang: l.lang, ts: now };
     state = l.noise
       ? workflowReducer(state, {

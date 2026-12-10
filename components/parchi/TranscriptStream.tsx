@@ -16,6 +16,14 @@ const CHIP: Record<Speaker, { label: string; cls: string }> = {
   system: { label: "System", cls: "bg-line text-ink" },
 };
 
+/** Display-only role labels (child consults): distinct subtle colours, same shape as the speaker chips. */
+const LABEL_CLS: Record<string, string> = {
+  Mother: "bg-rose-100 text-rose-900",
+  Father: "bg-indigo-100 text-indigo-900",
+  Child: "bg-amber-100 text-amber-900",
+};
+const LABEL_FALLBACK_CLS = "bg-violet-100 text-violet-900";
+
 const isDeva = (l: TranscriptLine) => l.lang === "hi-IN" || l.lang === "mr-IN";
 
 export function TranscriptStream({ lines, interim, filtered }: TranscriptStreamProps) {
@@ -43,7 +51,10 @@ export function TranscriptStream({ lines, interim, filtered }: TranscriptStreamP
           </EmptyState>
         ) : null}
         {lines.map((l) => {
-          const chip = CHIP[l.speaker];
+          const base = CHIP[l.speaker];
+          const chip = l.speakerLabel
+            ? { label: l.speakerLabel, cls: LABEL_CLS[l.speakerLabel] ?? LABEL_FALLBACK_CLS }
+            : base;
           return (
             <div key={l.id} className="flex items-start gap-2">
               <span

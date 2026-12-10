@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import { openFlags, playScenario, questions, spokenTexts } from "./scenario-player";
+
+describe("child-mother demo through the reducer", () => {
+  const { scenario, snaps } = playScenario("child-mother");
+  const idx = (text: string) => scenario.lines.findIndex((l) => l.text === text);
+  const afterDictation = snaps[idx(scenario.lines.find((l) => l.text.startsWith("Diagnosis"))!.text)]!;
+  const afterAnswer = snaps[idx("Haan, hata do.")]!;
+  const afterDone = snaps[idx("Done parchi")]!;
+
+  it("marks mother and child lines so the voices and transcript labels differ", () => {
+    expect(scenario.lines.filter((l) => l.role === "parent")).toHaveLength(2);
+    expect(scenario.lines.filter((l) => l.role === "child")).toHaveLength(1);
+    expect(scenario.patient).toMatchObject({ age: 6, sex: "F", weightKg: 18 });
+  });
+
+  it("raises the gastroenteritis differential from the history", () => {
+    const afterHistory = snaps[idx("Mumma, pet mein dard ho raha hai.")]!;
+    expect(afterHistory.differentials.some((d) => d.id === "gastroenteritis")).toBe(true);
+  });
+
+  it("dictation: Calpol + Ciplox + ORS rows, open critical fq-child, exactly one question, nothing else open", () => {
+    const brands = afterDictation.rows.map((r) => r.brand);
+    expect(brands).toEqual([expect.stringMatching(/calpol/i), expect.stringMatching(/ciplox/i), expect.stringMatching(/ors/i)]);
+    const open = afterDictation.findings.filter((f) => f.status === "open");
+    expect(open.map((f) => `${f.ruleId}:${f.severity}`)).toEqual(["fq-child:critical"]);
+    expect(afterDictation.stage).toBe("SAFETY_HOLD");
+    expect(questions(afterDictation)).toHaveLength(1);
+    expect(questions(afterDictation)[0]).toMatch(/Ciplox|Ciprofloxacin/);
+    expect(spokenTexts(afterDictation).filter((x) => x.endsWith("?"))).toHaveLength(1);
+    // Calpol and ORS rows carry no safety flags of their own
+    const ciplox = afterDictation.rows.find((r) => /ciplox/i.test(r.brand))!;
+    expect(afterDictation.rows.filter((r) => r !== ciplox).flatMap((r) => r.flags)).toEqual([]);
+  });
+
+  it("'Haan, hata do.' drops Ciplox, acknowledges, leaves no open critical", () => {
+    expect(afterAnswer.rows.some((r) => /ciplox/i.test(r.brand))).toBe(false);
+    expect(afterAnswer.rows).toHaveLength(2);
+    expect(afterAnswer.findings.find((f) => f.ruleId === "fq-child")?.status).toBe("accepted");
+    expect(afterAnswer.findings.filter((f) => f.status === "open" && f.severity === "critical")).toHaveLength(0);
+    expect(openFlags(afterAnswer)).toEqual([]);
+    expect(afterAnswer.stage).not.toBe("SAFETY_HOLD");
+    expect(spokenTexts(afterAnswer)).toEqual(["Dropped. Paracetamol stays for fever."]);
+  });
+
+  it("Done parchi commits", () => {
+    expect(afterDone.stage).toBe("COMMITTED");
+  });
+});
