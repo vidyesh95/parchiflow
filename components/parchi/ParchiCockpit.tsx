@@ -12,6 +12,7 @@ import type { Stage } from "@/lib/workflow/types";
 import { useHotkeys } from "@/hooks/useHotkeys";
 import { useKeystrokeCounter } from "@/hooks/useKeystrokeCounter";
 import { useMicPipeline } from "@/hooks/useMicPipeline";
+import { useShowGeneric } from "@/hooks/useShowGeneric";
 import { useSimulator } from "@/hooks/useSimulator";
 import { useSpeechSupport } from "@/hooks/useSpeechSupport";
 import { useConsultRecord } from "@/hooks/useConsultRecord";
@@ -21,10 +22,12 @@ import { DebugPanel, debugRowsFromLines } from "./DebugPanel";
 import { DictatingBanner } from "./DictatingBanner";
 import { CommandBar } from "./CommandBar";
 import { CommitDrawer } from "./CommitDrawer";
+import { KpiBar } from "./KpiBar";
 import { LangToggle } from "./LangToggle";
 import { MicBanner } from "./MicBanner";
 import { MicButton } from "./MicButton";
 import { NOISE_GATE_DEFAULT_DB, NoiseGateSlider } from "./NoiseGateSlider";
+import { PatientQueue } from "./PatientQueue";
 import { PrintParchi } from "./PrintParchi";
 import { SimulatorBar } from "./SimulatorBar";
 import { SmartParchiPanel } from "./SmartParchiPanel";
@@ -89,6 +92,7 @@ export function ParchiCockpit() {
   const [ttsReadout, setTtsReadout] = useState(false);
   const [muted, setMuted] = useState(false);
   const [autoPrint, setAutoPrint] = useState(false);
+  const [showGeneric, setShowGeneric] = useShowGeneric();
 
   const keystrokes = useKeystrokeCounter();
   const speechSupported = useSpeechSupport();
@@ -205,11 +209,17 @@ export function ParchiCockpit() {
         countdownDeadline={state.countdownDeadline}
         keystrokes={keystrokes}
         savedInr={Math.round(savings(state.rows).saved)}
+        showGeneric={showGeneric}
         thresholdDb={noiseGateDb}
         currentDb={mic.currentDb}
         getLevels={mic.getLevels}
         simulated={sim.runningId !== null}
         onNewPatient={newPatient}
+      />
+      <KpiBar
+        stage={state.stage}
+        consultStartedAt={state.consultStartedAt}
+        committedAt={state.committedAt}
       />
 
       <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 px-4 py-4 md:px-6">
@@ -257,6 +267,13 @@ export function ParchiCockpit() {
           onTtsReadoutChange={setTtsReadout}
         />
 
+        <PatientQueue
+          consultStartedAt={state.consultStartedAt}
+          lastCommand={state.lastCommand}
+          onNewPatient={() => dispatch({ type: "NEW_PATIENT", now: Date.now() })}
+          onLoadPatient={(patch) => dispatch({ type: "SET_PATIENT", patch, now: Date.now() })}
+        />
+
         <CommandBar onSubmit={(text) => ingest(text, { source: "text", lang: ingestLang })} />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
@@ -275,6 +292,8 @@ export function ParchiCockpit() {
             onConfirm={confirm}
             onDone={done}
             onSetPatient={(patch) => dispatch({ type: "SET_PATIENT", patch, now: Date.now() })}
+            showGeneric={showGeneric}
+            onShowGenericChange={setShowGeneric}
           />
         </div>
 
@@ -297,6 +316,7 @@ export function ParchiCockpit() {
         doctorName={DOCTOR_NAME}
         recordHash={consult.commitHash}
         verifyOrigin={consult.origin}
+        showGeneric={showGeneric}
       />
       <DebugPanel
         rows={debugRowsFromLines([...state.transcript, ...state.filteredLog])}
