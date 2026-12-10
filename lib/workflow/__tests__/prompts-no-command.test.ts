@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { SCENARIOS } from "@/data/scenarios";
+import contraData from "@/data/contraindications.json";
+import type { ContraRule } from "@/lib/contracts";
 import {
   createIdGenerator,
   detectCommand,
+  findingPrompt,
+  resolveFindingByVoice,
   parseDictation,
   resolveByVoice,
   validateRows,
@@ -55,7 +59,14 @@ function allFlags(): SafetyFlag[] {
 }
 
 const FLAGS = allFlags();
-const SPOKEN: string[] = [REVIEW_PROMPT, COMMIT_PROMPT, ...FLAGS.map((f) => f.prompt)];
+// Second Opinion prompts: every critical rule, with a range of drug names.
+const CRITICAL_RULES = (contraData as unknown as ContraRule[]).filter((r) => r.severity === "critical");
+const FINDING_PROMPTS = CRITICAL_RULES.flatMap((r) =>
+  ["Ibuprofen", "Aspirin", "Amoxicillin clavulanate", "Mefenamic acid", "Ciprofloxacin", "Azithromycin"].map((d) =>
+    findingPrompt({ ruleId: r.id, title: r.title }, d),
+  ),
+).concat(findingPrompt({ ruleId: "unknown-rule", title: "x" }, "Ibuprofen"));
+const SPOKEN: string[] = [REVIEW_PROMPT, COMMIT_PROMPT, ...FLAGS.map((f) => f.prompt), ...FINDING_PROMPTS];
 const BLOCKED = new Set(["start_dictation", "done", "confirm", "delete_line", "new_patient"]);
 
 describe("spoken prompts never parse as voice commands", () => {
@@ -82,5 +93,18 @@ describe("spoken prompts never parse as voice commands", () => {
     if (text === REVIEW_PROMPT || text === COMMIT_PROMPT) {
       for (const f of FLAGS) expect(resolveByVoice(text, [f])).toBeNull();
     }
+  });
+});
+
+describe("Second Opinion prompts", () => {
+  it("covers every critical rule", () => {
+    expect(CRITICAL_RULES.length).toBeGreaterThanOrEqual(10);
+  });
+
+  it.each([...new Set(FINDING_PROMPTS)])("%s", (text) => {
+    expect(text.startsWith("Second opinion:")).toBe(true);
+    expect(detectCommand(text)).toBeNull();
+    expect(resolveFindingByVoice(text)).toBeNull();
+    expect(text).not.toMatch(/accept|override|confirm|keep|delete|change|done|write|parchi|remove|add\b/i);
   });
 });

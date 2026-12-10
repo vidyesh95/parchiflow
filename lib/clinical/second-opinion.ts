@@ -23,6 +23,42 @@ import type {
 const RULES = contraData as unknown as ContraRule[];
 const PROTOCOLS = protocolData as unknown as ProtocolRule[];
 
+export function getContraRule(ruleId: string): ContraRule | undefined {
+  return RULES.find((r) => r.id === ruleId);
+}
+
+/** Consult-level findings (missing test / missing drug) have no anchor row. */
+export function isConsultFinding(f: Pick<SecondOpinionFinding, "id">): boolean {
+  return f.id.endsWith(":consult");
+}
+
+/** The row a row-anchored finding points at (for drug-drug: the later row). */
+export function findingAnchorRowId(f: Pick<SecondOpinionFinding, "id" | "ruleId">): string | null {
+  return isConsultFinding(f) ? null : f.id.slice(f.ruleId.length + 1);
+}
+
+/**
+ * Spoken prompt for a critical finding. Spoken strings must stay command-free
+ * (no accept / override / confirm / keep / delete / change / done / write / parchi):
+ * the mic can hear them back.
+ */
+export function findingPrompt(f: Pick<SecondOpinionFinding, "ruleId" | "title">, drug: string): string {
+  switch (f.ruleId) {
+    case "dengue-nsaid":
+    case "dengue-aspirin":
+      return `Second opinion: ${drug} is risky in suspected dengue. Paracetamol is suggested.`;
+    case "fq-child":
+      return `Second opinion: ${drug} is not recommended for a child. A non quinolone antibiotic is suggested.`;
+    case "aspirin-child":
+      return `Second opinion: ${drug} is not recommended for a child. Paracetamol is suggested.`;
+    default:
+      if (f.ruleId.startsWith("allergy-")) {
+        return `Second opinion: ${drug} conflicts with a recorded allergy. An alternative is suggested.`;
+      }
+      return "Second opinion: a serious concern was found. See the suggestion on screen.";
+  }
+}
+
 export interface SecondOpinionInput {
   symptoms: SymptomChip[];
   differentials: Differential[];

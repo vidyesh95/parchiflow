@@ -32,6 +32,8 @@ export function createInitialState(): WorkflowState {
     lastCommand: null,
     askedKeys: [],
     announcedFlagIds: [],
+    findings: [],
+    announcedFindingIds: [],
     effects: [],
   };
 }

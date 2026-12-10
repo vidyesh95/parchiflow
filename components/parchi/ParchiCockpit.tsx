@@ -14,6 +14,7 @@ import { useKeystrokeCounter } from "@/hooks/useKeystrokeCounter";
 import { useMicPipeline } from "@/hooks/useMicPipeline";
 import { useSimulator } from "@/hooks/useSimulator";
 import { useSpeechSupport } from "@/hooks/useSpeechSupport";
+import { useConsultRecord } from "@/hooks/useConsultRecord";
 import { useVoiceWorkflow } from "@/hooks/useVoiceWorkflow";
 import { ClinicalCopilotPanel } from "./ClinicalCopilotPanel";
 import { DebugPanel, debugRowsFromLines } from "./DebugPanel";
@@ -92,7 +93,12 @@ export function ParchiCockpit() {
   const keystrokes = useKeystrokeCounter();
   const speechSupported = useSpeechSupport();
 
-  const { state, dispatch, ingest, interim, setLlmPaused } = useVoiceWorkflow({ autoPrint, muted });
+  const consult = useConsultRecord();
+  const { state, dispatch, ingest, interim, setLlmPaused } = useVoiceWorkflow({
+    autoPrint,
+    muted,
+    onTransition: consult.onTransition,
+  });
   useHotkeys(ingest);
 
   const manualLang = state.patientLangSource === "manual";
@@ -254,7 +260,12 @@ export function ParchiCockpit() {
         <CommandBar onSubmit={(text) => ingest(text, { source: "text", lang: ingestLang })} />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-          <ClinicalCopilotPanel state={state} />
+          <ClinicalCopilotPanel
+            state={state}
+            onResolveFinding={(findingId, decision, reason) =>
+              dispatch({ type: "RESOLVE_FINDING", findingId, decision, reason, now: Date.now() })
+            }
+          />
           <SmartParchiPanel
             state={state}
             onResolve={(flagId, optionIndex) =>
@@ -274,10 +285,19 @@ export function ParchiCockpit() {
           onPrint={() => window.print()}
           onReopen={() => dispatch({ type: "REOPEN", now: Date.now() })}
           onNewPatient={newPatient}
+          record={consult.record}
+          commitHash={consult.commitHash}
+          verifyUrl={consult.verifyUrl}
         />
       </main>
 
-      <PrintParchi state={state} clinicName={CLINIC_NAME} doctorName={DOCTOR_NAME} />
+      <PrintParchi
+        state={state}
+        clinicName={CLINIC_NAME}
+        doctorName={DOCTOR_NAME}
+        recordHash={consult.commitHash}
+        verifyOrigin={consult.origin}
+      />
       <DebugPanel
         rows={debugRowsFromLines([...state.transcript, ...state.filteredLog])}
         currentDb={mic.currentDb ?? undefined}

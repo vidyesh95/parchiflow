@@ -212,3 +212,48 @@ export function resolveByVoice(
   const chosen = best as { flagId: string; optionIndex: number; score: number } | null;
   return chosen ? { flagId: chosen.flagId, optionIndex: chosen.optionIndex } : null;
 }
+
+/* ------------------------------------------------------------------ */
+/* Second Opinion: accept / override by voice                          */
+/* ------------------------------------------------------------------ */
+
+export interface FindingVoiceDecision {
+  decision: "accept" | "override";
+  /** Override reason ("" when none was given). Always "" for accept. */
+  reason: string;
+}
+
+const ACCEPT_PHRASES = norm([
+  "accept", "accepted", "accept karo", "accept it", "theek hai accept", "haan accept", "एक्सेप्ट", "स्वीकार",
+]);
+const OVERRIDE_PHRASES = norm(["override", "over ride", "overwrite", "ओवरराइड"]);
+const REASON_WORDS = norm(["because", "kyunki", "kyonki", "kyuki", "क्योंकि", "since", "as"]);
+const ACCEPT_MAX_TOKENS = 10;
+const OVERRIDE_MAX_TOKENS = 10;
+const REASON_MAX_TOKENS = 30;
+
+/**
+ * Tight matcher: the accept / override word must START the utterance, so normal
+ * dictation ("... acceptable", "except ...") can never resolve a finding. The
+ * caller only consults this when an open finding exists.
+ */
+export function resolveFindingByVoice(text: string): FindingVoiceDecision | null {
+  const n = normalizeForCommand(text);
+  if (!n) return null;
+  const tokens = tokenize(n);
+
+  if (tokens.length <= ACCEPT_MAX_TOKENS && ACCEPT_PHRASES.some((p) => startsWithPhrase(n, p))) {
+    return { decision: "accept", reason: "" };
+  }
+
+  const override = OVERRIDE_PHRASES.find((p) => startsWithPhrase(n, p));
+  if (!override) return null;
+  const rest = n.slice(override.length).trim();
+  if (rest === "") return { decision: "override", reason: "" };
+  const reasonWord = REASON_WORDS.find((w) => startsWithPhrase(rest, w));
+  if (reasonWord) {
+    if (tokens.length > REASON_MAX_TOKENS) return null;
+    return { decision: "override", reason: rest.slice(reasonWord.length).trim() };
+  }
+  return tokens.length <= OVERRIDE_MAX_TOKENS ? { decision: "override", reason: "" } : null;
+}

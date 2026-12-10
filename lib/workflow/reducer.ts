@@ -10,8 +10,16 @@ import {
   matchDrug,
   parseDictation,
   resolveByVoice,
+  resolveFindingByVoice,
   validateRows,
+  secondOpinion,
+  findingPrompt,
+  getContraRule,
+  isConsultFinding,
+  findingAnchorRowId,
 } from "@/lib/clinical";
+import { getDrugById, representativeForMolecule } from "@/lib/clinical/drug-matcher";
+import type { FindingSeverity, SecondOpinionFinding } from "@/lib/contracts";
 import type {
   ConversationParse,
   DictationParse,
@@ -25,6 +33,7 @@ import type { LlmAnalysis } from "@/lib/clinical/schemas";
 import { createInitialState } from "./initial";
 import {
   COUNTDOWN_MS,
+  type Stage,
   type WorkflowAction,
   type WorkflowEffect,
   type WorkflowState,
@@ -157,32 +166,195 @@ function appendDictation(state: WorkflowState, parse: DictationParse): WorkflowS
   };
 }
 
+/* ------------------------------------------------------------------ */
+/* Second Opinion                                                      */
+/* ------------------------------------------------------------------ */
+
+const FINDING_STAGES: ReadonlySet<Stage> = new Set(["DICTATING", "COUNTDOWN", "REVIEW", "SAFETY_HOLD"]);
+const SEVERITY_RANK: Record<FindingSeverity, number> = { critical: 0, major: 1, minor: 2 };
+
+function sortFindings(fs: SecondOpinionFinding[]): SecondOpinionFinding[] {
+  return fs.toSorted(
+    (a, b) =>
+      SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity] ||
+      a.ruleId.localeCompare(b.ruleId) ||
+      a.id.localeCompare(b.id),
+  );
+}
+
+/**
+ * Recomputes findings from the live consult. Resolved findings keep their
+ * status/reason/time (and are retained as history once the cause is gone, e.g.
+ * after the offending row was deleted). Consult-level findings (missing test /
+ * drug) only appear from REVIEW onward, and then stay while they still apply.
+ */
+function refreshFindings(state: WorkflowState, opts: { consult?: boolean } = {}): WorkflowState {
+  if (!FINDING_STAGES.has(state.stage)) return state;
+  const includeConsult =
+    opts.consult === true || state.stage === "REVIEW" || state.findings.some(isConsultFinding);
+  const computed = secondOpinion({
+    symptoms: state.symptoms,
+    differentials: state.differentials,
+    diagnosis: state.diagnosis,
+    rows: state.rows,
+    labs: state.labs,
+    patient: state.patient,
+    transcript: state.transcript,
+  }).filter((f) => includeConsult || !isConsultFinding(f));
+  const prev = new Map(state.findings.map((f) => [f.id, f]));
+  const merged = computed.map((f) => {
+    const old = prev.get(f.id);
+    if (!old || old.status === "open") return f;
+    return {
+      ...f,
+      status: old.status,
+      ...(old.overrideReason !== undefined ? { overrideReason: old.overrideReason } : {}),
+      ...(old.resolvedAt !== undefined ? { resolvedAt: old.resolvedAt } : {}),
+    };
+  });
+  const history = state.findings.filter(
+    (f) => f.status !== "open" && !computed.some((c) => c.id === f.id),
+  );
+  const findings = sortFindings([...merged, ...history]);
+  return JSON.stringify(findings) === JSON.stringify(state.findings) ? state : { ...state, findings };
+}
+
+const openFindings = (state: WorkflowState): SecondOpinionFinding[] =>
+  state.findings.filter((f) => f.status === "open");
+const openCriticals = (state: WorkflowState): SecondOpinionFinding[] =>
+  openFindings(state).filter((f) => f.severity === "critical");
+const isBlocked = (state: WorkflowState): boolean =>
+  hasOpenFlags(state.rows) || openCriticals(state).length > 0;
+
+function moleculeName(molecule: string): string {
+  const s = molecule.replace(/-/g, " ");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function promptForFinding(state: WorkflowState, f: SecondOpinionFinding): string {
+  const rowId = findingAnchorRowId(f);
+  const row = state.rows.find((r) => r.id === rowId);
+  const drug = getDrugById(row?.drugId)?.molecule;
+  return findingPrompt(f, drug ? moleculeName(drug) : (row?.brand ?? "This medicine"));
+}
+
+/** Findings changed (symptoms / labs / patient) without a row change: refresh and hold if a critical appeared. */
+function reconcile(state: WorkflowState, now: number): WorkflowState {
+  const next = refreshFindings(state);
+  if (!FINDING_STAGES.has(next.stage)) return next;
+  const blocked = isBlocked(next);
+  return blocked || next.stage === "SAFETY_HOLD" ? settle(next, now) : next;
+}
+
+function applyAccept(state: WorkflowState, f: SecondOpinionFinding): WorkflowState {
+  const rule = getContraRule(f.ruleId);
+  if (!rule) return state;
+  switch (rule.kind) {
+    case "missing_test": {
+      const labs = [...state.labs];
+      for (const name of rule.trigger.expects ?? []) {
+        if (!labs.some((l) => l.name.toLowerCase() === name.toLowerCase())) {
+          labs.push({ id: makeId("lab"), name, rawText: name });
+        }
+      }
+      return { ...state, labs };
+    }
+    case "missing_drug": {
+      const rows = [...state.rows];
+      for (const molecule of rule.trigger.expects ?? []) {
+        const drug = representativeForMolecule(molecule);
+        if (!drug || rows.some((r) => getDrugById(r.drugId)?.molecule === molecule)) continue;
+        rows.push({
+          id: makeId("rx"),
+          line: rows.length + 1,
+          drugId: drug.id,
+          rawText: `${drug.brand} as directed for 3 days`,
+          form: drug.form,
+          brand: drug.brand,
+          generic: drug.generic,
+          strengthMg: drug.strengthMg,
+          frequency: "SOS", // "as directed"
+          durationDays: 3,
+          meal: "any",
+          brandPriceInr: drug.brandPriceInr,
+          genericPriceInr: drug.genericPriceInr,
+          confidence: 1,
+          source: "local",
+          flags: [],
+          confirmed: false,
+        });
+      }
+      return { ...state, rows: validateRows(rows, state.patient) };
+    }
+    default: {
+      // drug_disease / age / allergy / stewardship: delete the offending row;
+      // drug_drug: the id's row is the later (anchored) row of the pair.
+      const row = state.rows.find((r) => r.id === findingAnchorRowId(f));
+      return row ? { ...state, rows: deleteLine(state.rows, row.line, state.patient) } : state;
+    }
+  }
+}
+
+function resolveFinding(
+  state: WorkflowState,
+  findingId: string,
+  decision: "accept" | "override",
+  reason: string,
+  now: number,
+): WorkflowState {
+  if (!FINDING_STAGES.has(state.stage)) return state;
+  const f = state.findings.find((x) => x.id === findingId && x.status === "open");
+  if (!f) return state;
+  const acted = decision === "accept" ? applyAccept(state, f) : state;
+  const resolved: SecondOpinionFinding =
+    decision === "accept"
+      ? { ...f, status: "accepted", resolvedAt: now }
+      : { ...f, status: "overridden", overrideReason: reason.trim(), resolvedAt: now };
+  return settleKeepReview(
+    {
+      ...acted,
+      findings: acted.findings.map((x) => (x.id === f.id ? resolved : x)),
+      lastCommand: decision === "accept" ? "accept" : "override",
+    },
+    now,
+  );
+}
+
 /**
  * After any prescription change: open flags → SAFETY_HOLD (ring frozen, prompt
  * spoken once per flag); otherwise restart the 5 s silence ring (if rows exist).
  */
-function settle(state: WorkflowState, now: number): WorkflowState {
-  if (state.stage === "COMMITTED" || state.stage === "IDLE" || state.stage === "LISTENING")
-    return state;
+function settle(prev: WorkflowState, now: number): WorkflowState {
+  if (prev.stage === "COMMITTED" || prev.stage === "IDLE" || prev.stage === "LISTENING") return prev;
+  const state = refreshFindings(prev);
+  const criticals = openCriticals(state);
 
-  if (hasOpenFlags(state.rows)) {
-    const flags = allFlags(state.rows);
-    const fresh = flags.find((f) => !state.announcedFlagIds.includes(f.id));
+  if (hasOpenFlags(state.rows) || criticals.length > 0) {
+    const freshFlag = allFlags(state.rows).find((f) => !state.announcedFlagIds.includes(f.id));
+    const freshFinding = criticals.find((f) => !state.announcedFindingIds.includes(f.id));
     const frozenRemainingMs =
       state.stage === "SAFETY_HOLD"
         ? state.frozenRemainingMs
         : state.countdownDeadline !== null
           ? Math.max(0, state.countdownDeadline - now)
           : COUNTDOWN_MS;
+    // One prompt per settle: a flag first, then (once resolved) the finding.
+    const spoken = freshFlag ? null : freshFinding;
     const next: WorkflowState = {
       ...state,
       stage: "SAFETY_HOLD",
       countdownDeadline: null,
       frozenRemainingMs,
-      announcedFlagIds: fresh ? [...state.announcedFlagIds, fresh.id] : state.announcedFlagIds,
+      announcedFlagIds: freshFlag ? [...state.announcedFlagIds, freshFlag.id] : state.announcedFlagIds,
+      announcedFindingIds: spoken
+        ? [...state.announcedFindingIds, spoken.id]
+        : state.announcedFindingIds,
     };
-    return fresh
-      ? withEffects(next, { type: "chime" }, { type: "speak", text: fresh.prompt, lang: "en-IN" })
+    if (freshFlag) {
+      return withEffects(next, { type: "chime" }, { type: "speak", text: freshFlag.prompt, lang: "en-IN" });
+    }
+    return spoken
+      ? withEffects(next, { type: "chime" }, { type: "speak", text: promptForFinding(next, spoken), lang: "en-IN" })
       : next;
   }
 
@@ -213,18 +385,20 @@ function settleKeepReview(state: WorkflowState, now: number): WorkflowState {
  */
 function enterReview(state: WorkflowState, now: number): WorkflowState {
   if (state.stage === "REVIEW") return state;
-  if (hasOpenFlags(state.rows)) return tryCommit(state, now);
+  if (isBlocked(state)) return tryCommit(state, now);
   if (state.rows.length === 0 && state.labs.length === 0) return state;
   return withEffects(
-    { ...state, stage: "REVIEW", countdownDeadline: null, frozenRemainingMs: null },
+    refreshFindings({ ...state, stage: "REVIEW", countdownDeadline: null, frozenRemainingMs: null }),
     { type: "chime" },
     { type: "speak", text: REVIEW_PROMPT, lang: "en-IN" },
   );
 }
 
-function tryCommit(state: WorkflowState, now: number): WorkflowState {
-  if (hasOpenFlags(state.rows)) {
-    // Re-announce the first open flag; commit stays blocked.
+function tryCommit(prev: WorkflowState, now: number): WorkflowState {
+  let state = refreshFindings(prev);
+  if (isBlocked(state)) {
+    // Re-announce the first open flag; commit stays blocked. Findings are
+    // spoken once (settle), so a repeated Confirm stays silent for them.
     const first = allFlags(state.rows)[0];
     const held = settle(
       { ...state, stage: state.stage === "SAFETY_HOLD" ? state.stage : "DICTATING" },
@@ -233,6 +407,8 @@ function tryCommit(state: WorkflowState, now: number): WorkflowState {
     return first ? withEffects(held, { type: "speak", text: first.prompt, lang: "en-IN" }) : held;
   }
   if (state.rows.length === 0 && state.labs.length === 0) return state;
+  // Consult-level findings (missing test / drug) are recorded at sign-off; they never block.
+  state = refreshFindings(state, { consult: true });
   return withEffects(
     {
       ...state,
@@ -353,6 +529,13 @@ function onUtterance(
   // Stage 2/3: DICTATING | COUNTDOWN | REVIEW | SAFETY_HOLD — doctor speaking
   state = { ...state, transcript: [...state.transcript, { ...line, speaker: "doctor" }] };
 
+  // Second Opinion: "accept" / "override because ..." targets the first open finding.
+  const targetFinding = openFindings(state)[0];
+  if (targetFinding) {
+    const decision = resolveFindingByVoice(line.text);
+    if (decision) return resolveFinding(state, targetFinding.id, decision.decision, decision.reason, now);
+  }
+
   if (state.stage === "SAFETY_HOLD") {
     const resolution = resolveByVoice(line.text, allFlags(state.rows));
     if (resolution) {
@@ -420,14 +603,17 @@ function applyLlm(
     const extra = analysis.symptoms
       .filter((s) => !known.has(s.key))
       .map((s) => ({ ...s, durationDays: s.durationDays ?? undefined }));
-    return applyConversation(
-      next,
-      {
-        speaker: analysis.speaker,
-        gloss: analysis.gloss,
-        symptoms: extra,
-        askedKeys: analysis.askedKeys,
-      },
+    return reconcile(
+      applyConversation(
+        next,
+        {
+          speaker: analysis.speaker,
+          gloss: analysis.gloss,
+          symptoms: extra,
+          askedKeys: analysis.askedKeys,
+        },
+        now,
+      ),
       now,
     );
   }
@@ -469,7 +655,7 @@ function applyLlm(
   }
   if (parse.rows.length === 0 && parse.labs.length === 0 && !parse.diagnosis) return next;
   next = appendDictation(next, parse);
-  return parse.rows.length > 0 ? settle(next, now) : next;
+  return parse.rows.length > 0 ? settle(next, now) : reconcile(next, now);
 }
 
 /* ------------------------------------------------------------------ */
@@ -502,6 +688,9 @@ export function workflowReducer(state: WorkflowState, action: WorkflowAction): W
       const rows = applyFlagOption(state.rows, action.flagId, action.optionIndex, state.patient);
       return settle({ ...state, rows }, action.now);
     }
+
+    case "RESOLVE_FINDING":
+      return resolveFinding(state, action.findingId, action.decision, action.reason ?? "", action.now);
 
     case "DELETE_LINE":
       return settleKeepReview(
@@ -540,7 +729,7 @@ export function workflowReducer(state: WorkflowState, action: WorkflowAction): W
       // A finalized parchi is immutable; otherwise re-check doses for the new patient context.
       if (state.stage === "COMMITTED") return { ...state, patient };
       const next = { ...state, patient, rows: validateRows(state.rows, patient) };
-      return state.rows.length > 0 ? settleKeepReview(next, action.now ?? 0) : next;
+      return state.rows.length > 0 ? settleKeepReview(next, action.now ?? 0) : reconcile(next, action.now ?? 0);
     }
 
     case "SET_LANG_MODE": {

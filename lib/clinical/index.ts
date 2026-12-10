@@ -24,7 +24,16 @@ export { evaluateProtocols } from "./nudges";
 export type { ProtocolEvaluation } from "./nudges";
 export { instructionFor, savings } from "./regional";
 export type { Savings } from "./regional";
-export { detectCommand, resolveByVoice } from "./commands";
+export { detectCommand, resolveByVoice, resolveFindingByVoice } from "./commands";
+export type { FindingVoiceDecision } from "./commands";
+export {
+  secondOpinion,
+  findingPrompt,
+  getContraRule,
+  isConsultFinding,
+  findingAnchorRowId,
+} from "./second-opinion";
+export type { SecondOpinionInput } from "./second-opinion";
 export type { Command } from "./commands";
 export { buildFhirBundle } from "./fhir";
 export type { FhirBundleInput } from "./fhir";

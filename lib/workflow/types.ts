@@ -10,6 +10,7 @@ import type {
   TranscriptLine,
 } from "@/lib/clinical/types";
 import type { LlmAnalysis } from "@/lib/clinical/schemas";
+import type { SecondOpinionFinding } from "@/lib/contracts";
 
 /**
  * IDLE        → nothing running
@@ -73,6 +74,10 @@ export interface WorkflowState {
   askedKeys: string[];
   /** Safety flag ids already spoken via TTS (avoid repeating prompts). */
   announcedFlagIds: string[];
+  /** Second Opinion findings (recomputed by the reducer; status survives recomputes). */
+  findings: SecondOpinionFinding[];
+  /** Critical finding ids already spoken via TTS (avoid repeating prompts). */
+  announcedFindingIds: string[];
   effects: WorkflowEffect[];
 }
 
@@ -83,6 +88,13 @@ export type WorkflowAction =
   | { type: "UTTERANCE"; line: TranscriptLine; source: InputSource }
   | { type: "FILTERED"; line: TranscriptLine }
   | { type: "RESOLVE_FLAG"; flagId: string; optionIndex: number; now: number }
+  | {
+      type: "RESOLVE_FINDING";
+      findingId: string;
+      decision: "accept" | "override";
+      reason?: string;
+      now: number;
+    }
   | { type: "DELETE_LINE"; line: number; now: number }
   | { type: "CONFIRM"; now: number }
   | { type: "TICK"; now: number }
