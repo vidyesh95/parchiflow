@@ -38,8 +38,8 @@ import {
  */
 
 export const COMMIT_PROMPT = "Parchi ready. Printing now.";
-export const REVIEW_PROMPT =
-  "Parchi ready for review. Say confirm to sync, or keep dictating to edit.";
+// Spoken strings must stay command-free ("confirm", "done"...): the mic can hear them back.
+export const REVIEW_PROMPT = "Parchi ready for review.";
 
 type EffectInput =
   | { type: "chime" }
@@ -266,7 +266,7 @@ function onUtterance(
   source: WorkflowAction & { type: "UTTERANCE" },
 ): WorkflowState {
   const now = line.ts;
-  let command = detectCommand(line.text);
+  let command = detectCommand(line.text, { stage: prev.stage, symptomCount: prev.symptoms.length });
   let state: WorkflowState = prev;
 
   // Implicit "write parchi": live speech recognition often drops the short

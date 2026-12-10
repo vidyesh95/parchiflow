@@ -1,4 +1,12 @@
 /**
+ * Fixed floor for voice commands (write/done parchi, confirm). Utterances that
+ * fail the conversation gate but peak at or above this level may still fire a
+ * bare command, so a loud room or a PA cannot make the commands deaf. Never
+ * 0 and never disabled; the conversation gate is a separate, user-set value.
+ */
+export const COMMAND_FLOOR_DB = -52;
+
+/**
  * Rolling-window peak noise gate.
  *
  * The Web Speech API reads the raw OS microphone directly; we cannot insert an

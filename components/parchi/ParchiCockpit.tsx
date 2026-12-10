@@ -4,16 +4,20 @@ import { useCallback, useState } from "react";
 import type { LangCode } from "@/lib/clinical/types";
 import { savings } from "@/lib/clinical";
 import { unlockChime } from "@/lib/audio/chime";
+import { COMMAND_FLOOR_DB } from "@/lib/audio/noise-gate";
 import { cancelSpeech } from "@/lib/audio/tts";
 import { createEarlyCommandTracker } from "@/lib/workflow/early-command";
 import { createInitialState } from "@/lib/workflow/initial";
 import type { Stage } from "@/lib/workflow/types";
+import { useHotkeys } from "@/hooks/useHotkeys";
 import { useKeystrokeCounter } from "@/hooks/useKeystrokeCounter";
 import { useMicPipeline } from "@/hooks/useMicPipeline";
 import { useSimulator } from "@/hooks/useSimulator";
 import { useSpeechSupport } from "@/hooks/useSpeechSupport";
 import { useVoiceWorkflow } from "@/hooks/useVoiceWorkflow";
 import { ClinicalCopilotPanel } from "./ClinicalCopilotPanel";
+import { DebugPanel, debugRowsFromLines } from "./DebugPanel";
+import { DictatingBanner } from "./DictatingBanner";
 import { CommandBar } from "./CommandBar";
 import { CommitDrawer } from "./CommitDrawer";
 import { LangToggle } from "./LangToggle";
@@ -89,6 +93,7 @@ export function ParchiCockpit() {
   const speechSupported = useSpeechSupport();
 
   const { state, dispatch, ingest, interim, setLlmPaused } = useVoiceWorkflow({ autoPrint, muted });
+  useHotkeys(ingest);
 
   const manualLang = state.patientLangSource === "manual";
   // Per-utterance text detection in auto mode; the picked language in manual mode.
@@ -116,8 +121,10 @@ export function ParchiCockpit() {
         peakDb: meta.peakDb,
       });
     },
-    onInterim: (text) => {
+    onInterim: (text, info) => {
       interim(text);
+      // Early commands also need a mic level at the command floor.
+      if (info.recentPeakDb < COMMAND_FLOOR_DB) return;
       const early = earlyCommands.onInterim(text, Date.now());
       if (early) {
         ingest(early === "done" ? "Done parchi" : "Write parchi", {
@@ -222,6 +229,7 @@ export function ParchiCockpit() {
             />
             <NoiseGateSlider value={noiseGateDb} onChange={setNoiseGateDb} />
           </div>
+          <DictatingBanner stage={state.stage} />
           <MicBanner variant={micBanner} />
           <fieldset className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <legend className="sr-only">Voice settings</legend>
@@ -270,6 +278,10 @@ export function ParchiCockpit() {
       </main>
 
       <PrintParchi state={state} clinicName={CLINIC_NAME} doctorName={DOCTOR_NAME} />
+      <DebugPanel
+        rows={debugRowsFromLines([...state.transcript, ...state.filteredLog])}
+        currentDb={mic.currentDb ?? undefined}
+      />
     </>
   );
 }

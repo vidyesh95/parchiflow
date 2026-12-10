@@ -415,9 +415,18 @@ describe("en-IN mis-hearings of dictation commands", () => {
     ["right parchi", "start_dictation"],
     ["write purchi", "start_dictation"],
     ["Done Parchi.", "done"],
-    ["done party", "done"],
   ])("%s → %s", (text, type) => {
     expect(detectCommandDeva(text)?.type).toBe(type);
+  });
+
+  it("'done party' is a loose DONE: only while DICTATING", () => {
+    expect(detectCommandDeva("done party")).toBeNull();
+    expect(detectCommandDeva("done party", { stage: "DICTATING" })?.type).toBe("done");
+  });
+
+  it("'write party' is a loose START: only while LISTENING with a symptom", () => {
+    expect(detectCommandDeva("write party")).toBeNull();
+    expect(detectCommandDeva("write party", { stage: "LISTENING", symptomCount: 1 })?.type).toBe("start_dictation");
   });
 });
 
@@ -425,7 +434,6 @@ describe("write/done parchi anywhere, fuzzy spelling", () => {
   it.each([
     ["Did you lift something heavy write parchi", "start_dictation"],
     ["okay right purchi", "start_dictation"],
-    ["write party", "start_dictation"],
     ["Write Parchy. Diagnosis acute bronchitis", "start_dictation"],
     ["parchi likho", "start_dictation"],
     ["okay done parchi", "done"],

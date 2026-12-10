@@ -1,9 +1,46 @@
 import type { LangCode } from "@/lib/clinical/types";
 
-const ECHO_TAIL_MS = 350;
+/**
+ * Speaker output keeps ringing in the room and Web Speech finals arrive
+ * 0.5-1.5 s after the audio ends, so the guard outlives the speech.
+ */
+export const ECHO_TAIL_MS = 1200;
+const MAX_WINDOWS = 12;
+
+/** One stretch of TTS audio, in `performance.now()` milliseconds. */
+export interface SpeakWindow {
+  start: number;
+  end: number;
+}
+
+/** Appends a window, keeping only the most recent `max` (ring buffer). */
+export function pushWindow(list: SpeakWindow[], w: SpeakWindow, max = MAX_WINDOWS): void {
+  list.push(w);
+  if (list.length > max) list.splice(0, list.length - max);
+}
+
+/**
+ * True when [startMs, endMs] (endMs defaults to startMs, i.e. a point) touches
+ * any speak window extended by `tailMs`. `openStart` is a window still playing.
+ */
+export function windowsOverlap(
+  list: readonly SpeakWindow[],
+  openStart: number | null,
+  startMs: number,
+  endMs: number = startMs,
+  tailMs: number = ECHO_TAIL_MS,
+): boolean {
+  if (openStart !== null && endMs >= openStart) return true;
+  for (const w of list) {
+    if (endMs >= w.start && startMs <= w.end + tailMs) return true;
+  }
+  return false;
+}
 
 let speaking = false;
 let lastEndAt = -Infinity;
+const speakWindows: SpeakWindow[] = [];
+let openStart: number | null = null;
 const listeners = new Set<(speaking: boolean) => void>();
 
 function now(): number {
@@ -13,7 +50,15 @@ function now(): number {
 function setSpeaking(v: boolean): void {
   if (speaking === v) return;
   speaking = v;
-  if (!v) lastEndAt = now();
+  const t = now();
+  if (v) {
+    // Provisional start (guard raised); markPlayStart() refines it to real audio start.
+    openStart = t;
+  } else {
+    lastEndAt = t;
+    if (openStart !== null) pushWindow(speakWindows, { start: openStart, end: t });
+    openStart = null;
+  }
   listeners.forEach((cb) => {
     try {
       cb(v);
@@ -26,6 +71,19 @@ function setSpeaking(v: boolean): void {
 function synth(): SpeechSynthesis | null {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
   return window.speechSynthesis;
+}
+
+/** Called when audio actually begins playing (Gemini source.start / utterance onstart). */
+function markPlayStart(): void {
+  if (openStart !== null) openStart = now();
+}
+
+/**
+ * Did the doctor's utterance (started at `startMs`, optionally ending at
+ * `endMs`; `performance.now()` clock) overlap TTS playback or its echo tail?
+ */
+export function overlapsSpeech(startMs: number, endMs?: number): boolean {
+  return windowsOverlap(speakWindows, openStart, startMs, endMs ?? startMs, ECHO_TAIL_MS);
 }
 
 export function isSpeechGuardActive(at: number = now()): boolean {
@@ -298,6 +356,7 @@ async function playBuffer(buf: AudioBuffer): Promise<boolean> {
     setSpeaking(true);
     try {
       src.start();
+      markPlayStart();
     } catch {
       finish();
     }
@@ -371,7 +430,10 @@ export async function speak(text: string, lang: LangCode, opts?: { rate?: number
         u.voice = voice;
         u.lang = voice.lang;
       }
-      u.onstart = () => setSpeaking(true);
+      u.onstart = () => {
+        setSpeaking(true);
+        markPlayStart();
+      };
       u.onend = finish;
       u.onerror = finish;
       // Guard immediately: onstart may lag behind speak().

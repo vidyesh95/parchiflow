@@ -28,14 +28,26 @@ const UNIT_WORDS = new Set([
 
 const LINE_WORDS = new Set(["line", "lines", "number", "no", "लाइन", "ओळ"]);
 
-export function normalize(text: string): string {
+function cleanText(text: string): string {
   let t = text.normalize("NFC").toLowerCase();
   // zero-width chars and the Devanagari nukta (STT output is inconsistent about it)
   t = t.replace(/\u200b|\u200c|\u200d|\ufeff|\u093c/g, "");
   t = t.replace(/[०-९]/g, (d) => String(DEVANAGARI_DIGITS.indexOf(d)));
   t = t.replace(new RegExp("[^\\p{L}\\p{N}\\p{M}\\s]", "gu"), " ");
-  t = t.replace(/\s+/g, " ").trim();
-  return mapNumberWords(t);
+  return t.replace(/\s+/g, " ").trim();
+}
+
+export function normalize(text: string): string {
+  return mapNumberWords(cleanText(text));
+}
+
+/**
+ * Same as normalize() but WITHOUT number-word mapping. Voice commands must
+ * keep words like "don" ("don parchi") that are number words only when dosing
+ * ("don divas" = 2 days).
+ */
+export function normalizeForCommand(text: string): string {
+  return cleanText(text);
 }
 
 export function tokenize(normalized: string): string[] {

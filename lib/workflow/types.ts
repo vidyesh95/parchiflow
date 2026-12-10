@@ -22,7 +22,7 @@ import type { LlmAnalysis } from "@/lib/clinical/schemas";
  */
 export type Stage = "IDLE" | "LISTENING" | "DICTATING" | "COUNTDOWN" | "REVIEW" | "SAFETY_HOLD" | "COMMITTED";
 
-export type InputSource = "mic" | "simulator" | "text";
+export type InputSource = "mic" | "simulator" | "text" | "hotkey";
 
 /** "auto": patient language is detected from the first non-English utterance; "manual": clinician picked it. */
 export type PatientLangSource = "auto" | "manual";

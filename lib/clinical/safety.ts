@@ -191,7 +191,7 @@ export function validateRows(
           row,
           "duplicate",
           `Duplicate ${moleculeLabel(drug.molecule)} (same as line ${earlier.line})`,
-          `Line ${row.line} repeats ${moleculeLabel(drug.molecule)} from line ${earlier.line}. Delete line ${row.line} or keep both?`,
+          `Line ${row.line} repeats ${moleculeLabel(drug.molecule)} from line ${earlier.line}. Should both stay, or only one?`,
           [DELETE_OPTION, KEEP_OPTION],
         ),
       );

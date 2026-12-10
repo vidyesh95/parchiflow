@@ -1,5 +1,6 @@
 import { extractNameAndStrength, getDrugById, matchDrug } from "./drug-matcher";
-import { normalize, tokenize } from "./normalize";
+import type { Stage } from "@/lib/workflow/types";
+import { normalize, normalizeForCommand, tokenize } from "./normalize";
 import type { SafetyFlag } from "./types";
 
 export type Command =
@@ -21,23 +22,22 @@ const NEW_PATIENT = [
   "naya patient", "new patient", "next patient", "नया पेशेंट", "नया पेशंट", "नया मरीज", "नवीन रुग्ण", "नया patient",
   "न्यू पेशेंट", "न्यू पेशंट", "नेक्स्ट पेशेंट", "नेक्स्ट पेशंट",
 ];
+/**
+ * Non-fuzzy start phrases. The fuzzy "write parchi" family (en-IN / hi-IN
+ * mis-hearings) is handled by START_TIGHT / START_LOOSE below.
+ */
 const START_DICTATION = [
-  "write parchi", "write prescription", "write rx", "prescription likho", "prescription likhiye", "parchi likho",
-  "parchi likhiye", "start dictation", "पर्ची लिखो", "पर्ची लिखिए", "प्रिस्क्रिप्शन लिखो", "प्रिस्क्रिप्शन लिखिए",
-  "चिठ्ठी लिहा", "चिट्ठी लिखो",
-  // English commands as Chrome transcribes them while listening in hi-IN / mr-IN.
-  "राइट पर्ची", "राईट पर्ची", "राइट परची", "राइट प्रिस्क्रिप्शन", "राइट आरएक्स", "स्टार्ट डिक्टेशन",
-  "राइट पार्टी", "राईट पार्टी",
-  // Common en-IN mis-hearings of "write parchi".
-  "right parchi", "rite parchi", "write purchi", "right purchi", "write parchee", "write perchi", "write parchy",
-  "write parchi please", "write party", "right party", "write a parchi", "write the parchi",
+  "write prescription", "start prescription", "write rx", "prescription likho", "prescription likhiye",
+  "parchi likho", "parchi likhiye", "start dictation", "पर्ची लिखो", "पर्ची लिखिए", "प्रिस्क्रिप्शन लिखो",
+  "प्रिस्क्रिप्शन लिखिए", "चिठ्ठी लिहा", "चिट्ठी लिखो",
+  "राइट प्रिस्क्रिप्शन", "राइट आरएक्स", "स्टार्ट डिक्टेशन",
 ];
 const DONE = [
-  "done parchi", "parchi done", "parchi complete", "parchi ho gaya", "parchi ho gayi", "that is all", "that s all",
-  "bas", "bas ho gaya", "बस", "बस हो गया", "पर्ची डन", "पर्ची हो गई", "डन पर्ची", "डन परची", "दन पर्ची",
-  "दैट्स ऑल", "दैट इज ऑल", "डन पार्टी",
-  "done purchi", "done party", "don parchi", "dan parchi", "done parchee", "done perchi", "parchi is done",
+  "parchi complete", "parchi ho gaya", "parchi ho gayi", "that is all", "that s all", "bas ho gaya", "बस हो गया",
+  "पर्ची डन", "पर्ची हो गई", "दैट्स ऑल", "दैट इज ऑल", "parchi is done",
 ];
+/** Only matched when it is the whole utterance ("bas"), never inside a longer sentence. */
+const DONE_EXACT = ["bas", "बस"];
 const CONFIRM = [
   "confirm", "confirmed", "theek hai confirm", "haan confirm", "ha confirm", "ok confirm", "कन्फर्म", "हाँ कन्फर्म",
   "हां कन्फर्म", "ठीक है कन्फर्म", "कंफर्म", "कन्फर्म्ड",
@@ -49,10 +49,11 @@ const LINE_WORDS = "line|lines|लाइन|ओळ|number|no";
 const DELETE_AFTER = new RegExp(`(?:${LINE_WORDS})\\s*(\\d+)\\s*(?:${DELETE_WORDS})`);
 const DELETE_BEFORE = new RegExp(`(?:${DELETE_WORDS})\\s*(?:${LINE_WORDS})\\s*(\\d+)`);
 
-const norm = (list: string[]): string[] => list.map((p) => normalize(p));
+const norm = (list: string[]): string[] => list.map((p) => normalizeForCommand(p));
 const NEW_N = norm(NEW_PATIENT);
 const START_N = norm(START_DICTATION);
 const DONE_N = norm(DONE);
+const DONE_EXACT_N = norm(DONE_EXACT);
 const CONFIRM_N = norm(CONFIRM);
 const CHANGE_N = norm(CHANGE);
 
@@ -70,43 +71,84 @@ function isShortWith(text: string, phrases: string[], maxTokens: number): boolea
 }
 
 /**
- * Fuzzy "write parchi" / "done parchi" for live en-IN speech. Chrome spells
- * "parchi" many ways and often glues the command onto the previous sentence,
- * so these match anywhere in the utterance.
+ * Fuzzy "write parchi" / "done parchi" for live en-IN / hi-IN speech. Chrome
+ * spells "parchi" many ways and often glues the command onto the previous
+ * sentence, so these match anywhere in the utterance. Two tiers:
+ *  - TIGHT: verb + a parchi-family noun. Safe in every stage.
+ *  - LOOSE: Chrome's worse mishearings ("white party", "write patchy"). These
+ *    are ordinary words in crowd chatter, so they fire only while LISTENING
+ *    with at least one symptom captured (START) / while DICTATING (DONE).
  */
-const PARCHI = String.raw`(?:parchi|paachi|pachhi|parchee|parchy|parchie|parchis|purchi|purchy|purchee|perchi|perchy|pachi|parshi|partchi|party|patchy|parcel|पर्ची|परची|पार्टी)`;
-const WRITE_ANYWHERE = new RegExp(
-  String.raw`(?:^|\s)(?:write|right|rite|ride|white|wright|ryte|rait|राइट|राईट)\s+(?:a\s+|the\s+|my\s+)?${PARCHI}(?:\s|$)` +
-    String.raw`|(?:^|\s)${PARCHI}\s+(?:likho|likhiye|likh|लिखो|लिखिए)(?:\s|$)` +
-    String.raw`|(?:^|\s)(?:write|start)\s+(?:the\s+)?(?:prescription|dictation)(?:\s|$)`,
+export interface CommandContext {
+  stage?: Stage;
+  symptomCount?: number;
+}
+
+const PARCHI_NOUN = String.raw`(?:parchi|prachi|parcha|parche|paarchi|purchi|parchee|parchy|perchi|parchie|parchis|purchy|purchee|perchy|paachi|pachhi|pachi|parshi|partchi|पर्ची|परची|प्राची|पर्चा)`;
+const PARTY_NOUN = String.raw`(?:party|patchy|parcel|पार्टी)`;
+const WRITE_VERB_TIGHT = String.raw`(?:write|right|rite|wright|raite|light|ryte|rait|ride|white|राइट|राईट|रायट|लाइट)`;
+const WRITE_VERB_LOOSE = String.raw`(?:white|ride|write|right|light|राइट|राईट|रायट|लाइट)`;
+const DONE_VERB = String.raw`(?:done|dun|don|dan|डन्|डन|दन)`;
+/** Adjacent, or joined ("writeparchi"), or with one filler word ("write the parchi"). */
+const GAP = String.raw`(?:\s+(?:a|the|my|ek)\s+|\s*)`;
+
+const HEAD = String.raw`(?:^|\s)`;
+const TAIL = String.raw`(?:\s|$)`;
+
+const START_TIGHT = new RegExp(
+  String.raw`${HEAD}${WRITE_VERB_TIGHT}${GAP}${PARCHI_NOUN}${TAIL}` +
+    String.raw`|${HEAD}${PARCHI_NOUN}\s+(?:likho|likhiye|likh|लिखो|लिखिए)${TAIL}` +
+    String.raw`|${HEAD}(?:write|start)\s+(?:the\s+)?(?:prescription|dictation)${TAIL}`,
 );
-const DONE_ANYWHERE = new RegExp(
-  String.raw`(?:^|\s)(?:done|don|dan|dun|डन)\s+${PARCHI}(?:\s|$)|(?:^|\s)${PARCHI}\s+(?:done|is done|complete|ho gaya|ho gayi)(?:\s|$)`,
+const START_LOOSE = new RegExp(`${HEAD}${WRITE_VERB_LOOSE}${GAP}${PARTY_NOUN}${TAIL}`);
+const DONE_TIGHT = new RegExp(
+  String.raw`${HEAD}${DONE_VERB}${GAP}${PARCHI_NOUN}${TAIL}` +
+    String.raw`|${HEAD}${PARCHI_NOUN}\s+(?:done|dun|डन|is done|complete|ho gaya|ho gayi)${TAIL}`,
 );
+const DONE_LOOSE = new RegExp(`${HEAD}${DONE_VERB}${GAP}${PARTY_NOUN}${TAIL}`);
 
 /**
  * Detects a voice command. Returns null for ordinary speech/dictation.
  * "Add Tab Cetzine 10 HS" returns {type:"add"}; the caller still parses the rows.
  * "Prescription likho. Diagnosis ..." returns start_dictation; the caller parses the remainder.
+ *
+ * Without `ctx` only the tight matchers run (safe anywhere). Pass the workflow
+ * stage and symptom count to also enable the context-gated loose matchers.
  */
-export function detectCommand(text: string): Command | null {
-  const n = normalize(text);
+export function detectCommand(text: string, ctx: CommandContext = {}): Command | null {
+  // No number-word mapping here: "don parchi" must stay "don parchi", not "2 parchi".
+  const n = normalizeForCommand(text);
   if (!n) return null;
 
-  const del = DELETE_AFTER.exec(n) ?? DELETE_BEFORE.exec(n);
+  // Delete-line needs spoken numbers ("line two delete").
+  const nNum = normalize(text);
+  const del = DELETE_AFTER.exec(nNum) ?? DELETE_BEFORE.exec(nNum);
   if (del?.[1]) {
     const line = Number(del[1]);
     if (line >= 1) return { type: "delete_line", line };
   }
 
   if (NEW_N.some((p) => contains(n, p)) && tokenize(n).length <= 6) return { type: "new_patient" };
+
+  const lead = START_TIGHT.exec(n);
+  if (lead && lead.index === 0) {
+    return { type: "start_dictation", rest: n.slice(lead[0].length).trim() };
+  }
   const startPhrase = START_N.find((p) => startsWithPhrase(n, p));
   if (startPhrase) return { type: "start_dictation", rest: n.slice(startPhrase.length).trim() };
+  if (lead && tokenize(n).length <= 5) return { type: "start_dictation" };
   if (isShortWith(n, START_N, 5)) return { type: "start_dictation" };
-  if (isShortWith(n, DONE_N, 4)) return { type: "done" };
+
+  if (isShortWith(n, DONE_N, 4) || DONE_EXACT_N.includes(n)) return { type: "done" };
   // Done before write: "done parchi" must not be read as dictation start.
-  if (DONE_ANYWHERE.test(n) && tokenize(n).length <= 8) return { type: "done" };
-  const w = WRITE_ANYWHERE.exec(n);
+  const tokens = tokenize(n).length;
+  if (tokens <= 8 && (DONE_TIGHT.test(n) || (ctx.stage === "DICTATING" && DONE_LOOSE.test(n)))) {
+    return { type: "done" };
+  }
+
+  const loose =
+    ctx.stage === "LISTENING" && (ctx.symptomCount ?? 0) >= 1 ? START_LOOSE.exec(n) : null;
+  const w = lead ?? loose;
   if (w) {
     return {
       type: "start_dictation",
@@ -136,10 +178,10 @@ export function resolveByVoice(
   text: string,
   flags: SafetyFlag[],
 ): { flagId: string; optionIndex: number } | null {
-  const n = normalize(text);
+  const n = normalizeForCommand(text);
   if (!n || flags.length === 0) return null;
 
-  if (KEEP_WORDS.map(normalize).some((p) => contains(n, p))) {
+  if (KEEP_WORDS.map(normalizeForCommand).some((p) => contains(n, p))) {
     const f = flags[0];
     if (f && keepIdx(f) >= 0) return { flagId: f.id, optionIndex: keepIdx(f) };
   }

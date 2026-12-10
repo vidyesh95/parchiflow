@@ -3,28 +3,58 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LangCode } from "@/lib/clinical/types";
 import { createMicAnalyser, MicError, type MicAnalyser } from "@/lib/audio/analyser";
-import { NoiseGate } from "@/lib/audio/noise-gate";
+import { COMMAND_FLOOR_DB, NoiseGate } from "@/lib/audio/noise-gate";
+import { detectCommand } from "@/lib/clinical/commands";
 
 /** Speech begins slightly before Chrome emits the first interim result. */
 const UTTERANCE_LEAD_MS = 1000;
 /** Used when a final result arrives without any interim (rare). */
 const FALLBACK_WINDOW_MS = 4000;
 import { createRecognizer, type Recognizer } from "@/lib/audio/speech-recognition";
-import { isSpeechGuardActive } from "@/lib/audio/tts";
+import { isSpeechGuardActive, overlapsSpeech } from "@/lib/audio/tts";
 
 export type MicStatus = "idle" | "starting" | "live" | "unsupported" | "denied" | "error";
 
 export interface UtteranceMeta {
+  /** Loudest mic level (dB) while the utterance was spoken. */
   peakDb: number;
+  /** Why the final was dropped; null = passed (or rescued as a command). */
   filtered: null | "noise-gate" | "tts-echo";
   confidence: number;
+  /** Conversation-gate threshold in force when the final arrived. */
+  thresholdDb: number;
+  /** Fixed command floor (COMMAND_FLOOR_DB). */
+  commandFloorDb: number;
+  /** True when the gate rejected it but a bare command above the floor was let through. */
+  commandRescued: boolean;
+  /** performance.now() of the utterance's first interim result (null if none). */
+  utteranceStartMs: number | null;
+}
+
+/** Live info passed with each interim result. */
+export interface InterimInfo {
+  /** Peak dB since the utterance began (0 when the analyser is unavailable). */
+  recentPeakDb: number;
+  /** True when this utterance started during TTS playback or its echo tail. */
+  echo: boolean;
+}
+
+export { COMMAND_FLOOR_DB };
+
+/** Bare START / DONE / CONFIRM commands that the floor may rescue. */
+function isRescuableCommand(text: string): boolean {
+  const cmd = detectCommand(text);
+  if (!cmd) return false;
+  if (cmd.type === "done" || cmd.type === "confirm") return true;
+  if (cmd.type === "start_dictation") return !cmd.mid && !(cmd.rest && cmd.rest.length > 0);
+  return false;
 }
 
 export interface UseMicPipelineOptions {
   lang: LangCode;
   thresholdDb: number;
   onUtterance(text: string, meta: UtteranceMeta): void;
-  onInterim(text: string): void;
+  onInterim(text: string, info: InterimInfo): void;
 }
 
 export interface MicPipeline {
@@ -54,6 +84,8 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
   const gateEnabledRef = useRef(false);
   /** Time of the first interim result of the utterance in progress (null between utterances). */
   const utteranceStartRef = useRef<number | null>(null);
+  /** The utterance in progress began during TTS playback (or its echo tail). */
+  const utteranceEchoRef = useRef(false);
   const rafRef = useRef<number | null>(null);
   const startingRef = useRef(false);
   const mountedRef = useRef(true);
@@ -95,6 +127,7 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
     analyserRef.current = null;
     gateEnabledRef.current = false;
     utteranceStartRef.current = null;
+    utteranceEchoRef.current = false;
   }, [stopLoop]);
 
   const stop = useCallback(() => {
@@ -115,9 +148,16 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
     const recognizer = createRecognizer({
       lang: optsRef.current.lang,
       onInterim: (text) => {
-        if (utteranceStartRef.current === null) utteranceStartRef.current = nowMs();
-        if (isSpeechGuardActive()) return;
-        optsRef.current.onInterim(text);
+        const t = nowMs();
+        if (utteranceStartRef.current === null) {
+          utteranceStartRef.current = t;
+          utteranceEchoRef.current = overlapsSpeech(t);
+        }
+        if (utteranceEchoRef.current || isSpeechGuardActive(t)) return;
+        const recentPeakDb = gateEnabledRef.current
+          ? gateRef.current.peakSince(utteranceStartRef.current - UTTERANCE_LEAD_MS, t)
+          : 0;
+        optsRef.current.onInterim(text, { recentPeakDb, echo: false });
       },
       onFinal: (text, confidence) => {
         const t = nowMs();
@@ -125,18 +165,32 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
         // (speech starts ~0.5 s before Chrome reports it) up to now. The final
         // result arrives after the speaker stops, so a short trailing window
         // would only see silence and wrongly filter real speech.
-        const since =
-          utteranceStartRef.current !== null
-            ? utteranceStartRef.current - UTTERANCE_LEAD_MS
-            : t - FALLBACK_WINDOW_MS;
+        const startMs = utteranceStartRef.current;
+        const since = startMs !== null ? startMs - UTTERANCE_LEAD_MS : t - FALLBACK_WINDOW_MS;
+        const startedInEcho = utteranceEchoRef.current;
         utteranceStartRef.current = null;
+        utteranceEchoRef.current = false;
         const peakDb = gateEnabledRef.current ? gateRef.current.peakSince(since, t) : 0;
+        const thresholdDb = optsRef.current.thresholdDb;
         let filtered: UtteranceMeta["filtered"] = null;
-        if (isSpeechGuardActive(t)) filtered = "tts-echo";
-        else if (gateEnabledRef.current && !gateRef.current.passes(peakDb, optsRef.current.thresholdDb, t)) {
-          filtered = "noise-gate";
+        let commandRescued = false;
+        // Echo check is by utterance START (finals lag the audio by 0.5-1.5 s),
+        // not only by whether the guard happens to be up when the final lands.
+        if (startedInEcho || isSpeechGuardActive(t) || (startMs !== null && overlapsSpeech(startMs))) {
+          filtered = "tts-echo";
+        } else if (gateEnabledRef.current && !gateRef.current.passes(peakDb, thresholdDb, t)) {
+          if (peakDb >= COMMAND_FLOOR_DB && isRescuableCommand(text)) commandRescued = true;
+          else filtered = "noise-gate";
         }
-        optsRef.current.onUtterance(text, { peakDb, filtered, confidence });
+        optsRef.current.onUtterance(text, {
+          peakDb,
+          filtered,
+          confidence,
+          thresholdDb,
+          commandFloorDb: COMMAND_FLOOR_DB,
+          commandRescued,
+          utteranceStartMs: startMs,
+        });
       },
       onError: (code) => {
         if (!mountedRef.current) return;

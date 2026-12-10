@@ -48,4 +48,42 @@ describe("early command tracker (interim results)", () => {
     // A final long after the fire is new speech, not the duplicate.
     expect(t.onFinal("write parchi", 10_000)).toBe("write parchi");
   });
+
+  it("fires a command split across a final ('write') and an interim ('parchi') exactly once", () => {
+    const t = createEarlyCommandTracker();
+    expect(t.onFinal("write", 0)).toBe("write");
+    expect(t.onInterim("parchi", 400)).toBe("start_dictation");
+    expect(t.onInterim("parchi", 500)).toBeNull();
+    // The matching final ("parchi") is the second half of the same command.
+    expect(t.onFinal("parchi", 900)).toBeNull();
+  });
+
+  it("fires 'done parchi' split across chunks", () => {
+    const t = createEarlyCommandTracker();
+    t.onFinal("done", 0);
+    expect(t.onInterim("parchi", 300)).toBe("done");
+    expect(t.onFinal("parchi", 800)).toBeNull();
+  });
+
+  it("does not replay an old command on later interims", () => {
+    const t = createEarlyCommandTracker();
+    expect(t.onInterim("write parchi", 0)).toBe("start_dictation");
+    expect(t.onFinal("write parchi", 800)).toBeNull();
+    expect(t.onInterim("diagnosis", 1000)).toBeNull();
+    expect(t.onInterim("diagnosis acute", 1100)).toBeNull();
+    // A command that was already a final is not stitched to a later interim.
+    const u = createEarlyCommandTracker();
+    expect(u.onFinal("write parchi", 0)).toBe("write parchi");
+    expect(u.onInterim("diagnosis", 200)).toBeNull();
+    expect(u.onInterim("parchi", 300)).toBeNull();
+  });
+
+  it("expires the tail after 1.5 s", () => {
+    const t = createEarlyCommandTracker();
+    t.onFinal("write", 0);
+    expect(t.onInterim("parchi", 1600)).toBeNull();
+    const u = createEarlyCommandTracker();
+    u.onFinal("write", 0);
+    expect(u.onInterim("parchi", 1400)).toBe("start_dictation");
+  });
 });

@@ -68,6 +68,14 @@ function getCtor(): SRCtor | null {
 const RESTART_BACKOFF_MS = 50;
 const MAX_RESTARTS_PER_MIN = 20;
 
+/** Joins non-final result chunks into one interim string. */
+export function joinInterimParts(parts: string[]): string {
+  return parts
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .join(" ");
+}
+
 export function createRecognizer(opts: RecognizerOptions): Recognizer {
   const Ctor = getCtor();
   if (!Ctor) {
@@ -136,6 +144,10 @@ export function createRecognizer(opts: RecognizerOptions): Recognizer {
     r.onstart = () => setRunning(true);
     r.onresult = (e) => {
       try {
+        // Interim text = every non-final result from resultIndex on, joined, so a
+        // command split across two results ("write" | "parchi") is seen whole.
+        // Never join earlier results: in continuous mode that would replay old commands.
+        const interimParts: string[] = [];
         for (let i = e.resultIndex; i < e.results.length; i++) {
           const res = e.results[i];
           const alt = res[0];
@@ -144,11 +156,16 @@ export function createRecognizer(opts: RecognizerOptions): Recognizer {
           if (!text) continue;
           if (res.isFinal) {
             pendingInterim = "";
+            interimParts.length = 0;
             opts.onFinal(text, alt.confidence || 0);
           } else {
-            pendingInterim = text;
-            opts.onInterim(text);
+            interimParts.push(text);
           }
+        }
+        if (interimParts.length > 0) {
+          const joined = joinInterimParts(interimParts);
+          pendingInterim = joined;
+          opts.onInterim(joined);
         }
       } catch {
         /* callback errors must not kill recognition */
