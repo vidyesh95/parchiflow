@@ -102,11 +102,11 @@ describe("scenario dictations", () => {
     let rows = toRows(text);
     expect(rows).toHaveLength(2);
     const lasa = rows[0]!.flags.find((f) => f.kind === "lasa")!;
-    expect(lasa.prompt).toBe("Confirm medicine: Azithromycin 500mg or Erythromycin?");
+    expect(lasa.prompt).toBe("Doctor, did you mean Azithromycin 500mg or Erythromycin?");
     expect(lasa.options.some((o) => o.label.startsWith("Erythromycin"))).toBe(true);
     const od = rows[1]!.flags.find((f) => f.kind === "overdose")!;
     expect(od.prompt).toBe(
-      "Paracetamol 6000 mg per day exceeds 4 gram limit. Confirm or change line 2.",
+      "Doctor, Paracetamol 6000 milligrams a day is above the 4 gram limit. What dose should it be?",
     );
 
     // "Azithromycin 500" resolves the LASA flag

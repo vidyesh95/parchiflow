@@ -11,6 +11,7 @@ import {
   parseDictation,
   resolveByVoice,
   resolveFindingByVoice,
+  resolveFindingAnswer,
   validateRows,
   secondOpinion,
   findingPrompt,
@@ -46,9 +47,25 @@ import {
  * via applyFlagOption/deleteLine). Commit is impossible while any flag is open.
  */
 
-export const COMMIT_PROMPT = "Parchi ready. Printing now.";
-// Spoken strings must stay command-free ("confirm", "done"...): the mic can hear them back.
-export const REVIEW_PROMPT = "Parchi ready for review.";
+// Spoken strings must stay command- and answer-free ("confirm", "done", "yes", "no"...):
+// the mic can hear them back.
+export const REVIEW_PROMPT = "Prescription ready for your review, doctor.";
+export const START_PROMPT = "Listening, doctor.";
+const LANG_NAMES: Record<LangCode, string> = {
+  "en-IN": "English",
+  "hi-IN": "Hindi",
+  "mr-IN": "Marathi",
+  "ta-IN": "Tamil",
+};
+/** Spoken at sync; names the patient's family-instruction language. */
+export function commitPrompt(lang: LangCode): string {
+  return `Prescription synced. Family instructions are ready in ${LANG_NAMES[lang]}.`;
+}
+export const COMMIT_PROMPT = commitPrompt("en-IN");
+/** Spoken once if the doctor has not answered an open question. */
+export const REMINDER_AFTER_MS = 15_000;
+export const reminderPrompt = (drug: string | null): string =>
+  `Doctor, ${drug ?? "the suggestion"} is still on hold.`;
 
 type EffectInput =
   | { type: "chime" }
@@ -231,11 +248,94 @@ function moleculeName(molecule: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+function findingDrugName(state: WorkflowState, f: SecondOpinionFinding): string | null {
+  const row = state.rows.find((r) => r.id === findingAnchorRowId(f));
+  if (!row) return null;
+  const molecule = getDrugById(row.drugId)?.molecule;
+  return molecule ? moleculeName(molecule) : row.brand;
+}
+
 function promptForFinding(state: WorkflowState, f: SecondOpinionFinding): string {
-  const rowId = findingAnchorRowId(f);
-  const row = state.rows.find((r) => r.id === rowId);
-  const drug = getDrugById(row?.drugId)?.molecule;
-  return findingPrompt(f, drug ? moleculeName(drug) : (row?.brand ?? "This medicine"));
+  const fever = state.symptoms.find((x) => x.key === "fever" && !x.negated);
+  return findingPrompt(f, findingDrugName(state, f) ?? "This medicine", {
+    age: state.patient.age,
+    days: fever?.durationDays ?? null,
+    labs: getContraRule(f.ruleId)?.trigger.expects ?? [],
+  });
+}
+
+/** Spoken acknowledgement once the doctor has decided. `after` is the state after any accept. */
+function ackFor(
+  before: WorkflowState,
+  after: WorkflowState,
+  f: SecondOpinionFinding,
+  decision: "accept" | "override",
+  reason: string,
+): string {
+  if (decision === "override") {
+    const drug = findingDrugName(before, f);
+    const why = reason.trim() ? "; your reason is logged" : "";
+    return drug ? `Understood. ${drug} stays${why}.` : `Understood${why || ". Noted"}.`;
+  }
+  const kind = getContraRule(f.ruleId)?.kind;
+  if (kind === "missing_test") return "Ordered.";
+  if (kind === "missing_drug") return "ORS is on the prescription.";
+  const paracetamolStays = after.rows.some((r) => getDrugById(r.drugId)?.molecule === "paracetamol");
+  return paracetamolStays ? "Dropped. Paracetamol stays for fever." : "Dropped.";
+}
+
+/* Asked-question state ------------------------------------------------ */
+
+const NOT_ASKED = {
+  askedFindingId: null,
+  askedAt: null,
+  askedEffectId: null,
+  answerFallbackAt: null,
+  answerOpenAt: null,
+  reminded: false,
+} as const;
+
+/** The finding the assistant is currently waiting on, if it is still open. */
+function askedFinding(state: WorkflowState): SecondOpinionFinding | undefined {
+  if (state.askedFindingId === null) return undefined;
+  return state.findings.find((f) => f.id === state.askedFindingId && f.status === "open");
+}
+
+function clearStaleAsked(state: WorkflowState): WorkflowState {
+  return state.askedFindingId !== null && !askedFinding(state) ? { ...state, ...NOT_ASKED } : state;
+}
+
+/**
+ * Rows whose open critical finding would drop the row on accept. Safety flags on
+ * those rows are not announced separately: the finding is asked first, and
+ * accepting it removes the row together with all its flags.
+ */
+function coveredRowIds(state: WorkflowState): Set<string> {
+  const ids = new Set<string>();
+  for (const f of openCriticals(state)) {
+    const kind = getContraRule(f.ruleId)?.kind;
+    const rowId = findingAnchorRowId(f);
+    if (rowId && kind !== "missing_test" && kind !== "missing_drug") ids.add(rowId);
+  }
+  return ids;
+}
+
+/** Window fallback + one-shot reminder; runs on every TICK. */
+function tickAsked(state: WorkflowState, now: number): WorkflowState {
+  const asked = askedFinding(state);
+  if (!asked) return clearStaleAsked(state);
+  if (state.answerOpenAt === null) {
+    return state.answerFallbackAt !== null && now >= state.answerFallbackAt
+      ? { ...state, answerOpenAt: now }
+      : state;
+  }
+  if (!state.reminded && now - state.answerOpenAt >= REMINDER_AFTER_MS) {
+    return withEffects(
+      { ...state, reminded: true },
+      { type: "speak", text: reminderPrompt(findingDrugName(state, asked)), lang: "en-IN" },
+    );
+  }
+  return state;
 }
 
 /** Findings changed (symptoms / labs / patient) without a row change: refresh and hold if a critical appeared. */
@@ -310,12 +410,18 @@ function resolveFinding(
     decision === "accept"
       ? { ...f, status: "accepted", resolvedAt: now }
       : { ...f, status: "overridden", overrideReason: reason.trim(), resolvedAt: now };
+  const ack = ackFor(state, acted, f, decision, reason);
   return settleKeepReview(
-    {
-      ...acted,
-      findings: acted.findings.map((x) => (x.id === f.id ? resolved : x)),
-      lastCommand: decision === "accept" ? "accept" : "override",
-    },
+    withEffects(
+      {
+        ...acted,
+        findings: acted.findings.map((x) => (x.id === f.id ? resolved : x)),
+        lastCommand: decision === "accept" ? "accept" : "override",
+        // Any tap / answer ends the reminder; resolving the asked question clears it.
+        ...(state.askedFindingId === f.id ? NOT_ASKED : { reminded: true }),
+      },
+      { type: "speak", text: ack, lang: "en-IN" },
+    ),
     now,
   );
 }
@@ -326,12 +432,19 @@ function resolveFinding(
  */
 function settle(prev: WorkflowState, now: number): WorkflowState {
   if (prev.stage === "COMMITTED" || prev.stage === "IDLE" || prev.stage === "LISTENING") return prev;
-  const state = refreshFindings(prev);
+  const state = clearStaleAsked(refreshFindings(prev));
   const criticals = openCriticals(state);
 
   if (hasOpenFlags(state.rows) || criticals.length > 0) {
-    const freshFlag = allFlags(state.rows).find((f) => !state.announcedFlagIds.includes(f.id));
-    const freshFinding = criticals.find((f) => !state.announcedFindingIds.includes(f.id));
+    const covered = coveredRowIds(state);
+    const freshFlag = allFlags(state.rows).find(
+      (f) => !state.announcedFlagIds.includes(f.id) && !covered.has(f.rowId),
+    );
+    // One question at a time: the next critical waits until the asked one is answered.
+    const freshFinding =
+      state.askedFindingId === null
+        ? criticals.find((f) => !state.announcedFindingIds.includes(f.id))
+        : undefined;
     const frozenRemainingMs =
       state.stage === "SAFETY_HOLD"
         ? state.frozenRemainingMs
@@ -353,9 +466,18 @@ function settle(prev: WorkflowState, now: number): WorkflowState {
     if (freshFlag) {
       return withEffects(next, { type: "chime" }, { type: "speak", text: freshFlag.prompt, lang: "en-IN" });
     }
-    return spoken
-      ? withEffects(next, { type: "chime" }, { type: "speak", text: promptForFinding(next, spoken), lang: "en-IN" })
-      : next;
+    if (!spoken) return next;
+    const question = promptForFinding(next, spoken);
+    const asked = withEffects(next, { type: "chime" }, { type: "speak", text: question, lang: "en-IN" });
+    return {
+      ...asked,
+      askedFindingId: spoken.id,
+      askedAt: now,
+      askedEffectId: asked.effects[asked.effects.length - 1]?.id ?? null,
+      answerFallbackAt: now + Math.max(1000, 60 * question.length),
+      answerOpenAt: null,
+      reminded: false,
+    };
   }
 
   if (state.rows.length === 0) {
@@ -399,7 +521,8 @@ function tryCommit(prev: WorkflowState, now: number): WorkflowState {
   if (isBlocked(state)) {
     // Re-announce the first open flag; commit stays blocked. Findings are
     // spoken once (settle), so a repeated Confirm stays silent for them.
-    const first = allFlags(state.rows)[0];
+    const covered = coveredRowIds(state);
+    const first = allFlags(state.rows).find((f) => !covered.has(f.rowId));
     const held = settle(
       { ...state, stage: state.stage === "SAFETY_HOLD" ? state.stage : "DICTATING" },
       now,
@@ -418,7 +541,7 @@ function tryCommit(prev: WorkflowState, now: number): WorkflowState {
       frozenRemainingMs: null,
     },
     { type: "chime" },
-    { type: "speak", text: COMMIT_PROMPT, lang: "en-IN" },
+    { type: "speak", text: commitPrompt(state.patient.lang), lang: "en-IN" },
     { type: "print" },
   );
 }
@@ -527,13 +650,21 @@ function onUtterance(
   }
 
   // Stage 2/3: DICTATING | COUNTDOWN | REVIEW | SAFETY_HOLD — doctor speaking
-  state = { ...state, transcript: [...state.transcript, { ...line, speaker: "doctor" }] };
+  // Any doctor utterance also silences the pending "still on hold" reminder.
+  state = { ...state, transcript: [...state.transcript, { ...line, speaker: "doctor" }], reminded: true };
 
-  // Second Opinion: "accept" / "override because ..." targets the first open finding.
-  const targetFinding = openFindings(state)[0];
+  // Second Opinion: "accept" / "override because ..." targets the asked finding (else the first open one).
+  const asked = askedFinding(state);
+  const targetFinding = asked ?? openFindings(state)[0];
   if (targetFinding) {
     const decision = resolveFindingByVoice(line.text);
     if (decision) return resolveFinding(state, targetFinding.id, decision.decision, decision.reason, now);
+  }
+  // Spoken yes / no ("haan, hata do" / "no, because ..."): only once the assistant has
+  // finished asking. Before that a short yes / no is not an answer (it may be chatter).
+  if (asked && state.answerOpenAt !== null && now >= state.answerOpenAt) {
+    const answer = resolveFindingAnswer(line.text);
+    if (answer) return resolveFinding(state, asked.id, answer.decision, answer.reason ?? "", now);
   }
 
   if (state.stage === "SAFETY_HOLD") {
@@ -664,7 +795,7 @@ export function workflowReducer(state: WorkflowState, action: WorkflowAction): W
   switch (action.type) {
     case "START_CONSULT":
       return state.stage === "IDLE" || state.stage === "COMMITTED"
-        ? freshConsult(state, action.now)
+        ? withEffects(freshConsult(state, action.now), { type: "speak", text: START_PROMPT, lang: "en-IN" })
         : state;
 
     case "NEW_PATIENT":
@@ -686,7 +817,7 @@ export function workflowReducer(state: WorkflowState, action: WorkflowAction): W
 
     case "RESOLVE_FLAG": {
       const rows = applyFlagOption(state.rows, action.flagId, action.optionIndex, state.patient);
-      return settle({ ...state, rows }, action.now);
+      return settle({ ...state, rows, reminded: true }, action.now);
     }
 
     case "RESOLVE_FINDING":
@@ -701,15 +832,28 @@ export function workflowReducer(state: WorkflowState, action: WorkflowAction): W
     case "CONFIRM":
       return tryCommit(state, action.now);
 
-    case "TICK":
+    case "ANSWER_WINDOW_OPEN": {
       if (
-        state.stage === "COUNTDOWN" &&
-        state.countdownDeadline !== null &&
-        action.now >= state.countdownDeadline
+        state.askedFindingId === null ||
+        state.answerOpenAt !== null ||
+        (action.effectId !== undefined && action.effectId !== state.askedEffectId)
       ) {
-        return enterReview(state, action.now);
+        return state;
       }
-      return state;
+      return { ...state, answerOpenAt: action.now };
+    }
+
+    case "TICK": {
+      const ticked = FINDING_STAGES.has(state.stage) ? tickAsked(state, action.now) : state;
+      if (
+        ticked.stage === "COUNTDOWN" &&
+        ticked.countdownDeadline !== null &&
+        action.now >= ticked.countdownDeadline
+      ) {
+        return enterReview(ticked, action.now);
+      }
+      return ticked;
+    }
 
     case "APPLY_LLM":
       return applyLlm(state, action.analysis, action.mode, action.now);

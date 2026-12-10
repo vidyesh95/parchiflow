@@ -52,7 +52,7 @@ describe("workflow reducer — scenarios", () => {
     expect(full.state.stage).toBe("COMMITTED");
     expect(
       full.state.effects.some(
-        (e) => e.type === "speak" && e.text === "Parchi ready. Printing now.",
+        (e) => e.type === "speak" && e.text === "Prescription synced. Family instructions are ready in Hindi.",
       ),
     ).toBe(true);
     expect(full.state.effects.some((e) => e.type === "print")).toBe(true);

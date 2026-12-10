@@ -10,8 +10,8 @@ import type { TtsRequest } from "@/lib/contracts";
  */
 export const TTS_PHRASES: TtsRequest[] = [
   // Spoken workflow prompts: keep in sync with lib/workflow/reducer.ts (a test enforces it).
-  { text: "Parchi ready. Printing now.", lang: "en-IN" }, // COMMIT_PROMPT
-  { text: "Parchi ready for review.", lang: "en-IN" }, // REVIEW_PROMPT
+  { text: "Prescription synced. Family instructions are ready in English.", lang: "en-IN" }, // COMMIT_PROMPT
+  { text: "Prescription ready for your review, doctor.", lang: "en-IN" }, // REVIEW_PROMPT
 
   // Family Explainer, stage demo fragment p=dengue&l=hi&m=dolo-650:tds:5:af
   // (composeExplain(decodeExplain(fragment)).spokenChunks, single chunk).
@@ -34,7 +34,7 @@ export const TTS_PHRASES: TtsRequest[] = [
 
   // Second Opinion, findingPrompt({ ruleId: "dengue-nsaid" }, "Ibuprofen"); reducer speaks it en-IN.
   {
-    text: "Second opinion: Ibuprofen is risky in suspected dengue. Paracetamol is suggested.",
+    text: "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop it from the prescription?",
     lang: "en-IN",
   },
 ];

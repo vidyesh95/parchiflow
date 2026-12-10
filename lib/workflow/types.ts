@@ -78,6 +78,24 @@ export interface WorkflowState {
   findings: SecondOpinionFinding[];
   /** Critical finding ids already spoken via TTS (avoid repeating prompts). */
   announcedFindingIds: string[];
+  /**
+   * The critical finding the assistant has asked the doctor about (one question
+   * at a time). Cleared when it is resolved (voice or tap) or no longer open.
+   */
+  askedFindingId: string | null;
+  /** When the question was emitted (reducer clock). */
+  askedAt: number | null;
+  /** Id of the question's `speak` effect; ANSWER_WINDOW_OPEN names it. */
+  askedEffectId: string | null;
+  /** Fallback time (ms) at which TICK opens the answer window if no ANSWER_WINDOW_OPEN arrived. */
+  answerFallbackAt: number | null;
+  /**
+   * When the assistant finished speaking the question. A spoken yes / no
+   * (resolveFindingAnswer) is honoured only once this is set.
+   */
+  answerOpenAt: number | null;
+  /** The "still on hold" reminder was spoken (or suppressed by a doctor utterance / tap). */
+  reminded: boolean;
   effects: WorkflowEffect[];
 }
 
@@ -98,6 +116,12 @@ export type WorkflowAction =
   | { type: "DELETE_LINE"; line: number; now: number }
   | { type: "CONFIRM"; now: number }
   | { type: "TICK"; now: number }
+  /**
+   * The assistant finished speaking the question (or muted mode skipped speech).
+   * `effectId` is the id of the question's speak effect; when given it must match
+   * the asked question, otherwise the action is ignored (stale audio). Omitted: always matches.
+   */
+  | { type: "ANSWER_WINDOW_OPEN"; effectId?: string; now: number }
   | { type: "APPLY_LLM"; analysis: LlmAnalysis; mode: "conversation" | "dictation"; now: number }
   | { type: "REOPEN"; now: number }
   | { type: "SET_PATIENT"; patch: Partial<PatientInfo>; now?: number }

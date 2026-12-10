@@ -34,6 +34,12 @@ export function createInitialState(): WorkflowState {
     announcedFlagIds: [],
     findings: [],
     announcedFindingIds: [],
+    askedFindingId: null,
+    askedAt: null,
+    askedEffectId: null,
+    answerFallbackAt: null,
+    answerOpenAt: null,
+    reminded: false,
     effects: [],
   };
 }

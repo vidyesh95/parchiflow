@@ -59,7 +59,7 @@ function spokenName(row: PrescriptionRow): string {
 }
 
 function limitPhrase(mg: number): string {
-  return mg >= 1000 && mg % 1000 === 0 ? `${mg / 1000} gram` : `${mg} mg`;
+  return mg >= 1000 && mg % 1000 === 0 ? `${mg / 1000} gram` : `${mg} milligram`;
 }
 
 function flag(row: PrescriptionRow, kind: SafetyFlagKind, message: string, prompt: string, options: SafetyOption[]): SafetyFlag {
@@ -117,7 +117,7 @@ export function validateRows(
             row,
             "lasa",
             `Look-alike / sound-alike: ${own.label} or ${partnerNames.join(" / ")}?`,
-            `Confirm medicine: ${own.label} or ${partnerNames.join(" or ")}?`,
+            `Doctor, did you mean ${own.label} or ${partnerNames.join(" or ")}?`,
             [own, ...partners, DELETE_OPTION, KEEP_OPTION],
           ),
         );
@@ -162,7 +162,7 @@ export function validateRows(
           `${name} ${perDay} mg/day exceeds the ${max} mg/day limit${
             weightBased ? ` (${drug.maxMgPerKgDayPeds} mg/kg/day × ${weightKg} kg)` : isPeds ? " (paediatric)" : ""
           }`,
-          `${name} ${perDay} mg per day exceeds ${limitPhrase(max)} limit. Confirm or change line ${row.line}.`,
+          `Doctor, ${name} ${perDay} milligrams a day is above the ${limitPhrase(max)} limit. What dose should it be?`,
           [...(standard ? [standard] : []), DELETE_OPTION, KEEP_OPTION],
         ),
       );

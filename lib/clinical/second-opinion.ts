@@ -37,25 +37,54 @@ export function findingAnchorRowId(f: Pick<SecondOpinionFinding, "id" | "ruleId"
   return isConsultFinding(f) ? null : f.id.slice(f.ruleId.length + 1);
 }
 
+export interface FindingPromptContext {
+  /** Patient age in years (for the paediatric rules). */
+  age?: number | null;
+  /** Days of fever so far (missing-test rule). */
+  days?: number | null;
+  /** Lab names the suggestion would order (missing-test rule). */
+  labs?: string[];
+}
+
+function joinNames(names: string[]): string {
+  if (names.length <= 1) return names.join("");
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
 /**
- * Spoken prompt for a critical finding. Spoken strings must stay command-free
- * (no accept / override / confirm / keep / delete / change / done / write / parchi):
- * the mic can hear them back.
+ * Spoken question for a finding. The assistant asks; the doctor answers by voice
+ * ("haan, hata do" / "no, because ..."). Spoken strings must stay free of
+ * command and answer words (accept / override / confirm / keep / delete / change /
+ * done / write / parchi / yes / no / ok ...): the mic can hear them back.
  */
-export function findingPrompt(f: Pick<SecondOpinionFinding, "ruleId" | "title">, drug: string): string {
+export function findingPrompt(
+  f: Pick<SecondOpinionFinding, "ruleId" | "title">,
+  drug: string,
+  ctx: FindingPromptContext = {},
+): string {
+  const drop = "Shall I drop it from the prescription?";
   switch (f.ruleId) {
     case "dengue-nsaid":
     case "dengue-aspirin":
-      return `Second opinion: ${drug} is risky in suspected dengue. Paracetamol is suggested.`;
+      return `Doctor, ${drug} may worsen bleeding in suspected dengue. ${drop}`;
     case "fq-child":
-      return `Second opinion: ${drug} is not recommended for a child. A non quinolone antibiotic is suggested.`;
-    case "aspirin-child":
-      return `Second opinion: ${drug} is not recommended for a child. Paracetamol is suggested.`;
+    case "aspirin-child": {
+      const an = typeof ctx.age === "number" && /^(8|11|18)/.test(String(ctx.age));
+      const who = typeof ctx.age === "number" ? `${an ? "an" : "a"} ${ctx.age}-year-old` : "a child";
+      return `Doctor, ${drug} is not recommended for ${who}. ${drop}`;
+    }
+    case "fever-no-workup": {
+      const days = typeof ctx.days === "number" ? `${ctx.days} days` : "several days";
+      const labs = (ctx.labs ?? []).map((l) => l.replace(/\s*[(/].*$/, "").trim()).filter(Boolean);
+      return `Doctor, fever for ${days} without tests. Shall I order ${labs.length ? joinNames(labs) : "the usual fever tests"}?`;
+    }
+    case "gastroenteritis-no-ors":
+      return "Doctor, ORS is missing for the loose motions. Shall I put ORS on the prescription?";
     default:
       if (f.ruleId.startsWith("allergy-")) {
-        return `Second opinion: ${drug} conflicts with a recorded allergy. An alternative is suggested.`;
+        return `Doctor, ${drug} conflicts with the recorded allergy. ${drop}`;
       }
-      return "Second opinion: a serious concern was found. See the suggestion on screen.";
+      return "Doctor, I see a serious concern on the prescription. Shall I apply the suggestion?";
   }
 }
 

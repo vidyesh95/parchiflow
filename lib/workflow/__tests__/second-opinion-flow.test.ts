@@ -24,6 +24,7 @@ function denguePatient(): WorkflowState {
   return s;
 }
 
+const isQuestion = (x: string): boolean => x.startsWith("Doctor, ") && x.endsWith("?");
 const spoken = (s: WorkflowState): string[] =>
   s.effects.flatMap((e) => (e.type === "speak" ? [e.text] : []));
 
@@ -43,12 +44,14 @@ describe("Second Opinion in the workflow", () => {
     expect(s.stage).toBe("SAFETY_HOLD");
     const crit = s.findings.filter((f) => f.severity === "critical" && f.status === "open");
     expect(crit.map((f) => f.ruleId)).toEqual(["dengue-nsaid"]);
-    const prompts = spoken(s).filter((x) => x.startsWith("Second opinion:"));
-    expect(prompts).toEqual(["Second opinion: Ibuprofen is risky in suspected dengue. Paracetamol is suggested."]);
+    const prompts = spoken(s).filter(isQuestion);
+    expect(prompts).toEqual([
+      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop it from the prescription?",
+    ]);
     // unrelated chatter re-settles but never repeats the prompt
     s = act(s, { type: "ACK_EFFECTS", ids: s.effects.map((e) => e.id) });
     s = say(s, "hmm let me think");
-    expect(spoken(s).filter((x) => x.startsWith("Second opinion:"))).toEqual([]);
+    expect(spoken(s).filter(isQuestion)).toEqual([]);
     expect(s.announcedFindingIds).toHaveLength(1);
   });
 

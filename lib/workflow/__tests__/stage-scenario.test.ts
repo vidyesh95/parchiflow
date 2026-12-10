@@ -38,7 +38,7 @@ function playStage(): WorkflowState[] {
 }
 
 const SECOND_OPINION = (s: WorkflowState): string[] =>
-  s.effects.flatMap((e) => (e.type === "speak" && e.text.startsWith("Second opinion:") ? [e.text] : []));
+  s.effects.flatMap((e) => (e.type === "speak" && e.text.startsWith("Doctor, ") && e.text.endsWith("?") ? [e.text] : []));
 
 const isIbuprofen = (r: { brand: string; generic: string | null }): boolean =>
   /brufen|ibuprofen/i.test(`${r.brand} ${r.generic ?? ""}`);

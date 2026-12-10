@@ -257,3 +257,48 @@ export function resolveFindingByVoice(text: string): FindingVoiceDecision | null
   }
   return tokens.length <= OVERRIDE_MAX_TOKENS ? { decision: "override", reason: "" } : null;
 }
+
+/* ------------------------------------------------------------------ */
+/* Second Opinion: spoken yes / no answer to the assistant's question  */
+/* ------------------------------------------------------------------ */
+
+export interface FindingAnswer {
+  decision: "accept" | "override";
+  /** Doctor's reason for a "no" (lower-cased, may be absent). */
+  reason?: string;
+}
+
+const YES_PHRASES = norm([
+  "yes", "yeah", "yep", "haan", "ha", "haanji", "ji haan", "ok", "okay", "theek hai", "thik hai", "sure",
+  "go ahead", "do it", "kar do", "hata do", "take it off", "हाँ", "हां", "ठीक है", "हटा दो", "कर दो",
+  // STT mis-hearings of "accept"
+  "accept", "except", "expect",
+]);
+const NO_PHRASES = norm([
+  "no", "nope", "nahi", "nahin", "mat", "mat karo", "rehne do", "keep it", "override", "नहीं", "नही", "रहने दो",
+]).toSorted((a, b) => b.length - a.length); // longest first: "mat karo" before "mat"
+const ANSWER_REASON_LEAD = norm(["because", "kyunki", "kyonki", "क्योंकि", "since"]);
+const ANSWER_MAX_TOKENS = 8;
+
+/**
+ * The doctor's spoken answer to "Shall I drop it from the prescription?".
+ * The yes / no word must START a short (<= 8 tokens) utterance.
+ *
+ * Tradeoff: ordinary speech such as "no fever since yesterday" also starts with
+ * "no". That is only safe because the caller consults this ONLY while a question
+ * is open AND the assistant has finished speaking it (answer window open); outside
+ * the window a short yes / no is ignored entirely.
+ */
+export function resolveFindingAnswer(text: string): FindingAnswer | null {
+  const n = normalizeForCommand(text);
+  if (!n || tokenize(n).length > ANSWER_MAX_TOKENS) return null;
+
+  if (YES_PHRASES.some((p) => startsWithPhrase(n, p))) return { decision: "accept" };
+
+  const no = NO_PHRASES.find((p) => startsWithPhrase(n, p));
+  if (!no) return null;
+  let reason = n.slice(no.length).trim();
+  const lead = ANSWER_REASON_LEAD.find((w) => startsWithPhrase(reason, w));
+  if (lead) reason = reason.slice(lead.length).trim();
+  return reason ? { decision: "override", reason } : { decision: "override" };
+}

@@ -24,7 +24,7 @@ export { evaluateProtocols } from "./nudges";
 export type { ProtocolEvaluation } from "./nudges";
 export { instructionFor, savings } from "./regional";
 export type { Savings } from "./regional";
-export { detectCommand, resolveByVoice, resolveFindingByVoice } from "./commands";
+export { detectCommand, resolveByVoice, resolveFindingByVoice, resolveFindingAnswer } from "./commands";
 export type { FindingVoiceDecision } from "./commands";
 export {
   secondOpinion,
