@@ -1,4 +1,4 @@
-export type SimulatorId = "fever-hinglish" | "gastric-marathi" | "noisy-lasa";
+export type SimulatorId = "ramesh-stage" | "fever-hinglish" | "gastric-marathi" | "noisy-lasa";
 
 interface SimulatorBarProps {
   runningId: SimulatorId | null;
@@ -11,6 +11,12 @@ interface SimulatorBarProps {
 }
 
 const CARDS: { id: SimulatorId; n: number; title: string; blurb: string }[] = [
+  {
+    id: "ramesh-stage",
+    n: 0,
+    title: "▶ Stage demo",
+    blurb: "Ramesh: Second Opinion catches Ibuprofen in suspected dengue, accept, sync.",
+  },
   {
     id: "fever-hinglish",
     n: 1,
@@ -86,7 +92,7 @@ export function SimulatorBar({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
         {CARDS.map((c) => {
           const running = runningId === c.id;
           return (
@@ -100,17 +106,25 @@ export function SimulatorBar({
               className={`flex flex-col items-start gap-1 rounded-xl border-2 p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                 running
                   ? "border-teal-700 bg-teal-50"
-                  : "border-line bg-paper hover:border-teal-500 hover:bg-teal-50"
+                  : c.n === 0
+                    ? "border-teal-700 bg-teal-700 text-white hover:bg-teal-800"
+                    : "border-line bg-paper hover:border-teal-500 hover:bg-teal-50"
               }`}
             >
-              <span className="flex items-center gap-2 text-xs font-semibold tracking-wider text-teal-700 uppercase">
-                <span className="grid size-5 place-items-center rounded-full bg-teal-700 text-[11px] text-white">
-                  {c.n}
-                </span>
+              <span
+                className={`flex items-center gap-2 text-xs font-semibold tracking-wider uppercase ${
+                  c.n === 0 && !running ? "text-white" : "text-teal-700"
+                }`}
+              >
+                {c.n === 0 ? null : (
+                  <span className="grid size-5 place-items-center rounded-full bg-teal-700 text-[11px] text-white">
+                    {c.n}
+                  </span>
+                )}
                 {running ? "Running…" : "Play"}
               </span>
-              <span className="text-base font-bold text-ink">{c.title}</span>
-              <span className="text-sm text-muted">{c.blurb}</span>
+              <span className={`text-base font-bold ${c.n === 0 && !running ? "text-white" : "text-ink"}`}>{c.title}</span>
+              <span className={`text-sm ${c.n === 0 && !running ? "text-teal-50" : "text-muted"}`}>{c.blurb}</span>
             </button>
           );
         })}

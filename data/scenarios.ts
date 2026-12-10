@@ -10,7 +10,7 @@ export type ScenarioLine = {
 };
 
 export type Scenario = {
-  id: "fever-hinglish" | "gastric-marathi" | "noisy-lasa";
+  id: "ramesh-stage" | "fever-hinglish" | "gastric-marathi" | "noisy-lasa";
   title: string;
   subtitle: string;
   patient: PatientInfo;
@@ -27,6 +27,46 @@ const FAN = { peakDb: -66, label: "Ceiling fan + crowd chatter" };
  */
 
 export const SCENARIOS: Scenario[] = [
+  // Source of truth for the 3-minute pitch script — change the deck/video script if you change these lines.
+  {
+    id: "ramesh-stage",
+    title: "▶ Stage demo",
+    subtitle: "Ramesh: Second Opinion catches Ibuprofen in suspected dengue, accept, sync",
+    patient: {
+      name: "Ramesh Kumar",
+      age: 34,
+      sex: "M",
+      abhaId: "91-4417-2093-5581",
+      phone: "+91 98200 11223",
+      lang: "hi-IN",
+    },
+    lines: [
+      { speaker: "doctor", lang: "en-IN", text: "ParchiFlow, naya patient", delayMs: 800 },
+      {
+        speaker: "patient",
+        lang: "hi-IN",
+        text: "Doctor sahab, chaar din se tez bukhar hai aur badan toot raha hai.",
+        delayMs: 2200,
+      },
+      { speaker: "doctor", lang: "en-IN", text: "Sir dard ya aankhon mein dard?", delayMs: 2600 },
+      {
+        speaker: "patient",
+        lang: "hi-IN",
+        text: "Haan sir, sir mein dard hai aur aankhon ke peeche bhi dard hai.",
+        delayMs: 2400,
+      },
+      { speaker: "doctor", lang: "en-IN", text: "Write parchi.", delayMs: 2200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Diagnosis viral fever. Tab Ibuprofen 400 BD for 3 days khane ke baad. Tab Dolo 650 TDS for 5 days khane ke baad.",
+        delayMs: 2000,
+      },
+      { speaker: "doctor", lang: "en-IN", text: "Accept.", delayMs: 6500 },
+      { speaker: "doctor", lang: "en-IN", text: "Advise CBC and Dengue NS1 test.", delayMs: 2200 },
+      { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2400 },
+    ],
+  },
   {
     id: "fever-hinglish",
     title: "Fever - Hinglish",
