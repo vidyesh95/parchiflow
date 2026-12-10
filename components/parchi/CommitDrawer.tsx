@@ -112,7 +112,7 @@ export function CommitDrawer({
         ))}
       </ol>
 
-      <SafetyStamp state={state} />
+      <SafetyStamp state={state} record={record} />
 
       {record ? (
         <div

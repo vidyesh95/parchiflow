@@ -1,0 +1,363 @@
+import { DRUGS, extractNameAndStrength, getDrugById, matchDrug } from "@/lib/clinical/drug-matcher";
+import { findMatches } from "@/lib/clinical/lexicon";
+import { isNumberToken, normalize, tokenize } from "@/lib/clinical/normalize";
+import { parseDictation } from "@/lib/clinical/rx-parser";
+import type { DrugRecord, PrescriptionRow, TranscriptLine } from "@/lib/clinical/types";
+import type { VerifierCheck, VerifierResult } from "@/lib/contracts";
+import type { VerifyInput } from "./types";
+
+/**
+ * Grounding verifier: every prescribed item must trace to something the DOCTOR
+ * actually said. This is the hallucination guard for Gemini rows (and a
+ * regression net for the local parser). Patient speech never grounds a
+ * prescription: a patient (or an injected prompt) cannot prescribe.
+ *
+ * Pure and deterministic: it re-reads the transcript with the engine's own
+ * normaliser, drug aliases and lexicon, independent of how the row was produced.
+ */
+
+interface Sentence {
+  lineId: string;
+  text: string; // normalized
+  tokens: string[];
+  /** Token indexes right after a form word ("tab", "cap", ...): where a drug name starts. */
+  nameStarts: number[];
+}
+
+/** Tiny bounded memo: transcripts only grow, so the same sentences are re-verified on every change. */
+function memo<K, V>(max: number): (key: K, make: () => V) => V {
+  const cache = new Map<K, V>();
+  return (key, make) => {
+    const hit = cache.get(key);
+    if (hit !== undefined) return hit;
+    if (cache.size >= max) cache.clear();
+    const v = make();
+    cache.set(key, v);
+    return v;
+  };
+}
+const nameStartsMemo = memo<string, number[]>(500);
+const segmentMemo = memo<string, Omit<Segment, "lineId">>(1000);
+const fuzzyMemo = memo<string, string>(500); // spoken name -> molecule ("" when no confident match)
+const labsMemo = memo<string, string[]>(200);
+
+const DEFAULT_DETAIL = "not heard in transcript";
+/** Matches below the engine's own low-confidence floor are not evidence. */
+const FUZZY_FLOOR = 0.5;
+
+/* ------------------------------------------------------------------ */
+/* Transcript prep                                                     */
+/* ------------------------------------------------------------------ */
+
+function doctorLines(transcript: TranscriptLine[]): TranscriptLine[] {
+  return transcript.filter((l) => l.speaker === "doctor" && !l.filtered);
+}
+
+function sentencesOf(lines: TranscriptLine[]): Sentence[] {
+  const out: Sentence[] = [];
+  for (const l of lines) {
+    for (const part of l.text.split(/[.?!।\n]+/)) {
+      const text = normalize(part);
+      if (!text) continue;
+      const tokens = tokenize(text);
+      const nameStarts = nameStartsMemo(text, () => {
+        const forms = findMatches(tokens).filter((m) => m.entry.category === "form");
+        return forms.length > 0 ? forms.map((m) => m.end) : [0];
+      });
+      out.push({ lineId: l.id, text, tokens, nameStarts });
+    }
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
+/* Drug names                                                          */
+/* ------------------------------------------------------------------ */
+
+const NAME_CACHE = new Map<string, string[]>();
+
+/** All spoken names (brand, aliases, molecule) of every product sharing this molecule. */
+function namesForMolecule(molecule: string): string[] {
+  const cached = NAME_CACHE.get(molecule);
+  if (cached) return cached;
+  const names = new Set<string>([normalize(molecule.replace(/-/g, " "))]);
+  for (const d of DRUGS) {
+    if (d.molecule !== molecule) continue;
+    names.add(extractNameAndStrength(d.brand).name);
+    names.add(extractNameAndStrength(d.generic.split("+")[0] ?? d.generic).name);
+    for (const a of d.aliases) names.add(extractNameAndStrength(a).name);
+  }
+  const out = [...names].filter((n) => n.length >= 2).toSorted((a, b) => b.length - a.length);
+  NAME_CACHE.set(molecule, out);
+  return out;
+}
+
+function drugOf(row: PrescriptionRow): DrugRecord | undefined {
+  return (
+    getDrugById(row.drugId) ??
+    (row.drugId ? undefined : (matchDrug(row.rawText || row.brand).drug ?? undefined))
+  );
+}
+
+function namesForRow(row: PrescriptionRow, drug: DrugRecord | undefined): string[] {
+  if (drug) return namesForMolecule(drug.molecule);
+  const n = extractNameAndStrength(row.brand || row.rawText).name;
+  return n.length >= 2 ? [n] : [];
+}
+
+/** Token index of the first whole-word occurrence of `name` in `tokens`, or -1. */
+function indexOfPhrase(tokens: string[], name: string, from = 0): number {
+  const nt = name.split(" ");
+  for (let i = from; i + nt.length <= tokens.length; i++) {
+    if (nt.every((t, j) => tokens[i + j] === t)) return i;
+  }
+  return -1;
+}
+
+function firstMention(tokens: string[], names: string[], from = 0): number {
+  let best = -1;
+  for (const n of names) {
+    const i = indexOfPhrase(tokens, n, from);
+    if (i >= 0 && (best < 0 || i < best)) best = i;
+  }
+  return best;
+}
+
+/**
+ * Fallback for mis-spelt / mis-heard names ("dollar 650"): the span after a form
+ * word resolves, via the engine's own drug matcher, to the same molecule.
+ */
+function fuzzyMention(s: Sentence, drug: DrugRecord | undefined, from: number): number {
+  if (!drug) return -1;
+  for (const start of s.nameStarts) {
+    if (start < from) continue;
+    const { name } = extractNameAndStrength(s.tokens.slice(start).join(" "));
+    if (!name) continue;
+    const molecule = fuzzyMemo(name, () => {
+      const m = matchDrug(name);
+      return m.drug && m.confidence >= FUZZY_FLOOR ? m.drug.molecule : "";
+    });
+    if (molecule === drug.molecule) return start;
+  }
+  return -1;
+}
+
+function mentionStart(
+  s: Sentence,
+  names: string[],
+  drug: DrugRecord | undefined,
+  from = 0,
+): number {
+  const exact = firstMention(s.tokens, names, from);
+  return exact >= 0 ? exact : fuzzyMention(s, drug, from);
+}
+
+/* ------------------------------------------------------------------ */
+/* Row evidence                                                        */
+/* ------------------------------------------------------------------ */
+
+interface Segment {
+  lineId: string;
+  tokens: string[];
+  strengths: number[];
+  frequencies: string[];
+  durations: number[];
+}
+
+function analyseSegment(lineId: string, tokens: string[]): Segment {
+  return { lineId, ...segmentMemo(tokens.join(" "), () => analyseTokens(tokens)) };
+}
+
+function analyseTokens(tokens: string[]): Omit<Segment, "lineId"> {
+  const matches = findMatches(tokens);
+  const claimed = new Set<number>();
+  const frequencies: string[] = [];
+  const durations: number[] = [];
+  for (const m of matches) {
+    const cat = m.entry.category;
+    if (cat !== "frequency" && cat !== "meal" && cat !== "duration") continue;
+    for (let i = m.start; i < m.end; i++) claimed.add(i);
+    if (cat === "frequency") frequencies.push(m.entry.term);
+    if (cat === "duration") durations.push(Number(m.entry.term));
+  }
+  // "10 din" / "12 days" outside the lexicon's day list.
+  const text = tokens.join(" ");
+  for (const m of text.matchAll(/(\d+) (?:din|dinon|days?|divas|दिन|दिवस)(?: |$)/g))
+    durations.push(Number(m[1]));
+  for (const m of text.matchAll(
+    /(\d+) (?:hafta|hafte|weeks?|saptah|हफ्ता|हफ्ते|आठवडा|आठवडे)(?: |$)/g,
+  )) {
+    durations.push(Number(m[1]) * 7);
+  }
+
+  const strengths: number[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const tok = tokens[i] ?? "";
+    if (claimed.has(i) || !isNumberToken(tok)) continue;
+    const unit = tokens[i + 1];
+    const n = Number(tok);
+    strengths.push(unit === "mcg" ? n / 1000 : unit === "gm" || unit === "g" ? n * 1000 : n);
+  }
+  return { tokens, strengths, frequencies, durations };
+}
+
+/** Segments of doctor speech that talk about this row: from its drug name to the next row's drug name. */
+function segmentsFor(
+  row: PrescriptionRow,
+  all: PrescriptionRow[],
+  sentences: Sentence[],
+): Segment[] {
+  const drug = drugOf(row);
+  const names = namesForRow(row, drug);
+  if (names.length === 0) return [];
+  const others = all
+    .filter((o) => o.id !== row.id)
+    .flatMap((o) => {
+      const d = drugOf(o);
+      return d && d.molecule === drug?.molecule ? [] : [{ names: namesForRow(o, d), d }];
+    });
+  const out: Segment[] = [];
+  for (const s of sentences) {
+    const start = mentionStart(s, names, drug);
+    if (start < 0) continue;
+    let end = s.tokens.length;
+    for (const other of others) {
+      const i = mentionStart(s, other.names, other.d, start + 1);
+      if (i > start && i < end) end = i;
+    }
+    out.push(analyseSegment(s.lineId, s.tokens.slice(start, end)));
+  }
+  return out;
+}
+
+const cite = (lineIds: string[]): string[] => [...new Set(lineIds)];
+const strengthEq = (a: number, b: number): boolean => Math.abs(a - b) < 1e-9;
+
+/* ------------------------------------------------------------------ */
+/* Checks                                                              */
+/* ------------------------------------------------------------------ */
+
+function rowChecks(
+  row: PrescriptionRow,
+  all: PrescriptionRow[],
+  sentences: Sentence[],
+): VerifierCheck[] {
+  const drug = drugOf(row);
+  const name = row.brand || row.rawText || "Row";
+  const segs = segmentsFor(row, all, sentences);
+  const checks: VerifierCheck[] = [];
+  const push = (field: string, label: string, hit: Segment | undefined, detail?: string): void => {
+    checks.push({
+      id: `grounding:${row.id}:${field}`,
+      label: `${name}: ${label}`,
+      ok: hit !== undefined,
+      detail: hit ? (detail ?? `heard in line ${hit.lineId}`) : (detail ?? DEFAULT_DETAIL),
+      rowId: row.id,
+      ...(hit ? { transcriptLineIds: cite([hit.lineId]) } : {}),
+    });
+  };
+
+  const named = segs[0];
+  push("drug", "drug", named);
+
+  if (row.strengthMg !== null) {
+    const spokenNumbers = segs.some((s) => s.strengths.length > 0);
+    const hit = segs.find((s) => s.strengths.some((n) => strengthEq(n, row.strengthMg as number)));
+    // No number spoken at all: the engine's "standard strength" default for that product.
+    const byDefault =
+      !hit && !spokenNumbers && drug?.strengthMg === row.strengthMg ? named : undefined;
+    const spoken = segs.flatMap((s) => s.strengths)[0];
+    push(
+      "strength",
+      `strength ${row.strengthMg} mg`,
+      hit ?? byDefault,
+      hit
+        ? undefined
+        : byDefault
+          ? `no strength spoken; standard ${row.strengthMg} mg for ${drug?.brand}`
+          : spoken !== undefined
+            ? `not heard in transcript (doctor said ${spoken})`
+            : undefined,
+    );
+  }
+
+  {
+    const hit = segs.find((s) => s.frequencies.includes(row.frequency));
+    const heard = segs.flatMap((s) => s.frequencies);
+    push(
+      "frequency",
+      `frequency ${row.frequency}`,
+      hit,
+      hit
+        ? undefined
+        : heard.length > 0
+          ? `not heard in transcript (doctor said ${heard[0]})`
+          : `not heard in transcript (no frequency spoken)`,
+    );
+  }
+
+  if (row.durationDays !== null) {
+    const hit = segs.find((s) => s.durations.includes(row.durationDays as number));
+    const heard = segs.flatMap((s) => s.durations)[0];
+    push(
+      "duration",
+      `duration ${row.durationDays} days`,
+      hit,
+      hit
+        ? undefined
+        : heard !== undefined
+          ? `not heard in transcript (doctor said ${heard} days)`
+          : undefined,
+    );
+  }
+  return checks;
+}
+
+function diagnosisCheck(diagnosis: string, sentences: Sentence[]): VerifierCheck {
+  const want = tokenize(normalize(diagnosis));
+  const hit = sentences.find((s) => want.length > 0 && want.every((t) => s.tokens.includes(t)));
+  return {
+    id: "grounding:diagnosis:diagnosis",
+    label: `Diagnosis "${diagnosis}"`,
+    ok: hit !== undefined,
+    detail: hit ? `heard in line ${hit.lineId}` : DEFAULT_DETAIL,
+    ...(hit ? { transcriptLineIds: [hit.lineId] } : {}),
+  };
+}
+
+export function verifyGrounding(input: VerifyInput): VerifierResult {
+  const lines = doctorLines(input.transcript);
+  const sentences = sentencesOf(lines);
+  const checks: VerifierCheck[] = [];
+
+  for (const row of input.rows) checks.push(...rowChecks(row, input.rows, sentences));
+
+  if (input.diagnosis) checks.push(diagnosisCheck(input.diagnosis, sentences));
+
+  if (input.labs.length > 0) {
+    const heard = new Map<string, string>(); // lab name -> line id
+    for (const l of lines) {
+      const names = labsMemo(`${l.lang}|${l.text}`, () =>
+        parseDictation(l.text, l.lang).labs.map((x) => x.name),
+      );
+      for (const name of names) if (!heard.has(name)) heard.set(name, l.id);
+    }
+    for (const lab of input.labs) {
+      const lineId = heard.get(lab.name);
+      checks.push({
+        id: `grounding:${lab.id}:lab`,
+        label: `Test ${lab.name}`,
+        ok: lineId !== undefined,
+        detail: lineId ? `heard in line ${lineId}` : DEFAULT_DETAIL,
+        ...(lineId ? { transcriptLineIds: [lineId] } : {}),
+      });
+    }
+  }
+
+  return {
+    name: "grounding",
+    passed: checks.filter((c) => c.ok).length,
+    total: checks.length,
+    checks,
+  };
+}
