@@ -46,6 +46,8 @@ describe("normalize", () => {
   it("maps number words and Devanagari digits", () => {
     expect(normalize("Teen din")).toBe("3 din");
     expect(normalize("don divas")).toBe("2 divas");
+    expect(normalize("chaar din se bukhar")).toBe("4 din se bukhar");
+    expect(normalize("dus din")).toBe("10 din");
     expect(normalize("तीन दिन")).toBe("3 दिन");
     expect(normalize("do baar")).toBe("2 baar");
     expect(normalize("line two")).toBe("line 2");

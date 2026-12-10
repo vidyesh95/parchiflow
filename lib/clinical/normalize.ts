@@ -9,9 +9,9 @@ const DEVANAGARI_DIGITS = "०१२३४५६७८९";
 const NUMBER_WORDS: Record<string, number> = {
   one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
   eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, twenty: 20, thirty: 30,
-  ek: 1, teen: 3, char: 4, paanch: 5, panch: 5, paach: 5, pach: 5, chhe: 6, chhah: 6, saha: 6,
+  ek: 1, teen: 3, char: 4, chaar: 4, paanch: 5, panch: 5, paach: 5, pach: 5, chhe: 6, chhah: 6, saha: 6,
   saat: 7, aath: 8, nau: 9, das: 10, barah: 12, terah: 13, chaudah: 14, pandrah: 15, pandra: 15,
-  bees: 20, tees: 30,
+  dus: 10, bees: 20, tees: 30,
   don: 2, daha: 10,
   एक: 1, तीन: 3, चार: 4, पांच: 5, पाँच: 5, पाच: 5, छह: 6, छः: 6, सहा: 6, सात: 7, आठ: 8, नौ: 9,
   नऊ: 9, दस: 10, दहा: 10, दोन: 2,
