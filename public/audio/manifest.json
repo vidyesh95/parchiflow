@@ -1,4 +1,11 @@
 {
+  "02e7a646f6f77843": {
+    "lang": "en-IN",
+    "text": "Haan, badal do.",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
   "088920a234d2276e": {
     "lang": "hi-IN",
     "text": "Doctor sahab, chaar din se tez bukhar hai aur badan toot raha hai.",
@@ -48,6 +55,13 @@
     "provider": "gemini",
     "voice": "Charon"
   },
+  "21558303ddcb6528": {
+    "lang": "hi-IN",
+    "text": "Doctor sahab, isko do din se bukhar hai aur loose motion ho rahe hain.",
+    "role": "parent_f",
+    "provider": "gnani",
+    "voice": "Sneha"
+  },
   "238ae2a5f33a9426": {
     "lang": "en-IN",
     "text": "Masoodon se khoon, ya kaala potty?",
@@ -61,13 +75,6 @@
     "role": "assistant",
     "provider": "gemini",
     "voice": "Charon"
-  },
-  "2f208901a9940364": {
-    "lang": "en-IN",
-    "text": "Ulti ho rahi hai? Din mein kitni baar dast?",
-    "role": "doctor",
-    "provider": "gnani",
-    "voice": "Rajeev"
   },
   "312b8331724de9b7": {
     "lang": "en-IN",
@@ -124,6 +131,13 @@
     "provider": "gnani",
     "voice": "Rajeev"
   },
+  "53cd5b472d94b92e": {
+    "lang": "hi-IN",
+    "text": "Ulti nahi hai, din mein chaar paanch baar loose motion.",
+    "role": "parent_f",
+    "provider": "gnani",
+    "voice": "Sneha"
+  },
   "5476bde6db24a59a": {
     "lang": "en-IN",
     "text": "Doctor, did you mean Azithromycin 500mg or Erythromycin?",
@@ -138,13 +152,6 @@
     "provider": "gnani",
     "voice": "Rakesh"
   },
-  "655930f35d4f073e": {
-    "lang": "hi-IN",
-    "text": "Ulti nahi hai, din mein chaar paanch baar dast.",
-    "role": "parent_f",
-    "provider": "gnani",
-    "voice": "Sneha"
-  },
   "6bba1697c57e487a": {
     "lang": "en-IN",
     "text": "Swapped. Paracetamol 650, three times a day.",
@@ -155,6 +162,13 @@
   "86e0cb036651ed1b": {
     "lang": "en-IN",
     "text": "Listening, doctor.",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
+  },
+  "9578a4737c1e43ae": {
+    "lang": "en-IN",
+    "text": "Swapped. Zinc 20 mg, once a day for 14 days.",
     "role": "assistant",
     "provider": "gemini",
     "voice": "Charon"
@@ -207,13 +221,6 @@
     "provider": "gnani",
     "voice": "Rajeev"
   },
-  "bf89191445f96c76": {
-    "lang": "en-IN",
-    "text": "Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I drop it from the prescription?",
-    "role": "assistant",
-    "provider": "gemini",
-    "voice": "Charon"
-  },
   "c381985556ae0ee8": {
     "lang": "en-IN",
     "text": "Doctor, Ibuprofen is still on hold.",
@@ -248,12 +255,12 @@
     "provider": "gnani",
     "voice": "Rakesh"
   },
-  "e4b7e0fd47c152ec": {
-    "lang": "hi-IN",
-    "text": "Doctor sahab, isko do din se bukhar hai aur dast ho rahe hain.",
-    "role": "parent_f",
+  "de23b1684e5650f8": {
+    "lang": "en-IN",
+    "text": "Ulti ho rahi hai? Din mein kitni baar loose motion?",
+    "role": "doctor",
     "provider": "gnani",
-    "voice": "Sneha"
+    "voice": "Rajeev"
   },
   "e8c81ae50baa33b7": {
     "lang": "en-IN",
@@ -265,6 +272,13 @@
   "edb91cd12bbd4e6a": {
     "lang": "en-IN",
     "text": "Doctor, I may have misheard line 2. Did you mean Dolo 650?",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
+  },
+  "fcf7cbb5090e2821": {
+    "lang": "en-IN",
+    "text": "Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I replace it with Zinc 20 mg for 14 days?",
     "role": "assistant",
     "provider": "gemini",
     "voice": "Charon"

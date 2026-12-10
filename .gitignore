@@ -48,3 +48,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# phone run sheet (local only)
+docs/run-sheet.html
+docs/run-sheet.txt

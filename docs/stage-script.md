@@ -52,11 +52,11 @@ Rule of thumb: let the app talk. When ParchiFlow speaks, stop talking until it f
 **A. Child + mother (60 s)**: shows multiple speakers, paediatric safety and distinct voices.
 - Say: "Six-year-old Ananya, 18 kilos. Her mother does the talking, then Ananya speaks for herself."
 - Click **Child + mother**. Mother and child each get their own voice and a **Mother** / **Child** badge in the transcript.
-- The doctor prescribes Ciplox. ParchiFlow asks: *"Ciprofloxacin is not recommended for a 6-year-old. Shall I drop it…?"* → "Haan, hata do." → *"Dropped. If an antibiotic is needed, choose a non-quinolone."*
+- The doctor prescribes Ciplox. ParchiFlow asks: *"Ciprofloxacin is not recommended for a 6-year-old. Shall I replace it with Zinc 20 mg for 14 days?"* → "Haan, badal do." → *"Swapped. Zinc 20 mg, once a day for 14 days."* Say: "Watery diarrhoea in a child needs ORS and zinc, not an antibiotic. The copilot offered the textbook answer and the doctor took it."
 - The syrup dose is checked against her weight (mg/kg); ORS stays.
 
 **B. Marathi clinic, noisy (50 s)**: shows Marathi, noise and look-alike drugs.
-- Say: "A Marathi consult in a crowded OPD. The crowd chatter gets filtered out."
+- Say: "Sunita Patil, 68, a Marathi consult in a crowded OPD. The crowd chatter gets filtered out." The patient context switches to **Elderly 68F**.
 - Click **Marathi clinic · noisy**. The language pill reads **Auto · detected: मराठी**, and the noise lines are dropped.
 - The doctor says "Azithro 500". ParchiFlow asks: *"Doctor, did you mean Azithromycin 500mg or Erythromycin?"* → "Azithromycin." → resolved; Marathi instructions.
 
@@ -106,7 +106,7 @@ Other phrases that work live:
 ## 6. Q&A cheat sheet (honest answers)
 
 - **"What if the AI is wrong?"** The safety gate is deterministic: 24 contraindication rules plus dose, look-alike, duplicate and paediatric checks. The LLM is optional and its output is re-validated by that engine. The doctor makes every call, and overrides are logged with the reason in a tamper-evident record.
-- **"The doctor accepted dropping the drug. Who fills the gap?"** ParchiFlow names the safer option in the question itself. In the dengue case Paracetamol is already on the parchi, so it says so. If it weren't, it offers *"Shall I swap it for Paracetamol 650?"* and swaps it on a yes. For the child on Ciplox it adds *"If an antibiotic is needed, choose a non-quinolone"*; watery diarrhoea usually needs ORS, not an antibiotic. The doctor decides either way.
+- **"The doctor accepted dropping the drug. Who fills the gap?"** ParchiFlow names the safer option in the question itself. In the dengue case Paracetamol is already on the parchi, so it says so. If it weren't, it offers *"Shall I swap it for Paracetamol 650?"* and swaps it on a yes. For the child with watery diarrhoea on Ciplox it offers Zinc 20 mg for 14 days instead (ORS + zinc is the WHO/IAP standard), and in other childhood infections it reminds the doctor to choose a non-quinolone. The doctor decides either way.
 - **"What if it mishears a drug name?"** Anything it matched only by sound or spelling, it confirms out loud before checking safety ("Did you mean Dolo 650?"). Exact brand and generic names go straight through.
 - **"Isn't this just transcription?"** Transcription gives you text. ParchiFlow gives you a structured prescription, a safety check that asks before acting, family instructions in their language, a generic-price option, and a sealed record. One flow, zero typing.
 - **"Indian OPDs are loud."** Noise gate with Clinic/Stage presets. Look-alike and possibly misheard drugs always get a spoken confirmation. A yes/no answer only counts after the question has finished. The echo filter ignores its own voice.
@@ -122,7 +122,7 @@ Other phrases that work live:
 ## 7. Numbers you can say (all from the app or deck)
 
 - 60–100+ patients a day, under 3 minutes each (deck slide 2)
-- 53 drugs, 24 contraindication rules, 6 safety-flag types
+- 54 drugs, 24 contraindication rules, 6 safety-flag types
 - Eval: 36 cases, 100% critical-flag recall (10/10), 100% command accuracy, 0% false alarms, p50 2.9 ms / p95 9.8 ms
 - Keystrokes: 0
 - ₹60–90 Cr ARR from 50K clinics (bottom-up estimate); pilot: 100 clinics, 7 KPIs
@@ -135,7 +135,8 @@ Other phrases that work live:
 
 - [ ] All 3 demos, in different orders, with Read aloud ON: each question plays fully in ParchiFlow's voice, the simulator waits, the caption shows, and the consult ends "Parchi synced".
 - [ ] Stage demo: exactly two questions, misheard Dolo first, then Ibuprofen; the bleeding nudge flips to Asked ✓; both suggested tests tick.
-- [ ] Child demo: exactly one question (Ciplox), and Mother/Child badges show.
+- [ ] Child demo: exactly one question (Ciplox → zinc), the Ciplox row becomes Zinc 20 DT, and Mother/Child badges show.
+- [ ] Marathi demo: the **Elderly 68F** chip is selected; exactly one question (Azithromycin).
 - [ ] Live mic with speakers on: "haan, hata do" right after the question → resolved; "ok" while it's still speaking → ignored; stay silent → one reminder at about 15 s.
 - [ ] Phone scans the QR → `/explain` in Hindi → **Listen** plays.
 - [ ] `/verify` → **Tamper demo** shows the tampered state.
