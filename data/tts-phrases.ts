@@ -14,7 +14,8 @@ import { patientVoiceRole } from "./voices.ts";
  *  - role-less Family Explainer chunks (legacy Shivani key, used by /explain);
  *  - role "assistant" prompts: literal copies of every reducer `speak` effect the 3 featured
  *    demos produce (lib/audio/__tests__/tts-coverage.test.ts plays them and fails on a gap);
- *  - simulator lines, computed by simulatorPhrases() below (doctor/patient/mother/child voices).
+ *  - simulator lines, computed by simulatorPhrases() below (doctor/patient/mother/child voices),
+ *    for the featured demos and the "More languages" demos.
  * After a wording change: update the literal here, then run `pnpm tts:prewarm`.
  */
 const A = (text: string): TtsRequest => ({ text, lang: "en-IN", role: "assistant" });
@@ -43,6 +44,23 @@ export const TTS_PHRASES: TtsRequest[] = [
   A("Prescription synced. Family instructions are ready in Hindi."),
   A("Prescription synced. Family instructions are ready in Marathi."),
   A("Prescription synced. Family instructions are ready in English."),
+  A("Prescription synced. Family instructions are ready in Kannada."),
+  A("Prescription synced. Family instructions are ready in Tamil."),
+  A("Prescription synced. Family instructions are ready in Telugu."),
+  A("Prescription synced. Family instructions are ready in Gujarati."),
+  A("Prescription synced. Family instructions are ready in Malayalam."),
+
+  // "More languages" demos (data/scenarios.ts, more: true).
+  // gujarati-allergy: misheard Panto, recorded penicillin allergy, drop with hint, reminder.
+  A("Doctor, I may have misheard line 2. Did you mean Pan 40 or Pan-D 40?"),
+  A("Doctor, Amoxicillin clavulanate conflicts with the recorded allergy. Shall I drop it from the prescription?"),
+  A("Dropped. If an antibiotic is needed, choose a non-penicillin."),
+  A("Doctor, Amoxicillin clavulanate is still on hold."),
+  // malayalam-diabetic: look-alike Glycomate, dengue swap (ack shared with the live Marathi test).
+  A("Doctor, did you mean Metformin 500mg or Metronidazole?"),
+  A("Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I replace it with Paracetamol 650?"),
+  // telugu-throat: stewardship warning overridden by voice.
+  A("Understood. Azithromycin stays; your reason is logged."),
   // REVIEW_PROMPT (silence countdown; also prewarmed by useVoiceWorkflow) and START_PROMPT (mic start).
   A("Prescription ready for your review, doctor."),
   A("Listening, doctor."),
@@ -72,7 +90,7 @@ export const TTS_PHRASES: TtsRequest[] = [
 ];
 
 /**
- * Every line the simulator speaks for the featured scenarios, mirroring hooks/useSimulator.ts
+ * Every line the simulator speaks for the featured and "More languages" scenarios, mirroring hooks/useSimulator.ts
  * playLine: noise lines are never spoken; doctor lines use role "doctor", patient lines
  * patientVoiceRole(scenario.patient, line.role); text and lang are the scenario line's own.
  */
@@ -80,7 +98,7 @@ export function simulatorPhrases(scenarios: readonly Scenario[] = SCENARIOS): Tt
   const out: TtsRequest[] = [];
   const seen = new Set<string>();
   for (const s of scenarios) {
-    if (!s.featured) continue;
+    if (!s.featured && !s.more) continue;
     for (const line of s.lines) {
       if (line.noise) continue;
       const role = line.speaker === "doctor" ? "doctor" : patientVoiceRole(s.patient, line.role);

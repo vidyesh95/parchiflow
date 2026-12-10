@@ -12,9 +12,22 @@ export type ScenarioLine = {
 };
 
 export type Scenario = {
-  id: "ramesh-stage" | "child-mother" | "marathi-clinic" | "fever-hinglish" | "gastric-marathi" | "noisy-lasa";
+  id:
+    | "ramesh-stage"
+    | "child-mother"
+    | "marathi-clinic"
+    | "fever-hinglish"
+    | "gastric-marathi"
+    | "noisy-lasa"
+    | "kannada-dengue"
+    | "tamil-child"
+    | "telugu-throat"
+    | "gujarati-allergy"
+    | "malayalam-diabetic";
   /** Shown as a card in the simulator bar (in array order). Others stay as test fixtures / extras. */
   featured?: boolean;
+  /** Shown under "More languages" in the simulator bar (in array order). */
+  more?: boolean;
   title: string;
   subtitle: string;
   patient: PatientInfo;
@@ -264,6 +277,201 @@ export const SCENARIOS: Scenario[] = [
       { speaker: "doctor", lang: "en-IN", text: "Line 2 hatao", delayMs: 3000 },
       { speaker: "doctor", lang: "en-IN", text: "Tab Dolo 650 TDS for 3 days", delayMs: 2200 },
       { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2200 },
+    ],
+  },
+
+  // ---- More languages (simulator "More" row). Patient speaks their language in its own script;
+  // the doctor asks one question in it and dictates in English. Every assistant line these play
+  // is pre-rendered (lib/audio/__tests__/tts-coverage.test.ts). Script: docs/language-demos.md.
+  {
+    id: "kannada-dengue",
+    more: true,
+    title: "ಕನ್ನಡ Kannada · fever",
+    subtitle: "Doctor asks in Kannada and uses the bleeding nudge; misheard Dolo confirmed, Ibuprofen dropped, tests ordered",
+    patient: {
+      name: "Manjunath Gowda",
+      age: 42,
+      sex: "M",
+      weightKg: 72,
+      abhaId: "91-5521-8830-4127",
+      phone: "+91 98450 23817",
+      lang: "kn-IN",
+    },
+    lines: [
+      { speaker: "doctor", lang: "en-IN", text: "ParchiFlow, new patient", delayMs: 800 },
+      { speaker: "patient", lang: "en-IN", text: "...[crowd chatter]...", delayMs: 1000, noise: CHATTER },
+      { speaker: "patient", lang: "kn-IN", text: "ಡಾಕ್ಟರ್, ನಾಲ್ಕು ದಿನದಿಂದ ತುಂಬಾ ಜ್ವರ, ಮೈ ಕೈ ನೋವು.", delayMs: 1800 },
+      { speaker: "doctor", lang: "kn-IN", text: "ತಲೆನೋವು ಇದೆಯಾ? ಕಣ್ಣಿನ ಹಿಂದೆ ನೋವು ಇದೆಯಾ?", delayMs: 2400 },
+      { speaker: "patient", lang: "kn-IN", text: "ಹೌದು ಡಾಕ್ಟರ್, ತಲೆನೋವು ಇದೆ, ಕಣ್ಣಿನ ಹಿಂದೆ ನೋವು ಇದೆ.", delayMs: 2000 },
+      { speaker: "doctor", lang: "kn-IN", text: "ಒಸಡಿನಿಂದ ರಕ್ತ ಬರುತ್ತಾ? ಕಪ್ಪು ಮಲ ಆಗುತ್ತಾ?", delayMs: 2400 },
+      { speaker: "patient", lang: "kn-IN", text: "ಇಲ್ಲ ಡಾಕ್ಟರ್, ಅಂಥದ್ದೇನೂ ಇಲ್ಲ.", delayMs: 2000 },
+      { speaker: "doctor", lang: "en-IN", text: "Write parchi.", delayMs: 2200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Diagnosis viral fever. Tab Ibuprofen 400 BD for 3 days after food. Tab Dola 650 TDS for 5 days after food.",
+        delayMs: 1800,
+      },
+      { speaker: "doctor", lang: "en-IN", text: "Yes, Dolo 650.", delayMs: 1200 },
+      { speaker: "doctor", lang: "en-IN", text: "Yes, drop it.", delayMs: 1200 },
+      { speaker: "doctor", lang: "en-IN", text: "Advise CBC and Dengue NS1 test.", delayMs: 2200 },
+      { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2400 },
+    ],
+  },
+  {
+    id: "tamil-child",
+    more: true,
+    title: "தமிழ் Tamil · child",
+    subtitle: "Mother explains in Tamil; Ciprofloxacin for a 6-year-old swapped for Zinc by voice",
+    patient: {
+      name: "Kavin Murugan",
+      age: 6,
+      sex: "M",
+      weightKg: 19,
+      abhaId: "91-3308-7716-2245",
+      phone: "+91 94440 56172",
+      lang: "ta-IN",
+    },
+    lines: [
+      { speaker: "doctor", lang: "en-IN", text: "ParchiFlow, new patient", delayMs: 800 },
+      {
+        speaker: "patient",
+        role: "parent",
+        lang: "ta-IN",
+        text: "டாக்டர், இவனுக்கு ரெண்டு நாளா காய்ச்சல், வயிற்றுப்போக்கு இருக்கு.",
+        delayMs: 1800,
+      },
+      { speaker: "doctor", lang: "ta-IN", text: "வாந்தி இருக்கா? ஒரு நாளைக்கு எத்தனை தடவை போகுது?", delayMs: 2400 },
+      {
+        speaker: "patient",
+        role: "parent",
+        lang: "ta-IN",
+        text: "வாந்தி இல்லை டாக்டர், ஒரு நாளைக்கு நாலு அஞ்சு தடவை போகுது.",
+        delayMs: 2000,
+      },
+      { speaker: "patient", role: "parent", lang: "ta-IN", text: "வயிறு வலிக்குதுன்னு அழறான் டாக்டர்.", delayMs: 1600 },
+      { speaker: "doctor", lang: "en-IN", text: "Write parchi.", delayMs: 2200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Diagnosis acute gastroenteritis. Syp Calpol 250 TDS for 3 days after food. Tab Ciplox 500 BD for 5 days. ORS SOS after every loose motion.",
+        delayMs: 1800,
+      },
+      { speaker: "doctor", lang: "en-IN", text: "Yes, change it.", delayMs: 1200 },
+      { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2400 },
+    ],
+  },
+  {
+    id: "telugu-throat",
+    more: true,
+    title: "తెలుగు Telugu · sore throat",
+    subtitle: "Look-alike Azithromycin question; a line deleted and the antibiotic warning overridden by voice",
+    patient: {
+      name: "Lakshmi Reddy",
+      age: 35,
+      sex: "F",
+      weightKg: 58,
+      abhaId: "91-6620-1984-7731",
+      phone: "+91 99490 31265",
+      lang: "te-IN",
+    },
+    lines: [
+      { speaker: "doctor", lang: "en-IN", text: "ParchiFlow, new patient", delayMs: 800 },
+      { speaker: "patient", lang: "te-IN", text: "డాక్టర్ గారు, రెండు రోజులుగా గొంతు నొప్పి, దగ్గు ఉంది.", delayMs: 1800 },
+      { speaker: "doctor", lang: "te-IN", text: "జ్వరం ఉందా? ఆయాసం ఉందా?", delayMs: 2200 },
+      { speaker: "patient", lang: "te-IN", text: "కొంచెం జ్వరం ఉంది, ఆయాసం లేదు.", delayMs: 1800 },
+      { speaker: "doctor", lang: "en-IN", text: "Write parchi.", delayMs: 2200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Diagnosis pharyngitis. Tab Azithro 500 OD for 3 days after food. Tab Levocet 5 HS for 5 days.",
+        delayMs: 1800,
+      },
+      { speaker: "doctor", lang: "en-IN", text: "Azithromycin.", delayMs: 1200 },
+      { speaker: "doctor", lang: "en-IN", text: "Delete line 2.", delayMs: 2000 },
+      { speaker: "doctor", lang: "en-IN", text: "Override because tonsils have pus.", delayMs: 2000 },
+      { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2400 },
+    ],
+  },
+  {
+    id: "gujarati-allergy",
+    more: true,
+    title: "ગુજરાતી Gujarati · allergy",
+    subtitle: "Recorded penicillin allergy catches Augmentin; misheard Panto confirmed; antibiotic re-added by voice",
+    patient: {
+      name: "Hasmukh Patel",
+      age: 58,
+      sex: "M",
+      weightKg: 76,
+      allergies: ["penicillin"],
+      abhaId: "91-2217-5590-8814",
+      phone: "+91 98250 47713",
+      lang: "gu-IN",
+    },
+    lines: [
+      { speaker: "doctor", lang: "en-IN", text: "ParchiFlow, new patient", delayMs: 800 },
+      {
+        speaker: "patient",
+        lang: "gu-IN",
+        text: "ડૉક્ટર સાહેબ, ત્રણ દિવસથી ગળામાં દુખાવો છે અને તાવ આવે છે.",
+        delayMs: 1800,
+      },
+      { speaker: "doctor", lang: "gu-IN", text: "ગળવામાં તકલીફ થાય છે? ખાંસી છે?", delayMs: 2200 },
+      { speaker: "patient", lang: "gu-IN", text: "હા, ગળવામાં તકલીફ થાય છે, ખાંસી નથી.", delayMs: 1800 },
+      { speaker: "doctor", lang: "en-IN", text: "Write parchi.", delayMs: 2200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Diagnosis acute tonsillitis. Tab Augmentin 625 BD for 5 days after food. Tab Panto 40 OD for 5 days before food.",
+        delayMs: 1800,
+      },
+      { speaker: "doctor", lang: "en-IN", text: "Yes, Pan 40.", delayMs: 1200 },
+      { speaker: "doctor", lang: "en-IN", text: "Yes, drop it.", delayMs: 1200 },
+      { speaker: "doctor", lang: "en-IN", text: "Add Tab Azithral 500 OD for 3 days after food.", delayMs: 2200 },
+      { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2400 },
+    ],
+  },
+  {
+    id: "malayalam-diabetic",
+    more: true,
+    title: "മലയാളം Malayalam · diabetic",
+    subtitle: "Look-alike Glycomet question; Ibuprofen swapped for Paracetamol in suspected dengue; tests ordered",
+    patient: {
+      name: "Annamma Joseph",
+      age: 64,
+      sex: "F",
+      weightKg: 61,
+      abhaId: "91-8843-0067-3392",
+      phone: "+91 94470 82614",
+      lang: "ml-IN",
+    },
+    lines: [
+      { speaker: "doctor", lang: "en-IN", text: "ParchiFlow, new patient", delayMs: 800 },
+      { speaker: "patient", lang: "en-IN", text: "...[crowd chatter]...", delayMs: 1000, noise: FAN },
+      {
+        speaker: "patient",
+        lang: "ml-IN",
+        text: "ഡോക്ടർ, അഞ്ചു ദിവസമായി പനിയും ദേഹം മുഴുവൻ വേദനയും ഉണ്ട്.",
+        delayMs: 1800,
+      },
+      { speaker: "doctor", lang: "ml-IN", text: "തലവേദന ഉണ്ടോ? കണ്ണിന്റെ പുറകിൽ വേദന ഉണ്ടോ?", delayMs: 2400 },
+      {
+        speaker: "patient",
+        lang: "ml-IN",
+        text: "ഉണ്ട് ഡോക്ടർ, തലവേദനയും കണ്ണിന്റെ പുറകിൽ വേദനയും ഉണ്ട്.",
+        delayMs: 2000,
+      },
+      { speaker: "doctor", lang: "en-IN", text: "Write parchi.", delayMs: 2200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Diagnosis suspected dengue. Tab Brufen 400 TDS for 3 days after food. Tab Glycomate 500 BD for 30 days after food.",
+        delayMs: 1800,
+      },
+      { speaker: "doctor", lang: "en-IN", text: "Glycomet.", delayMs: 1200 },
+      { speaker: "doctor", lang: "en-IN", text: "Yes, change it.", delayMs: 1200 },
+      { speaker: "doctor", lang: "en-IN", text: "Advise CBC and Dengue NS1 test.", delayMs: 2200 },
+      { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2400 },
     ],
   },
 ];

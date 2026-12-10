@@ -60,7 +60,11 @@ Rule of thumb: let the app talk. When ParchiFlow speaks, stop talking until it f
 - Click **Marathi clinic · noisy**. The language pill reads **Auto · detected: मराठी**, and the noise lines are dropped.
 - The doctor says "Azithro 500". ParchiFlow asks: *"Doctor, did you mean Azithromycin 500mg or Erythromycin?"* → "Azithromycin." → resolved; Marathi instructions.
 
-**C. Jan Aushadhi (15 s)**: tick **Show Jan Aushadhi (save ₹N)** on the prescription. "Every parchi shows the generic and the saving. That matters to a patient paying out of pocket."
+**C. Any of five more languages (40–60 s each, on request)**: click **More languages (5)** under the demos.
+- **ಕನ್ನಡ Kannada** (Bengaluru fever: nudge, misheard Dolo, Ibuprofen dropped), **தமிழ் Tamil** (mother of a 6-year-old: Cipro → Zinc), **తెలుగు Telugu** (look-alike Azithro, delete a line, override with a reason), **ગુજરાતી Gujarati** (penicillin allergy catches Augmentin), **മലയാളം Malayalam** (diabetic: look-alike Glycomet, swap to Paracetamol).
+- For a Bengaluru jury, offer **Kannada** first. Full lines with meanings: `docs/language-demos.md`.
+
+**D. Jan Aushadhi (15 s)**: tick **Show Jan Aushadhi (save ₹N)** on the prescription. "Every parchi shows the generic and the saving. That matters to a patient paying out of pocket."
 
 ---
 
@@ -110,7 +114,7 @@ Other phrases that work live:
 - **"What if it mishears a drug name?"** Anything it matched only by sound or spelling, it confirms out loud before checking safety ("Did you mean Dolo 650?"). Exact brand and generic names go straight through.
 - **"Isn't this just transcription?"** Transcription gives you text. ParchiFlow gives you a structured prescription, a safety check that asks before acting, family instructions in their language, a generic-price option, and a sealed record. One flow, zero typing.
 - **"Indian OPDs are loud."** Noise gate with Clinic/Stage presets. Look-alike and possibly misheard drugs always get a spoken confirmation. A yes/no answer only counts after the question has finished. The echo filter ignores its own voice.
-- **"Which languages?"** Hindi, Marathi, English and Hinglish are detected live. Family instructions are also available in Tamil.
+- **"Which languages?"** Eight: Hindi, Marathi, Kannada, Tamil, Telugu, Gujarati, Malayalam and English (plus Hinglish), detected from what the patient says. Family instructions, WhatsApp and the QR page come out in the patient's language. Play any of them from **More languages**.
 - **"Patient data / privacy?"** Consult records stay on the device. Share links carry the data in the URL fragment, which never reaches our server. Today's prototype uses the browser's speech recognition; production moves to an Indic ASR partner. The ABHA sync shown is an ABDM sandbox simulation.
 - **"Validation?"** A 36-case golden set (command, clinical and adversarial): 100% critical-flag recall, 0 false alarms, p50 2.9 ms. Doctor review is in progress: *[add tonight's clinic-visit quote here]*. Next is the Pune pilot: 100 clinics, 7 KPIs.
 - **"Cost to run?"** The core engine runs locally for free. The LLM is optional per consult, and scripted voice prompts are pre-recorded static files.

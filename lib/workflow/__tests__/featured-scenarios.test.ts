@@ -10,6 +10,19 @@ describe("featured simulator scenarios", () => {
     ]);
   });
 
+  it("five language demos sit under More, in order, none featured", () => {
+    const more = SCENARIOS.filter((s) => s.more);
+    expect(more.map((s) => s.id)).toEqual([
+      "kannada-dengue",
+      "tamil-child",
+      "telugu-throat",
+      "gujarati-allergy",
+      "malayalam-diabetic",
+    ]);
+    expect(more.every((s) => !s.featured)).toBe(true);
+    expect(more.map((s) => s.patient.lang)).toEqual(["kn-IN", "ta-IN", "te-IN", "gu-IN", "ml-IN"]);
+  });
+
   it("keeps the fixture scenarios (not featured)", () => {
     for (const id of ["fever-hinglish", "gastric-marathi", "noisy-lasa"]) {
       const s = SCENARIOS.find((x) => x.id === id);

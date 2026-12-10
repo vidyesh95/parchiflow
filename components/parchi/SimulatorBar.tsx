@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { SCENARIOS, type Scenario } from "@/data/scenarios";
 
 export type SimulatorId = Scenario["id"];
@@ -19,6 +20,9 @@ const CARDS = SCENARIOS.filter((s) => s.featured).map((s, n) => ({
   blurb: s.subtitle,
 }));
 
+/** Language demos behind the "More languages" toggle (patient speaks in their own script). */
+const MORE = SCENARIOS.filter((s) => s.more).map((s) => ({ id: s.id, title: s.title, blurb: s.subtitle }));
+
 export function SimulatorBar({
   runningId,
   onRun,
@@ -28,6 +32,9 @@ export function SimulatorBar({
   ttsReadout,
   onTtsReadoutChange,
 }: SimulatorBarProps) {
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRunning = MORE.some((c) => c.id === runningId);
+  const showMore = moreOpen || moreRunning;
   return (
     <section aria-labelledby="sim-heading" className="rounded-xl border border-line bg-surface p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -110,6 +117,47 @@ export function SimulatorBar({
             </button>
           );
         })}
+      </div>
+
+      <div className="mt-3">
+        <button
+          type="button"
+          onClick={() => setMoreOpen((o) => !o)}
+          aria-expanded={showMore}
+          aria-controls="sim-more"
+          className="inline-flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-sm font-semibold text-teal-700 hover:border-teal-500 hover:bg-teal-50"
+        >
+          {showMore ? "Hide languages" : `More languages (${MORE.length})`}
+          <span aria-hidden="true" className="text-xs text-muted">
+            ગુજરાતી · தமிழ் · తెలుగు · ಕನ್ನಡ · മലയാളം
+          </span>
+        </button>
+        {showMore ? (
+          <div id="sim-more" className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {MORE.map((c) => {
+              const running = runningId === c.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => onRun(c.id)}
+                  disabled={runningId !== null && !running}
+                  aria-label={`Run simulator: ${c.title}`}
+                  aria-pressed={running}
+                  className={`flex flex-col items-start gap-1 rounded-xl border-2 p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                    running ? "border-teal-700 bg-teal-50" : "border-line bg-paper hover:border-teal-500 hover:bg-teal-50"
+                  }`}
+                >
+                  <span className="text-xs font-semibold tracking-wider text-teal-700 uppercase">
+                    {running ? "Running…" : "Play"}
+                  </span>
+                  <span className="text-sm font-bold text-ink">{c.title}</span>
+                  <span className="text-xs text-muted">{c.blurb}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
       </div>
     </section>
   );

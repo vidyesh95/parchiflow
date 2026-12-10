@@ -442,6 +442,7 @@
     },
     "rationale": "The patient has a recorded penicillin-class allergy.",
     "suggestion": "Do not prescribe; choose a non-penicillin antibiotic and confirm the allergy history.",
+    "ackHint": "If an antibiotic is needed, choose a non-penicillin.",
     "source": "Documented patient allergy; standard drug labelling contraindication",
     "reviewedBy": null,
     "reviewNote": null

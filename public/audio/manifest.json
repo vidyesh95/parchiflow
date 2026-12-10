@@ -6,6 +6,34 @@
     "provider": "gnani",
     "voice": "Rajeev"
   },
+  "04c6500d9b77c86a": {
+    "lang": "en-IN",
+    "text": "Doctor, Amoxicillin clavulanate conflicts with the recorded allergy. Shall I drop it from the prescription?",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
+  },
+  "05d0fef41f613bf2": {
+    "lang": "gu-IN",
+    "text": "હા, ગળવામાં તકલીફ થાય છે, ખાંસી નથી.",
+    "role": "patient_m",
+    "provider": "gnani",
+    "voice": "Rakesh"
+  },
+  "06dcc1fe9e7b9378": {
+    "lang": "en-IN",
+    "text": "Prescription synced. Family instructions are ready in Telugu.",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
+  },
+  "0833946ec05e9688": {
+    "lang": "en-IN",
+    "text": "Diagnosis suspected dengue. Tab Brufen 400 TDS for 3 days after food. Tab Glycomate 500 BD for 30 days after food.",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
   "088920a234d2276e": {
     "lang": "hi-IN",
     "text": "Doctor sahab, chaar din se tez bukhar hai aur badan toot raha hai.",
@@ -13,9 +41,23 @@
     "provider": "gnani",
     "voice": "Rakesh"
   },
+  "0bebc46f65ff73f2": {
+    "lang": "en-IN",
+    "text": "Diagnosis acute gastroenteritis. Syp Calpol 250 TDS for 3 days after food. Tab Ciplox 500 BD for 5 days. ORS SOS after every loose motion.",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
   "0d5d13d63d44a049": {
     "lang": "en-IN",
     "text": "Prescription ready for your review, doctor.",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
+  },
+  "0de75081d6b74a3b": {
+    "lang": "en-IN",
+    "text": "Doctor, Amoxicillin clavulanate is still on hold.",
     "role": "assistant",
     "provider": "gemini",
     "voice": "Charon"
@@ -26,6 +68,13 @@
     "role": "assistant",
     "provider": "gemini",
     "voice": "Charon"
+  },
+  "14c67ca19df279e4": {
+    "lang": "gu-IN",
+    "text": "ડૉક્ટર સાહેબ, ત્રણ દિવસથી ગળામાં દુખાવો છે અને તાવ આવે છે.",
+    "role": "patient_m",
+    "provider": "gnani",
+    "voice": "Rakesh"
   },
   "1a11ff169255afa4": {
     "lang": "mr-IN",
@@ -40,6 +89,13 @@
     "role": "assistant",
     "provider": "gemini",
     "voice": "Charon"
+  },
+  "1eacf3361fe81093": {
+    "lang": "ml-IN",
+    "text": "തലവേദന ഉണ്ടോ? കണ്ണിന്റെ പുറകിൽ വേദന ഉണ്ടോ?",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
   },
   "21558303ddcb6528": {
     "lang": "hi-IN",
@@ -61,6 +117,13 @@
     "role": "assistant",
     "provider": "gemini",
     "voice": "Charon"
+  },
+  "2a7acdeccb436f5a": {
+    "lang": "te-IN",
+    "text": "డాక్టర్ గారు, రెండు రోజులుగా గొంతు నొప్పి, దగ్గు ఉంది.",
+    "role": "patient_f",
+    "provider": "gnani",
+    "voice": "Neelam"
   },
   "312b8331724de9b7": {
     "lang": "en-IN",
@@ -96,6 +159,20 @@
     "role": "doctor",
     "provider": "gnani",
     "voice": "Rajeev"
+  },
+  "3fd8647ffbffd0bb": {
+    "lang": "en-IN",
+    "text": "Doctor, I may have misheard line 2. Did you mean Pan 40 or Pan-D 40?",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
+  },
+  "45e5f922806d0dec": {
+    "lang": "ta-IN",
+    "text": "வயிறு வலிக்குதுன்னு அழறான் டாக்டர்.",
+    "role": "parent_f",
+    "provider": "gnani",
+    "voice": "Sneha"
   },
   "4a81aad43859d5dc": {
     "lang": "mr-IN",
@@ -138,12 +215,54 @@
     "provider": "gnani",
     "voice": "Rakesh"
   },
+  "5ece904721c3e8b8": {
+    "lang": "kn-IN",
+    "text": "ತಲೆನೋವು ಇದೆಯಾ? ಕಣ್ಣಿನ ಹಿಂದೆ ನೋವು ಇದೆಯಾ?",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
+  "652153dda628ace7": {
+    "lang": "en-IN",
+    "text": "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I replace it with Paracetamol 650?",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
+  },
   "6bba1697c57e487a": {
     "lang": "en-IN",
     "text": "Swapped. Paracetamol 650, three times a day.",
     "role": "assistant",
     "provider": "gemini",
     "voice": "Charon"
+  },
+  "7043b12d9f74dfc0": {
+    "lang": "en-IN",
+    "text": "Override because tonsils have pus.",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
+  "713ba442b7c45254": {
+    "lang": "te-IN",
+    "text": "కొంచెం జ్వరం ఉంది, ఆయాసం లేదు.",
+    "role": "patient_f",
+    "provider": "gnani",
+    "voice": "Neelam"
+  },
+  "79985be82fcaf250": {
+    "lang": "gu-IN",
+    "text": "ગળવામાં તકલીફ થાય છે? ખાંસી છે?",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
+  "84baa358210ce3ae": {
+    "lang": "en-IN",
+    "text": "Glycomet.",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
   },
   "86e0cb036651ed1b": {
     "lang": "en-IN",
@@ -152,9 +271,37 @@
     "provider": "gemini",
     "voice": "Charon"
   },
+  "88ae275f6ed8fdf7": {
+    "lang": "kn-IN",
+    "text": "ಹೌದು ಡಾಕ್ಟರ್, ತಲೆನೋವು ಇದೆ, ಕಣ್ಣಿನ ಹಿಂದೆ ನೋವು ಇದೆ.",
+    "role": "patient_m",
+    "provider": "gnani",
+    "voice": "Rakesh"
+  },
+  "8b0ded60a94b8646": {
+    "lang": "ta-IN",
+    "text": "டாக்டர், இவனுக்கு ரெண்டு நாளா காய்ச்சல், வயிற்றுப்போக்கு இருக்கு.",
+    "role": "parent_f",
+    "provider": "gnani",
+    "voice": "Sneha"
+  },
+  "8b0e451083b77b64": {
+    "lang": "en-IN",
+    "text": "Yes, Pan 40.",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
   "8b63c513b4fb5ca5": {
     "lang": "en-IN",
     "text": "Diagnosis acute gastroenteritis. Syp Calpol 250 TDS for 3 days khane ke baad. Tab Ciplox 500 BD for 5 days. ORS SOS after every loose motion.",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
+  "9065032a78e2f154": {
+    "lang": "en-IN",
+    "text": "ParchiFlow, new patient",
     "role": "doctor",
     "provider": "gnani",
     "voice": "Rajeev"
@@ -166,11 +313,39 @@
     "provider": "gemini",
     "voice": "Charon"
   },
+  "9668d2d51ed976ca": {
+    "lang": "en-IN",
+    "text": "Diagnosis acute tonsillitis. Tab Augmentin 625 BD for 5 days after food. Tab Panto 40 OD for 5 days before food.",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
+  "981f720b77fcfb73": {
+    "lang": "ml-IN",
+    "text": "ഡോക്ടർ, അഞ്ചു ദിവസമായി പനിയും ദേഹം മുഴുവൻ വേദനയും ഉണ്ട്.",
+    "role": "patient_f",
+    "provider": "gnani",
+    "voice": "Neelam"
+  },
   "9868be4e9921e660": {
     "lang": "hi-IN",
     "text": "डेंगू की आशंका। आपकी दवाइयाँ। Dolo 650: बुखार और दर्द के लिए। सुबह-दोपहर-रात, खाने के बाद, 5 दिन तक। इनमें से कोई भी लक्षण दिखे तो तुरंत अस्पताल जाएँ: मसूड़ों या नाक से खून आना; काले रंग का मल या मल में खून; पेट में तेज़ दर्द; बार-बार उल्टी होना, कुछ भी पेट में न टिकना; बहुत नींद आना, सुस्ती या बेचैनी; हाथ-पैर ठंडे और चिपचिपे पड़ना।",
     "provider": "gnani",
     "voice": "Shivani"
+  },
+  "9afc9fe352840012": {
+    "lang": "en-IN",
+    "text": "Yes, Dolo 650.",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
+  "9d66e3b058d7d3b9": {
+    "lang": "en-IN",
+    "text": "Prescription synced. Family instructions are ready in Malayalam.",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
   },
   "9d680b3406454dfd": {
     "lang": "en-IN",
@@ -178,6 +353,20 @@
     "role": "doctor",
     "provider": "gnani",
     "voice": "Rajeev"
+  },
+  "a2cf7f49d046d633": {
+    "lang": "en-IN",
+    "text": "Yes, drop it.",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
+  "a55d574bacce3989": {
+    "lang": "en-IN",
+    "text": "Understood. Azithromycin stays; your reason is logged.",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
   },
   "a74883a19db3a2f2": {
     "lang": "hi-IN",
@@ -214,12 +403,47 @@
     "provider": "gnani",
     "voice": "Rajeev"
   },
+  "be61805ad63946e2": {
+    "lang": "en-IN",
+    "text": "Add Tab Azithral 500 OD for 3 days after food.",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
   "c381985556ae0ee8": {
     "lang": "en-IN",
     "text": "Doctor, Ibuprofen is still on hold.",
     "role": "assistant",
     "provider": "gemini",
     "voice": "Charon"
+  },
+  "c65223ad4553cfd1": {
+    "lang": "en-IN",
+    "text": "Prescription synced. Family instructions are ready in Tamil.",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
+  },
+  "cb222bb1594d8ff8": {
+    "lang": "ta-IN",
+    "text": "வாந்தி இல்லை டாக்டர், ஒரு நாளைக்கு நாலு அஞ்சு தடவை போகுது.",
+    "role": "parent_f",
+    "provider": "gnani",
+    "voice": "Sneha"
+  },
+  "cbb652f6aee6671f": {
+    "lang": "en-IN",
+    "text": "Delete line 2.",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
+  "cbcfbce2547913d3": {
+    "lang": "ta-IN",
+    "text": "வாந்தி இருக்கா? ஒரு நாளைக்கு எத்தனை தடவை போகுது?",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
   },
   "ce0b49c2e2e582e5": {
     "lang": "en-IN",
@@ -233,6 +457,48 @@
     "role": "doctor",
     "provider": "gnani",
     "voice": "Rajeev"
+  },
+  "d3daf87c2ce185b0": {
+    "lang": "en-IN",
+    "text": "Diagnosis pharyngitis. Tab Azithro 500 OD for 3 days after food. Tab Levocet 5 HS for 5 days.",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
+  "d4e536d4c2083801": {
+    "lang": "en-IN",
+    "text": "Dropped. If an antibiotic is needed, choose a non-penicillin.",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
+  },
+  "d6d2d7a67ba8a89a": {
+    "lang": "kn-IN",
+    "text": "ಇಲ್ಲ ಡಾಕ್ಟರ್, ಅಂಥದ್ದೇನೂ ಇಲ್ಲ.",
+    "role": "patient_m",
+    "provider": "gnani",
+    "voice": "Rakesh"
+  },
+  "d909b8e53b804a00": {
+    "lang": "en-IN",
+    "text": "Yes, change it.",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
+  "d9b3a833ccd62dc4": {
+    "lang": "en-IN",
+    "text": "Doctor, did you mean Metformin 500mg or Metronidazole?",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
+  },
+  "db70a6f7e8e899c9": {
+    "lang": "kn-IN",
+    "text": "ಡಾಕ್ಟರ್, ನಾಲ್ಕು ದಿನದಿಂದ ತುಂಬಾ ಜ್ವರ, ಮೈ ಕೈ ನೋವು.",
+    "role": "patient_m",
+    "provider": "gnani",
+    "voice": "Rakesh"
   },
   "dce8f1019ae2da3f": {
     "lang": "en-IN",
@@ -255,6 +521,13 @@
     "provider": "gnani",
     "voice": "Rajeev"
   },
+  "e3b175d435e33a84": {
+    "lang": "ml-IN",
+    "text": "ഉണ്ട് ഡോക്ടർ, തലവേദനയും കണ്ണിന്റെ പുറകിൽ വേദനയും ഉണ്ട്.",
+    "role": "patient_f",
+    "provider": "gnani",
+    "voice": "Neelam"
+  },
   "e8c81ae50baa33b7": {
     "lang": "en-IN",
     "text": "Doctor, Ciprofloxacin is still on hold.",
@@ -269,6 +542,20 @@
     "provider": "gemini",
     "voice": "Charon"
   },
+  "f2164687136ca6b0": {
+    "lang": "kn-IN",
+    "text": "ಒಸಡಿನಿಂದ ರಕ್ತ ಬರುತ್ತಾ? ಕಪ್ಪು ಮಲ ಆಗುತ್ತಾ?",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
+  "f45ad6d37b9cbdb0": {
+    "lang": "te-IN",
+    "text": "జ్వరం ఉందా? ఆయాసం ఉందా?",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
   "fc1dee9679ee4f57": {
     "lang": "en-IN",
     "text": "Diagnosis pharyngitis. Tab Azithro 500 OD for 3 days khane ke baad.",
@@ -279,6 +566,27 @@
   "fcf7cbb5090e2821": {
     "lang": "en-IN",
     "text": "Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I replace it with Zinc 20 mg for 14 days?",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
+  },
+  "fd21a03761c496db": {
+    "lang": "en-IN",
+    "text": "Diagnosis viral fever. Tab Ibuprofen 400 BD for 3 days after food. Tab Dola 650 TDS for 5 days after food.",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
+  "fd75959c6e71d501": {
+    "lang": "en-IN",
+    "text": "Prescription synced. Family instructions are ready in Gujarati.",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
+  },
+  "fe8b38e414027580": {
+    "lang": "en-IN",
+    "text": "Prescription synced. Family instructions are ready in Kannada.",
     "role": "assistant",
     "provider": "gemini",
     "voice": "Charon"

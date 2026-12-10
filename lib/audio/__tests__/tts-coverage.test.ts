@@ -9,21 +9,24 @@ import { workflowReducer } from "@/lib/workflow/reducer";
 import { playScenario } from "@/lib/workflow/__tests__/scenario-player";
 
 /*
- * Zero-API stage demo: every line the 3 featured demos speak must have a pre-rendered phrase.
+ * Zero-API demos: every line the 3 featured demos and the 5 "More languages" demos speak must
+ * have a pre-rendered phrase.
  * Assistant side: play each demo through the real reducer and collect every `speak` effect.
  * Simulator side: simulatorPhrases() must equal what hooks/useSimulator.ts speaks.
  */
 
 const featured = SCENARIOS.filter((s) => s.featured);
+const demos = SCENARIOS.filter((s) => s.featured || s.more);
 const hasAssistantPhrase = (text: string, lang: string) =>
   TTS_PHRASES.some((p) => p.role === "assistant" && p.lang === lang && normalizeTtsText(p.text) === normalizeTtsText(text));
 
 describe("assistant speech coverage", () => {
   it("has three featured demos", () => {
     expect(featured).toHaveLength(3);
+    expect(demos).toHaveLength(8);
   });
 
-  for (const s of featured) {
+  for (const s of demos) {
     it(`${s.id}: every spoken effect has an assistant phrase`, () => {
       const { snaps } = playScenario(s.id);
       const spoken: { text: string; lang: string }[] = [];
@@ -44,7 +47,7 @@ describe("assistant speech coverage", () => {
 
 describe("simulator speech coverage", () => {
   // Independent mirror of useSimulator.playLine (noise lines are ingested, never spoken).
-  const expected = featured.flatMap((s) =>
+  const expected = demos.flatMap((s) =>
     s.lines
       .filter((l) => !l.noise)
       .map((l) => ({
