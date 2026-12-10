@@ -14,7 +14,8 @@
     "test": "vitest run",
     "eval": "node --experimental-strip-types scripts/eval.ts",
     "rules:sheet": "node --experimental-strip-types scripts/rules-sheet.ts",
-    "tts:prewarm": "node --experimental-strip-types scripts/prewarm-tts.ts"
+    "tts:prewarm": "node --experimental-strip-types scripts/prewarm-tts.ts",
+    "tts:sample": "node --experimental-strip-types scripts/sample-voices.ts"
   },
   "dependencies": {
     "next": "16.4.6",
