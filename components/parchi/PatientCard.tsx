@@ -5,6 +5,10 @@ const LANG_NAME: Record<LangCode, string> = {
   "hi-IN": "हिंदी",
   "mr-IN": "मराठी",
   "ta-IN": "தமிழ்",
+  "gu-IN": "ગુજરાતી",
+  "te-IN": "తెలుగు",
+  "kn-IN": "ಕನ್ನಡ",
+  "ml-IN": "മലയാളം",
 };
 const SEX: Record<NonNullable<PatientInfo["sex"]>, string> = { M: "Male", F: "Female", O: "Other" };
 

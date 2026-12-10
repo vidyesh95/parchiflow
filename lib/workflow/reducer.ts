@@ -59,6 +59,10 @@ const LANG_NAMES: Record<LangCode, string> = {
   "hi-IN": "Hindi",
   "mr-IN": "Marathi",
   "ta-IN": "Tamil",
+  "gu-IN": "Gujarati",
+  "te-IN": "Telugu",
+  "kn-IN": "Kannada",
+  "ml-IN": "Malayalam",
 };
 /** Spoken at sync; names the patient's family-instruction language. */
 export function commitPrompt(lang: LangCode): string {

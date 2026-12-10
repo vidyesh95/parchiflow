@@ -6,7 +6,7 @@ import { z } from "zod";
  * deterministic safety validator client-side.
  */
 
-export const LangCodeSchema = z.enum(["en-IN", "hi-IN", "mr-IN", "ta-IN"]);
+export const LangCodeSchema = z.enum(["en-IN", "hi-IN", "mr-IN", "ta-IN", "gu-IN", "te-IN", "kn-IN", "ml-IN"]);
 export const FrequencySchema = z.enum(["OD", "BD", "TDS", "QID", "HS", "SOS", "STAT"]);
 export const MealSchema = z.enum(["after_food", "before_food", "empty_stomach", "any"]);
 

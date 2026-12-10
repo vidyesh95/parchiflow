@@ -88,7 +88,7 @@ const ASSISTANT: string[] = [
   START_PROMPT,
   reminderPrompt("Ibuprofen"),
   reminderPrompt(null),
-  ...(["en-IN", "hi-IN", "mr-IN", "ta-IN"] as const).map(commitPrompt),
+  ...(["en-IN", "hi-IN", "mr-IN", "ta-IN", "gu-IN", "te-IN", "kn-IN", "ml-IN"] as const).map(commitPrompt),
   ...CONSULT_PROMPTS,
   ...ACKS,
 ];

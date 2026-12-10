@@ -3,7 +3,7 @@
  * components/parchi, app/api) import shapes from here. Change only with care.
  */
 
-export type LangCode = "en-IN" | "hi-IN" | "mr-IN" | "ta-IN";
+export type LangCode = "en-IN" | "hi-IN" | "mr-IN" | "ta-IN" | "gu-IN" | "te-IN" | "kn-IN" | "ml-IN";
 export type Speaker = "doctor" | "patient" | "system";
 export type EngineSource = "local" | "gemini";
 

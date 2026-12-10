@@ -13,6 +13,10 @@ const LANG_LABEL: Record<LangCode, string> = {
   "hi-IN": "हिंदी",
   "mr-IN": "मराठी",
   "ta-IN": "தமிழ்",
+  "gu-IN": "ગુજરાતી",
+  "te-IN": "తెలుగు",
+  "kn-IN": "ಕನ್ನಡ",
+  "ml-IN": "മലയാളം",
 };
 
 export function RegionalInstructions({ rows, english, lang }: RegionalInstructionsProps) {

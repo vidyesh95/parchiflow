@@ -15,6 +15,10 @@ const NATIVE: Record<LangCode, string> = {
   "hi-IN": "हिंदी",
   "mr-IN": "मराठी",
   "ta-IN": "தமிழ்",
+  "gu-IN": "ગુજરાતી",
+  "te-IN": "తెలుగు",
+  "kn-IN": "ಕನ್ನಡ",
+  "ml-IN": "മലയാളം",
 };
 
 const OPTIONS: { value: "auto" | LangCode; label: string; deva: boolean }[] = [
@@ -22,6 +26,11 @@ const OPTIONS: { value: "auto" | LangCode; label: string; deva: boolean }[] = [
   { value: "en-IN", label: "Hinglish", deva: false },
   { value: "hi-IN", label: "हिंदी", deva: true },
   { value: "mr-IN", label: "मराठी", deva: true },
+  { value: "ta-IN", label: "தமிழ்", deva: false },
+  { value: "gu-IN", label: "ગુજરાતી", deva: false },
+  { value: "te-IN", label: "తెలుగు", deva: false },
+  { value: "kn-IN", label: "ಕನ್ನಡ", deva: false },
+  { value: "ml-IN", label: "മലയാളം", deva: false },
 ];
 
 /** Compact "Auto · detected: मराठी" pill with a small manual override. */

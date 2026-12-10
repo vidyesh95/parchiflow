@@ -26,6 +26,10 @@ const LANG_LABEL: Record<LangCode, string> = {
   "hi-IN": "हिंदी",
   "mr-IN": "मराठी",
   "ta-IN": "தமிழ்",
+  "gu-IN": "ગુજરાતી",
+  "te-IN": "తెలుగు",
+  "kn-IN": "ಕನ್ನಡ",
+  "ml-IN": "മലയാളം",
 };
 
 /** Renders WhatsApp *bold* and _italic_ markers as elements (no trailing newline). */

@@ -76,6 +76,12 @@ const DOCTOR_PHRASES: [RegExp, number][] = [
   [/(^|\s)(का|ka)$/, 3],
   [/(^|\s)(काय|किती|कधीपासून|kiti|kadhipasun)(\s|$)/, 2],
   [/(^|\s)(kab se|kitne|kitna|kaise|kaun)(\s|$)/, 1],
+  // Tamil / Telugu / Kannada / Malayalam / Gujarati question words (STT rarely adds "?")
+  [/(^|\s)(என்ன|எத்தனை|எப்போ|இருக்கா|இருக்கிறதா|உண்டா)(\s|$)/, 2],
+  [/(^|\s)(ఏమి|ఎన్ని|ఉందా|అవుతుందా|వస్తుందా|ఉన్నాయా)(\s|$)/, 2],
+  [/(^|\s)(ಏನು|ಎಷ್ಟು|ಇದೆಯಾ|ಇದೆಯೇ|ಆಗುತ್ತಾ|ಬರುತ್ತಾ)(\s|$)/, 2],
+  [/(^|\s)(എന്ത്|എത്ര|ഉണ്ടോ)(\s|$)/, 2],
+  [/(^|\s)(શું|કેટલા|કેટલી)(\s|$)/, 2],
   [/(^|\s)(diagnosis|prescription likho|parchi likho|write parchi)(\s|$)/, 3],
   [/(^|\s)(tab|cap|syp)\s/, 2],
   [/(^|\s)(bp check|bp)(\s|$)/, 1],
@@ -86,9 +92,12 @@ const PATIENT_PHRASES: [RegExp, number][] = [
   [/(^|\s)(hai|hain|है|आहे|aahe|hoto|hote|hoti|yetat|yeto|होतो|होते)(\s|$)/, 1],
   [/(^|\s)(ho raha|ho rahi|raha hai|rahi hai|हो रहा|हो रही)(\s|$)/, 1],
   [/(^|\s)(mala|mujhe|mera|meri|majha|मला|मुझे|मेरा|मेरी)(\s|$)/, 2],
+  // "doctor" in Tamil / Telugu / Kannada / Malayalam / Gujarati script, and first-person words
+  [/(^|\s)(டாக்டர்|டாக்டரே|டாக்டர்க்கு|డాక్టర్|ಡಾಕ್ಟರ್|ಡಾಕ್ಟ್ರೇ|ഡോക്ടർ|ഡോക്ടറേ|ડૉક્ટર|ડોક્ટર|ડોક્ટરસાહેબ)(\s|$)/, 2],
+  [/(^|\s)(எனக்கு|నాకు|ನನಗೆ|എനിക്ക്|എനിക്ക|મને)(\s|$)/, 2],
 ];
 
-const NEGATION_WORDS = /(^|\s)(nahi|nahin|no|नहीं|नाही|not)(\s|$)/;
+const NEGATION_WORDS = /(^|\s)(nahi|nahin|no|नहीं|नाही|not|இல்லை|இல்ல|இல்லே|లేదు|లేదండి|లేవు|ಇಲ್ಲ|ಇಲ್ಲಾ|ഇല്ല|ഇല്ലാ|નથી|ના|નહીં)(\s|$)/;
 
 export function detectSpeaker(text: string): Speaker {
   const norm = normalize(text);

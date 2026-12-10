@@ -5,7 +5,7 @@
  *   POST https://api.vachana.ai/api/v1/tts/inference
  *   headers: Content-Type: application/json, X-API-Key-ID: <GNANI_API_KEY>
  *   body: { text, voice: "Shivani" (case-sensitive), model: "timbre-v3.0",
- *           language: hi-IN | mr-IN | en-IN | ta-IN,
+ *           language: hi-IN | mr-IN | en-IN | ta-IN | gu-IN | te-IN | kn-IN | ml-IN,
  *           audio_config: { container: "mp3", sample_rate: 24000, bitrate: "64k" } }
  *   200 = raw binary audio/mpeg (~37 KB / sentence, ~0.5 s). Max 2048 chars of text.
  *   Rate limit: 1 request/second per key AND only one active request at a time ->

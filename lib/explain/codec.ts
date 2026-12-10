@@ -17,7 +17,7 @@ const MEAL_TO_CODE: Record<MealTiming, ExplainMealCode> = {
 const MEAL_CODES = new Set<string>(Object.values(MEAL_TO_CODE));
 const MAX_MEDS = 12;
 
-export const EXPLAIN_LANGS: readonly ExplainLang[] = ["hi", "mr", "en", "ta"];
+export const EXPLAIN_LANGS: readonly ExplainLang[] = ["hi", "mr", "en", "ta", "gu", "te", "kn", "ml"];
 
 export function isExplainLang(v: unknown): v is ExplainLang {
   return typeof v === "string" && Object.hasOwn(EXPLAIN_LANG, v);

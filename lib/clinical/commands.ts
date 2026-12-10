@@ -21,6 +21,12 @@ export type Command =
 const NEW_PATIENT = [
   "naya patient", "new patient", "next patient", "नया पेशेंट", "नया पेशंट", "नया मरीज", "नवीन रुग्ण", "नया patient",
   "न्यू पेशेंट", "न्यू पेशंट", "नेक्स्ट पेशेंट", "नेक्स्ट पेशंट",
+  // Tamil / Telugu / Kannada / Malayalam / Gujarati: transliterated and native
+  "நியூ பேஷண்ட்", "நியூ பேஷன்ட்", "நெக்ஸ்ட் பேஷண்ட்", "புது நோயாளி", "அடுத்த நோயாளி",
+  "న్యూ పేషెంట్", "నెక్స్ట్ పేషెంట్", "కొత్త పేషెంట్", "కొత్త రోగి", "తర్వాతి పేషెంట్",
+  "ನ್ಯೂ ಪೇಷೆಂಟ್", "ನೆಕ್ಸ್ಟ್ ಪೇಷೆಂಟ್", "ಹೊಸ ರೋಗಿ", "ಹೊಸ ಪೇಷೆಂಟ್", "ಮುಂದಿನ ರೋಗಿ",
+  "ന്യൂ പേഷ്യന്റ്", "നെക്സ്റ്റ് പേഷ്യന്റ്", "പുതിയ രോഗി", "അടുത്ത രോഗി",
+  "ન્યૂ પેશન્ટ", "નેક્સ્ટ પેશન્ટ", "નવો દર્દી", "નવા દર્દી", "આગલા દર્દી",
 ];
 /**
  * Non-fuzzy start phrases. The fuzzy "write parchi" family (en-IN / hi-IN
@@ -84,9 +90,9 @@ export interface CommandContext {
   symptomCount?: number;
 }
 
-const PARCHI_NOUN = String.raw`(?:parchi|prachi|parcha|parche|paarchi|purchi|parchee|parchy|perchi|parchie|parchis|purchy|purchee|perchy|paachi|pachhi|pachi|parshi|partchi|पर्ची|परची|प्राची|पर्चा)`;
+const PARCHI_NOUN = String.raw`(?:parchi|prachi|parcha|parche|paarchi|purchi|parchee|parchy|perchi|parchie|parchis|purchy|purchee|perchy|paachi|pachhi|pachi|parshi|partchi|पर्ची|परची|प्राची|पर्चा|பர்ச்சி|பர்சி|பர்ச்சீ|పర్చి|పర్చీ|ಪರ್ಚಿ|ಪರ್ಚೀ|പർച്ചി|പർച്ചീ|પરચી|પર્ચી)`;
 const PARTY_NOUN = String.raw`(?:party|patchy|parcel|पार्टी)`;
-const WRITE_VERB_TIGHT = String.raw`(?:write|right|rite|wright|raite|light|ryte|rait|ride|white|राइट|राईट|रायट|लाइट)`;
+const WRITE_VERB_TIGHT = String.raw`(?:write|right|rite|wright|raite|light|ryte|rait|ride|white|राइट|राईट|रायट|लाइट|ரைட்|రైట్|ರೈಟ್|റൈറ്റ്|રાઈટ|રાઇટ)`;
 const WRITE_VERB_LOOSE = String.raw`(?:white|ride|write|right|light|राइट|राईट|रायट|लाइट)`;
 const DONE_VERB = String.raw`(?:done|dun|don|dan|डन्|डन|दन)`;
 /** Adjacent, or joined ("writeparchi"), or with one filler word ("write the parchi"). */
@@ -175,8 +181,13 @@ const KEEP_WORDS = ["keep", "keep it", "as is", "rehne do", "wahi rakho", "व�
 const keepIdx = (f: SafetyFlag) => f.options.findIndex((o) => o.action === "keep");
 
 /** Leading yes-words are dropped before matching ("Haan, Dolo 650." -> "Dolo 650"). */
-const LEADING_YES = /^(?:(?:haanji|haan|haa|han|ha|yes|ji)\b[\s,.!?;:-]*)+/i;
-const YES_ONLY = /^(?:(?:haanji|haan|haa|han|ha|yes|yeah|ji)\b[\s,.!?;:-]*)+$/i;
+// Native-script yes words (Tamil / Telugu / Kannada / Malayalam / Gujarati) need a letter-aware boundary: JS \b is Latin-only.
+const NATIVE_YES = String.raw`(?:ஆமாம்|ஆமா|சரி|అవునండి|అవును|సరే|ಹೌದು|ಸರಿ|അതെ|ശരി|હાં|હા|બરાબર)(?![\p{L}\p{M}])`;
+const LEADING_YES = new RegExp(String.raw`^(?:(?:(?:haanji|haan|haa|han|ha|yes|ji)\b|${NATIVE_YES})[\s,.!?;:-]*)+`, "iu");
+const YES_ONLY = new RegExp(
+  String.raw`^(?:(?:(?:haanji|haan|haa|han|ha|yes|yeah|ji)\b|${NATIVE_YES})[\s,.!?;:-]*)+$`,
+  "iu",
+);
 
 export function resolveByVoice(
   text: string,
@@ -287,11 +298,14 @@ export interface FindingAnswer {
 const YES_PHRASES = norm([
   "yes", "yeah", "yep", "haan", "ha", "haanji", "ji haan", "ok", "okay", "theek hai", "thik hai", "sure",
   "go ahead", "do it", "kar do", "hata do", "badal do", "badal dijiye", "take it off", "हाँ", "हां", "ठीक है", "हटा दो", "कर दो", "बदल दो",
+  // Tamil / Telugu / Kannada / Malayalam / Gujarati
+  "ஆமா", "ஆமாம்", "சரி", "అవును", "అవునండి", "సరే", "ಹೌದು", "ಸರಿ", "അതെ", "ശരി", "હા", "હાં", "બરાબર",
   // STT mis-hearings of "accept"
   "accept", "except", "expect",
 ]);
 const NO_PHRASES = norm([
   "no", "nope", "nahi", "nahin", "mat", "mat karo", "rehne do", "keep it", "override", "नहीं", "नही", "रहने दो",
+  "வேண்டாம்", "இல்லை", "వద్దు", "లేదు", "ಬೇಡ", "ಇಲ್ಲ", "വേണ്ട", "ഇല്ല", "ના", "નહીં", "રહેવા દો",
 ]).toSorted((a, b) => b.length - a.length); // longest first: "mat karo" before "mat"
 const ANSWER_REASON_LEAD = norm(["because", "kyunki", "kyonki", "क्योंकि", "since"]);
 const ANSWER_MAX_TOKENS = 8;

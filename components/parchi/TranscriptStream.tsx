@@ -63,7 +63,9 @@ export function TranscriptStream({ lines, interim, filtered }: TranscriptStreamP
                 {chip.label}
               </span>
               <div className="min-w-0">
-                <p className={`text-sm text-ink ${isDeva(l) ? "font-deva" : ""}`}>{l.text}</p>
+                <p lang={l.lang.slice(0, 2)} className={`text-sm text-ink ${isDeva(l) ? "font-deva" : ""}`}>
+                  {l.text}
+                </p>
                 {l.gloss ? <p className="text-xs text-muted">{l.gloss}</p> : null}
               </div>
             </div>

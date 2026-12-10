@@ -163,7 +163,7 @@ export interface ConsultRecord {
 
 /** Fragment meal codes: af after food, bf before food, es empty stomach, an any. */
 export type ExplainMealCode = "af" | "bf" | "es" | "an";
-export type ExplainLang = "hi" | "mr" | "en" | "ta";
+export type ExplainLang = "hi" | "mr" | "en" | "ta" | "gu" | "te" | "kn" | "ml";
 
 export interface ExplainMed {
   /** drugs.json id, ASCII only (e.g. "dolo-650"). */
@@ -189,6 +189,10 @@ export const EXPLAIN_LANG: Record<ExplainLang, LangCode> = {
   mr: "mr-IN",
   en: "en-IN",
   ta: "ta-IN",
+  gu: "gu-IN",
+  te: "te-IN",
+  kn: "kn-IN",
+  ml: "ml-IN",
 };
 
 /* ------------------------------------------------------------------ */

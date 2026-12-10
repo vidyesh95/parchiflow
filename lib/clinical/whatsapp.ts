@@ -16,6 +16,10 @@ const FOLLOW_UP: Record<LangCode, string> = {
   "hi-IN": "बुखार 3 दिन से ज़्यादा रहे तो दोबारा दिखाएँ।",
   "mr-IN": "ताप 3 दिवसांपेक्षा जास्त राहिल्यास पुन्हा दाखवा.",
   "ta-IN": "காய்ச்சல் 3 நாட்களுக்கு மேல் நீடித்தால் மீண்டும் வரவும்.",
+  "gu-IN": "તાવ 3 દિવસથી વધુ રહે તો ફરી બતાવો.",
+  "te-IN": "జ్వరం 3 రోజులకు మించి ఉంటే మళ్లీ చూపించండి.",
+  "kn-IN": "ಜ್ವರ 3 ದಿನಕ್ಕಿಂತ ಹೆಚ್ಚು ಇದ್ದರೆ ಮತ್ತೆ ತೋರಿಸಿ.",
+  "ml-IN": "പനി 3 ദിവസത്തിൽ കൂടുതൽ നീണ്ടുനിന്നാൽ വീണ്ടും കാണിക്കുക.",
 };
 
 /** Deterministic dd MMM yyyy in IST (null → "—"). Safe for SSR/hydration. */
@@ -57,6 +61,10 @@ const EXPLAIN_LINE: Record<LangCode, string> = {
   "hi-IN": "दवाइयों की जानकारी, परिवार के लिए (पढ़ें या सुनें):",
   "mr-IN": "औषधांची माहिती, कुटुंबासाठी (वाचा किंवा ऐका):",
   "ta-IN": "குடும்பத்திற்கான மருந்து வழிமுறைகள் (படிக்க அல்லது கேட்க):",
+  "gu-IN": "પરિવાર માટે દવાઓની માહિતી (વાંચો અથવા સાંભળો):",
+  "te-IN": "కుటుంబం కోసం మందుల సూచనలు (చదవండి లేదా వినండి):",
+  "kn-IN": "ಕುಟುಂಬಕ್ಕಾಗಿ ಔಷಧಿ ಸೂಚನೆಗಳು (ಓದಿ ಅಥವಾ ಕೇಳಿ):",
+  "ml-IN": "കുടുംബത്തിനുള്ള മരുന്ന് നിർദ്ദേശങ്ങൾ (വായിക്കുക അല്ലെങ്കിൽ കേൾക്കുക):",
 };
 
 const GREETING: Record<LangCode, { withMeds: (n: string) => string; plain: (n: string) => string }> = {
@@ -64,6 +72,10 @@ const GREETING: Record<LangCode, { withMeds: (n: string) => string; plain: (n: s
   "hi-IN": { withMeds: (n) => `नमस्ते ${n}, आपकी दवाइयाँ:`, plain: (n) => `नमस्ते ${n},` },
   "mr-IN": { withMeds: (n) => `नमस्कार ${n}, तुमची औषधे:`, plain: (n) => `नमस्कार ${n},` },
   "ta-IN": { withMeds: (n) => `வணக்கம் ${n}, உங்கள் மருந்துகள்:`, plain: (n) => `வணக்கம் ${n},` },
+  "gu-IN": { withMeds: (n) => `નમસ્તે ${n}, તમારી દવાઓ:`, plain: (n) => `નમસ્તે ${n},` },
+  "te-IN": { withMeds: (n) => `నమస్కారం ${n}, మీ మందులు:`, plain: (n) => `నమస్కారం ${n},` },
+  "kn-IN": { withMeds: (n) => `ನಮಸ್ಕಾರ ${n}, ನಿಮ್ಮ ಔಷಧಿಗಳು:`, plain: (n) => `ನಮಸ್ಕಾರ ${n},` },
+  "ml-IN": { withMeds: (n) => `നമസ്കാരം ${n}, നിങ്ങളുടെ മരുന്നുകൾ:`, plain: (n) => `നമസ്കാരം ${n},` },
 };
 
 /** Patient-language labels. Clinical values (diagnosis, test names) stay English in both columns. */
@@ -72,6 +84,10 @@ const LABELS: Record<LangCode, { attached: string; diagnosis: string; tests: str
   "hi-IN": { attached: "आपकी पर्ची साथ में भेजी गई है।", diagnosis: "निदान", tests: "जाँच करवाएँ" },
   "mr-IN": { attached: "तुमची चिठ्ठी (पर्ची) सोबत जोडली आहे.", diagnosis: "निदान", tests: "तपासण्या करा" },
   "ta-IN": { attached: "உங்கள் மருந்துச் சீட்டு இணைக்கப்பட்டுள்ளது.", diagnosis: "நோய் கண்டறிதல்", tests: "பரிசோதனைகள்" },
+  "gu-IN": { attached: "તમારી ચિઠ્ઠી (પર્ચી) સાથે મોકલી છે.", diagnosis: "નિદાન", tests: "તપાસ કરાવો" },
+  "te-IN": { attached: "మీ ప్రిస్క్రిప్షన్ (పర్చి) జతచేయబడింది.", diagnosis: "రోగ నిర్ధారణ", tests: "చేయించుకోవాల్సిన పరీక్షలు" },
+  "kn-IN": { attached: "ನಿಮ್ಮ ಚೀಟಿ (ಪರ್ಚಿ) ಲಗತ್ತಿಸಲಾಗಿದೆ.", diagnosis: "ರೋಗನಿರ್ಣಯ", tests: "ಮಾಡಿಸಬೇಕಾದ ಪರೀಕ್ಷೆಗಳು" },
+  "ml-IN": { attached: "നിങ്ങളുടെ കുറിപ്പടി (പർച്ചി) ഒപ്പം അയച്ചിട്ടുണ്ട്.", diagnosis: "രോഗനിർണയം", tests: "ചെയ്യേണ്ട പരിശോധനകൾ" },
 };
 
 /** Paired English | patient-language lines. Clinical content (names, diagnosis, tests) stays English. */

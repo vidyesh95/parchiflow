@@ -9,6 +9,10 @@ const LABEL: Record<LangCode, string> = {
   "hi-IN": "Hindi",
   "mr-IN": "Marathi",
   "ta-IN": "Tamil",
+  "gu-IN": "Gujarati",
+  "te-IN": "Telugu",
+  "kn-IN": "Kannada",
+  "ml-IN": "Malayalam",
 };
 
 export function LangBadges({ detectedLangs }: LangBadgesProps) {

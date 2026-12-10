@@ -7,7 +7,10 @@ import type { LangCode } from "./types";
  * both scripts (patients are often transcribed in romanised Hinglish/Marathi).
  */
 
-export type DetectedLang = Extract<LangCode, "en-IN" | "hi-IN" | "mr-IN">;
+export type DetectedLang = Extract<
+  LangCode,
+  "en-IN" | "hi-IN" | "mr-IN" | "ta-IN" | "gu-IN" | "te-IN" | "kn-IN" | "ml-IN"
+>;
 
 export interface LangDetection {
   lang: DetectedLang;
@@ -41,6 +44,15 @@ const HINDI = new Set([
 
 const DEVANAGARI = /[\u0900-\u097F]/g;
 
+/** Non-Devanagari Indic scripts: the dominant script among the letters decides the language. */
+const SCRIPTS: { lang: DetectedLang; re: RegExp }[] = [
+  { lang: "gu-IN", re: /[\u0A80-\u0AFF]/g },
+  { lang: "ta-IN", re: /[\u0B80-\u0BFF]/g },
+  { lang: "te-IN", re: /[\u0C00-\u0C7F]/g },
+  { lang: "kn-IN", re: /[\u0C80-\u0CFF]/g },
+  { lang: "ml-IN", re: /[\u0D00-\u0D7F]/g },
+];
+
 function tokenize(text: string): string[] {
   // Devanagari-aware: letters + combining marks form a word; \b does not work for Devanagari.
   return text.toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
@@ -53,6 +65,18 @@ export function detectLang(text: string): LangDetection {
   const letters = text.replace(/[^\p{L}\p{M}]/gu, "");
   const devaCount = (text.match(DEVANAGARI) ?? []).length;
   const devaRatio = letters.length > 0 ? devaCount / letters.length : 0;
+
+  // Script detection: Latin words mixed in ("Doctor", drug names) must not flip the language.
+  if (letters.length > 0) {
+    let best: { lang: DetectedLang; ratio: number } | null = null;
+    for (const { lang, re } of SCRIPTS) {
+      const ratio = (text.match(re) ?? []).length / letters.length;
+      if (ratio > (best?.ratio ?? 0)) best = { lang, ratio };
+    }
+    if (best && best.ratio > 0.3 && best.ratio > devaRatio) {
+      return { lang: best.lang, confidence: Math.min(1, 0.6 + best.ratio * 0.4) };
+    }
+  }
 
   let mr = 0;
   let hi = 0;
