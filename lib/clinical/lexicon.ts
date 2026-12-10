@@ -72,6 +72,9 @@ const DOCTOR_PHRASES: [RegExp, number][] = [
   [/(^|\s)(check kiya|check karo|check kar|check kela)(\s|$)/, 3],
   [/(^|\s)(do you|have you|are you|is there|any)(\s|$)/, 2],
   [/(^|\s)(kya|क्या|kay)(\s|$)/, 2],
+  // Marathi questions: STT rarely adds "?", so the trailing question particle "का" carries it.
+  [/(^|\s)(का|ka)$/, 3],
+  [/(^|\s)(काय|किती|कधीपासून|kiti|kadhipasun)(\s|$)/, 2],
   [/(^|\s)(kab se|kitne|kitna|kaise|kaun)(\s|$)/, 1],
   [/(^|\s)(diagnosis|prescription likho|parchi likho|write parchi)(\s|$)/, 3],
   [/(^|\s)(tab|cap|syp)\s/, 2],

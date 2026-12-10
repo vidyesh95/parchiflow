@@ -34,6 +34,8 @@ function cleanText(text: string): string {
   t = t.replace(/\u200b|\u200c|\u200d|\ufeff|\u093c/g, "");
   t = t.replace(/[०-९]/g, (d) => String(DEVANAGARI_DIGITS.indexOf(d)));
   t = t.replace(new RegExp("[^\\p{L}\\p{N}\\p{M}\\s]", "gu"), " ");
+  // Marathi "since N days": दिवसांपासून / divsanpasun -> "दिवस पासून" so the duration word stands alone.
+  t = t.replace(/दिवसां?पासून/g, "दिवस पासून").replace(/(^|\s)diva?sa?n?pasun(?=\s|$)/g, "$1divas pasun");
   return t.replace(/\s+/g, " ").trim();
 }
 
