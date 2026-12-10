@@ -36,7 +36,7 @@ export const SCENARIOS: Scenario[] = [
     id: "ramesh-stage",
     featured: true,
     title: "▶ Stage demo",
-    subtitle: "Ramesh: Second Opinion catches Ibuprofen in suspected dengue, accept, sync",
+    subtitle: "Ramesh: ParchiFlow asks about Ibuprofen in suspected dengue, doctor says haan, synced",
     patient: {
       name: "Ramesh Kumar",
       age: 34,
