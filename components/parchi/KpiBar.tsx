@@ -22,6 +22,8 @@ interface KpiBarProps {
   stage: Stage;
   consultStartedAt: number | null;
   committedAt: number | null;
+  /** The current consult is a simulator demo (recorded, but excluded from pace and revenue). */
+  simulated?: boolean;
 }
 
 interface FieldDef {
@@ -60,12 +62,17 @@ const FIELDS: FieldDef[] = [
   },
 ];
 
-export function KpiBar({ stage, consultStartedAt, committedAt }: KpiBarProps) {
+export function KpiBar({ stage, consultStartedAt, committedAt, simulated = false }: KpiBarProps) {
   const { consultElapsedMs, kpi, settings, updateSettings } = useThroughput({
     stage,
     consultStartedAt,
     committedAt,
+    simulated,
   });
+  // Only simulator demos so far: a 1-minute scripted consult would project absurd pace/revenue.
+  const demoOnly = kpi.simulated > 0 && kpi.avgMin === null;
+  const demoNote =
+    "Simulator demos count as patients but not toward pace or revenue. Run a live consult to measure.";
   const [open, setOpen] = useState(false);
 
   const timer = consultElapsedMs === null ? "00:00" : formatTimer(consultElapsedMs);
@@ -89,24 +96,42 @@ export function KpiBar({ stage, consultStartedAt, committedAt }: KpiBarProps) {
           ·
         </span>
         <span className="text-ink">
-          Today: <span className="font-semibold tabular-nums">{kpi.patients}</span> patients
+          Today: <span className="font-semibold tabular-nums">{kpi.patients}</span>{" "}
+          {kpi.patients === 1 ? "patient" : "patients"}
+          {kpi.simulated > 0 && (
+            <span className="text-muted" title={demoNote}>
+              {" "}
+              ({kpi.simulated} demo)
+            </span>
+          )}
         </span>
         <span aria-hidden className="text-line">
           ·
         </span>
-        <span className="text-ink">
-          avg <span className="font-semibold tabular-nums">{avg}</span>
-        </span>
-        <span aria-hidden className="text-line">
-          ·
-        </span>
-        <span className="font-semibold text-teal-700 tabular-nums">{extraDay}/day</span>
-        <span aria-hidden className="text-line">
-          ·
-        </span>
-        <span className="font-bold text-ok-700 tabular-nums" title={formula}>
-          {extraInr}/mo extra
-        </span>
+        {demoOnly ? (
+          <span className="flex items-center gap-2 text-muted" title={demoNote}>
+            <span className="rounded border border-line px-1.5 py-0.5 text-[11px] font-semibold tracking-wider uppercase">
+              Demo
+            </span>
+            Pace &amp; ₹ impact: from live consults only
+          </span>
+        ) : (
+          <>
+            <span className="text-ink">
+              avg <span className="font-semibold tabular-nums">{avg}</span>
+            </span>
+            <span aria-hidden className="text-line">
+              ·
+            </span>
+            <span className="font-semibold text-teal-700 tabular-nums">{extraDay}/day</span>
+            <span aria-hidden className="text-line">
+              ·
+            </span>
+            <span className="font-bold text-ok-700 tabular-nums" title={formula}>
+              {extraInr}/mo extra
+            </span>
+          </>
+        )}
 
         <div className="relative ml-auto">
           <button

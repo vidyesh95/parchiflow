@@ -36,6 +36,7 @@ export function createInitialState(): WorkflowState {
     announcedFindingIds: [],
     askedFindingId: null,
     removedMolecules: [],
+    simulatedConsult: false,
     askedAt: null,
     askedEffectId: null,
     answerFallbackAt: null,

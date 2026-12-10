@@ -88,6 +88,8 @@ export interface WorkflowState {
    * look-alike swap). A late Gemini analysis must never put them back.
    */
   removedMolecules: string[];
+  /** True once a simulator line is part of this consult: throughput KPIs leave it out. */
+  simulatedConsult: boolean;
   /** When the question was emitted (reducer clock). */
   askedAt: number | null;
   /** Id of the question's `speak` effect; ANSWER_WINDOW_OPEN names it. */

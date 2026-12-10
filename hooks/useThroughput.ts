@@ -27,7 +27,8 @@ function readLogs(): ConsultLog[] {
         typeof x === "object" &&
         x !== null &&
         typeof (x as ConsultLog).startedAt === "number" &&
-        typeof (x as ConsultLog).committedAt === "number",
+        typeof (x as ConsultLog).committedAt === "number" &&
+        ((x as ConsultLog).simulated === undefined || typeof (x as ConsultLog).simulated === "boolean"),
     );
   } catch {
     return [];
@@ -68,6 +69,8 @@ export interface ThroughputInput {
   stage: Stage;
   consultStartedAt: number | null;
   committedAt: number | null;
+  /** The current consult came from a simulator demo. */
+  simulated?: boolean;
 }
 
 export interface Throughput {
@@ -86,6 +89,7 @@ export function useThroughput({
   stage,
   consultStartedAt,
   committedAt,
+  simulated = false,
 }: ThroughputInput): Throughput {
   const [logs, setLogs] = useState<ConsultLog[]>([]);
   const [settings, setSettings] = useState<KpiSettings>(DEFAULT_KPI_SETTINGS);
@@ -101,10 +105,13 @@ export function useThroughput({
     if (committedAt === null || consultStartedAt === null) return;
     if (lastRecorded.current === committedAt) return;
     lastRecorded.current = committedAt;
-    const next = [...readLogs(), { startedAt: consultStartedAt, committedAt }].slice(-MAX_LOGS);
+    const entry: ConsultLog = simulated
+      ? { startedAt: consultStartedAt, committedAt, simulated: true }
+      : { startedAt: consultStartedAt, committedAt };
+    const next = [...readLogs(), entry].slice(-MAX_LOGS);
     writeLogs(next);
     setLogs(next);
-  }, [committedAt, consultStartedAt]);
+  }, [committedAt, consultStartedAt, simulated]);
 
   const live = consultStartedAt !== null && stage !== "IDLE" && stage !== "COMMITTED";
   const tickNow = useNow(1000, live);

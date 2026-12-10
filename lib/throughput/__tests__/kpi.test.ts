@@ -11,6 +11,7 @@ describe("computeKpi", () => {
   it("returns nulls for zero consults", () => {
     expect(computeKpi([], DEFAULT_KPI_SETTINGS)).toEqual({
       patients: 0,
+      simulated: 0,
       avgMin: null,
       extraPerDay: null,
       extraInrPerMonth: null,
@@ -35,7 +36,7 @@ describe("computeKpi", () => {
 
   it("returns nulls for the metrics when every consult is an outlier", () => {
     const r = computeKpi([log(0.01), log(120)], DEFAULT_KPI_SETTINGS);
-    expect(r).toEqual({ patients: 2, avgMin: null, extraPerDay: null, extraInrPerMonth: null });
+    expect(r).toEqual({ patients: 2, simulated: 0, avgMin: null, extraPerDay: null, extraInrPerMonth: null });
   });
 
   it("never returns negative extra capacity when ParchiFlow is slower than baseline", () => {
@@ -43,6 +44,23 @@ describe("computeKpi", () => {
     expect(r.avgMin).toBeCloseTo(10, 9);
     expect(r.extraPerDay).toBe(0);
     expect(r.extraInrPerMonth).toBe(0);
+  });
+});
+
+describe("computeKpi with simulator demos", () => {
+  const demo = (minutes: number): ConsultLog => ({ ...log(minutes), simulated: true });
+
+  it("counts demos as patients but never projects pace or revenue from them", () => {
+    const r = computeKpi([demo(0.9), demo(0.8)], DEFAULT_KPI_SETTINGS);
+    expect(r).toEqual({ patients: 2, simulated: 2, avgMin: null, extraPerDay: null, extraInrPerMonth: null });
+  });
+
+  it("uses only live consults when both are present", () => {
+    const r = computeKpi([log(3), demo(0.5), log(5)], DEFAULT_KPI_SETTINGS);
+    expect(r.patients).toBe(3);
+    expect(r.simulated).toBe(1);
+    expect(r.avgMin).toBeCloseTo(4, 9);
+    expect(r.extraPerDay).toBe(20);
   });
 });
 

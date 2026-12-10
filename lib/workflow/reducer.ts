@@ -797,7 +797,15 @@ const rowMolecules = (rows: WorkflowState["rows"]): Set<string> =>
   new Set(rows.map((r) => matchDrug(r.brand).drug?.molecule).filter((m): m is string => Boolean(m)));
 
 export function workflowReducer(state: WorkflowState, action: WorkflowAction): WorkflowState {
-  const next = reduce(state, action);
+  const reduced = reduce(state, action);
+  // A simulator line marks the whole consult as a demo (KPIs must not extrapolate from it).
+  const next =
+    action.type === "UTTERANCE" &&
+    action.source === "simulator" &&
+    reduced.consultStartedAt !== null &&
+    !reduced.simulatedConsult
+      ? { ...reduced, simulatedConsult: true }
+      : reduced;
   // Same consult, rows changed: remember any molecule the doctor's action took off the Rx.
   if (next === state || next.rows === state.rows || next.consultStartedAt !== state.consultStartedAt) return next;
   const after = rowMolecules(next.rows);
