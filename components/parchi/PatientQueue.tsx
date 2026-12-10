@@ -16,7 +16,7 @@ interface QueuedPatient {
 const INITIAL_QUEUE: QueuedPatient[] = [
   { id: "ramesh", name: "Ramesh Kumar", age: 34, sex: "M", note: "fever" },
   { id: "ananya", name: "Ananya Kulkarni", age: 6, sex: "F", weightKg: 18, note: "with mother" },
-  { id: "sunita", name: "Sunita Patil", age: 46, sex: "F", note: "throat" },
+  { id: "sunita", name: "Sunita Patil", age: 68, sex: "F", note: "throat" },
 ];
 
 /** Lastcommand value the reducer sets when the doctor says "naya/new patient" by voice. */

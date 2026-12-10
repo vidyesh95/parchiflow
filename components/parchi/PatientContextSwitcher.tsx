@@ -29,8 +29,8 @@ const PRESETS: Preset[] = [
   },
   {
     id: "elderly",
-    label: "Elderly 68M",
-    patch: { name: "Shankar Patil", age: 68, sex: "M", weightKg: 64 },
+    label: "Elderly 68F",
+    patch: { name: "Sunita Patil", age: 68, sex: "F", weightKg: 58 },
   },
 ];
 
