@@ -17,6 +17,7 @@ import { useSimulator } from "@/hooks/useSimulator";
 import { useSpeechSupport } from "@/hooks/useSpeechSupport";
 import { useConsultRecord } from "@/hooks/useConsultRecord";
 import { useVoiceWorkflow } from "@/hooks/useVoiceWorkflow";
+import { SCENARIOS } from "@/data/scenarios";
 import { AssistantCaption } from "./AssistantCaption";
 import { ClinicalCopilotPanel } from "./ClinicalCopilotPanel";
 import { DebugPanel, debugRowsFromLines } from "./DebugPanel";
@@ -274,6 +275,7 @@ export function ParchiCockpit() {
           lastCommand={state.lastCommand}
           onNewPatient={() => dispatch({ type: "NEW_PATIENT", now: Date.now() })}
           onLoadPatient={(patch) => dispatch({ type: "SET_PATIENT", patch, now: Date.now() })}
+          simulatorPatientName={SCENARIOS.find((s) => s.id === sim.runningId)?.patient.name ?? null}
         />
 
         <CommandBar onSubmit={(text) => ingest(text, { source: "text", lang: ingestLang })} />

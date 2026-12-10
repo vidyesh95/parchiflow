@@ -40,6 +40,8 @@ interface PatientQueueProps {
   onNewPatient: () => void;
   /** Dispatches SET_PATIENT with the given patch. */
   onLoadPatient: (patch: Partial<PatientInfo>) => void;
+  /** Name of the patient in the running simulator demo (it sets its own patient), else null. */
+  simulatorPatientName?: string | null;
 }
 
 export function PatientQueue({
@@ -47,16 +49,29 @@ export function PatientQueue({
   lastCommand,
   onNewPatient,
   onLoadPatient,
+  simulatorPatientName = null,
 }: PatientQueueProps) {
   const [queue, setQueue] = useState<QueuedPatient[]>(INITIAL_QUEUE);
   const queueRef = useRef(queue);
   queueRef.current = queue;
+  const simNameRef = useRef(simulatorPatientName);
+  simNameRef.current = simulatorPatientName;
 
   // Voice "naya patient" starts a consult through the reducer without going through this
   // component. Watch for a new consultStartedAt carrying the voice marker and load the head.
   // Button presses set lastCommand to "new patient", so they are handled in advanceQueue only.
   useEffect(() => {
     if (consultStartedAt === null || lastCommand !== VOICE_NEW_PATIENT) return;
+    // A simulator demo already set its own patient: keep it (demos run in any order) and just
+    // send that patient to the back of the line.
+    const simName = simNameRef.current;
+    if (simName) {
+      setQueue((q) => {
+        const i = q.findIndex((p) => p.name === simName);
+        return i < 0 ? q : [...q.slice(0, i), ...q.slice(i + 1), q[i]!];
+      });
+      return;
+    }
     const head = queueRef.current[0];
     if (!head) return;
     onLoadPatient(toPatch(head));
