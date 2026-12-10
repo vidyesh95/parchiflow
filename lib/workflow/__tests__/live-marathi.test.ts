@@ -121,3 +121,29 @@ describe("live Marathi consult B: look-alike, delete line, voice override", () =
     expect(s[8]!.stage).toBe("COMMITTED");
   });
 });
+
+describe("voice 'naya patient' in a Marathi OPD", () => {
+  it("keeps the doctor's manual language (the button still resets to Auto)", () => {
+    let s = workflowReducer(createInitialState(), { type: "NEW_PATIENT", now: 1 });
+    s = workflowReducer(s, { type: "SET_LANG_MODE", mode: "manual", lang: "mr-IN" });
+    const line: TranscriptLine = { id: "np", speaker: "doctor", text: "ParchiFlow naya patient", lang: "mr-IN", ts: 2 };
+    const voice = workflowReducer(s, { type: "UTTERANCE", line, source: "mic" });
+    expect(voice.lastCommand).toBe("naya patient");
+    expect(voice.patientLangSource).toBe("manual");
+    expect(voice.patient.lang).toBe("mr-IN");
+    const button = workflowReducer(s, { type: "NEW_PATIENT", now: 3 });
+    expect(button.patientLangSource).toBe("auto");
+    expect(button.patient.lang).toBe("en-IN");
+  });
+
+  it("an auto-detected language still resets for the next patient", () => {
+    let s = workflowReducer(createInitialState(), { type: "NEW_PATIENT", now: 1 });
+    const mr: TranscriptLine = { id: "p", speaker: "patient", text: "मला ताप आहे", lang: "mr-IN", ts: 2 };
+    s = workflowReducer(s, { type: "UTTERANCE", line: mr, source: "mic" });
+    expect(s.patient.lang).toBe("mr-IN");
+    const line: TranscriptLine = { id: "np", speaker: "doctor", text: "naya patient", lang: "en-IN", ts: 3 };
+    const next = workflowReducer(s, { type: "UTTERANCE", line, source: "mic" });
+    expect(next.patientLangSource).toBe("auto");
+    expect(next.patientLangLocked).toBe(false);
+  });
+});

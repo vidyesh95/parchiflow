@@ -18,7 +18,11 @@ stewardship warning overridden by voice with a reason, synced.
 3. Click **New Patient**, then the **Elderly 68F** chip (Sunita Patil, 68).
 4. Language dropdown: change **Auto** to **मराठी**. The recogniser now writes Marathi in Devanagari.
    During dictation it switches to English by itself.
-5. Click the mic (**Tap to start**) and allow it.
+5. Click the mic (**Tap to start**) and allow it. ParchiFlow says *"Listening, doctor."*: **wait until it
+   finishes** before you speak, or its voice gets mixed into your first line.
+6. Check the language pill reads **मराठी**, not Auto. In Auto the recogniser listens in English and
+   Marathi speech is lost (you'll see English words like "Diagnoses", "Wireless" instead).
+7. Don't say "naya patient" here: the patient is already set. Start with line A1.
 
 How to speak: one line at a time, then pause about a second until it shows in the transcript with
 the right badge (**Patient** / **Doctor**). When ParchiFlow asks something, **wait until it finishes**,
@@ -51,7 +55,7 @@ correct behaviour, go straight to the Ibuprofen question.
 
 | # | Who | Say | Meaning | You should see / hear |
 |---|---|---|---|---|
-| 1 | Doctor | **ParchiFlow, naya patient.** | | New consult with the next patient in the queue. Click **Elderly 68F** again and check the language still says **मराठी** (re-pick it if it went back to Auto) |
+| 1 | Doctor | **ParchiFlow, naya patient.** | | New consult with the next waiting patient; the language stays **मराठी** (a language you picked by hand survives "naya patient"; the New Patient button resets it to Auto). Click **Elderly 68F** if you want Sunita again |
 | 2 | Patient | **डॉक्टर, मला दोन दिवसांपासून घसा दुखतो आणि खोकला आहे.** *(Doctor, mala don divsanpasun ghasa dukhto aani khokla aahe.)* | Sore throat 2 days, cough | Sore throat ×2 days, Cough; Pharyngitis / URTI |
 | 3 | Doctor | **ताप आहे का? धाप लागते का?** *(Taap aahe ka? Dhaap lagte ka?)* | Fever? Breathless? | Fever and breathlessness nudges → **Asked ✓** |
 | 4 | Patient | **थोडा ताप आहे.** *(Thoda taap aahe.)* | A little fever | Fever chip |
@@ -72,6 +76,8 @@ correct behaviour, go straight to the Ibuprofen question.
 
 | What happens | Why / what to do |
 |---|---|
+| Transcript shows English words ("Diagnoses", "Wireless") and your Marathi lines are missing | The language is on **Auto** (English recogniser). Pick **मराठी** and say the line again. |
+| A line starts with "Listening doctor…" or another ParchiFlow phrase | Its voice leaked into the mic. Wait for it to finish, use earphones, or lower the volume. |
 | A doctor question gets a **Patient** badge | The recogniser dropped the final **का**. Say it again, ending clearly on "…का". |
 | A symptom chip is missing | Look at the transcript text: if the recogniser changed a word, repeat the line slowly. |
 | "Write parchi" / "Done parchi" not caught | Press **W** / **D**. |

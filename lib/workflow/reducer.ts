@@ -647,7 +647,10 @@ function onUtterance(
 
   // Wake / reset
   if (command?.type === "new_patient") {
-    state = freshConsult(prev, now, true);
+    // A language the doctor picked by hand (e.g. मराठी for a Marathi OPD) stays for the next
+    // patient: Auto listens in English and cannot transcribe Marathi or Hindi speech at all.
+    // The New Patient button and the simulators still reset to Auto (NEW_PATIENT action).
+    state = freshConsult(prev, now, prev.patientLangSource !== "manual");
     return {
       ...state,
       transcript: [{ ...line, speaker: "doctor" }],
