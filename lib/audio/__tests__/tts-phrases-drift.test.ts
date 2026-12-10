@@ -24,18 +24,19 @@ function expectedPhrases(): { text: string; lang: LangCode }[] {
     if (!payload) throw new Error(`fragment did not decode: ${fragment}`);
     for (const text of composeExplain(payload).spokenChunks) out.push({ text, lang });
   }
-  out.push({
-    text: findingPrompt({ ruleId: "dengue-nsaid", title: "" }, "Ibuprofen"),
-    lang: "en-IN",
-  });
   return out;
 }
 
 describe("TTS_PHRASES drift guard", () => {
-  it("contains every stage-demo explainer chunk and Second Opinion prompt verbatim (text + lang)", () => {
+  it("contains every stage-demo explainer chunk verbatim as a role-less phrase (text + lang)", () => {
     const missing = expectedPhrases().filter(
-      (want) => !TTS_PHRASES.some((p) => p.text === want.text && p.lang === want.lang),
+      (want) => !TTS_PHRASES.some((p) => !p.role && p.text === want.text && p.lang === want.lang),
     );
     expect(missing).toEqual([]);
+  });
+
+  it("contains the Second Opinion prompt verbatim as an assistant phrase", () => {
+    const text = findingPrompt({ ruleId: "dengue-nsaid", title: "" }, "Ibuprofen");
+    expect(TTS_PHRASES.some((p) => p.role === "assistant" && p.text === text && p.lang === "en-IN")).toBe(true);
   });
 });

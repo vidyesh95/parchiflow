@@ -1,18 +1,47 @@
 import type { TtsRequest } from "@/lib/contracts";
+// @ts-ignore TS5097: plain node needs the explicit .ts extension
+import { SCENARIOS } from "./scenarios.ts";
+import type { Scenario } from "./scenarios.ts";
+// @ts-ignore TS5097
+import { patientVoiceRole } from "./voices.ts";
 
 /**
  * Phrases pre-rendered by `pnpm tts:prewarm` into public/audio/<key>.mp3 so the live demo
- * plays them with zero API calls. Plain-node loadable: type-only imports, no `@/` at runtime.
+ * plays them with zero API calls. Plain-node loadable: type-only `@/` imports, relative
+ * `.ts` imports for runtime values.
  *
- * Literal copies of app-composed strings. lib/audio/__tests__/tts-phrases-drift.test.ts
- * recomputes them via composeExplain / findingPrompt and fails if the wording drifts.
+ * Three groups:
+ *  - role-less Family Explainer chunks (legacy Shivani key, used by /explain);
+ *  - role "assistant" prompts: literal copies of every reducer `speak` effect the 3 featured
+ *    demos produce (lib/audio/__tests__/tts-coverage.test.ts plays them and fails on a gap);
+ *  - simulator lines, computed by simulatorPhrases() below (doctor/patient/mother/child voices).
  * After a wording change: update the literal here, then run `pnpm tts:prewarm`.
  */
-export const TTS_PHRASES: TtsRequest[] = [
-  // Spoken workflow prompts: keep in sync with lib/workflow/reducer.ts (a test enforces it).
-  { text: "Prescription synced. Family instructions are ready in English.", lang: "en-IN" }, // COMMIT_PROMPT
-  { text: "Prescription ready for your review, doctor.", lang: "en-IN" }, // REVIEW_PROMPT
+const A = (text: string): TtsRequest => ({ text, lang: "en-IN", role: "assistant" });
 
+export const TTS_PHRASES: TtsRequest[] = [
+  // ---- Assistant (role "assistant", en-IN as the reducer emits it) ----------------------------
+  // Second Opinion question, findingPrompt({ ruleId: "dengue-nsaid" }, "Ibuprofen"). ramesh-stage.
+  A("Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop it from the prescription?"),
+  // Second Opinion question for a 6-year-old on Ciprofloxacin. child-mother.
+  A("Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I drop it from the prescription?"),
+  // LASA look-alike question (flag.prompt). marathi-clinic.
+  A("Doctor, did you mean Azithromycin 500mg or Erythromycin?"),
+  // ackFor(accept) when paracetamol stays. ramesh-stage, child-mother.
+  A("Dropped. Paracetamol stays for fever."),
+  // commitPrompt(lang): Hindi (ramesh-stage, child-mother), Marathi (marathi-clinic), English
+  // (also the COMMIT_PROMPT that useVoiceWorkflow prewarms at load).
+  A("Prescription synced. Family instructions are ready in Hindi."),
+  A("Prescription synced. Family instructions are ready in Marathi."),
+  A("Prescription synced. Family instructions are ready in English."),
+  // REVIEW_PROMPT (silence countdown; also prewarmed by useVoiceWorkflow) and START_PROMPT (mic start).
+  A("Prescription ready for your review, doctor."),
+  A("Listening, doctor."),
+  // reminderPrompt(drug), spoken once if a question sits unanswered for 15 s.
+  A("Doctor, Ibuprofen is still on hold."),
+  A("Doctor, Ciprofloxacin is still on hold."),
+
+  // ---- Family Explainer (role-less, legacy Shivani key; /explain page) -------------------------
   // Family Explainer, stage demo fragment p=dengue&l=hi&m=dolo-650:tds:5:af
   // (composeExplain(decodeExplain(fragment)).spokenChunks, single chunk).
   {
@@ -31,10 +60,26 @@ export const TTS_PHRASES: TtsRequest[] = [
     text: "Suspected dengue. Your medicines. Dolo 650: For fever and pain. Morning-afternoon-night, after food, for 5 days. Go to a hospital right away if you notice any of these: Bleeding from the gums or nose; Black-coloured stools or blood in stools; Severe pain in the belly; Repeated vomiting, unable to keep anything down; Unusual sleepiness, weakness or restlessness; Cold and clammy hands and feet.",
     lang: "en-IN",
   },
-
-  // Second Opinion, findingPrompt({ ruleId: "dengue-nsaid" }, "Ibuprofen"); reducer speaks it en-IN.
-  {
-    text: "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop it from the prescription?",
-    lang: "en-IN",
-  },
 ];
+
+/**
+ * Every line the simulator speaks for the featured scenarios, mirroring hooks/useSimulator.ts
+ * playLine: noise lines are never spoken; doctor lines use role "doctor", patient lines
+ * patientVoiceRole(scenario.patient, line.role); text and lang are the scenario line's own.
+ */
+export function simulatorPhrases(scenarios: readonly Scenario[] = SCENARIOS): TtsRequest[] {
+  const out: TtsRequest[] = [];
+  const seen = new Set<string>();
+  for (const s of scenarios) {
+    if (!s.featured) continue;
+    for (const line of s.lines) {
+      if (line.noise) continue;
+      const role = line.speaker === "doctor" ? "doctor" : patientVoiceRole(s.patient, line.role);
+      const id = `${line.text}|${line.lang}|${role}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      out.push({ text: line.text, lang: line.lang, role });
+    }
+  }
+  return out;
+}

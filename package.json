@@ -15,6 +15,8 @@
     "eval": "node --experimental-strip-types scripts/eval.ts",
     "rules:sheet": "node --experimental-strip-types scripts/rules-sheet.ts",
     "tts:prewarm": "node --experimental-strip-types scripts/prewarm-tts.ts",
+    "tts:prewarm:dry": "node --experimental-strip-types scripts/prewarm-tts.ts --dry-run",
+    "tts:prune": "node --experimental-strip-types scripts/prewarm-tts.ts --prune",
     "tts:sample": "node --experimental-strip-types scripts/sample-voices.ts"
   },
   "dependencies": {
