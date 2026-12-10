@@ -21,7 +21,7 @@ export function Differentials({ items, labs = [] }: DifferentialsProps) {
         <EmptyState>Likely diagnoses are ranked here once enough symptoms are heard.</EmptyState>
       ) : (
         <ul className="space-y-2">
-          {items.map((d) => (
+          {items.map((d, i) => (
             <li
               key={d.id}
               className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-paper px-3 py-2"
@@ -39,30 +39,30 @@ export function Differentials({ items, labs = [] }: DifferentialsProps) {
               >
                 {d.likelihood}
               </span>
+              {i === 0 && tests.length > 0 ? (
+                <p className="basis-full flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted">
+                  <span className="font-semibold text-ink">Suggested tests:</span>
+                  {tests.map((t, j) => (
+                    <span key={t.name} className="inline-flex items-center gap-1.5">
+                      {j > 0 ? <span aria-hidden="true">·</span> : null}
+                      <span className={t.ordered ? "text-ok-700" : "font-medium text-ink"}>
+                        {t.name}
+                        {t.ordered ? (
+                          <>
+                            {" "}
+                            <span aria-hidden="true">✓</span>
+                            <span className="sr-only"> ordered</span>
+                          </>
+                        ) : null}
+                      </span>
+                    </span>
+                  ))}
+                </p>
+              ) : null}
             </li>
           ))}
         </ul>
       )}
-      {tests.length > 0 ? (
-        <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted">
-          <span className="font-semibold text-ink">Suggested tests:</span>
-          {tests.map((t, i) => (
-            <span key={t.name} className="inline-flex items-center gap-1.5">
-              {i > 0 ? <span aria-hidden="true">·</span> : null}
-              <span className={t.ordered ? "text-ok-700" : "font-medium text-ink"}>
-                {t.name}
-                {t.ordered ? (
-                  <>
-                    {" "}
-                    <span aria-hidden="true">✓</span>
-                    <span className="sr-only"> ordered</span>
-                  </>
-                ) : null}
-              </span>
-            </span>
-          ))}
-        </p>
-      ) : null}
     </Section>
   );
 }
