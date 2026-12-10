@@ -179,4 +179,32 @@ export interface TtsRequest {
   text: string;
   lang: LangCode;
   voice?: string;
+  /** Speaking role; when set, the cast in data/voices.ts picks provider/voice/style. */
+  role?: VoiceRole;
+}
+
+/* ------------------------------------------------------------------ */
+/* Voices + assistant speech (finale v2)                               */
+/* ------------------------------------------------------------------ */
+
+/** Who is speaking. "assistant" is ParchiFlow itself (Jarvis-style system voice). */
+export type VoiceRole =
+  | "assistant"
+  | "doctor"
+  | "patient_m"
+  | "patient_f"
+  | "elder_m"
+  | "parent_f"
+  | "parent_m"
+  | "child";
+
+/** Emitted by lib/audio/tts.ts whenever an utterance starts/ends playing (any provider). */
+export interface SpeechEvent {
+  role: VoiceRole;
+  text: string;
+  /** Workflow effect id when the utterance came from a reducer speak effect. */
+  id?: string;
+  phase: "start" | "end";
+  /** False when the utterance was cut, failed, or force-resolved by the failsafe. */
+  completed?: boolean;
 }

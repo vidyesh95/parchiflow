@@ -7,6 +7,8 @@ export type ScenarioLine = {
   delayMs: number;
   /** Ambient-noise line: peakDb is below the default -60 dB gate and must be dropped by the UI. */
   noise?: { peakDb: number; label: string };
+  /** Who is actually talking on the patient side (child consults): picks the voice + transcript label. */
+  role?: "parent" | "child";
 };
 
 export type Scenario = {

@@ -19,6 +19,8 @@ export interface TranscriptLine {
   filtered?: "noise-gate" | "tts-echo";
   /** Peak dB observed around this utterance (for the noise-gate log). */
   peakDb?: number;
+  /** Display-only speaker label ("Mother", "Child"); the engine still treats the line by `speaker`. */
+  speakerLabel?: string;
 }
 
 /* ------------------------------------------------------------------ */
