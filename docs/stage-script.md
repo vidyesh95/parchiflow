@@ -43,7 +43,7 @@ Rule of thumb: let the app talk. When ParchiFlow speaks, stop talking until it f
 | 2:30–2:45 | "Safety isn't an LLM's opinion. A deterministic engine with 24 contraindication rules is the gate, and it runs with no API key. On our golden set: 100% critical-flag recall, 2.9 milliseconds." | Switch to the `/evals` tab. | Scorecard tiles. |
 | 2:45–3:00 | "We're starting with a Pune pilot: 100 clinics, 7 KPIs. Bottom-up, 50K clinics is a ₹60–90 Cr ARR market. ParchiFlow: speak the consult, skip the typing." | (Optional) switch to `/deck` slide 8 or 12. | — |
 
-> **Don't** point at the KPI strip ("+N/day", "₹…/mo extra"). It extrapolates from the demo's 1-minute consults and will look inflated. Use the deck's numbers.
+> KPI strip: after simulator demos it reads **"Today: N patients (N demo) · DEMO Pace & ₹ impact: from live consults only"**, which is fine to leave on screen. After the live-mic segment it projects from that ~1-minute consult and looks inflated, so don't point at it. Use the deck's numbers.
 
 ---
 
@@ -124,7 +124,7 @@ Other phrases that work live:
 - Keystrokes: 0
 - ₹60–90 Cr ARR from 50K clinics (bottom-up estimate); pilot: 100 clinics, 7 KPIs
 
-**Don't say:** the live KPI strip figures; "certified" or "approved"; that ABHA sync is live (it's a sandbox simulation); that speech never leaves the device.
+**Don't say:** the KPI strip's +N/day or ₹/mo after a short live consult; "certified" or "approved"; that ABHA sync is live (it's a sandbox simulation); that speech never leaves the device.
 
 ---
 
