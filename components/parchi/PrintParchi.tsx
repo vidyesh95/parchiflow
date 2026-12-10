@@ -16,12 +16,15 @@ export interface PrintParchiProps {
   state: WorkflowState;
   clinicName: string;
   doctorName: string;
+  /** Consult-record hash (hex) and site origin for the verify footer line. */
+  recordHash?: string | null;
+  verifyOrigin?: string;
 }
 
 const SEX: Record<"M" | "F" | "O", string> = { M: "M", F: "F", O: "Other" };
 
 /** Hidden on screen (display:none in parchi-print.css); visible only in @media print. */
-export function PrintParchi({ state, clinicName, doctorName }: PrintParchiProps) {
+export function PrintParchi({ state, clinicName, doctorName, recordHash, verifyOrigin }: PrintParchiProps) {
   const { patient, rows, labs, symptoms, diagnosis } = state;
   const printable = state.stage === "COMMITTED" || rows.length > 0;
   const date = formatConsultDate(state.committedAt ?? state.consultStartedAt);
@@ -160,6 +163,11 @@ export function PrintParchi({ state, clinicName, doctorName }: PrintParchiProps)
         </div>
         <div style={{ textAlign: "right" }}>
           <p style={{ fontSize: "8pt" }}>Digitally generated via ParchiFlow · synced to ABDM</p>
+          {recordHash ? (
+            <p style={{ fontSize: "7pt", fontFamily: "monospace" }}>
+              Record: {recordHash.slice(0, 16)}… · verify at {verifyOrigin ?? ""}/verify
+            </p>
+          ) : null}
           <div
             style={{ marginTop: 22, borderTop: "1px solid #000", paddingTop: 2, fontSize: "8.5pt" }}
           >

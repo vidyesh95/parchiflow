@@ -8,7 +8,10 @@ import { playChime } from "@/lib/audio/chime";
 import { prewarmSpeech, setCloudTtsEnabled, speak } from "@/lib/audio/tts";
 import { COMMIT_PROMPT, REVIEW_PROMPT, workflowReducer } from "@/lib/workflow/reducer";
 import { createInitialState } from "@/lib/workflow/initial";
-import type { InputSource, WorkflowEffect, WorkflowState } from "@/lib/workflow/types";
+import type { InputSource, WorkflowAction, WorkflowEffect, WorkflowState } from "@/lib/workflow/types";
+import { initTracked, trackReducer } from "@/lib/record/tracked";
+
+const trackedReducer = trackReducer(workflowReducer);
 
 export interface IngestOptions {
   source: InputSource;
@@ -32,8 +35,16 @@ export interface VoiceWorkflow {
 let lineCounter = 0;
 const ANALYZE_DEBOUNCE_MS = 1200;
 
-export function useVoiceWorkflow(opts: { autoPrint: boolean; muted?: boolean }): VoiceWorkflow {
-  const [state, dispatch] = useReducer(workflowReducer, undefined, createInitialState);
+/** Called once per state-changing dispatch, after commit, with the exact (action, prev, next) the reducer saw. */
+export type OnTransition = (action: WorkflowAction, prev: WorkflowState, next: WorkflowState) => void;
+
+export function useVoiceWorkflow(opts: {
+  autoPrint: boolean;
+  muted?: boolean;
+  onTransition?: OnTransition;
+}): VoiceWorkflow {
+  const [tracked, dispatch] = useReducer(trackedReducer, undefined, () => initTracked(createInitialState));
+  const state = tracked.wf;
   const [geminiAvailable, setGeminiAvailable] = useState(false);
 
   const stateRef = useRef(state);
@@ -46,6 +57,17 @@ export function useVoiceWorkflow(opts: { autoPrint: boolean; muted?: boolean }):
     stateRef.current = state;
     optsRef.current = opts;
   });
+
+  // Transition hook-point: drain not-yet-seen transitions in order. The seq cursor lives in a
+  // ref, so StrictMode's dev double-run of effects cannot deliver one twice.
+  const seenSeq = useRef(0);
+  useEffect(() => {
+    for (const t of tracked.log) {
+      if (t.seq <= seenSeq.current) continue;
+      seenSeq.current = t.seq;
+      optsRef.current.onTransition?.(t.action, t.prev, t.next);
+    }
+  }, [tracked]);
 
   // Engine discovery (never blocks the UI; local engine is the default).
   useEffect(() => {

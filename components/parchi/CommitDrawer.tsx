@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FhirModal } from "./FhirModal";
 import { SafetyStamp } from "./SafetyStamp";
 import { WhatsAppCard } from "./WhatsAppCard";
+import type { ConsultRecord } from "@/lib/contracts";
 import type { WorkflowState } from "@/lib/workflow/types";
 
 export interface CommitDrawerProps {
@@ -13,6 +14,10 @@ export interface CommitDrawerProps {
   onPrint: () => void;
   onReopen: () => void;
   onNewPatient: () => void;
+  /** Consult record (hash-chained log); omit to hide the record row. */
+  record?: ConsultRecord | null;
+  commitHash?: string | null;
+  verifyUrl?: string | null;
 }
 
 const CLINIC_NAME = "Shree Sai Clinic, Pune";
@@ -49,8 +54,12 @@ export function CommitDrawer({
   onPrint,
   onReopen,
   onNewPatient,
+  record,
+  commitHash,
+  verifyUrl,
 }: CommitDrawerProps) {
   const [fhirOpen, setFhirOpen] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   if (state.stage !== "COMMITTED") return null;
 
   const duration = formatDuration(state.consultStartedAt, state.committedAt);
@@ -101,6 +110,44 @@ export function CommitDrawer({
       </ol>
 
       <SafetyStamp state={state} />
+
+      {record ? (
+        <div
+          aria-label="Consult record"
+          className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm"
+        >
+          <span className="font-semibold text-ink">Consult record</span>
+          <code className="rounded bg-paper px-1.5 py-0.5 font-mono text-xs" title={commitHash ?? record.finalHash}>
+            {(commitHash ?? record.finalHash).slice(0, 12)}
+          </code>
+          <span className="text-muted">{record.events.length} events</span>
+          <button
+            type="button"
+            disabled={!verifyUrl}
+            onClick={() => {
+              if (!verifyUrl) return;
+              void navigator.clipboard
+                ?.writeText(verifyUrl)
+                .then(() => {
+                  setLinkCopied(true);
+                  setTimeout(() => setLinkCopied(false), 2000);
+                })
+                .catch(() => undefined);
+            }}
+            className="rounded-md border border-teal-600 bg-surface px-2.5 py-1 text-xs font-semibold text-teal-700 hover:bg-teal-50 disabled:opacity-50"
+          >
+            {linkCopied ? "Copied" : "Copy verify link"}
+          </button>
+          <button
+            type="button"
+            disabled={!verifyUrl}
+            onClick={() => verifyUrl && window.open(verifyUrl, "_blank", "noopener")}
+            className="rounded-md border border-line bg-surface px-2.5 py-1 text-xs font-medium hover:bg-paper disabled:opacity-50"
+          >
+            Open /verify
+          </button>
+        </div>
+      ) : null}
 
       <div className="flex flex-wrap gap-2">
         <button
