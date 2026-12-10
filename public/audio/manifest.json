@@ -48,6 +48,20 @@
     "provider": "gemini",
     "voice": "Charon"
   },
+  "238ae2a5f33a9426": {
+    "lang": "en-IN",
+    "text": "Masoodon se khoon, ya kaala potty?",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
+  "23a4f8c852a48f5c": {
+    "lang": "en-IN",
+    "text": "Dropped. If an antibiotic is needed, choose a non-quinolone.",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
+  },
   "2f208901a9940364": {
     "lang": "en-IN",
     "text": "Ulti ho rahi hai? Din mein kitni baar dast?",
@@ -65,6 +79,13 @@
   "32b6668e6436c894": {
     "lang": "en-IN",
     "text": "Sir dard ya aankhon mein dard?",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
+  "33a5bbf38555a0bf": {
+    "lang": "en-IN",
+    "text": "Haan, Dolo 650.",
     "role": "doctor",
     "provider": "gnani",
     "voice": "Rajeev"
@@ -96,13 +117,6 @@
     "provider": "gnani",
     "voice": "Shivani"
   },
-  "4eaeb266982b06e7": {
-    "lang": "en-IN",
-    "text": "Diagnosis viral fever. Tab Ibuprofen 400 BD for 3 days khane ke baad. Tab Dolo 650 TDS for 5 days khane ke baad.",
-    "role": "doctor",
-    "provider": "gnani",
-    "voice": "Rajeev"
-  },
   "50f75ba50a85c5af": {
     "lang": "en-IN",
     "text": "Done parchi",
@@ -117,12 +131,26 @@
     "provider": "gemini",
     "voice": "Charon"
   },
+  "58f3b0708864fe01": {
+    "lang": "hi-IN",
+    "text": "Nahi sir, aisa kuch nahi.",
+    "role": "patient_m",
+    "provider": "gnani",
+    "voice": "Rakesh"
+  },
   "655930f35d4f073e": {
     "lang": "hi-IN",
     "text": "Ulti nahi hai, din mein chaar paanch baar dast.",
     "role": "parent_f",
     "provider": "gnani",
     "voice": "Sneha"
+  },
+  "6bba1697c57e487a": {
+    "lang": "en-IN",
+    "text": "Swapped. Paracetamol 650, three times a day.",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
   },
   "86e0cb036651ed1b": {
     "lang": "en-IN",
@@ -137,12 +165,26 @@
     "provider": "gnani",
     "voice": "Shivani"
   },
+  "9d680b3406454dfd": {
+    "lang": "en-IN",
+    "text": "Diagnosis viral fever. Tab Ibuprofen 400 BD for 3 days khane ke baad. Tab Dola 650 TDS for 5 days khane ke baad.",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
   "a74883a19db3a2f2": {
     "lang": "hi-IN",
     "text": "Mumma, pet mein dard ho raha hai.",
     "role": "child",
     "provider": "gemini",
     "voice": "Leda"
+  },
+  "ab631b59b7d3b0cb": {
+    "lang": "en-IN",
+    "text": "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Paracetamol already covers the fever. Shall I drop Ibuprofen?",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
   },
   "ad22fcb159b13728": {
     "lang": "en-IN",
@@ -220,9 +262,9 @@
     "provider": "gemini",
     "voice": "Charon"
   },
-  "e91e7c1f90bb2777": {
+  "edb91cd12bbd4e6a": {
     "lang": "en-IN",
-    "text": "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop it from the prescription?",
+    "text": "Doctor, I may have misheard line 2. Did you mean Dolo 650?",
     "role": "assistant",
     "provider": "gemini",
     "voice": "Charon"
