@@ -71,7 +71,7 @@ Only do this with a headset or lav mic on venue Wi-Fi; live speech recognition n
 1. Click the mic (**Start listening**).
 2. Say: **"ParchiFlow, naya patient."** A new consult starts with the next patient in the queue.
 3. Say: **"Write parchi."** (or press **W**) → DICTATING banner.
-4. Say: **"Tab Azithro 500 OD for 3 days."**
+4. Say: **"Tab Azithro 500 OD for 3 days khane ke baad."**
 5. **Wait** until ParchiFlow finishes asking *"Doctor, did you mean Azithromycin 500mg or Erythromycin?"*, then say **"Azithromycin."**
 6. Say: **"Done parchi."** (or press **D**). If the pill says "Review: say Confirm", say **"Confirm"**.
 

@@ -27,20 +27,6 @@
     "provider": "gemini",
     "voice": "Charon"
   },
-  "10bc86784a81223e": {
-    "lang": "en-IN",
-    "text": "Diagnosis acute gastroenteritis. Syp Calpol 250 TDS for 3 days. Tab Ciplox 500 BD for 5 days. ORS SOS after every loose motion.",
-    "role": "doctor",
-    "provider": "gnani",
-    "voice": "Rajeev"
-  },
-  "110add58817efe20": {
-    "lang": "en-IN",
-    "text": "Diagnosis pharyngitis. Tab Azithro 500 OD for 3 days.",
-    "role": "doctor",
-    "provider": "gnani",
-    "voice": "Rajeev"
-  },
   "1a11ff169255afa4": {
     "lang": "mr-IN",
     "text": "Ho doctor, ghasa dukhto ahe.",
@@ -166,6 +152,13 @@
     "provider": "gemini",
     "voice": "Charon"
   },
+  "8b63c513b4fb5ca5": {
+    "lang": "en-IN",
+    "text": "Diagnosis acute gastroenteritis. Syp Calpol 250 TDS for 3 days khane ke baad. Tab Ciplox 500 BD for 5 days. ORS SOS after every loose motion.",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
   "9578a4737c1e43ae": {
     "lang": "en-IN",
     "text": "Swapped. Zinc 20 mg, once a day for 14 days.",
@@ -275,6 +268,13 @@
     "role": "assistant",
     "provider": "gemini",
     "voice": "Charon"
+  },
+  "fc1dee9679ee4f57": {
+    "lang": "en-IN",
+    "text": "Diagnosis pharyngitis. Tab Azithro 500 OD for 3 days khane ke baad.",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
   },
   "fcf7cbb5090e2821": {
     "lang": "en-IN",

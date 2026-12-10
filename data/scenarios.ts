@@ -121,7 +121,7 @@ export const SCENARIOS: Scenario[] = [
       {
         speaker: "doctor",
         lang: "en-IN",
-        text: "Diagnosis acute gastroenteritis. Syp Calpol 250 TDS for 3 days. Tab Ciplox 500 BD for 5 days. ORS SOS after every loose motion.",
+        text: "Diagnosis acute gastroenteritis. Syp Calpol 250 TDS for 3 days khane ke baad. Tab Ciplox 500 BD for 5 days. ORS SOS after every loose motion.",
         delayMs: 2000,
       },
       { speaker: "doctor", lang: "en-IN", text: "Haan, badal do.", delayMs: 1200 },
@@ -157,7 +157,7 @@ export const SCENARIOS: Scenario[] = [
       {
         speaker: "doctor",
         lang: "en-IN",
-        text: "Diagnosis pharyngitis. Tab Azithro 500 OD for 3 days.",
+        text: "Diagnosis pharyngitis. Tab Azithro 500 OD for 3 days khane ke baad.",
         delayMs: 1800,
       },
       { speaker: "doctor", lang: "en-IN", text: "Azithromycin.", delayMs: 1200 },
