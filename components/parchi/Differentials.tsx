@@ -1,8 +1,10 @@
-import type { Differential } from "@/lib/clinical/types";
+import { suggestedTestsForTop } from "@/lib/clinical/suggested-labs";
+import type { Differential, LabTest } from "@/lib/clinical/types";
 import { EmptyState, Section } from "./Section";
 
 interface DifferentialsProps {
   items: Differential[];
+  labs?: LabTest[];
 }
 
 const LIKELIHOOD: Record<Differential["likelihood"], string> = {
@@ -11,7 +13,8 @@ const LIKELIHOOD: Record<Differential["likelihood"], string> = {
   low: "bg-line text-ink",
 };
 
-export function Differentials({ items }: DifferentialsProps) {
+export function Differentials({ items, labs = [] }: DifferentialsProps) {
+  const tests = suggestedTestsForTop(items, labs);
   return (
     <Section title="Differentials">
       {items.length === 0 ? (
@@ -40,6 +43,26 @@ export function Differentials({ items }: DifferentialsProps) {
           ))}
         </ul>
       )}
+      {tests.length > 0 ? (
+        <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted">
+          <span className="font-semibold text-ink">Suggested tests:</span>
+          {tests.map((t, i) => (
+            <span key={t.name} className="inline-flex items-center gap-1.5">
+              {i > 0 ? <span aria-hidden="true">·</span> : null}
+              <span className={t.ordered ? "text-ok-700" : "font-medium text-ink"}>
+                {t.name}
+                {t.ordered ? (
+                  <>
+                    {" "}
+                    <span aria-hidden="true">✓</span>
+                    <span className="sr-only"> ordered</span>
+                  </>
+                ) : null}
+              </span>
+            </span>
+          ))}
+        </p>
+      ) : null}
     </Section>
   );
 }

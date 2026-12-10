@@ -23,7 +23,7 @@ export function ClinicalCopilotPanel({ state, onResolveFinding }: ClinicalCopilo
       />
       <SymptomTimeline symptoms={state.symptoms} />
       <NudgeCards nudges={state.nudges} />
-      <Differentials items={state.differentials} />
+      <Differentials items={state.differentials} labs={state.labs} />
       <SecondOpinionCard state={state} onResolve={onResolveFinding} />
     </section>
   );
