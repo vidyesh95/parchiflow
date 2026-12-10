@@ -7,6 +7,8 @@
  *
  * Self-contained (no `@/` imports) so `node --experimental-strip-types` can load it.
  */
+// @ts-ignore TS5097: plain node needs the explicit .ts extension
+import { CAST_VERSION } from "../../data/voices.ts";
 
 /** Voice used when a request does not name one. Must match across client/server/prewarm. */
 export const DEFAULT_TTS_VOICE = "Shivani";
@@ -35,6 +37,14 @@ function fnv1a64Hex(input: string): string {
   return hi.toString(16).padStart(8, "0") + lo.toString(16).padStart(8, "0");
 }
 
-export function ttsCacheKey(req: { text: string; lang: string; voice: string }): string {
-  return fnv1a64Hex(`${normalizeTtsText(req.text)}|${req.lang}|${req.voice}|${KEY_VERSION}`);
+/**
+ * Cache key. With a `role` the key is fnv(text|lang|role|cast-vN): the cast (not the `voice`
+ * param) picks provider/voice, and bumping CAST_VERSION invalidates every role-keyed file.
+ * Without a role the legacy formula is kept so existing prewarmed files still resolve.
+ * The key is always over the ORIGINAL text (a Gemini style prefix is never part of it).
+ */
+export function ttsCacheKey(req: { text: string; lang: string; voice?: string; role?: string }): string {
+  const text = normalizeTtsText(req.text);
+  if (req.role) return fnv1a64Hex(`${text}|${req.lang}|${req.role}|cast-v${CAST_VERSION}`);
+  return fnv1a64Hex(`${text}|${req.lang}|${req.voice || DEFAULT_TTS_VOICE}|${KEY_VERSION}`);
 }

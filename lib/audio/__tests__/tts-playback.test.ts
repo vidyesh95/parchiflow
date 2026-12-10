@@ -135,7 +135,8 @@ describe("speak (workflow path)", () => {
     await tts.speak("decode me", "en-IN");
     expect(FakeAudio.instances).toHaveLength(1);
     expect(synth.speak).toHaveBeenCalledTimes(1);
-    expect(states).toEqual([true, false, true, false]);
+    // the guard stays up across the audio attempt and the browser fallback (one window)
+    expect(states).toEqual([true, false]);
     // only the utterance recorded a window; it starts after t0
     expect(tts.overlapsSpeech(t0 - 5000, t0 - 1)).toBe(false);
   });
@@ -155,15 +156,18 @@ describe("speak (workflow path)", () => {
     expect(synth.speak).toHaveBeenCalledTimes(2);
   });
 
-  it("a new speak cancels the previous one and records its window", async () => {
+  it("a second assistant speak queues behind the first (never cuts it) and records one window", async () => {
     const tts = await load();
     const first = tts.speak("first line", "en-IN");
     await flush();
     const el1 = FakeAudio.instances[0]!;
     const second = tts.speak("second line", "en-IN");
     await flush();
-    await first; // resolved by the cancel
-    expect(el1.paused).toBe(true);
+    expect(el1.paused).toBe(false);
+    expect(FakeAudio.instances).toHaveLength(1);
+    el1.emit("ended");
+    await first;
+    await flush();
     expect(FakeAudio.instances).toHaveLength(2);
     FakeAudio.instances[1]!.emit("ended");
     await second;

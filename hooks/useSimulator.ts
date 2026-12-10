@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SCENARIOS, type Scenario, type ScenarioLine } from "@/data/scenarios";
-import { cancelSpeech, isSpeechGuardActive, speak } from "@/lib/audio/tts";
+import { cancelSpeech, speak, whenAssistantIdle } from "@/lib/audio/tts";
+import { patientVoiceRole } from "@/data/voices";
+import type { VoiceRole } from "@/lib/contracts";
 import type { IngestOptions } from "./useVoiceWorkflow";
 
 export type ScenarioId = Scenario["id"];
@@ -24,8 +26,10 @@ export interface Simulator {
 }
 
 const WORD_MS = 70;
-const GUARD_POLL_MS = 100;
-const GUARD_MAX_WAIT_MS = 15000;
+/** Real time for React to flush the ingested line and enqueue the assistant's reply prompt. */
+const REDUCER_SETTLE_MS = 150;
+
+const SPEAKER_LABEL: Partial<Record<VoiceRole, string>> = { child: "Child", parent_f: "Mother", parent_m: "Father" };
 
 /** Plays a scenario's lines through ingest(), as if they were spoken. */
 export function useSimulator(options: UseSimulatorOptions): Simulator {
@@ -78,13 +82,8 @@ export function useSimulator(options: UseSimulatorOptions): Simulator {
           }, Math.max(0, ms));
         });
 
-      const waitSpeechIdle = async () => {
-        let waited = 0;
-        while (alive() && isSpeechGuardActive() && waited < GUARD_MAX_WAIT_MS) {
-          await sleep(GUARD_POLL_MS);
-          waited += GUARD_POLL_MS;
-        }
-      };
+      // Never talk over the assistant: let any queued/playing prompt finish first.
+      const waitAssistantIdle = () => whenAssistantIdle();
 
       const streamWords = async (text: string) => {
         const words = text.split(/\s+/).filter(Boolean);
@@ -108,13 +107,16 @@ export function useSimulator(options: UseSimulatorOptions): Simulator {
           });
           return;
         }
+        await waitAssistantIdle();
+        if (!alive()) return;
+        const voiceRole: VoiceRole = line.speaker === "doctor" ? "doctor" : patientVoiceRole(scenario.patient, line.role);
         if (o.ttsReadout) {
-          // Let any reducer prompt ("Confirm medicine...") finish before the next line.
-          await waitSpeechIdle();
-          if (!alive()) return;
           await sleep(300 / o.speed);
           if (!alive()) return;
-          await Promise.all([speak(line.text, line.lang, { rate: o.speed === 2 ? 1.4 : 1 }), streamWords(line.text)]);
+          await Promise.all([
+            speak(line.text, line.lang, { role: voiceRole, priority: "line", rate: o.speed === 2 ? 1.4 : 1 }),
+            streamWords(line.text),
+          ]);
         } else {
           await sleep(line.delayMs / o.speed);
           if (!alive()) return;
@@ -122,7 +124,13 @@ export function useSimulator(options: UseSimulatorOptions): Simulator {
         }
         if (!alive()) return;
         // Scenario `lang` only picks the TTS voice; the transcript language is detected from the text.
-        optsRef.current.ingest(line.text, { source: "simulator", lang: "auto", speaker: line.speaker });
+        const speakerLabel = line.speaker === "patient" && line.role ? SPEAKER_LABEL[voiceRole] : undefined;
+        optsRef.current.ingest(line.text, { source: "simulator", lang: "auto", speaker: line.speaker, speakerLabel });
+        // The reducer's reply prompt is enqueued after React commits; give it a beat, then hold the
+        // next line until the assistant has finished speaking.
+        await sleep(REDUCER_SETTLE_MS);
+        if (!alive()) return;
+        await whenAssistantIdle();
       };
 
       setRunningId(id);

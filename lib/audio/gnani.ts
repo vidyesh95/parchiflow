@@ -57,6 +57,8 @@ export interface GnaniRequest {
   text: string;
   lang: string;
   voice?: string;
+  /** Playback speed (0.8 | 1.0 | 1.2). Sent only when set and not 1. */
+  speed?: number;
 }
 
 const PLACEHOLDER = /^your[-_]|^replace[-_]|placeholder|changeme|^<.+>$/i;
@@ -134,6 +136,7 @@ export async function gnaniSynthesize(req: GnaniRequest): Promise<ArrayBuffer> {
     voice: req.voice || (process.env.GNANI_TTS_VOICE ?? "").trim() || DEFAULT_VOICE,
     model: (process.env.GNANI_TTS_MODEL ?? "").trim() || DEFAULT_MODEL,
     language: req.lang,
+    ...(req.speed !== undefined && req.speed !== 1 ? { speed: req.speed } : {}),
     audio_config: { container: "mp3", sample_rate: 24000, bitrate: "64k" },
   });
 

@@ -30,7 +30,7 @@ describe("tts speak windows", () => {
     expect(list[0]!.start).toBe(150);
   });
 
-  it("uses a 1.2 s echo tail", () => {
-    expect(ECHO_TAIL_MS).toBe(1200);
+  it("uses a 400 ms echo tail", () => {
+    expect(ECHO_TAIL_MS).toBe(400);
   });
 });

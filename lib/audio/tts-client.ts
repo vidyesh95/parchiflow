@@ -47,14 +47,17 @@ export function getTtsManifest(): TtsManifest | null {
 }
 
 function apiUrl(req: TtsRequest, voice: string): string {
-  const q = new URLSearchParams({ t: normalizeTtsText(req.text), l: req.lang, v: voice });
+  const q = new URLSearchParams({ t: normalizeTtsText(req.text), l: req.lang });
+  // With a role the server's cast picks the voice; `v` is only sent for legacy role-less calls.
+  if (req.role) q.set("r", req.role);
+  else q.set("v", voice);
   return `/api/tts?${q.toString()}`;
 }
 
 /** Synchronous variant for tap handlers. Pass `getTtsManifest()` (null => API URL). */
 export function ttsAudioUrlSync(req: TtsRequest, m: TtsManifest | null = manifest): string {
   const voice = req.voice || DEFAULT_TTS_VOICE;
-  const key = ttsCacheKey({ text: req.text, lang: req.lang, voice });
+  const key = ttsCacheKey({ text: req.text, lang: req.lang, voice, role: req.role });
   return m && Object.hasOwn(m, key) ? `/audio/${key}.mp3` : apiUrl(req, voice);
 }
 

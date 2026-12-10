@@ -128,3 +128,92 @@ describe("POST /api/tts (existing JSON contract)", () => {
     expect(await res.json()).toEqual({ source: "local", reason: "invalid" });
   });
 });
+
+describe("GET /api/tts role resolution", () => {
+  const rurl = (t: string, role: string) => `http://localhost/api/tts?t=${encodeURIComponent(t)}&l=en-IN&r=${role}`;
+  const geminiBody = () => {
+    const call = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.at(-1)!;
+    return { url: String(call[0]), body: JSON.parse(String(call[1].body)) };
+  };
+
+  it("gemini role: voice + style prefix in the request, text unchanged after it, publicly cacheable", async () => {
+    const { GET } = await route();
+    const text = uniq("Doctor, confirm Dolo 650?");
+    const res = await GET(new Request(rurl(text, "assistant"), { headers: { "x-forwarded-for": "10.1.0.1" } }));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-tts-provider")).toBe("gemini");
+    expect(res.headers.get("cache-control")).toContain("immutable");
+    expect(gnani.gnaniSynthesize).not.toHaveBeenCalled();
+    const { body } = geminiBody();
+    expect(body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).toBe("Charon");
+    const sent: string = body.contents[0].parts[0].text;
+    expect(sent.endsWith(` ${text}`)).toBe(true);
+    expect(sent.startsWith("Speak in a calm, precise, warm British English accent")).toBe(true);
+  });
+
+  it("gnani role: uses the cast voice (and speed) and is publicly cacheable", async () => {
+    gnani.gnaniSynthesize.mockResolvedValue(MP3);
+    const { GET } = await route();
+    const res = await GET(new Request(rurl(uniq("namaste"), "elder_m")));
+    expect(res.headers.get("x-tts-provider")).toBe("gnani");
+    expect(res.headers.get("cache-control")).toContain("immutable");
+    expect(gnani.gnaniSynthesize).toHaveBeenCalledWith(expect.objectContaining({ voice: "Mahendra", speed: 0.8 }));
+    gnani.gnaniSynthesize.mockClear();
+    await GET(new Request(rurl(uniq("hello"), "patient_f")));
+    expect(gnani.gnaniSynthesize).toHaveBeenCalledWith(expect.objectContaining({ voice: "Neelam" }));
+  });
+
+  it("gnani role falls back to Gemini (default voice, no style) with no-store", async () => {
+    gnani.gnaniSynthesize.mockRejectedValue(Object.assign(new Error("x"), { kind: "http" }));
+    const { GET } = await route();
+    const res = await GET(new Request(rurl(uniq("fallback"), "doctor"), { headers: { "x-forwarded-for": "10.1.0.2" } }));
+    expect(res.headers.get("x-tts-provider")).toBe("gemini");
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    const { body } = geminiBody();
+    expect(body.contents[0].parts[0].text).toMatch(/^fallback /); // no style prefix
+    expect(body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).not.toBe("Charon");
+  });
+
+  it("gemini role falls back to Gnani (default voice) with no-store, in that order", async () => {
+    const order: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        order.push("gemini");
+        return new Response("boom", { status: 500 });
+      }),
+    );
+    gnani.gnaniSynthesize.mockImplementation(async () => {
+      order.push("gnani");
+      return MP3;
+    });
+    const { GET } = await route();
+    const res = await GET(new Request(rurl(uniq("child line"), "child"), { headers: { "x-forwarded-for": "10.1.0.3" } }));
+    expect(order).toEqual(["gemini", "gnani"]);
+    expect(res.headers.get("x-tts-provider")).toBe("gnani");
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(gnani.gnaniSynthesize).toHaveBeenCalledWith(expect.objectContaining({ voice: "Shivani" }));
+  });
+
+  it("both providers fail for a role -> 204", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("x", { status: 500 })));
+    gnani.gnaniSynthesize.mockRejectedValue(Object.assign(new Error("x"), { kind: "http" }));
+    const { GET } = await route();
+    const res = await GET(new Request(rurl(uniq("dead"), "assistant"), { headers: { "x-forwarded-for": "10.1.0.4" } }));
+    expect(res.status).toBe(204);
+  });
+
+  it("rejects an unknown role", async () => {
+    const { GET } = await route();
+    expect((await GET(new Request(rurl("hi", "villain")))).status).toBe(400);
+  });
+
+  it("different roles for the same text are separate cache entries", async () => {
+    gnani.gnaniSynthesize.mockResolvedValue(MP3);
+    const { GET } = await route();
+    const t = uniq("same text");
+    await GET(new Request(rurl(t, "patient_m")));
+    await GET(new Request(rurl(t, "patient_f")));
+    expect(gnani.gnaniSynthesize).toHaveBeenCalledTimes(2);
+  });
+});

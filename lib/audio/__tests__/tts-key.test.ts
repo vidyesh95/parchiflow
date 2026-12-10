@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CAST_VERSION } from "@/data/voices";
 import { DEFAULT_TTS_VOICE, normalizeTtsText, ttsCacheKey } from "../tts-key";
 
 function refFnv1a64(s: string): string {
@@ -46,5 +47,27 @@ describe("ttsCacheKey", () => {
   it("differs by lang and voice", () => {
     expect(ttsCacheKey(base)).not.toBe(ttsCacheKey({ ...base, lang: "mr-IN" }));
     expect(ttsCacheKey(base)).not.toBe(ttsCacheKey({ ...base, voice: "Other" }));
+  });
+});
+
+describe("ttsCacheKey with a role", () => {
+  const roles = ["assistant", "doctor", "patient_m", "patient_f", "elder_m", "parent_f", "parent_m", "child"] as const;
+  const keyOf = (role: string, text = "Confirm medicine?") => ttsCacheKey({ text, lang: "en-IN", role });
+
+  it("matches the documented formula and is stable", () => {
+    const s = `${normalizeTtsText("Confirm medicine?")}|en-IN|assistant|cast-v${CAST_VERSION}`;
+    expect(keyOf("assistant")).toBe(refFnv1a64(s));
+    expect(keyOf("assistant")).toBe(keyOf("assistant"));
+  });
+  it("differs per role", () => {
+    expect(new Set(roles.map((r) => keyOf(r))).size).toBe(roles.length);
+  });
+  it("ignores `voice` once a role is set, and normalizes the text", () => {
+    expect(ttsCacheKey({ text: "  Confirm   medicine? ", lang: "en-IN", role: "doctor", voice: "Zed" })).toBe(keyOf("doctor"));
+  });
+  it("keeps the legacy formula without a role", () => {
+    const legacy = ttsCacheKey({ text: "hello", lang: "en-IN", voice: DEFAULT_TTS_VOICE });
+    expect(legacy).toBe(refFnv1a64("hello|en-IN|Shivani|gnani-v3"));
+    expect(ttsCacheKey({ text: "hello", lang: "en-IN" })).toBe(legacy);
   });
 });

@@ -11,7 +11,7 @@ const UTTERANCE_LEAD_MS = 1000;
 /** Used when a final result arrives without any interim (rare). */
 const FALLBACK_WINDOW_MS = 4000;
 import { createRecognizer, type Recognizer } from "@/lib/audio/speech-recognition";
-import { isSpeechGuardActive, overlapsSpeech } from "@/lib/audio/tts";
+import { isAudioPlaying, isEchoUtterance } from "@/lib/audio/tts";
 
 export type MicStatus = "idle" | "starting" | "live" | "unsupported" | "denied" | "error";
 
@@ -84,8 +84,6 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
   const gateEnabledRef = useRef(false);
   /** Time of the first interim result of the utterance in progress (null between utterances). */
   const utteranceStartRef = useRef<number | null>(null);
-  /** The utterance in progress began during TTS playback (or its echo tail). */
-  const utteranceEchoRef = useRef(false);
   const rafRef = useRef<number | null>(null);
   const startingRef = useRef(false);
   const mountedRef = useRef(true);
@@ -127,7 +125,6 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
     analyserRef.current = null;
     gateEnabledRef.current = false;
     utteranceStartRef.current = null;
-    utteranceEchoRef.current = false;
   }, [stopLoop]);
 
   const stop = useCallback(() => {
@@ -149,11 +146,9 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
       lang: optsRef.current.lang,
       onInterim: (text) => {
         const t = nowMs();
-        if (utteranceStartRef.current === null) {
-          utteranceStartRef.current = t;
-          utteranceEchoRef.current = overlapsSpeech(t);
-        }
-        if (utteranceEchoRef.current || isSpeechGuardActive(t)) return;
+        if (utteranceStartRef.current === null) utteranceStartRef.current = t;
+        // Only while the speaker is actually emitting audio; echo of finals is judged by text below.
+        if (isAudioPlaying()) return;
         const recentPeakDb = gateEnabledRef.current
           ? gateRef.current.peakSince(utteranceStartRef.current - UTTERANCE_LEAD_MS, t)
           : 0;
@@ -167,16 +162,15 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
         // would only see silence and wrongly filter real speech.
         const startMs = utteranceStartRef.current;
         const since = startMs !== null ? startMs - UTTERANCE_LEAD_MS : t - FALLBACK_WINDOW_MS;
-        const startedInEcho = utteranceEchoRef.current;
         utteranceStartRef.current = null;
-        utteranceEchoRef.current = false;
         const peakDb = gateEnabledRef.current ? gateRef.current.peakSince(since, t) : 0;
         const thresholdDb = optsRef.current.thresholdDb;
         let filtered: UtteranceMeta["filtered"] = null;
         let commandRescued = false;
-        // Echo check is by utterance START (finals lag the audio by 0.5-1.5 s),
-        // not only by whether the guard happens to be up when the final lands.
-        if (startedInEcho || isSpeechGuardActive(t) || (startMs !== null && overlapsSpeech(startMs))) {
+        // Echo = started inside an assistant/line speak window (+400 ms tail) AND re-recognizes the
+        // spoken text (>= 3 shared tokens, >= 60% of the utterance). A short real answer right after
+        // a prompt ("Azithromycin", "haan hata do") is kept.
+        if (isEchoUtterance(text, startMs ?? t)) {
           filtered = "tts-echo";
         } else if (gateEnabledRef.current && !gateRef.current.passes(peakDb, thresholdDb, t)) {
           if (peakDb >= COMMAND_FLOOR_DB && isRescuableCommand(text)) commandRescued = true;

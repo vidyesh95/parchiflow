@@ -5,7 +5,7 @@ import type { LangCode, Speaker, TranscriptLine } from "@/lib/clinical/types";
 import { AnalyzeResponseSchema } from "@/lib/clinical/schemas";
 import { detectLang } from "@/lib/clinical/lang-detect";
 import { playChime } from "@/lib/audio/chime";
-import { prewarmSpeech, setCloudTtsEnabled, speak } from "@/lib/audio/tts";
+import { emitSyntheticSpeechEnd, prewarmSpeech, setCloudTtsEnabled, speakDetailed } from "@/lib/audio/tts";
 import { COMMIT_PROMPT, REVIEW_PROMPT, workflowReducer } from "@/lib/workflow/reducer";
 import { createInitialState } from "@/lib/workflow/initial";
 import type { InputSource, WorkflowAction, WorkflowEffect, WorkflowState } from "@/lib/workflow/types";
@@ -20,6 +20,8 @@ export interface IngestOptions {
   speaker?: Speaker;
   filtered?: TranscriptLine["filtered"];
   peakDb?: number;
+  /** Who is talking when it is not the plain doctor/patient (e.g. "Mother", "Child", "Father"). */
+  speakerLabel?: string;
 }
 
 export interface VoiceWorkflow {
@@ -42,6 +44,12 @@ export function useVoiceWorkflow(opts: {
   autoPrint: boolean;
   muted?: boolean;
   onTransition?: OnTransition;
+  /**
+   * Called when a reducer `speak` effect ends (completed=false when it was cut, failed,
+   * force-resolved, or skipped because muted). ANSWER_WINDOW_OPEN is already
+   * dispatched by the hook for every ended speak effect; this is an extra observer.
+   */
+  onSpeechEnd?: (effectId: string, completed: boolean) => void;
 }): VoiceWorkflow {
   const [tracked, dispatch] = useReducer(trackedReducer, undefined, () => initTracked(createInitialState));
   const state = tracked.wf;
@@ -81,8 +89,8 @@ export function useVoiceWorkflow(opts: {
         setGeminiAvailable(on);
         setCloudTtsEnabled(on);
         if (on) {
-          prewarmSpeech(COMMIT_PROMPT, "en-IN");
-          prewarmSpeech(REVIEW_PROMPT, "en-IN");
+          prewarmSpeech(COMMIT_PROMPT, "en-IN", "assistant");
+          prewarmSpeech(REVIEW_PROMPT, "en-IN", "assistant");
         }
         dispatch({ type: "SET_ENGINE", engine: on ? "gemini" : "local" });
       })
@@ -92,12 +100,14 @@ export function useVoiceWorkflow(opts: {
     };
   }, []);
 
-  // 5 s silence ring.
+  // Silence ring (COUNTDOWN) and the assistant's open question (answer-window
+  // fallback + one 15 s reminder) both run off TICK.
+  const questionOpen = state.askedFindingId !== null;
   useEffect(() => {
-    if (state.stage !== "COUNTDOWN") return;
-    const id = setInterval(() => dispatch({ type: "TICK", now: Date.now() }), 100);
+    if (state.stage !== "COUNTDOWN" && !questionOpen) return;
+    const id = setInterval(() => dispatch({ type: "TICK", now: Date.now() }), questionOpen ? 250 : 100);
     return () => clearInterval(id);
-  }, [state.stage]);
+  }, [state.stage, questionOpen]);
 
   const runAnalyze = useCallback((effect: Extract<WorkflowEffect, { type: "analyze" }>) => {
     if (!geminiRef.current || llmPausedRef.current) return;
@@ -132,7 +142,17 @@ export function useVoiceWorkflow(opts: {
         if (e.type === "chime") {
           playChime(stage === "COMMITTED" ? "confirm" : stage === "SAFETY_HOLD" ? "alert" : "enter");
         } else if (e.type === "speak") {
-          if (!optsRef.current.muted) await speak(e.text, e.lang);
+          // Enqueued synchronously in effect order, so the scheduler's assistant FIFO serializes
+          // speak effects across batches (a later prompt never cuts an earlier one).
+          if (optsRef.current.muted) {
+            emitSyntheticSpeechEnd({ role: "assistant", text: e.text, id: e.id });
+            dispatch({ type: "ANSWER_WINDOW_OPEN", effectId: e.id, now: Date.now() });
+            optsRef.current.onSpeechEnd?.(e.id, false);
+          } else {
+            const r = await speakDetailed(e.text, e.lang, { role: "assistant", priority: "assistant", id: e.id });
+            dispatch({ type: "ANSWER_WINDOW_OPEN", effectId: e.id, now: Date.now() });
+            optsRef.current.onSpeechEnd?.(e.id, r.completed);
+          }
         } else if (e.type === "print") {
           if (optsRef.current.autoPrint) {
             // Let React paint the committed parchi before the dialog blocks.
@@ -158,6 +178,7 @@ export function useVoiceWorkflow(opts: {
       ts: Date.now(),
       filtered: o.filtered,
       peakDb: o.peakDb,
+      ...(o.speakerLabel ? { speakerLabel: o.speakerLabel } : {}),
     };
     if (o.filtered) dispatch({ type: "FILTERED", line });
     else dispatch({ type: "UTTERANCE", line, source: o.source });
