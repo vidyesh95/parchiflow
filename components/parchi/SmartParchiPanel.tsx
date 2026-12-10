@@ -17,6 +17,8 @@ interface SmartParchiPanelProps {
   onConfirm: () => void;
   onDone: () => void;
   onSetPatient: (patch: PresetPatch) => void;
+  showGeneric: boolean;
+  onShowGenericChange: (on: boolean) => void;
 }
 
 function ReviewBanner() {
@@ -56,6 +58,8 @@ export function SmartParchiPanel({
   onConfirm,
   onDone,
   onSetPatient,
+  showGeneric,
+  onShowGenericChange,
 }: SmartParchiPanelProps) {
   const hasOpenFlag = state.rows.some((r) => r.flags.length > 0 && !r.confirmed);
   const canConfirm =
@@ -97,6 +101,8 @@ export function SmartParchiPanel({
         locked={state.stage === "COMMITTED"}
         onResolve={onResolve}
         onDelete={onDelete}
+        showGeneric={showGeneric}
+        onShowGenericChange={onShowGenericChange}
       />
       <LabList labs={state.labs} />
       <RegionalInstructions rows={instructions} english={english} lang={lang} />

@@ -19,12 +19,21 @@ export interface PrintParchiProps {
   /** Consult-record hash (hex) and site origin for the verify footer line. */
   recordHash?: string | null;
   verifyOrigin?: string;
+  /** Jan Aushadhi generic column follows the doctor's toggle. */
+  showGeneric: boolean;
 }
 
 const SEX: Record<"M" | "F" | "O", string> = { M: "M", F: "F", O: "Other" };
 
 /** Hidden on screen (display:none in parchi-print.css); visible only in @media print. */
-export function PrintParchi({ state, clinicName, doctorName, recordHash, verifyOrigin }: PrintParchiProps) {
+export function PrintParchi({
+  state,
+  clinicName,
+  doctorName,
+  recordHash,
+  verifyOrigin,
+  showGeneric,
+}: PrintParchiProps) {
   const { patient, rows, labs, symptoms, diagnosis } = state;
   const printable = state.stage === "COMMITTED" || rows.length > 0;
   const date = formatConsultDate(state.committedAt ?? state.consultStartedAt);
@@ -96,7 +105,7 @@ export function PrintParchi({ state, clinicName, doctorName, recordHash, verifyO
           <tr>
             <th style={{ width: "5%" }}>#</th>
             <th>Medicine (brand)</th>
-            <th>Jan Aushadhi generic</th>
+            {showGeneric ? <th>Jan Aushadhi generic</th> : null}
             <th style={{ width: "9%" }}>Dose</th>
             <th style={{ width: "8%" }}>Days</th>
             <th>Instructions</th>
@@ -109,7 +118,7 @@ export function PrintParchi({ state, clinicName, doctorName, recordHash, verifyO
               <td>
                 {row.form} {row.brand}
               </td>
-              <td>{row.generic ?? "—"}</td>
+              {showGeneric ? <td>{row.generic ?? "—"}</td> : null}
               <td>{row.frequency}</td>
               <td>{row.durationDays ?? "—"}</td>
               <td className="font-deva">{instructionFor(row, patient.lang).text}</td>
@@ -117,7 +126,7 @@ export function PrintParchi({ state, clinicName, doctorName, recordHash, verifyO
           ))}
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={6}>—</td>
+              <td colSpan={showGeneric ? 6 : 5}>—</td>
             </tr>
           ) : null}
         </tbody>
@@ -129,7 +138,7 @@ export function PrintParchi({ state, clinicName, doctorName, recordHash, verifyO
         </p>
       ) : null}
 
-      {save.saved > 0 ? (
+      {showGeneric && save.saved > 0 ? (
         <p className="parchi-keep" style={{ marginTop: 6 }}>
           Jan Aushadhi equivalent saves <strong>₹{save.saved}</strong> ({save.pct}%)
         </p>

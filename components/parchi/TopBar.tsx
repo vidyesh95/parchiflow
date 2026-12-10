@@ -15,6 +15,7 @@ interface TopBarProps {
   countdownDeadline: number | null;
   keystrokes: number;
   savedInr: number;
+  showGeneric: boolean;
   thresholdDb: number;
   currentDb: number | null;
   getLevels?: () => Uint8Array | null;
@@ -58,6 +59,7 @@ export function TopBar({
   countdownDeadline,
   keystrokes,
   savedInr,
+  showGeneric,
   thresholdDb,
   currentDb,
   getLevels,
@@ -102,7 +104,9 @@ export function TopBar({
           <div className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2 sm:gap-x-5">
             <Counter label="Consult" value={elapsed} />
             <Counter value={`Keystrokes: ${keystrokes}`} />
-            <Counter value={`Saved via Jan Aushadhi ₹${savedInr}`} tone="text-ok-700" />
+            {showGeneric ? (
+              <Counter value={`Saved via Jan Aushadhi ₹${savedInr}`} tone="text-ok-700" />
+            ) : null}
             <button
               type="button"
               onClick={onNewPatient}

@@ -1,4 +1,5 @@
 import { savings } from "@/lib/clinical";
+import { janAushadhiLabel } from "@/lib/clinical/jan-aushadhi";
 import type { FrequencyCode, PrescriptionRow, SafetyOption } from "@/lib/clinical/types";
 import { EmptyState, Section } from "./Section";
 
@@ -8,6 +9,9 @@ interface PrescriptionTableProps {
   locked?: boolean;
   onResolve: (flagId: string, optionIndex: number) => void;
   onDelete: (line: number) => void;
+  /** Doctor-controlled Jan Aushadhi (generic) column + savings visibility. */
+  showGeneric: boolean;
+  onShowGenericChange: (on: boolean) => void;
 }
 
 const SCHEDULE: Record<FrequencyCode, string> = {
@@ -64,6 +68,8 @@ export function PrescriptionTable({
   locked = false,
   onResolve,
   onDelete,
+  showGeneric,
+  onShowGenericChange,
 }: PrescriptionTableProps) {
   const total = savings(rows);
   const openCount = rows.filter((r) => r.flags.length > 0 && !r.confirmed).length;
@@ -102,13 +108,26 @@ export function PrescriptionTable({
         </EmptyState>
       ) : (
         <>
+          <div className="mb-2 flex justify-end">
+            <label className="flex cursor-pointer items-center gap-2 rounded-full border border-line bg-paper px-3 py-1 text-sm font-semibold text-ink">
+              <input
+                type="checkbox"
+                checked={showGeneric}
+                onChange={(e) => onShowGenericChange(e.target.checked)}
+                className="size-4 accent-teal-700"
+              />
+              {janAushadhiLabel(total)}
+            </label>
+          </div>
           <div className="relative overflow-x-auto">
             <table className="w-full min-w-[640px] text-left">
               <thead>
                 <tr className="border-b border-line text-xs tracking-wider text-muted uppercase">
                   <th className="py-1.5 pr-2 pl-3 font-semibold">#</th>
                   <th className="py-1.5 pr-3 font-semibold">Branded</th>
-                  <th className="py-1.5 pr-3 font-semibold">Jan Aushadhi generic</th>
+                  {showGeneric ? (
+                    <th className="py-1.5 pr-3 font-semibold">Jan Aushadhi generic</th>
+                  ) : null}
                   <th className="py-1.5 pr-3 font-semibold">Dose</th>
                   <th className="py-1.5 font-semibold">
                     <span className="sr-only">Actions</span>
@@ -149,6 +168,7 @@ export function PrescriptionTable({
                           </span>
                         ) : null}
                       </td>
+                      {showGeneric ? (
                       <td className="py-3 pr-3">
                         {r.generic ? (
                           <>
@@ -170,6 +190,7 @@ export function PrescriptionTable({
                           <span className="text-sm text-muted">—</span>
                         )}
                       </td>
+                      ) : null}
                       <td className="py-3 pr-3">
                         <p className="text-base font-bold text-ink">
                           {r.frequency}{" "}
@@ -203,7 +224,7 @@ export function PrescriptionTable({
                           className={`bg-amber-50 ${fi === r.flags.length - 1 ? "border-b border-amber-300" : ""}`}
                         >
                           <td aria-hidden="true" className="border-l-4 border-l-amber-500" />
-                          <td colSpan={4} className="pr-2 pb-3">
+                          <td colSpan={showGeneric ? 4 : 3} className="pr-2 pb-3">
                             <div
                               role="alert"
                               aria-label={`Safety flag for line ${r.line}`}
@@ -236,7 +257,7 @@ export function PrescriptionTable({
               </tbody>
             </table>
           </div>
-          {total.saved > 0 ? (
+          {showGeneric && total.saved > 0 ? (
             <p className="mt-3 inline-flex items-center rounded-full bg-ok-100 px-4 py-1.5 text-base font-bold text-ok-700">
               Save {inr(total.saved)} ({total.pct}%) with Jan Aushadhi
             </p>
