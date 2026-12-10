@@ -11,7 +11,9 @@
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "doctor": "npx react-doctor@latest",
-    "test": "vitest run"
+    "test": "vitest run",
+    "rules:sheet": "node --experimental-strip-types scripts/rules-sheet.ts",
+    "tts:prewarm": "node --experimental-strip-types scripts/prewarm-tts.ts"
   },
   "dependencies": {
     "next": "16.4.6",
