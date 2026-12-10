@@ -13,7 +13,7 @@ describe("composeExplain", () => {
   it("Hindi output contains Devanagari and the dengue danger signs", () => {
     const c = composeExplain(DENGUE);
     expect(c.spokenText).toMatch(/[ऀ-ॿ]/);
-    expect(c.title).toBe("डेंगू बुखार");
+    expect(c.title).toBe("डेंगू की आशंका");
     expect(c.meds).toHaveLength(3);
     expect(c.meds[0].name).toBe("Dolo 650 (Paracetamol 650mg)");
     expect(c.meds[0].purpose).toBe("बुखार और दर्द के लिए");

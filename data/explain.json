@@ -88,10 +88,10 @@
       "generic": "डॉक्टर के बताए अनुसार"
     },
     "protocolTitle": {
-      "dengue": "डेंगू बुखार",
+      "dengue": "डेंगू की आशंका",
       "viral_pyrexia": "वायरल बुखार",
-      "malaria": "मलेरिया",
-      "typhoid": "टाइफाइड (मियादी बुखार)",
+      "malaria": "मलेरिया की आशंका",
+      "typhoid": "टाइफाइड (मियादी बुखार) की आशंका",
       "acid_peptic": "एसिडिटी और पेट की जलन",
       "gastroenteritis": "दस्त और पेट का इन्फेक्शन",
       "urti": "सर्दी-ज़ुकाम और गले का इन्फेक्शन",
@@ -160,10 +160,10 @@
       "generic": "डॉक्टरांनी सांगितल्याप्रमाणे"
     },
     "protocolTitle": {
-      "dengue": "डेंग्यूचा ताप",
+      "dengue": "डेंग्यूची शक्यता",
       "viral_pyrexia": "व्हायरल ताप",
-      "malaria": "मलेरिया",
-      "typhoid": "टायफॉइड (विषमज्वर)",
+      "malaria": "मलेरियाची शक्यता",
+      "typhoid": "टायफॉइडची (विषमज्वर) शक्यता",
       "acid_peptic": "ॲसिडिटी आणि पोटातील जळजळ",
       "gastroenteritis": "जुलाब आणि पोटाचा संसर्ग",
       "urti": "सर्दी-खोकला आणि घशाचा संसर्ग",
@@ -232,10 +232,10 @@
       "generic": "As your doctor advised"
     },
     "protocolTitle": {
-      "dengue": "Dengue fever",
+      "dengue": "Suspected dengue",
       "viral_pyrexia": "Viral fever",
-      "malaria": "Malaria",
-      "typhoid": "Typhoid fever",
+      "malaria": "Suspected malaria",
+      "typhoid": "Suspected typhoid",
       "acid_peptic": "Acidity and stomach burning",
       "gastroenteritis": "Loose motions and stomach infection",
       "urti": "Cold and throat infection",
@@ -304,10 +304,10 @@
       "generic": "மருத்துவர் கூறியபடி"
     },
     "protocolTitle": {
-      "dengue": "டெங்கு காய்ச்சல்",
+      "dengue": "டெங்கு சந்தேகம்",
       "viral_pyrexia": "வைரஸ் காய்ச்சல்",
       "malaria": "மலேரியா",
-      "typhoid": "டைபாய்டு காய்ச்சல்",
+      "typhoid": "டைபாய்டு சந்தேகம்",
       "acid_peptic": "அமிலத்தன்மை மற்றும் வயிற்றெரிச்சல்",
       "gastroenteritis": "வயிற்றுப்போக்கு மற்றும் வயிற்றுத் தொற்று",
       "urti": "சளி மற்றும் தொண்டைத் தொற்று",
