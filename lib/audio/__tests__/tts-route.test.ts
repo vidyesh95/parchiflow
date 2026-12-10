@@ -163,24 +163,23 @@ describe("GET /api/tts role resolution", () => {
     expect(gnani.gnaniSynthesize).toHaveBeenCalledWith(expect.objectContaining({ voice: "Neelam" }));
   });
 
-  it("gnani role falls back to Gemini (default voice, no style) with no-store", async () => {
+  it("gnani role never crosses to Gemini: 204 so the browser plays the role's voice", async () => {
+    const fetchSpy = vi.fn(async () => new Response("x", { status: 200 }));
+    vi.stubGlobal("fetch", fetchSpy);
     gnani.gnaniSynthesize.mockRejectedValue(Object.assign(new Error("x"), { kind: "http" }));
     const { GET } = await route();
     const res = await GET(new Request(rurl(uniq("fallback"), "doctor"), { headers: { "x-forwarded-for": "10.1.0.2" } }));
-    expect(res.headers.get("x-tts-provider")).toBe("gemini");
-    expect(res.headers.get("cache-control")).toBe("no-store");
-    const { body } = geminiBody();
-    expect(body.contents[0].parts[0].text).toMatch(/^fallback /); // no style prefix
-    expect(body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).not.toBe("Charon");
+    expect(res.status).toBe(204);
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("gemini role falls back to Gnani (default voice) with no-store, in that order", async () => {
+  it("gemini role never crosses to Gnani: 204 so the browser plays the role's voice", async () => {
     const order: string[] = [];
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => {
         order.push("gemini");
-        return new Response("boom", { status: 500 });
+        return new Response("boom", { status: 429 });
       }),
     );
     gnani.gnaniSynthesize.mockImplementation(async () => {
@@ -189,10 +188,8 @@ describe("GET /api/tts role resolution", () => {
     });
     const { GET } = await route();
     const res = await GET(new Request(rurl(uniq("child line"), "child"), { headers: { "x-forwarded-for": "10.1.0.3" } }));
-    expect(order).toEqual(["gemini", "gnani"]);
-    expect(res.headers.get("x-tts-provider")).toBe("gnani");
-    expect(res.headers.get("cache-control")).toBe("no-store");
-    expect(gnani.gnaniSynthesize).toHaveBeenCalledWith(expect.objectContaining({ voice: "Shivani" }));
+    expect(order).toEqual(["gemini"]);
+    expect(res.status).toBe(204);
   });
 
   it("both providers fail for a role -> 204", async () => {

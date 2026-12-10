@@ -177,8 +177,18 @@ function planFor(req: SynthReq): Plan {
  */
 async function synthesize(req: SynthReq, ip: string, chain: Chain): Promise<SynthResult> {
   const plan = chain === "gemini" ? { ...planFor({ ...req, role: undefined }), primary: "gemini" as const } : planFor(req);
+  // A role has one cast voice. Another provider's default voice would be the wrong person (an
+  // Indian female voice for the assistant, a female Gemini voice for the doctor), so a role
+  // request never crosses providers: on failure it returns 204 and the client uses the role's
+  // browser voice (en-GB male for the assistant, pitched-up Hindi for a child).
   const order: ("gnani" | "gemini")[] =
-    chain === "gemini" ? ["gemini"] : plan.primary === "gnani" ? ["gnani", "gemini"] : ["gemini", "gnani"];
+    chain === "gemini"
+      ? ["gemini"]
+      : req.role
+        ? [plan.primary]
+        : plan.primary === "gnani"
+          ? ["gnani", "gemini"]
+          : ["gemini", "gnani"];
   let lastReason: LocalReason = "no_key";
   for (const provider of order) {
     const primary = provider === plan.primary;
