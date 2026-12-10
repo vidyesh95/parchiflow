@@ -1,0 +1,139 @@
+# ParchiFlow — Finale stage script (Sun 13 Dec, Scaler Electronic City)
+
+Audience: investor/founder jury. Core run is **3 minutes**, with a **+2 min** extension if the slot allows and a **60 s** emergency cut.
+Rule of thumb: let the app talk. When ParchiFlow speaks, stop talking until it finishes.
+
+---
+
+## 1. Before you walk on (10 min)
+
+**Laptop**
+- [ ] Power connected, Do Not Disturb on, notifications off, only Chrome open.
+- [ ] Use a fresh **Incognito** window. The "Today / avg / +N/day" counters and the `/verify` list then start empty. Allow the mic once.
+- [ ] Run locally: `pnpm build && pnpm start`, then open `http://localhost:3000`. Simulators, voices and safety all work offline from static files. Keep `https://parchiflow.vercel.app` open in a second tab as a backup.
+- [ ] Zoom the browser to 110–125% so the back row can read the parchi. The ParchiFlow caption is already large.
+- [ ] Route audio out through HDMI/venue PA. Play the Stage demo for 5 s to set the volume, then click **Stop** and **New Patient**.
+
+**Settings on the cockpit** (re-check after every reload; *Read aloud* resets to OFF)
+- [ ] **Read aloud (TTS)**: ON
+- [ ] **Mute voice prompts**: OFF
+- [ ] Speed **1x**
+- [ ] Noise gate: **Stage** (−45 dB) if you will use the live mic, otherwise leave it on **Clinic**.
+- [ ] No `?debug=1` in the URL.
+
+**Other tabs to have open:** `/verify`, `/evals`, `/deck` (in case they ask for numbers).
+**Phone:** camera ready to scan the family QR. Hand it to a judge.
+**Backup:** demo video on the desktop and the deck PDF (`docs/ParchiFlow-Deck.pdf`).
+
+---
+
+## 2. The 3-minute run
+
+| Time | Say (verbatim-ish) | Do | They see / hear |
+|---|---|---|---|
+| 0:00–0:20 | "An Indian OPD doctor sees 60 to 100 patients a day, under 3 minutes each. Today that's a handwritten parchi nobody can read, and no time for a safety check. ParchiFlow lets the doctor **speak the consult** and get a safe, printed prescription with **zero keystrokes**." | Point at **Keystrokes: 0** in the top bar. | Cockpit, Ready. |
+| 0:20–0:30 | "Ramesh has had fever for four days. Watch the doctor and patient — two different voices — and watch ParchiFlow listen." | Click **▶ Stage demo**. | Doctor (male) and patient voices; pill "Listening to consultation"; symptom chips appear. |
+| 0:30–0:45 | "It's pulling symptoms out of Hinglish as they talk: high fever, body ache, pain behind the eyes. Dengue goes on the board." | Point at the symptom timeline and differentials. | Dengue nudge and differentials. |
+| 0:45–1:05 | "Now the doctor dictates. Notice he prescribes **Ibuprofen**." | — | **DICTATING** banner; Rx rows fill in. |
+| 1:05–1:25 | *(stop talking)* | — | ParchiFlow's own voice, with a big caption: *"Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop it from the prescription?"* The Second Opinion card pulses. |
+| 1:25–1:35 | "The doctor just answers." | — | Doctor: *"Haan, hata do."* → *"Dropped. Paracetamol stays for fever."* The Ibuprofen row is gone and the card shows accepted. |
+| 1:35–1:50 | "That's the point: a co-pilot that **speaks up at the right moment**, and the doctor always decides. If he says no, his reason is logged." | — | Labs added (CBC, NS1); **Done parchi** → "Parchi synced". |
+| 1:50–2:15 | "One consult produces everything: the printed parchi, a WhatsApp copy, and **instructions for the family in their language**." Hand the phone to a judge: "Scan that." | Point at the WhatsApp card and QR in the commit drawer. Optionally **Print parchi** (A5 preview). | Phone opens `/explain` in Hindi ("डेंगू की आशंका…") with **Listen** and the danger signs to watch for. |
+| 2:15–2:30 | "Every consult is sealed in a hash-chained record. If anyone edits it, it shows." | Click **Open /verify** → **Tamper demo**. | "✓ intact" → "✗ Tampered at #N". |
+| 2:30–2:45 | "Safety isn't an LLM's opinion. A deterministic engine with 24 contraindication rules is the gate, and it runs with no API key. On our golden set: 100% critical-flag recall, 2.9 milliseconds." | Switch to the `/evals` tab. | Scorecard tiles. |
+| 2:45–3:00 | "We're starting with a Pune pilot: 100 clinics, 7 KPIs. Bottom-up, 50K clinics is a ₹60–90 Cr ARR market. ParchiFlow: speak the consult, skip the typing." | (Optional) switch to `/deck` slide 8 or 12. | — |
+
+> **Don't** point at the KPI strip ("+N/day", "₹…/mo extra"). It extrapolates from the demo's 1-minute consults and will look inflated. Use the deck's numbers.
+
+---
+
+## 3. Extension (+2 min, if the slot allows)
+
+**A. Child + mother (60 s)**: shows multiple speakers, paediatric safety and distinct voices.
+- Say: "Six-year-old Ananya, 18 kilos. Her mother does the talking, then Ananya speaks for herself."
+- Click **Child + mother**. Mother and child each get their own voice and a **Mother** / **Child** badge in the transcript.
+- The doctor prescribes Ciplox. ParchiFlow asks: *"Ciprofloxacin is not recommended for a 6-year-old. Shall I drop it…?"* → "Haan, hata do." → dropped.
+- The syrup dose is checked against her weight (mg/kg); ORS stays.
+
+**B. Marathi clinic, noisy (50 s)**: shows Marathi, noise and look-alike drugs.
+- Say: "A Marathi consult in a crowded OPD. The crowd chatter gets filtered out."
+- Click **Marathi clinic · noisy**. The language pill reads **Auto · detected: मराठी**, and the noise lines are dropped.
+- The doctor says "Azithro 500". ParchiFlow asks: *"Doctor, did you mean Azithromycin 500mg or Erythromycin?"* → "Azithromycin." → resolved; Marathi instructions.
+
+**C. Jan Aushadhi (15 s)**: tick **Show Jan Aushadhi (save ₹N)** on the prescription. "Every parchi shows the generic and the saving. That matters to a patient paying out of pocket."
+
+---
+
+## 4. Live mic: the "it's real" moment (30–40 s, optional)
+
+Only do this with a headset or lav mic on venue Wi-Fi; live speech recognition needs internet. Set the noise gate to **Stage** first.
+
+1. Click the mic (**Start listening**).
+2. Say: **"ParchiFlow, naya patient."** A new consult starts with the next patient in the queue.
+3. Say: **"Write parchi."** (or press **W**) → DICTATING banner.
+4. Say: **"Tab Azithro 500 OD for 3 days."**
+5. **Wait** until ParchiFlow finishes asking *"Doctor, did you mean Azithromycin 500mg or Erythromycin?"*, then say **"Azithromycin."**
+6. Say: **"Done parchi."** (or press **D**). If the pill says "Review: say Confirm", say **"Confirm"**.
+
+Other phrases that work live:
+
+| Phrase | What it does |
+|---|---|
+| "Line 2 hatao" / "delete line 2" | removes a row |
+| "Haan" / "yes" / "hata do" | after a question: accept |
+| "No, because platelets were normal" | after a question: override, reason logged |
+| "Rehne do" / "keep it" | keeps a flagged line |
+
+**Wispr Flow:** the command bar ("Dictate with Wispr Flow or type a command") accepts the same phrases. If the browser mic struggles, dictate into it with Wispr Flow.
+
+---
+
+## 5. If something breaks
+
+| Problem | Do this (don't apologise, keep talking) |
+|---|---|
+| No sound | The captions carry it; read the caption aloud. Check the output device afterwards. |
+| Live mic doesn't hear you | "Let me show you the same flow with our simulator" → **▶ Stage demo**. |
+| Question asked but the answer isn't picked up | Tap **Accept** on the Second Opinion card: "the doctor can always tap". |
+| Wi-Fi is down | You're on localhost: simulators, voices and safety all work offline. Skip the live mic and the phone scan. |
+| A stray safety hold you didn't expect | Tap **Keep (doctor confirmed)** or **Delete line** on the flagged row and narrate: "it stops the line until the doctor decides". |
+| Page frozen or garbled | Reload, tick **Read aloud** again, run **▶ Stage demo** (55 s). |
+| Laptop dies | Play the backup video from your phone or another laptop, then go to the deck. |
+
+---
+
+## 6. Q&A cheat sheet (honest answers)
+
+- **"What if the AI is wrong?"** The safety gate is deterministic: 24 contraindication rules plus dose, look-alike, duplicate and paediatric checks. The LLM is optional and its output is re-validated by that engine. The doctor makes every call, and overrides are logged with the reason in a tamper-evident record.
+- **"Isn't this just transcription?"** Transcription gives you text. ParchiFlow gives you a structured prescription, a safety check that asks before acting, family instructions in their language, a generic-price option, and a sealed record. One flow, zero typing.
+- **"Indian OPDs are loud."** Noise gate with Clinic/Stage presets. Look-alike drugs always get a spoken confirmation. A yes/no answer only counts after the question has finished. The echo filter ignores its own voice.
+- **"Which languages?"** Hindi, Marathi, English and Hinglish are detected live. Family instructions are also available in Tamil.
+- **"Patient data / privacy?"** Consult records stay on the device. Share links carry the data in the URL fragment, which never reaches our server. Today's prototype uses the browser's speech recognition; production moves to an Indic ASR partner. The ABHA sync shown is an ABDM sandbox simulation.
+- **"Validation?"** A 36-case golden set (command, clinical and adversarial): 100% critical-flag recall, 0 false alarms, p50 2.9 ms. Doctor review is in progress: *[add tonight's clinic-visit quote here]*. Next is the Pune pilot: 100 clinics, 7 KPIs.
+- **"Cost to run?"** The core engine runs locally for free. The LLM is optional per consult, and scripted voice prompts are pre-recorded static files.
+- **"Regulation?"** It's positioned as clinical decision support with the doctor in the loop. Efficacy claims come only after pilot data.
+- **"Business?"** Deck slides 8 and 10: ₹60–90 Cr ARR bottom-up from 50K clinics, landing through trusted channels.
+
+---
+
+## 7. Numbers you can say (all from the app or deck)
+
+- 60–100+ patients a day, under 3 minutes each (deck slide 2)
+- 53 drugs, 24 contraindication rules, 6 safety-flag types
+- Eval: 36 cases, 100% critical-flag recall (10/10), 100% command accuracy, 0% false alarms, p50 2.9 ms / p95 9.8 ms
+- Keystrokes: 0
+- ₹60–90 Cr ARR from 50K clinics (bottom-up estimate); pilot: 100 clinics, 7 KPIs
+
+**Don't say:** the live KPI strip figures; "certified" or "approved"; that ABHA sync is live (it's a sandbox simulation); that speech never leaves the device.
+
+---
+
+## 8. Rehearsal test (Sat, and again Sun morning)
+
+- [ ] All 3 demos, in different orders, with Read aloud ON: each question plays fully in ParchiFlow's voice, the simulator waits, the caption shows, and the consult ends "Parchi synced".
+- [ ] Child demo: exactly one question (Ciplox), and Mother/Child badges show.
+- [ ] Live mic with speakers on: "haan, hata do" right after the question → resolved; "ok" while it's still speaking → ignored; stay silent → one reminder at about 15 s.
+- [ ] Phone scans the QR → `/explain` in Hindi → **Listen** plays.
+- [ ] `/verify` → **Tamper demo** shows the tampered state.
+- [ ] Time the 3-minute run twice with a stopwatch.
+- [ ] Unplug Wi-Fi and run the Stage demo on localhost.
