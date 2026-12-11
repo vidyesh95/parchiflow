@@ -269,6 +269,7 @@ export function ParchiCockpit() {
               enabled={interp.enabled}
               onEnabledChange={interp.setEnabled}
               patientLang={state.patient.lang}
+              langPicked={state.patientLangSource === "manual" && state.patient.lang !== "en-IN"}
               active={interp.active}
               turn={interp.turn}
               onTurnChange={interp.setTurn}

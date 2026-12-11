@@ -14,8 +14,9 @@ isn't interpreted.
 2. Mute voice prompts **OFF**. Noise gate **Clinic** (or **Stage** in a noisy room).
 3. Click **New Patient**, then the **Elderly 68F** chip (Sunita Patil, 68).
 4. Language dropdown: **Auto → मराठी**. (New Patient resets it to Auto, so pick it after.)
-5. Switch **Interpreter** on (next to the language picker). You get two buttons:
-   **Doctor · English** (selected) and **Patient · मराठी**. **T** switches between them.
+5. **Interpreter** is on by default (switch next to the language picker); once मराठी is picked you
+   get two buttons: **Doctor · English** (selected) and **Patient · मराठी**. **T** switches between them.
+   (Until a language is picked it says "Pick the patient's language to start"; in Auto it stays idle.)
 6. Click the mic (**Tap to start**), allow it, and wait until *"Listening, doctor."* finishes.
 
 ## How the turns work
@@ -77,4 +78,4 @@ The interpreter's exact Marathi comes from Gemini live, so wording can differ sl
 | Something you said while the interpreter spoke is missing | The mic is locked while she speaks; it's under **Noise filtered**. Say it again after. |
 | "Write parchi" / "Done parchi" not caught | Press **W** / **D** (works on either turn). |
 | A line starts with "Listening doctor…" | ParchiFlow's voice leaked into the mic at the start. Wait for it to finish, use earphones. |
-| Doctor's question got a **Patient** badge | Interpreter is off or the language is English: check the switch and the मराठी pill. |
+| Doctor's question got a **Patient** badge | Interpreter is off or the language is on Auto: check the switch and that the pill says **Manual · मराठी**. |

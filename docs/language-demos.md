@@ -162,7 +162,7 @@ If "Write parchi" isn't caught, press **W**; "Done parchi", press **D**.
 
 Optional; needs internet + a Gemini key. Doctor speaks English, patient speaks their language.
 1. **New Patient**, then pick the patient's language in the dropdown (e.g. **ಕನ್ನಡ**). New Patient resets it to Auto, so pick it after.
-2. Switch **Interpreter** on (next to the language picker). Two buttons appear: **Doctor · English** / **Patient · ಕನ್ನಡ**; press **T** to switch turns. The mic listens in whoever's language is selected.
+2. **Interpreter** is on by default (next to the language picker); it starts once you pick the language. Two buttons appear: **Doctor · English** / **Patient · ಕನ್ನಡ**; press **T** to switch turns. The mic listens in whoever's language is selected.
 3. Doctor turn: ask in English, e.g. *"Do you have fever? Any headache or body pain?"* About a second later the Kannada appears under your line (🔊) and the interpreter (female voice) says it. The mic ignores everything while she speaks, then it flips to **Patient** by itself.
 4. Patient turn: the patient answers in Kannada → their line in Kannada, English under it (EN), symptoms on the board.
 5. Press **T** to take the turn back, ask the next question. For the parchi: press **W** (or say "Write parchi" on your turn) and dictate in English as usual.
@@ -181,7 +181,7 @@ Quick live script (Kannada): Doctor *"Do you have fever? Any headache or body pa
   shows in English under the line. Doctors routinely cross state lines: a Mumbai or Delhi doctor
   posted in Bengaluru or rural Karnataka hits a language wall on day one. With ParchiFlow the
   doctor speaks English, the patient hears Hindi or Kannada, and the record stays structured.
-- **"Is the translation live?"** On the mic, yes: switch on **Interpreter** (see above). Gemini
+- **"Is the translation live?"** On the mic, yes: the **Interpreter** is on by default, just pick the language (see above). Gemini
   Flash translates each utterance in about a second, and the mic is locked while the interpreter
   speaks so it never hears itself. In the simulator demos the translations are scripted, so they
   play offline.

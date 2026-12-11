@@ -7,6 +7,8 @@ interface InterpreterControlProps {
   enabled: boolean;
   onEnabledChange: (on: boolean) => void;
   patientLang: LangCode;
+  /** The doctor picked a non-English patient language by hand (the interpreter only works then). */
+  langPicked: boolean;
   /** Interpreter is routing mic/typed input right now (enabled, non-English patient, conversation stage). */
   active: boolean;
   turn: InterpreterTurn;
@@ -16,18 +18,18 @@ interface InterpreterControlProps {
 
 const SEG = "px-3 py-1.5 text-sm font-semibold transition-colors";
 
-/** Opt-in live interpreter: switch plus, when on, a Doctor / Patient turn toggle (hotkey T). */
+/** Live interpreter (on by default; acts once a non-English patient language is picked): switch + Doctor / Patient turn toggle (hotkey T). */
 export function InterpreterControl({
   enabled,
   onEnabledChange,
   patientLang,
+  langPicked,
   active,
   turn,
   onTurnChange,
   busy,
 }: InterpreterControlProps) {
-  const noLang = patientLang === "en-IN";
-  const disabled = noLang && !enabled;
+  const deva = patientLang === "hi-IN" || patientLang === "mr-IN";
 
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -36,8 +38,7 @@ export function InterpreterControl({
         role="switch"
         aria-checked={enabled}
         aria-label="Interpreter"
-        disabled={disabled}
-        title={disabled ? "Pick the patient's language first" : "Live interpreter: translate both ways"}
+        title="Live interpreter: the doctor speaks English, the patient their own language"
         onClick={() => onEnabledChange(!enabled)}
         className="flex items-center gap-2 text-sm font-medium text-ink disabled:cursor-not-allowed disabled:opacity-50"
       >
@@ -69,7 +70,7 @@ export function InterpreterControl({
               onClick={() => onTurnChange("patient")}
               className={`${SEG} border-l border-line ${turn === "patient" ? "bg-teal-700 text-white" : "text-ink hover:bg-teal-50"}`}
             >
-              Patient · <span lang={patientLang.slice(0, 2)} className="font-deva">{NATIVE[patientLang]}</span>
+              Patient · <span lang={patientLang.slice(0, 2)} className={deva ? "font-deva" : undefined}>{NATIVE[patientLang]}</span>
             </button>
           </fieldset>
           <kbd className="rounded border border-line bg-paper px-1.5 py-0.5 text-xs font-semibold text-muted" title="Press T to switch turn">
@@ -79,6 +80,8 @@ export function InterpreterControl({
             {busy === "translating" ? "Translating…" : busy === "speaking" ? "Interpreter speaking…" : ""}
           </span>
         </div>
+      ) : enabled && !langPicked ? (
+        <span className="text-xs text-muted">Pick the patient&rsquo;s language to start</span>
       ) : null}
     </div>
   );

@@ -45,12 +45,15 @@ function epochOf(s: WorkflowState): string {
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export function useLiveInterpreter({ state, ingest, dispatch, muted }: Opts): LiveInterpreter {
-  const [enabled, setEnabledState] = useState(false);
+  // On by default: it only acts once the doctor picks a non-English patient language by hand.
+  const [enabled, setEnabledState] = useState(true);
   const [turnState, setTurnState] = useState<{ turn: InterpreterTurn; epoch: string }>({ turn: "doctor", epoch: "" });
   const [doctorBusy, setDoctorBusy] = useState<InterpreterBusy>(null);
   const [patientPending, setPatientPending] = useState(0);
 
-  const active = enabled && state.patient.lang !== "en-IN" && state.stage === "LISTENING";
+  // Manual pick only: Auto mode keeps today's flow (one en-IN recognizer, speaker read from the text).
+  const active =
+    enabled && state.patientLangSource === "manual" && state.patient.lang !== "en-IN" && state.stage === "LISTENING";
   // The turn belongs to one consult's conversation stage: a new patient, or leaving LISTENING, is back to the doctor.
   const epoch = epochOf(state);
   const turn: InterpreterTurn = turnState.epoch === epoch ? turnState.turn : "doctor";
@@ -106,10 +109,15 @@ export function useLiveInterpreter({ state, ingest, dispatch, muted }: Opts): Li
 
   const toggleTurn = useCallback((): boolean => {
     const s = stateRef.current;
-    if (!enabledRef.current || s.stage !== "LISTENING" || s.patient.lang === "en-IN") return false;
+    if (!enabledRef.current || s.stage !== "LISTENING" || s.patientLangSource !== "manual" || s.patient.lang === "en-IN") return false;
     setTurn(otherTurn(turnRef.current));
     return true;
   }, [setTurn]);
+
+  // Warm /api/translate once on load (no Gemini call) so the first live translation is fast.
+  useEffect(() => {
+    if (enabledRef.current) warmTranslate();
+  }, []);
 
   const isLocked = useCallback(() => Date.now() < lockUntilRef.current, []);
 

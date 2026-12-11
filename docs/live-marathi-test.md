@@ -18,6 +18,8 @@ stewardship warning overridden by voice with a reason, synced.
 3. Click **New Patient**, then the **Elderly 68F** chip (Sunita Patil, 68).
 4. Language dropdown: change **Auto** to **मराठी**. The recogniser now writes Marathi in Devanagari.
    During dictation it switches to English by itself.
+   **Turn the Interpreter switch OFF** for this script: here the doctor asks in Marathi. (With the
+   interpreter on, the doctor speaks English: use `docs/live-interpreter-marathi.md` instead.)
 5. Click the mic (**Tap to start**) and allow it. ParchiFlow says *"Listening, doctor."*: **wait until it
    finishes** before you speak, or its voice gets mixed into your first line.
 6. Check the language pill reads **मराठी**, not Auto. In Auto the recogniser listens in English and
