@@ -11,7 +11,7 @@ const UTTERANCE_LEAD_MS = 1000;
 /** Used when a final result arrives without any interim (rare). */
 const FALLBACK_WINDOW_MS = 4000;
 import { createRecognizer, type Recognizer } from "@/lib/audio/speech-recognition";
-import { isAudioPlaying, isEchoUtterance } from "@/lib/audio/tts";
+import { isAudioPlaying, isEchoUtterance, stripEchoPrefix } from "@/lib/audio/tts";
 
 export type MicStatus = "idle" | "starting" | "live" | "unsupported" | "denied" | "error";
 
@@ -170,6 +170,9 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
         // Echo = started inside an assistant/line speak window (+400 ms tail) AND re-recognizes the
         // spoken text (>= 3 shared tokens, >= 60% of the utterance). A short real answer right after
         // a prompt ("Azithromycin", "haan hata do") is kept.
+        // Our prompt and the doctor's reply merged into one final: keep only the reply.
+        const reply = stripEchoPrefix(text, startMs ?? t);
+        if (reply !== null) text = reply;
         if (isEchoUtterance(text, startMs ?? t)) {
           filtered = "tts-echo";
         } else if (gateEnabledRef.current && !gateRef.current.passes(peakDb, thresholdDb, t)) {

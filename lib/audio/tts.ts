@@ -139,13 +139,58 @@ export function overlapsSpeech(startMs: number, endMs?: number): boolean {
  * AND (b)/(c) it re-recognizes the text spoken in those windows (see isEchoOf).
  */
 export function isEchoUtterance(text: string, startMs: number, endMs?: number): boolean {
+  const spoken = spokenAround(startMs, endMs);
+  return spoken.length > 0 && isEchoOf(text, spoken.join(" "));
+}
+
+/** Texts of the speak windows (+ tail) that [startMs, endMs] touches. */
+function spokenAround(startMs: number, endMs?: number): string[] {
   const end = endMs ?? startMs;
   const spoken: string[] = [];
-  if (openStart !== null && end >= openStart) spoken.push(openText);
+  if (openStart !== null && end >= openStart && openText) spoken.push(openText);
   for (const w of speakWindows) {
     if (end >= w.start && startMs <= w.end + ECHO_TAIL_MS && w.text) spoken.push(w.text);
   }
-  return spoken.length > 0 && isEchoOf(text, spoken.join(" "));
+  return spoken;
+}
+
+/**
+ * Chrome often returns our own prompt and the doctor's reply as ONE final: "listening doctor new
+ * patient", "prescription ready for your review doctor done parchi". If the utterance BEGINS with
+ * an in-order re-recognition of a spoken text (the whole phrase, or >= 3 of its words in a row),
+ * returns the doctor's remainder; otherwise null. A reply that merely repeats part of a question
+ * ("Dolo 650 TDS for 5 days" after "Did you mean Dolo 650?") is never cut.
+ */
+export function stripEchoPrefixOf(utterance: string, spokenText: string): string | null {
+  const seq = echoTokens(spokenText);
+  if (seq.length === 0) return null;
+  const words = utterance.trim().split(/\s+/).filter(Boolean);
+  let best = { words: 0, tokens: 0 };
+  for (let j = 0; j < seq.length; j++) {
+    let k = j;
+    let used = 0;
+    let wi = 0;
+    for (; wi < words.length; wi++) {
+      const toks = echoTokens(words[wi]!);
+      if (toks.length === 0) break;
+      if (!toks.every((t, n) => seq[k + n] === t)) break;
+      k += toks.length;
+      used += toks.length;
+    }
+    if (used > best.tokens) best = { words: wi, tokens: used };
+  }
+  if (best.words === 0 || best.words >= words.length) return null;
+  if (best.tokens < 3 && best.tokens !== seq.length) return null;
+  return words.slice(best.words).join(" ");
+}
+
+/** stripEchoPrefixOf against whatever was spoken around [startMs, endMs] (performance.now()). */
+export function stripEchoPrefix(text: string, startMs: number, endMs?: number): string | null {
+  for (const spoken of spokenAround(startMs, endMs)) {
+    const rest = stripEchoPrefixOf(text, spoken);
+    if (rest !== null) return rest;
+  }
+  return null;
 }
 
 export function isSpeechGuardActive(at: number = now()): boolean {

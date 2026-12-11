@@ -101,6 +101,9 @@ function cleanText(text: string): string {
   t = t.replace(new RegExp("[^\\p{L}\\p{N}\\p{M}\\s]", "gu"), " ");
   // Marathi "since N days": दिवसांपासून / divsanpasun -> "दिवस पासून" so the duration word stands alone.
   t = t.replace(/दिवसां?पासून/g, "दिवस पासून").replace(/(^|\s)diva?sa?n?pasun(?=\s|$)/g, "$1divas pasun");
+  // Chrome en-IN hears "Dolo 650" as "Dollar 650". Map it to the near-miss "dola" so the drug
+  // matcher still finds Dolo but at low confidence: the doctor is asked "Did you mean Dolo 650?".
+  t = t.replace(/(^|\s)dollars?(?=\s+\d)/g, "$1dola");
   t = t.replace(/\s+/g, " ");
   for (const [re, unit] of DAY_UNIT_RULES) t = t.replace(re, unit);
   return t.trim();
