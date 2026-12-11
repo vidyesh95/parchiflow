@@ -133,7 +133,7 @@ export function SimulatorBar({
           </span>
         </button>
         {showMore ? (
-          <div id="sim-more" className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div id="sim-more" className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {MORE.map((c) => {
               const running = runningId === c.id;
               return (

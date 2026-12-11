@@ -1,8 +1,14 @@
-# Language demos: Kannada, Tamil, Telugu, Gujarati, Malayalam
+# Language demos: English, Kannada, Tamil, Telugu, Gujarati, Malayalam (+ the interpreter)
 
-Five extra simulator demos, one per language, each about 40–60 s. The patient (or mother) speaks
-their own language in its own script; the doctor asks one question in it and dictates in English,
-the way most Indian OPDs work. Every demo ends with the parchi synced, the family instructions in
+Six extra simulator demos, each about 40–60 s: one in English, one per language. The patient (or
+mother) speaks their own language in its own script. The doctor asks in **English**, and
+ParchiFlow's **interpreter** (a female voice, so you can tell it from the doctor) says the question
+to the patient in their language. Every patient line shows its **English translation** under it
+for the doctor (EN pill); every interpreted question shows the patient-language text under it
+(🔊 pill, pulses while it plays). The doctor dictates in English, the way most Indian OPDs work.
+
+The same interpreter runs in the three main demos: Stage and Child (Hindi), Marathi clinic
+(Marathi). Translations are display-only: the clinical engine reads only what was actually said. Every demo ends with the parchi synced, the family instructions in
 the patient's language, and the verifier at **Verified ✓ n/n**. All of them play with **zero API
 calls** (every voice line is pre-recorded), so they work offline on stage.
 
@@ -11,18 +17,20 @@ Each is replayed line by line through the real engine in
 
 ## How to play one
 
-1. Cockpit, simulator bar → **More languages (5)** → pick a card. *Read aloud (TTS)* on.
+1. Cockpit, simulator bar → **More languages (6)** → pick a card. *Read aloud (TTS)* on.
 2. Speed **1x** for a judge, **2x** if they just want to see it run.
 3. When it ends: point at the **regional instructions** card (in the patient's script), the
    **WhatsApp** card, scan the **QR** → `/explain` page in that language → **Listen**.
 
 The language pill flips by itself from the first patient line (script detection); no setting needed.
+Read aloud OFF: translations still show, the interpreter just doesn't speak.
 
 ## What each one shows
 
 | Demo | Patient | Shows |
 |---|---|---|
-| **ಕನ್ನಡ Kannada · fever** | Manjunath Gowda, 42 M, Bengaluru | Crowd noise filtered · Kannada symptoms with duration · dengue on top · doctor asks in Kannada, uses the **bleeding nudge** (Asked ✓) · **misheard drug** "Dola" → "Did you mean Dolo 650?" · **Second Opinion**: Ibuprofen in dengue, "Paracetamol already covers the fever" → dropped · suggested tests ordered ✓ |
+| **English · sore throat** | Rohan Mehta, 29 M | Doctor and patient both in English (no interpreter) · **look-alike** "Azithro" → "Azithromycin or Erythromycin?" · **misheard** "Dola" → "Did you mean Dolo 650?" · antibiotic-for-sore-throat card → **override by voice** ("tonsils have pus") → logged · instructions in English |
+| **ಕನ್ನಡ Kannada · fever** | Manjunath Gowda, 42 M, Bengaluru | Crowd noise filtered · Kannada symptoms with duration · dengue on top · doctor asks in English, **interpreter asks in Kannada**, uses the **bleeding nudge** (Asked ✓) · **misheard drug** "Dola" → "Did you mean Dolo 650?" · **Second Opinion**: Ibuprofen in dengue, "Paracetamol already covers the fever" → dropped · suggested tests ordered ✓ |
 | **தமிழ் Tamil · child** | Kavin Murugan, 6 M, 19 kg; mother speaks | Parent voice · Tamil symptoms · **age rule**: Ciprofloxacin for a 6-year-old → **swap to Zinc** by voice ("Yes, change it.") |
 | **తెలుగు Telugu · sore throat** | Lakshmi Reddy, 35 F | **Look-alike drug**: "Azithro" → "Azithromycin or Erythromycin?" · antibiotic-for-sore-throat card (major: shown, not spoken) · **delete a line by voice** · **override by voice with a reason** ("tonsils have pus") → logged |
 | **ગુજરાતી Gujarati · allergy** | Hasmukh Patel, 58 M, **penicillin allergy** on file | **Misheard** "Panto" → "Pan 40 or Pan-D 40?" · **recorded allergy** catches Augmentin → dropped with a hint · doctor **adds** Azithral by voice |
@@ -30,14 +38,44 @@ The language pill flips by itself from the first patient line (script detection)
 
 ## The lines, with meaning
 
+### English · sore throat
+| Who | Says |
+|---|---|
+| Doctor | ParchiFlow, new patient |
+| Patient | Doctor, I've had a sore throat for three days, with fever and a bad cough. |
+| Doctor | Any breathlessness? Any trouble swallowing? |
+| Patient | No breathlessness, but it hurts to swallow. |
+| Doctor | Write parchi. → Diagnosis acute pharyngitis. Tab Azithro 500 OD for 3 days after food. Tab Dola 650 TDS for 3 days after food. |
+| ParchiFlow | Doctor, did you mean Azithromycin 500mg or Erythromycin? |
+| Doctor | Azithromycin. |
+| ParchiFlow | Doctor, I may have misheard line 2. Did you mean Dolo 650? |
+| Doctor | Yes, Dolo 650. |
+| Doctor | Override because tonsils have pus. |
+| ParchiFlow | Understood. Azithromycin stays; your reason is logged. |
+| Doctor | Done parchi |
+| ParchiFlow | Prescription synced. Family instructions are ready in English. |
+
+### The interpreter in the three main demos
+| Demo | Doctor asks | Interpreter says |
+|---|---|---|
+| Stage (Hindi) | Any headache, or pain behind the eyes? | सिर में दर्द है? आँखों के पीछे दर्द होता है? |
+| Stage (Hindi) | Any bleeding from the gums, or black stools? | मसूड़ों से खून आता है? या काली पॉटी होती है? |
+| Child + mother (Hindi) | Is she vomiting? How many loose motions a day? | क्या उल्टी हो रही है? दिन में कितनी बार लूज़ मोशन हो रहे हैं? |
+| Marathi clinic | Any sore throat? Any vomiting? | घसा दुखतो का? उलटी झाली का? |
+
+Voice commands stay as the doctor says them ("Haan, hata do", "Haan, badal do"): the interpreter
+only voices questions to the patient.
+
 ### ಕನ್ನಡ Kannada · fever
 | Who | Says | Meaning |
 |---|---|---|
 | Doctor | ParchiFlow, new patient | |
 | Patient | ಡಾಕ್ಟರ್, ನಾಲ್ಕು ದಿನದಿಂದ ತುಂಬಾ ಜ್ವರ, ಮೈ ಕೈ ನೋವು. | Doctor, high fever for four days, body ache. |
-| Doctor | ತಲೆನೋವು ಇದೆಯಾ? ಕಣ್ಣಿನ ಹಿಂದೆ ನೋವು ಇದೆಯಾ? | Headache? Pain behind the eyes? |
+| Doctor | Any headache? Any pain behind the eyes? | |
+| Interpreter | ತಲೆನೋವು ಇದೆಯಾ? ಕಣ್ಣಿನ ಹಿಂದೆ ನೋವು ಇದೆಯಾ? | (same question, in the patient's language) |
 | Patient | ಹೌದು ಡಾಕ್ಟರ್, ತಲೆನೋವು ಇದೆ, ಕಣ್ಣಿನ ಹಿಂದೆ ನೋವು ಇದೆ. | Yes, headache, and pain behind the eyes. |
-| Doctor (nudge) | ಒಸಡಿನಿಂದ ರಕ್ತ ಬರುತ್ತಾ? ಕಪ್ಪು ಮಲ ಆಗುತ್ತಾ? | Bleeding from the gums? Black stools? |
+| Doctor (nudge) | Any bleeding from the gums? Any black stools? | |
+| Interpreter | ಒಸಡಿನಿಂದ ರಕ್ತ ಬರುತ್ತಾ? ಕಪ್ಪು ಮಲ ಆಗುತ್ತಾ? | (same question, in the patient's language) |
 | Patient | ಇಲ್ಲ ಡಾಕ್ಟರ್, ಅಂಥದ್ದೇನೂ ಇಲ್ಲ. | No doctor, nothing like that. |
 | Doctor | Write parchi. → Diagnosis viral fever. Tab Ibuprofen 400 BD for 3 days after food. Tab Dola 650 TDS for 5 days after food. | |
 | ParchiFlow | Doctor, I may have misheard line 2. Did you mean Dolo 650? | |
@@ -53,7 +91,8 @@ The language pill flips by itself from the first patient line (script detection)
 |---|---|---|
 | Doctor | ParchiFlow, new patient | |
 | Mother | டாக்டர், இவனுக்கு ரெண்டு நாளா காய்ச்சல், வயிற்றுப்போக்கு இருக்கு. | Doctor, he has had fever for two days, and loose motions. |
-| Doctor | வாந்தி இருக்கா? ஒரு நாளைக்கு எத்தனை தடவை போகுது? | Any vomiting? How many times a day? |
+| Doctor | Any vomiting? How many times a day? | |
+| Interpreter | வாந்தி இருக்கா? ஒரு நாளைக்கு எத்தனை தடவை போகுது? | (same question, in the patient's language) |
 | Mother | வாந்தி இல்லை டாக்டர், ஒரு நாளைக்கு நாலு அஞ்சு தடவை போகுது. | No vomiting, four or five times a day. |
 | Mother | வயிறு வலிக்குதுன்னு அழறான் டாக்டர். | He cries that his stomach hurts. |
 | Doctor | Write parchi. → Diagnosis acute gastroenteritis. Syp Calpol 250 TDS for 3 days after food. Tab Ciplox 500 BD for 5 days. ORS SOS after every loose motion. | |
@@ -68,7 +107,8 @@ The language pill flips by itself from the first patient line (script detection)
 |---|---|---|
 | Doctor | ParchiFlow, new patient | |
 | Patient | డాక్టర్ గారు, రెండు రోజులుగా గొంతు నొప్పి, దగ్గు ఉంది. | Doctor, sore throat for two days, and a cough. |
-| Doctor | జ్వరం ఉందా? ఆయాసం ఉందా? | Fever? Breathlessness? |
+| Doctor | Any fever? Any breathlessness? | |
+| Interpreter | జ్వరం ఉందా? ఆయాసం ఉందా? | (same question, in the patient's language) |
 | Patient | కొంచెం జ్వరం ఉంది, ఆయాసం లేదు. | A little fever, no breathlessness. |
 | Doctor | Write parchi. → Diagnosis pharyngitis. Tab Azithro 500 OD for 3 days after food. Tab Levocet 5 HS for 5 days. | |
 | ParchiFlow | Doctor, did you mean Azithromycin 500mg or Erythromycin? | |
@@ -82,7 +122,8 @@ The language pill flips by itself from the first patient line (script detection)
 |---|---|---|
 | Doctor | ParchiFlow, new patient | |
 | Patient | ડૉક્ટર સાહેબ, ત્રણ દિવસથી ગળામાં દુખાવો છે અને તાવ આવે છે. | Doctor, my throat has hurt for three days and I get fever. |
-| Doctor | ગળવામાં તકલીફ થાય છે? ખાંસી છે? | Trouble swallowing? Cough? |
+| Doctor | Any trouble swallowing? Any cough? | |
+| Interpreter | ગળવામાં તકલીફ થાય છે? ઉધરસ છે? | (same question, in the patient's language) |
 | Patient | હા, ગળવામાં તકલીફ થાય છે, ખાંસી નથી. | Yes, it hurts to swallow; no cough. |
 | Doctor | Write parchi. → Diagnosis acute tonsillitis. Tab Augmentin 625 BD for 5 days after food. Tab Panto 40 OD for 5 days before food. | |
 | ParchiFlow | Doctor, I may have misheard line 2. Did you mean Pan 40 or Pan-D 40? | |
@@ -98,7 +139,8 @@ The language pill flips by itself from the first patient line (script detection)
 |---|---|---|
 | Doctor | ParchiFlow, new patient | |
 | Patient | ഡോക്ടർ, അഞ്ചു ദിവസമായി പനിയും ദേഹം മുഴുവൻ വേദനയും ഉണ്ട്. | Doctor, fever for five days and pain all over the body. |
-| Doctor | തലവേദന ഉണ്ടോ? കണ്ണിന്റെ പുറകിൽ വേദന ഉണ്ടോ? | Headache? Pain behind the eyes? |
+| Doctor | Any headache? Any pain behind the eyes? | |
+| Interpreter | തലവേദന ഉണ്ടോ? കണ്ണിന്റെ പുറകിൽ വേദന ഉണ്ടോ? | (same question, in the patient's language) |
 | Patient | ഉണ്ട് ഡോക്ടർ, തലവേദനയും കണ്ണിന്റെ പുറകിൽ വേദനയും ഉണ്ട്. | Yes doctor, headache and pain behind the eyes. |
 | Doctor | Write parchi. → Diagnosis suspected dengue. Tab Brufen 400 TDS for 3 days after food. Tab Glycomate 500 BD for 30 days after food. | |
 | ParchiFlow | Doctor, did you mean Metformin 500mg or Metronidazole? | |
@@ -121,6 +163,14 @@ If "Write parchi" isn't caught, press **W**; "Done parchi", press **D**.
 - **"Who wrote the translations?"** Instruction strings and symptom words are ours, reviewed for the
   demo; a native-speaking clinician should review them before real use (same as the Hindi/Marathi
   packs). The clinical rules never depend on the language: they run on the structured parchi.
+- **"The doctor doesn't speak Kannada. Now what?"** That's the point of the interpreter: the
+  doctor asks in English, ParchiFlow says it to the patient in Kannada, and the patient's answer
+  shows in English under the line. Doctors routinely cross state lines: a Mumbai or Delhi doctor
+  posted in Bengaluru or rural Karnataka hits a language wall on day one. With ParchiFlow the
+  doctor speaks English, the patient hears Hindi or Kannada, and the record stays structured.
+- **"Is the translation live?"** In these demos the translations are scripted, so they play
+  offline. The live path is production work: Gemini Flash translates each utterance behind a
+  time-gated mic lock (so the mic never hears the interpreter), with a latency target under 400 ms.
 - **"Does the doctor have to speak English?"** No: questions in the patient's language are read
-  (the nudges tick ✓ from the Kannada/Malayalam questions). Drug dictation stays in English because
+  too on the live mic (the nudges tick ✓ from Kannada/Malayalam questions). Drug dictation stays in English because
   that's how brand names, doses and frequencies are spoken in every Indian OPD.

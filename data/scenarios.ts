@@ -568,7 +568,7 @@ export const SCENARIOS: Scenario[] = [
     more: true,
     title: "ಕನ್ನಡ Kannada · fever",
     subtitle:
-      "Doctor asks in Kannada and uses the bleeding nudge; misheard Dolo confirmed, Ibuprofen dropped, tests ordered",
+      "Interpreter asks in Kannada; bleeding nudge ticked; misheard Dolo confirmed, Ibuprofen dropped, tests ordered",
     patient: {
       name: "Manjunath Gowda",
       age: 42,
