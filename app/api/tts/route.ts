@@ -3,7 +3,7 @@ import { gnaniAvailable, gnaniSynthesize } from "@/lib/audio/gnani";
 import { DEFAULT_TTS_VOICE, normalizeTtsText, ttsCacheKey } from "@/lib/audio/tts-key";
 import { LangCodeSchema } from "@/lib/clinical/schemas";
 import type { VoiceRole } from "@/lib/contracts";
-import { VOICE_CAST } from "@/data/voices";
+import { VOICE_CAST, castVoiceFor } from "@/data/voices";
 import { getGeminiConfig, getGeminiTtsConfig, ttsModelFollowsStyle } from "@/lib/env";
 import { checkRateLimit, getClientIp } from "@/lib/llm/rate-limit";
 
@@ -163,7 +163,7 @@ function planFor(req: SynthReq): Plan {
   const cast = VOICE_CAST[req.role];
   if (cast.provider === "gnani") {
     // Fallback Gemini uses the env/default voice with no style (the role's style is for its own voice).
-    return { primary: "gnani", gnani: { voice: cast.voice, speed: cast.speed }, gemini: {} };
+    return { primary: "gnani", gnani: { voice: castVoiceFor(req.role, req.lang), speed: cast.speed }, gemini: {} };
   }
   return {
     primary: "gemini",

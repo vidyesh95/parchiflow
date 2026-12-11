@@ -10,7 +10,7 @@ interface LangToggleProps {
   onChange: (mode: "auto" | LangCode) => void;
 }
 
-const NATIVE: Record<LangCode, string> = {
+export const NATIVE: Record<LangCode, string> = {
   "en-IN": "English",
   "hi-IN": "हिंदी",
   "mr-IN": "मराठी",

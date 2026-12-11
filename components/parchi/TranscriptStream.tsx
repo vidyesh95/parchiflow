@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Speaker, TranscriptLine } from "@/lib/clinical/types";
+import { subscribeSpeech } from "@/lib/audio/tts";
+import { NATIVE } from "./LangToggle";
 import { EmptyState, Section } from "./Section";
 
 interface TranscriptStreamProps {
@@ -28,6 +30,17 @@ const isDeva = (l: TranscriptLine) => l.lang === "hi-IN" || l.lang === "mr-IN";
 
 export function TranscriptStream({ lines, interim, filtered }: TranscriptStreamProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  // Text of the interpreter utterance currently playing (matches a doctor line's translation).
+  const [interpSpeaking, setInterpSpeaking] = useState<string | null>(null);
+
+  useEffect(
+    () =>
+      subscribeSpeech((e) => {
+        if (e.role !== "interpreter") return;
+        setInterpSpeaking(e.phase === "start" ? e.text : null);
+      }),
+    [],
+  );
 
   // Keep the newest line in view (scrolls only the transcript box, never the page).
   useEffect(() => {
@@ -66,6 +79,7 @@ export function TranscriptStream({ lines, interim, filtered }: TranscriptStreamP
                 <p lang={l.lang.slice(0, 2)} className={`text-sm text-ink ${isDeva(l) ? "font-deva" : ""}`}>
                   {l.text}
                 </p>
+                {l.translation ? <TranslationLine line={l} speaking={interpSpeaking} /> : null}
                 {l.gloss ? <p className="text-xs text-muted">{l.gloss}</p> : null}
               </div>
             </div>
@@ -95,5 +109,33 @@ export function TranscriptStream({ lines, interim, filtered }: TranscriptStreamP
         </ul>
       </details>
     </Section>
+  );
+}
+
+/** Display-only translation under a line: English for patient lines, the interpreter's text for doctor lines. */
+function TranslationLine({ line, speaking }: { line: TranscriptLine; speaking: string | null }) {
+  const t = line.translation;
+  if (!t) return null;
+  if (t.lang === "en-IN") {
+    return (
+      <p className="mt-0.5 flex items-baseline gap-1.5 text-xs text-muted">
+        <span className="rounded bg-line px-1 text-[10px] font-semibold text-ink">EN</span>
+        <span lang="en">{t.text}</span>
+      </p>
+    );
+  }
+  const active = speaking !== null && speaking === t.text;
+  return (
+    <p
+      className={`mt-0.5 flex items-baseline gap-1.5 rounded px-1 text-xs text-muted ${
+        active ? "bg-teal-100 text-ink motion-safe:animate-pulse" : ""
+      }`}
+    >
+      <span aria-hidden="true">🔊</span>
+      <span className="shrink-0 font-semibold">{NATIVE[t.lang]}</span>
+      <span lang={t.lang.slice(0, 2)} className={t.lang === "hi-IN" || t.lang === "mr-IN" ? "font-deva" : ""}>
+        {t.text}
+      </span>
+    </p>
   );
 }

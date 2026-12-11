@@ -222,7 +222,8 @@ export type VoiceRole =
   | "elder_m"
   | "parent_f"
   | "parent_m"
-  | "child";
+  | "child"
+  | "interpreter";
 
 /** Emitted by lib/audio/tts.ts whenever an utterance starts/ends playing (any provider). */
 export interface SpeechEvent {

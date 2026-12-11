@@ -62,6 +62,13 @@
     "provider": "gemini",
     "voice": "Charon"
   },
+  "0eb8a2dc56e93122": {
+    "lang": "en-IN",
+    "text": "Any headache, or pain behind the eyes?",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
   "0fd02631dea8e58b": {
     "lang": "en-IN",
     "text": "Dropped. Paracetamol stays for fever.",
@@ -90,26 +97,12 @@
     "provider": "gemini",
     "voice": "Charon"
   },
-  "1eacf3361fe81093": {
-    "lang": "ml-IN",
-    "text": "തലവേദന ഉണ്ടോ? കണ്ണിന്റെ പുറകിൽ വേദന ഉണ്ടോ?",
-    "role": "doctor",
-    "provider": "gnani",
-    "voice": "Rajeev"
-  },
   "21558303ddcb6528": {
     "lang": "hi-IN",
     "text": "Doctor sahab, isko do din se bukhar hai aur loose motion ho rahe hain.",
     "role": "parent_f",
     "provider": "gnani",
     "voice": "Sneha"
-  },
-  "238ae2a5f33a9426": {
-    "lang": "en-IN",
-    "text": "Masoodon se khoon, ya kaala potty?",
-    "role": "doctor",
-    "provider": "gnani",
-    "voice": "Rajeev"
   },
   "23a4f8c852a48f5c": {
     "lang": "en-IN",
@@ -118,6 +111,13 @@
     "provider": "gemini",
     "voice": "Charon"
   },
+  "2668097459418c10": {
+    "lang": "en-IN",
+    "text": "Any trouble swallowing? Any cough?",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
   "2a7acdeccb436f5a": {
     "lang": "te-IN",
     "text": "డాక్టర్ గారు, రెండు రోజులుగా గొంతు నొప్పి, దగ్గు ఉంది.",
@@ -125,16 +125,16 @@
     "provider": "gnani",
     "voice": "Neelam"
   },
+  "305b57bc0acb8706": {
+    "lang": "gu-IN",
+    "text": "ગળવામાં તકલીફ થાય છે? ઉધરસ છે?",
+    "role": "interpreter",
+    "provider": "gnani",
+    "voice": "Shivani"
+  },
   "312b8331724de9b7": {
     "lang": "en-IN",
     "text": "Haan, hata do.",
-    "role": "doctor",
-    "provider": "gnani",
-    "voice": "Rajeev"
-  },
-  "32b6668e6436c894": {
-    "lang": "en-IN",
-    "text": "Sir dard ya aankhon mein dard?",
     "role": "doctor",
     "provider": "gnani",
     "voice": "Rajeev"
@@ -146,19 +146,19 @@
     "provider": "gnani",
     "voice": "Rajeev"
   },
-  "3916aa9a61c52f3e": {
-    "lang": "en-IN",
-    "text": "Ghasa dukhto ka? Ulti hui kya?",
-    "role": "doctor",
-    "provider": "gnani",
-    "voice": "Rajeev"
-  },
   "3d8ea4f5b1889b2b": {
     "lang": "en-IN",
     "text": "ParchiFlow, naya patient",
     "role": "doctor",
     "provider": "gnani",
     "voice": "Rajeev"
+  },
+  "3fc48d28e5c58c85": {
+    "lang": "hi-IN",
+    "text": "मसूड़ों से खून आता है? या काली पॉटी होती है?",
+    "role": "interpreter",
+    "provider": "gnani",
+    "voice": "Shivani"
   },
   "3fd8647ffbffd0bb": {
     "lang": "en-IN",
@@ -167,12 +167,26 @@
     "provider": "gemini",
     "voice": "Charon"
   },
+  "4193465b7eb34e8e": {
+    "lang": "en-IN",
+    "text": "Diagnosis acute pharyngitis. Tab Azithro 500 OD for 3 days after food. Tab Dola 650 TDS for 3 days after food.",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
   "45e5f922806d0dec": {
     "lang": "ta-IN",
     "text": "வயிறு வலிக்குதுன்னு அழறான் டாக்டர்.",
     "role": "parent_f",
     "provider": "gnani",
     "voice": "Sneha"
+  },
+  "48ea845fadc3192a": {
+    "lang": "en-IN",
+    "text": "Is she vomiting? How many loose motions a day?",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
   },
   "4a81aad43859d5dc": {
     "lang": "mr-IN",
@@ -215,12 +229,12 @@
     "provider": "gnani",
     "voice": "Rakesh"
   },
-  "5ece904721c3e8b8": {
-    "lang": "kn-IN",
-    "text": "ತಲೆನೋವು ಇದೆಯಾ? ಕಣ್ಣಿನ ಹಿಂದೆ ನೋವು ಇದೆಯಾ?",
-    "role": "doctor",
+  "5eadc34ca12ce460": {
+    "lang": "hi-IN",
+    "text": "क्या उल्टी हो रही है? दिन में कितनी बार लूज़ मोशन हो रहे हैं?",
+    "role": "interpreter",
     "provider": "gnani",
-    "voice": "Rajeev"
+    "voice": "Shivani"
   },
   "652153dda628ace7": {
     "lang": "en-IN",
@@ -236,6 +250,13 @@
     "provider": "gemini",
     "voice": "Charon"
   },
+  "6f63a56f75c47a0d": {
+    "lang": "te-IN",
+    "text": "జ్వరం ఉందా? ఆయాసం ఉందా?",
+    "role": "interpreter",
+    "provider": "gnani",
+    "voice": "Shivani"
+  },
   "7043b12d9f74dfc0": {
     "lang": "en-IN",
     "text": "Override because tonsils have pus.",
@@ -250,9 +271,9 @@
     "provider": "gnani",
     "voice": "Neelam"
   },
-  "79985be82fcaf250": {
-    "lang": "gu-IN",
-    "text": "ગળવામાં તકલીફ થાય છે? ખાંસી છે?",
+  "7d34250432164b1a": {
+    "lang": "en-IN",
+    "text": "Any breathlessness? Any trouble swallowing?",
     "role": "doctor",
     "provider": "gnani",
     "voice": "Rajeev"
@@ -264,12 +285,26 @@
     "provider": "gnani",
     "voice": "Rajeev"
   },
+  "8520da03eff1d2e4": {
+    "lang": "mr-IN",
+    "text": "घसा दुखतो का? उलटी झाली का?",
+    "role": "interpreter",
+    "provider": "gnani",
+    "voice": "Shivani"
+  },
   "86e0cb036651ed1b": {
     "lang": "en-IN",
     "text": "Listening, doctor.",
     "role": "assistant",
     "provider": "gemini",
     "voice": "Charon"
+  },
+  "885dd5e04a836f85": {
+    "lang": "kn-IN",
+    "text": "ತಲೆನೋವು ಇದೆಯಾ? ಕಣ್ಣಿನ ಹಿಂದೆ ನೋವು ಇದೆಯಾ?",
+    "role": "interpreter",
+    "provider": "gnani",
+    "voice": "Shivani"
   },
   "88ae275f6ed8fdf7": {
     "lang": "kn-IN",
@@ -302,6 +337,13 @@
   "9065032a78e2f154": {
     "lang": "en-IN",
     "text": "ParchiFlow, new patient",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
+  "93d44ad7a70dc0ee": {
+    "lang": "en-IN",
+    "text": "Any sore throat? Any vomiting?",
     "role": "doctor",
     "provider": "gnani",
     "voice": "Rajeev"
@@ -340,6 +382,13 @@
     "provider": "gnani",
     "voice": "Rajeev"
   },
+  "9b116eac3fd580c6": {
+    "lang": "en-IN",
+    "text": "Doctor, I've had a sore throat for three days, with fever and a bad cough.",
+    "role": "patient_m",
+    "provider": "gnani",
+    "voice": "Rakesh"
+  },
   "9d66e3b058d7d3b9": {
     "lang": "en-IN",
     "text": "Prescription synced. Family instructions are ready in Malayalam.",
@@ -375,6 +424,13 @@
     "provider": "gemini",
     "voice": "Leda"
   },
+  "a76d556b3a798dc2": {
+    "lang": "en-IN",
+    "text": "Any fever? Any breathlessness?",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
   "ab631b59b7d3b0cb": {
     "lang": "en-IN",
     "text": "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Paracetamol already covers the fever. Shall I drop Ibuprofen?",
@@ -389,6 +445,13 @@
     "provider": "gemini",
     "voice": "Charon"
   },
+  "b174dc463b08ae17": {
+    "lang": "en-IN",
+    "text": "No breathlessness, but it hurts to swallow.",
+    "role": "patient_m",
+    "provider": "gnani",
+    "voice": "Rakesh"
+  },
   "b1ac911bd730f0be": {
     "lang": "en-IN",
     "text": "Prescription synced. Family instructions are ready in Marathi.",
@@ -396,9 +459,23 @@
     "provider": "gemini",
     "voice": "Charon"
   },
+  "b454839f1436facf": {
+    "lang": "hi-IN",
+    "text": "सिर में दर्द है? आँखों के पीछे दर्द होता है?",
+    "role": "interpreter",
+    "provider": "gnani",
+    "voice": "Shivani"
+  },
   "bc3cb0930a69d647": {
     "lang": "en-IN",
     "text": "Advise CBC and Dengue NS1 test.",
+    "role": "doctor",
+    "provider": "gnani",
+    "voice": "Rajeev"
+  },
+  "be5ac8bcefd187c8": {
+    "lang": "en-IN",
+    "text": "Any headache? Any pain behind the eyes?",
     "role": "doctor",
     "provider": "gnani",
     "voice": "Rajeev"
@@ -438,9 +515,9 @@
     "provider": "gnani",
     "voice": "Rajeev"
   },
-  "cbcfbce2547913d3": {
-    "lang": "ta-IN",
-    "text": "வாந்தி இருக்கா? ஒரு நாளைக்கு எத்தனை தடவை போகுது?",
+  "cbd926f087e01143": {
+    "lang": "en-IN",
+    "text": "Any vomiting? How many times a day?",
     "role": "doctor",
     "provider": "gnani",
     "voice": "Rajeev"
@@ -514,9 +591,16 @@
     "provider": "gnani",
     "voice": "Rakesh"
   },
-  "de23b1684e5650f8": {
+  "deba0bd673b2d5f4": {
+    "lang": "ta-IN",
+    "text": "வாந்தி இருக்கா? ஒரு நாளைக்கு எத்தனை தடவை போகுது?",
+    "role": "interpreter",
+    "provider": "gnani",
+    "voice": "Shivani"
+  },
+  "e32859f251c19f6e": {
     "lang": "en-IN",
-    "text": "Ulti ho rahi hai? Din mein kitni baar loose motion?",
+    "text": "Any bleeding from the gums? Any black stools?",
     "role": "doctor",
     "provider": "gnani",
     "voice": "Rajeev"
@@ -527,6 +611,13 @@
     "role": "patient_f",
     "provider": "gnani",
     "voice": "Neelam"
+  },
+  "e869e2a35f5ed3b4": {
+    "lang": "ml-IN",
+    "text": "തലവേദന ഉണ്ടോ? കണ്ണിന്റെ പുറകിൽ വേദന ഉണ്ടോ?",
+    "role": "interpreter",
+    "provider": "gnani",
+    "voice": "Shivani"
   },
   "e8c81ae50baa33b7": {
     "lang": "en-IN",
@@ -542,16 +633,16 @@
     "provider": "gemini",
     "voice": "Charon"
   },
-  "f2164687136ca6b0": {
+  "f663ccad28a5950d": {
     "lang": "kn-IN",
     "text": "ಒಸಡಿನಿಂದ ರಕ್ತ ಬರುತ್ತಾ? ಕಪ್ಪು ಮಲ ಆಗುತ್ತಾ?",
-    "role": "doctor",
+    "role": "interpreter",
     "provider": "gnani",
-    "voice": "Rajeev"
+    "voice": "Shivani"
   },
-  "f45ad6d37b9cbdb0": {
-    "lang": "te-IN",
-    "text": "జ్వరం ఉందా? ఆయాసం ఉందా?",
+  "f69a78c4f98e5aa4": {
+    "lang": "en-IN",
+    "text": "Any bleeding from the gums, or black stools?",
     "role": "doctor",
     "provider": "gnani",
     "voice": "Rajeev"

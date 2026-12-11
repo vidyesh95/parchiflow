@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SCENARIOS } from "@/data/scenarios";
+import { detectLang } from "@/lib/clinical/lang-detect";
 
 describe("featured simulator scenarios", () => {
   it("exactly three are featured, in the intended order", () => {
@@ -10,9 +11,10 @@ describe("featured simulator scenarios", () => {
     ]);
   });
 
-  it("five language demos sit under More, in order, none featured", () => {
+  it("six demos sit under More (English first), in order, none featured", () => {
     const more = SCENARIOS.filter((s) => s.more);
     expect(more.map((s) => s.id)).toEqual([
+      "english-throat",
       "kannada-dengue",
       "tamil-child",
       "telugu-throat",
@@ -20,7 +22,7 @@ describe("featured simulator scenarios", () => {
       "malayalam-diabetic",
     ]);
     expect(more.every((s) => !s.featured)).toBe(true);
-    expect(more.map((s) => s.patient.lang)).toEqual(["kn-IN", "ta-IN", "te-IN", "gu-IN", "ml-IN"]);
+    expect(more.map((s) => s.patient.lang)).toEqual(["en-IN", "kn-IN", "ta-IN", "te-IN", "gu-IN", "ml-IN"]);
   });
 
   it("keeps the fixture scenarios (not featured)", () => {
@@ -34,6 +36,31 @@ describe("featured simulator scenarios", () => {
   it("every scenario ends with the doctor's Done parchi", () => {
     for (const s of SCENARIOS) {
       expect(s.lines.at(-1)).toMatchObject({ speaker: "doctor", text: "Done parchi" });
+    }
+  });
+
+  it("interpreter: every non-English patient line has English, every doctor question is English with its translation", () => {
+    const SCRIPT: Record<string, RegExp> = {
+      "hi-IN": /[\u0900-\u097F]/,
+      "mr-IN": /[\u0900-\u097F]/,
+      "kn-IN": /[\u0C80-\u0CFF]/,
+      "ta-IN": /[\u0B80-\u0BFF]/,
+      "te-IN": /[\u0C00-\u0C7F]/,
+      "gu-IN": /[\u0A80-\u0AFF]/,
+      "ml-IN": /[\u0D00-\u0D7F]/,
+    };
+    for (const s of SCENARIOS.filter((x) => x.featured || x.more)) {
+      const spoken = s.lines.filter((l) => !l.noise);
+      for (const l of spoken) {
+        if (l.speaker === "patient" && s.patient.lang !== "en-IN") expect(l.en, `${s.id}: ${l.text}`).toBeTruthy();
+        if (l.interp) {
+          expect(l.speaker).toBe("doctor");
+          expect(detectLang(l.text).lang, `${s.id}: ${l.text}`).toBe("en-IN");
+          expect(SCRIPT[s.patient.lang]!.test(l.interp), `${s.id}: ${l.interp}`).toBe(true);
+        }
+      }
+      // A non-English consult interprets at least one doctor question.
+      if (s.patient.lang !== "en-IN") expect(spoken.some((l) => l.interp), s.id).toBe(true);
     }
   });
 });

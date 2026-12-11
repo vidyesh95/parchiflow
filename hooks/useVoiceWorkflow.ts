@@ -22,6 +22,8 @@ export interface IngestOptions {
   peakDb?: number;
   /** Who is talking when it is not the plain doctor/patient (e.g. "Mother", "Child", "Father"). */
   speakerLabel?: string;
+  /** Display-only translation (patient line -> English; doctor line -> patient language). */
+  translation?: TranscriptLine["translation"];
 }
 
 export interface VoiceWorkflow {
@@ -179,6 +181,7 @@ export function useVoiceWorkflow(opts: {
       filtered: o.filtered,
       peakDb: o.peakDb,
       ...(o.speakerLabel ? { speakerLabel: o.speakerLabel } : {}),
+      ...(o.translation ? { translation: o.translation } : {}),
     };
     if (o.filtered) dispatch({ type: "FILTERED", line });
     else dispatch({ type: "UTTERANCE", line, source: o.source });

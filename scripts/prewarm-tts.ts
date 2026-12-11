@@ -17,7 +17,7 @@ import { resolve } from "node:path";
 // @ts-ignore TS5097: plain node needs the explicit .ts extension
 import { TTS_PHRASES, simulatorPhrases } from "../data/tts-phrases.ts";
 // @ts-ignore TS5097
-import { VOICE_CAST } from "../data/voices.ts";
+import { VOICE_CAST, castVoiceFor } from "../data/voices.ts";
 // @ts-ignore TS5097
 import { DEFAULT_TTS_VOICE, normalizeTtsText, ttsCacheKey } from "../lib/audio/tts-key.ts";
 // @ts-ignore TS5097
@@ -85,7 +85,7 @@ for (const p of [...(TTS_PHRASES as any[]), ...(simulatorPhrases() as any[])] as
   if (p.role) {
     const cast = (VOICE_CAST as Record<string, any>)[p.role];
     if (!cast) throw new Error(`unknown voice role "${p.role}"`);
-    job = { key, text, lang: p.lang, role: p.role, provider: cast.provider, voice: cast.voice, speed: cast.speed, style: cast.style, file, exists: false };
+    job = { key, text, lang: p.lang, role: p.role, provider: cast.provider, voice: castVoiceFor(p.role as any, p.lang), speed: cast.speed, style: cast.style, file, exists: false };
   } else {
     job = { key, text, lang: p.lang, provider: "gnani", voice: p.voice || DEFAULT_TTS_VOICE, file, exists: false };
   }

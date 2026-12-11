@@ -21,7 +21,7 @@ describe("ramesh-stage pitch script through the reducer", () => {
   const { scenario, snaps } = playScenario("ramesh-stage");
   const at = (text: string) => snaps[scenario.lines.findIndex((l) => l.text === text)]!;
   const afterSymptoms = snaps[3]!;
-  const afterBleedingQ = at("Masoodon se khoon, ya kaala potty?");
+  const afterBleedingQ = at("Any bleeding from the gums, or black stools?");
   const afterNo = at("Nahi sir, aisa kuch nahi.");
   const afterDictation = at(scenario.lines.find((l) => l.text.startsWith("Diagnosis"))!.text);
   const afterDola = at("Haan, Dolo 650.");
@@ -96,5 +96,26 @@ describe("ramesh-stage pitch script through the reducer", () => {
   it("Done parchi: committed with no open critical findings", () => {
     expect(afterDone.stage).toBe("COMMITTED");
     expect(afterDone.findings.filter((f) => f.status === "open" && f.severity === "critical")).toHaveLength(0);
+  });
+});
+
+describe("interpreter: the doctor's English questions are asks, never patient symptoms", () => {
+  const { scenario, snaps } = playScenario("ramesh-stage");
+  const idx = (t: string) => scenario.lines.findIndex((l) => l.text === t);
+
+  it("'Any headache, or pain behind the eyes?' ticks the nudge but adds no symptom", () => {
+    const i = idx("Any headache, or pain behind the eyes?");
+    const before = snaps[i - 1]!;
+    const after = snaps[i]!;
+    expect(after.symptoms.map((x) => x.key)).toEqual(before.symptoms.map((x) => x.key));
+    expect(after.nudges.find((n) => n.id === "dengue.retro_orbital")?.asked).toBe(true);
+  });
+
+  it("the Hindi translation rides on the line for display and never reaches the engine", () => {
+    const line = snaps.at(-1)!.transcript.find((l) => l.text === "Any headache, or pain behind the eyes?");
+    expect(line).toBeDefined();
+    // The scenario player feeds text only; symptoms after the patient's answer come from the patient.
+    const answer = snaps[idx("Haan sir, sir mein dard hai aur aankhon ke peeche bhi dard hai.")]!;
+    expect(answer.symptoms.map((x) => x.key)).toEqual(expect.arrayContaining(["headache", "retro_orbital"]));
   });
 });

@@ -32,8 +32,8 @@ describe("kannada-dengue", () => {
     expect(afterAnswer.patient.lang).toBe("kn-IN");
   });
 
-  it("the doctor's Kannada questions close the dengue nudges", () => {
-    expect(askedNudges(snaps[lineIndex(texts, "ಒಸಡಿನಿಂದ")]!)).toEqual(
+  it("the doctor's English questions (spoken to him in Kannada) close the dengue nudges", () => {
+    expect(askedNudges(snaps[lineIndex(texts, "Any bleeding")]!)).toEqual(
       expect.arrayContaining(["dengue.retro_orbital", "dengue.bleeding"]),
     );
     expect(symptom(snaps[lineIndex(texts, "ಇಲ್ಲ")]!, "bleeding")).toBeUndefined();
@@ -95,7 +95,7 @@ describe("telugu-throat", () => {
     expect(symptom(s, "sore_throat")?.durationDays).toBe(2);
     expect(s.symptoms.map((x) => x.key)).toEqual(expect.arrayContaining(["cough", "fever"]));
     expect(symptom(s, "fever")?.negated).toBe(false);
-    expect(askedNudges(snaps[lineIndex(texts, "జ్వరం")]!)).toEqual(expect.arrayContaining(["urti.fever"]));
+    expect(askedNudges(snaps[lineIndex(texts, "Any fever")]!)).toEqual(expect.arrayContaining(["urti.fever"]));
     expect(s.patient.lang).toBe("te-IN");
   });
 
@@ -150,7 +150,7 @@ describe("malayalam-diabetic", () => {
     const s = snaps[lineIndex(texts, "ഉണ്ട്")]!;
     expect(symptom(s, "fever")?.durationDays).toBe(5);
     expect(s.symptoms.map((x) => x.key)).toEqual(expect.arrayContaining(["myalgia", "headache", "retro_orbital"]));
-    expect(askedNudges(snaps[lineIndex(texts, "തലവേദന")]!)).toEqual(expect.arrayContaining(["dengue.retro_orbital"]));
+    expect(askedNudges(snaps[lineIndex(texts, "Any headache")]!)).toEqual(expect.arrayContaining(["dengue.retro_orbital"]));
     expect(s.patient.lang).toBe("ml-IN");
   });
 
@@ -163,6 +163,34 @@ describe("malayalam-diabetic", () => {
     ]);
     expect(last.rows.map((r) => r.drugId)).toEqual(["dolo-650", "glycomet-500"]);
     expect(last.labs.map((l) => l.name)).toEqual(["CBC", "Dengue NS1 Antigen"]);
+    expect(last.stage).toBe("COMMITTED");
+    const v = verified(last);
+    expect(v.passed).toBe(v.total);
+  });
+});
+
+describe("english-throat", () => {
+  const { scenario, snaps } = playScenario("english-throat");
+  const texts = scenario.lines.map((l) => l.text);
+  const last = snaps.at(-1)!;
+
+  it("reads an English consult: sore throat x3 days, fever, cough, swallowing pain, no breathlessness", () => {
+    const s = snaps[lineIndex(texts, "No breathlessness")]!;
+    expect(symptom(s, "sore_throat")?.durationDays).toBe(3);
+    expect(s.symptoms.map((x) => x.key)).toEqual(expect.arrayContaining(["fever", "cough"]));
+    expect(symptom(s, "dyspnoea")?.negated ?? true).toBe(true);
+    expect(s.patient.lang).toBe("en-IN");
+    expect(scenario.lines.some((l) => l.en || l.interp)).toBe(false);
+  });
+
+  it("asks the look-alike, then the misheard check, logs the override, syncs in English", () => {
+    expect(allSaid(snaps)).toEqual([
+      "Doctor, did you mean Azithromycin 500mg or Erythromycin?",
+      "Doctor, I may have misheard line 2. Did you mean Dolo 650?",
+      "Understood. Azithromycin stays; your reason is logged.",
+      "Prescription synced. Family instructions are ready in English.",
+    ]);
+    expect(last.rows.map((r) => r.drugId)).toEqual(["azithral-500", "dolo-650"]);
     expect(last.stage).toBe("COMMITTED");
     const v = verified(last);
     expect(v.passed).toBe(v.total);

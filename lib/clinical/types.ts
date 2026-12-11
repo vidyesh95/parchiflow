@@ -21,6 +21,11 @@ export interface TranscriptLine {
   peakDb?: number;
   /** Display-only speaker label ("Mother", "Child"); the engine still treats the line by `speaker`. */
   speakerLabel?: string;
+  /**
+   * Display-only translation, never read by the clinical engine. Patient line: English. Doctor line:
+   * the question in the patient's language, spoken by the interpreter voice.
+   */
+  translation?: { lang: LangCode; text: string };
 }
 
 /* ------------------------------------------------------------------ */

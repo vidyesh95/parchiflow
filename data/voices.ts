@@ -4,6 +4,7 @@
  * script loads this file under plain `node --experimental-strip-types`.
  */
 import type { VoiceRole } from "../lib/contracts.ts";
+import type { LangCode } from "../lib/clinical/types.ts";
 
 export const CAST_VERSION = 1;
 
@@ -19,6 +20,8 @@ export interface BrowserVoiceHint {
 export interface VoiceCast {
   provider: "gnani" | "gemini";
   voice: string;
+  /** Per-language Gnani voice override; falls back to `voice`. Use castVoiceFor(). */
+  byLang?: Partial<Record<LangCode, string>>;
   /** Gnani speed (0.8 | 1.0 | 1.2). */
   speed?: number;
   /** Gemini natural-language style instruction, prepended to the text. */
@@ -55,7 +58,20 @@ export const VOICE_CAST: Record<VoiceRole, VoiceCast> = {
     style: "Speak like a shy six-year-old Indian girl talking to her doctor, small soft voice, in Hindi:",
     browser: { lang: "hi-IN", nameHints: HI_FEMALE, pitch: 1.6, rate: 1.05 },
   },
+  // Female interpreter: speaks the doctor's English question in the patient's language. The
+  // line's own lang is passed at speak time, so the browser hint only carries neutral name hints.
+  interpreter: {
+    provider: "gnani",
+    voice: "Shivani",
+    browser: { lang: "hi-IN", nameHints: ["Lekha", "Female", "Google"], pitch: 1.05, rate: 0.95 },
+  },
 };
+
+/** Gnani voice for a role speaking `lang`: the role's per-language override, else its cast voice. */
+export function castVoiceFor(role: VoiceRole, lang: string): string {
+  const cast = VOICE_CAST[role];
+  return cast.byLang?.[lang as LangCode] ?? cast.voice;
+}
 
 /** Voice role for the patient side from demographics, unless a line says parent/child. */
 export function patientVoiceRole(

@@ -23,7 +23,7 @@ const hasAssistantPhrase = (text: string, lang: string) =>
 describe("assistant speech coverage", () => {
   it("has three featured demos", () => {
     expect(featured).toHaveLength(3);
-    expect(demos).toHaveLength(8);
+    expect(demos).toHaveLength(9);
   });
 
   for (const s of demos) {
@@ -50,11 +50,17 @@ describe("simulator speech coverage", () => {
   const expected = demos.flatMap((s) =>
     s.lines
       .filter((l) => !l.noise)
-      .map((l) => ({
-        text: l.text,
-        lang: l.lang,
-        role: l.speaker === "doctor" ? "doctor" : patientVoiceRole(s.patient, l.role),
-      })),
+      .flatMap((l) => [
+        {
+          text: l.text,
+          lang: l.lang,
+          role: l.speaker === "doctor" ? "doctor" : patientVoiceRole(s.patient, l.role),
+        },
+        // The interpreter repeats a doctor question in the patient's language.
+        ...(l.speaker === "doctor" && l.interp
+          ? [{ text: l.interp, lang: s.patient.lang, role: "interpreter" }]
+          : []),
+      ]),
   );
 
   it("simulatorPhrases covers exactly the spoken lines with the same role logic", () => {
@@ -73,5 +79,7 @@ describe("simulator speech coverage", () => {
     expect(src).toContain('line.speaker === "doctor" ? "doctor" : patientVoiceRole(scenario.patient, line.role)');
     expect(src).toContain("if (line.noise)");
     expect(src).toContain("speak(line.text, line.lang, { role: voiceRole");
+    expect(src).toContain('speak(line.interp, scenario.patient.lang, {');
+    expect(src).toContain('role: "interpreter"');
   });
 });

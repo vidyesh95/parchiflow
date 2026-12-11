@@ -92,7 +92,8 @@ export const TTS_PHRASES: TtsRequest[] = [
 /**
  * Every line the simulator speaks for the featured and "More languages" scenarios, mirroring hooks/useSimulator.ts
  * playLine: noise lines are never spoken; doctor lines use role "doctor", patient lines
- * patientVoiceRole(scenario.patient, line.role); text and lang are the scenario line's own.
+ * patientVoiceRole(scenario.patient, line.role); text and lang are the scenario line's own. A doctor
+ * line with `interp` also emits the interpreter phrase (role "interpreter", the patient's lang).
  */
 export function simulatorPhrases(scenarios: readonly Scenario[] = SCENARIOS): TtsRequest[] {
   const out: TtsRequest[] = [];
@@ -103,9 +104,17 @@ export function simulatorPhrases(scenarios: readonly Scenario[] = SCENARIOS): Tt
       if (line.noise) continue;
       const role = line.speaker === "doctor" ? "doctor" : patientVoiceRole(s.patient, line.role);
       const id = `${line.text}|${line.lang}|${role}`;
-      if (seen.has(id)) continue;
-      seen.add(id);
-      out.push({ text: line.text, lang: line.lang, role });
+      if (!seen.has(id)) {
+        seen.add(id);
+        out.push({ text: line.text, lang: line.lang, role });
+      }
+      if (line.speaker === "doctor" && line.interp) {
+        const iid = `${line.interp}|${s.patient.lang}|interpreter`;
+        if (!seen.has(iid)) {
+          seen.add(iid);
+          out.push({ text: line.interp, lang: s.patient.lang, role: "interpreter" });
+        }
+      }
     }
   }
   return out;

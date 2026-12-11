@@ -125,12 +125,41 @@ export function useSimulator(options: UseSimulatorOptions): Simulator {
         if (!alive()) return;
         // Scenario `lang` only picks the TTS voice; the transcript language is detected from the text.
         const speakerLabel = line.speaker === "patient" && line.role ? SPEAKER_LABEL[voiceRole] : undefined;
-        optsRef.current.ingest(line.text, { source: "simulator", lang: "auto", speaker: line.speaker, speakerLabel });
+        // Display-only translation (patient line -> English, doctor line -> patient language); the
+        // clinical engine never reads it.
+        const translation: IngestOptions["translation"] =
+          line.speaker === "patient" && line.en
+            ? { lang: "en-IN", text: line.en }
+            : line.speaker === "doctor" && line.interp
+              ? { lang: scenario.patient.lang, text: line.interp }
+              : undefined;
+        optsRef.current.ingest(line.text, {
+          source: "simulator",
+          lang: "auto",
+          speaker: line.speaker,
+          speakerLabel,
+          ...(translation ? { translation } : {}),
+        });
         // The reducer's reply prompt is enqueued after React commits; give it a beat, then hold the
         // next line until the assistant has finished speaking.
         await sleep(REDUCER_SETTLE_MS);
         if (!alive()) return;
         await whenAssistantIdle();
+        if (line.speaker === "doctor" && line.interp) {
+          // The interpreter repeats the doctor's question in the patient's language before the
+          // patient answers. Bail out on stop/switch so it never talks over a new demo.
+          if (!alive()) return;
+          if (optsRef.current.ttsReadout) {
+            await speak(line.interp, scenario.patient.lang, {
+              role: "interpreter",
+              priority: "line",
+              rate: optsRef.current.speed === 2 ? 1.4 : 1,
+            });
+          } else {
+            await sleep(1200 / optsRef.current.speed);
+          }
+          if (!alive()) return;
+        }
       };
 
       setRunningId(id);

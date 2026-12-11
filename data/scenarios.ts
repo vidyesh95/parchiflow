@@ -9,6 +9,13 @@ export type ScenarioLine = {
   noise?: { peakDb: number; label: string };
   /** Who is actually talking on the patient side (child consults): picks the voice + transcript label. */
   role?: "parent" | "child";
+  /** Patient line in another language: its English translation, shown under it for the doctor. */
+  en?: string;
+  /**
+   * Doctor's English question to the patient: the same question in the patient's language
+   * (scenario.patient.lang). Shown under the doctor's line and spoken by the interpreter voice.
+   */
+  interp?: string;
 };
 
 export type Scenario = {
@@ -19,6 +26,7 @@ export type Scenario = {
     | "fever-hinglish"
     | "gastric-marathi"
     | "noisy-lasa"
+    | "english-throat"
     | "kannada-dengue"
     | "tamil-child"
     | "telugu-throat"
@@ -49,7 +57,8 @@ export const SCENARIOS: Scenario[] = [
     id: "ramesh-stage",
     featured: true,
     title: "▶ Stage demo",
-    subtitle: "Ramesh: ParchiFlow confirms a misheard Dolo, then asks about Ibuprofen in suspected dengue, synced",
+    subtitle:
+      "Ramesh: ParchiFlow confirms a misheard Dolo, then asks about Ibuprofen in suspected dengue, synced",
     patient: {
       name: "Ramesh Kumar",
       age: 34,
@@ -59,24 +68,54 @@ export const SCENARIOS: Scenario[] = [
       lang: "hi-IN",
     },
     lines: [
-      { speaker: "doctor", lang: "en-IN", text: "ParchiFlow, naya patient", delayMs: 800 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "ParchiFlow, naya patient",
+        delayMs: 800,
+      },
       {
         speaker: "patient",
         lang: "hi-IN",
         text: "Doctor sahab, chaar din se tez bukhar hai aur badan toot raha hai.",
+        en: "Doctor, I've had a high fever for four days and my whole body aches.",
         delayMs: 2200,
       },
-      { speaker: "doctor", lang: "en-IN", text: "Sir dard ya aankhon mein dard?", delayMs: 2600 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Any headache, or pain behind the eyes?",
+        interp: "सिर में दर्द है? आँखों के पीछे दर्द होता है?",
+        delayMs: 2600,
+      },
       {
         speaker: "patient",
         lang: "hi-IN",
         text: "Haan sir, sir mein dard hai aur aankhon ke peeche bhi dard hai.",
+        en: "Yes sir, I have a headache, and pain behind my eyes too.",
         delayMs: 2400,
       },
       // Bleeding red-flag question: closes the dengue "ask about bleeding" nudge (raises no finding).
-      { speaker: "doctor", lang: "en-IN", text: "Masoodon se khoon, ya kaala potty?", delayMs: 2400 },
-      { speaker: "patient", lang: "hi-IN", text: "Nahi sir, aisa kuch nahi.", delayMs: 2000 },
-      { speaker: "doctor", lang: "en-IN", text: "Write parchi.", delayMs: 2200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Any bleeding from the gums, or black stools?",
+        interp: "मसूड़ों से खून आता है? या काली पॉटी होती है?",
+        delayMs: 2400,
+      },
+      {
+        speaker: "patient",
+        lang: "hi-IN",
+        text: "Nahi sir, aisa kuch nahi.",
+        en: "No sir, nothing like that.",
+        delayMs: 2000,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Write parchi.",
+        delayMs: 2200,
+      },
       // "Dola" is a deliberate mishearing of Dolo: ParchiFlow asks which medicine was meant first.
       {
         speaker: "doctor",
@@ -85,10 +124,25 @@ export const SCENARIOS: Scenario[] = [
         delayMs: 2000,
       },
       // ParchiFlow asks "Did you mean Dolo 650?"; useSimulator waits for the assistant to finish before each answer plays.
-      { speaker: "doctor", lang: "en-IN", text: "Haan, Dolo 650.", delayMs: 1200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Haan, Dolo 650.",
+        delayMs: 1200,
+      },
       // Then "Shall I drop Ibuprofen?"
-      { speaker: "doctor", lang: "en-IN", text: "Haan, hata do.", delayMs: 1200 },
-      { speaker: "doctor", lang: "en-IN", text: "Advise CBC and Dengue NS1 test.", delayMs: 2200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Haan, hata do.",
+        delayMs: 1200,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Advise CBC and Dengue NS1 test.",
+        delayMs: 2200,
+      },
       { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2400 },
     ],
   },
@@ -96,7 +150,8 @@ export const SCENARIOS: Scenario[] = [
     id: "child-mother",
     featured: true,
     title: "Child + mother",
-    subtitle: "Mother and child speak in their own voices; ParchiFlow offers zinc instead of Ciplox for a 6-year-old, doctor accepts",
+    subtitle:
+      "Mother and child speak in their own voices; ParchiFlow offers zinc instead of Ciplox for a 6-year-old, doctor accepts",
     patient: {
       name: "Ananya Kulkarni",
       age: 6,
@@ -107,20 +162,33 @@ export const SCENARIOS: Scenario[] = [
       lang: "hi-IN",
     },
     lines: [
-      { speaker: "doctor", lang: "en-IN", text: "ParchiFlow, naya patient", delayMs: 800 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "ParchiFlow, naya patient",
+        delayMs: 800,
+      },
       {
         speaker: "patient",
         role: "parent",
         lang: "hi-IN",
         text: "Doctor sahab, isko do din se bukhar hai aur loose motion ho rahe hain.",
+        en: "Doctor, she has had fever for two days, and loose motions.",
         delayMs: 2200,
       },
-      { speaker: "doctor", lang: "en-IN", text: "Ulti ho rahi hai? Din mein kitni baar loose motion?", delayMs: 2400 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Is she vomiting? How many loose motions a day?",
+        interp: "क्या उल्टी हो रही है? दिन में कितनी बार लूज़ मोशन हो रहे हैं?",
+        delayMs: 2400,
+      },
       {
         speaker: "patient",
         role: "parent",
         lang: "hi-IN",
         text: "Ulti nahi hai, din mein chaar paanch baar loose motion.",
+        en: "No vomiting; four or five loose motions a day.",
         delayMs: 2200,
       },
       {
@@ -128,16 +196,27 @@ export const SCENARIOS: Scenario[] = [
         role: "child",
         lang: "hi-IN",
         text: "Mumma, pet mein dard ho raha hai.",
+        en: "Mummy, my tummy hurts.",
         delayMs: 1800,
       },
-      { speaker: "doctor", lang: "en-IN", text: "Write parchi.", delayMs: 2200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Write parchi.",
+        delayMs: 2200,
+      },
       {
         speaker: "doctor",
         lang: "en-IN",
         text: "Diagnosis acute gastroenteritis. Syp Calpol 250 TDS for 3 days khane ke baad. Tab Ciplox 500 BD for 5 days. ORS SOS after every loose motion.",
         delayMs: 2000,
       },
-      { speaker: "doctor", lang: "en-IN", text: "Haan, badal do.", delayMs: 1200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Haan, badal do.",
+        delayMs: 1200,
+      },
       { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2400 },
     ],
   },
@@ -145,7 +224,8 @@ export const SCENARIOS: Scenario[] = [
     id: "marathi-clinic",
     featured: true,
     title: "Marathi clinic · noisy",
-    subtitle: "Marathi consult over crowd noise; look-alike Azithromycin question, doctor answers by voice",
+    subtitle:
+      "Marathi consult over crowd noise; look-alike Azithromycin question, doctor answers by voice",
     patient: {
       name: "Sunita Patil",
       age: 68,
@@ -155,32 +235,73 @@ export const SCENARIOS: Scenario[] = [
       lang: "mr-IN",
     },
     lines: [
-      { speaker: "doctor", lang: "en-IN", text: "ParchiFlow, naya patient", delayMs: 800 },
-      { speaker: "patient", lang: "en-IN", text: "...[crowd chatter]...", delayMs: 1200, noise: CHATTER },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "ParchiFlow, naya patient",
+        delayMs: 800,
+      },
+      {
+        speaker: "patient",
+        lang: "en-IN",
+        text: "...[crowd chatter]...",
+        delayMs: 1200,
+        noise: CHATTER,
+      },
       {
         speaker: "patient",
         lang: "mr-IN",
         text: "Doctor, don divas pasun khup taap ahe ani khokla yeto.",
+        en: "Doctor, I've had a high fever for two days, and a cough.",
         delayMs: 2000,
       },
-      { speaker: "patient", lang: "en-IN", text: "...[crowd chatter]...", delayMs: 1000, noise: FAN },
-      { speaker: "doctor", lang: "en-IN", text: "Ghasa dukhto ka? Ulti hui kya?", delayMs: 2200 },
-      { speaker: "patient", lang: "mr-IN", text: "Ho doctor, ghasa dukhto ahe.", delayMs: 1800 },
-      { speaker: "doctor", lang: "en-IN", text: "Write parchi.", delayMs: 2000 },
+      {
+        speaker: "patient",
+        lang: "en-IN",
+        text: "...[crowd chatter]...",
+        delayMs: 1000,
+        noise: FAN,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Any sore throat? Any vomiting?",
+        interp: "घसा दुखतो का? उलटी झाली का?",
+        delayMs: 2200,
+      },
+      {
+        speaker: "patient",
+        lang: "mr-IN",
+        text: "Ho doctor, ghasa dukhto ahe.",
+        en: "Yes doctor, my throat hurts.",
+        delayMs: 1800,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Write parchi.",
+        delayMs: 2000,
+      },
       {
         speaker: "doctor",
         lang: "en-IN",
         text: "Diagnosis pharyngitis. Tab Azithro 500 OD for 3 days khane ke baad.",
         delayMs: 1800,
       },
-      { speaker: "doctor", lang: "en-IN", text: "Azithromycin.", delayMs: 1200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Azithromycin.",
+        delayMs: 1200,
+      },
       { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2200 },
     ],
   },
   {
     id: "fever-hinglish",
     title: "Fever - Hinglish",
-    subtitle: "Dengue nudges, regional instructions, generic savings, review then confirm",
+    subtitle:
+      "Dengue nudges, regional instructions, generic savings, review then confirm",
     patient: {
       name: "Ramesh Kumar",
       age: 34,
@@ -190,16 +311,36 @@ export const SCENARIOS: Scenario[] = [
       lang: "hi-IN",
     },
     lines: [
-      { speaker: "doctor", lang: "en-IN", text: "ParchiFlow, naya patient", delayMs: 800 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "ParchiFlow, naya patient",
+        delayMs: 800,
+      },
       {
         speaker: "patient",
         lang: "hi-IN",
         text: "Doctor sahib, teen din se tez bukhar hai aur badan toot raha hai.",
         delayMs: 2200,
       },
-      { speaker: "doctor", lang: "en-IN", text: "Koi ulti ya pet dard? BP check kiya?", delayMs: 2600 },
-      { speaker: "patient", lang: "hi-IN", text: "Ulti nahi hai, sir mein dard hai.", delayMs: 2200 },
-      { speaker: "doctor", lang: "en-IN", text: "Write parchi.", delayMs: 2200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Koi ulti ya pet dard? BP check kiya?",
+        delayMs: 2600,
+      },
+      {
+        speaker: "patient",
+        lang: "hi-IN",
+        text: "Ulti nahi hai, sir mein dard hai.",
+        delayMs: 2200,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Write parchi.",
+        delayMs: 2200,
+      },
       {
         speaker: "doctor",
         lang: "en-IN",
@@ -212,7 +353,8 @@ export const SCENARIOS: Scenario[] = [
   {
     id: "gastric-marathi",
     title: "Gastric - Marathi",
-    subtitle: "Marathi symptom idioms, red-flag nudges, H. pylori lab, Marathi instructions",
+    subtitle:
+      "Marathi symptom idioms, red-flag nudges, H. pylori lab, Marathi instructions",
     patient: {
       name: "Sunita Patil",
       age: 46,
@@ -222,15 +364,30 @@ export const SCENARIOS: Scenario[] = [
       lang: "mr-IN",
     },
     lines: [
-      { speaker: "doctor", lang: "en-IN", text: "ParchiFlow, naya patient", delayMs: 800 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "ParchiFlow, naya patient",
+        delayMs: 800,
+      },
       {
         speaker: "patient",
         lang: "mr-IN",
         text: "Doctor, don divas pasun potat jaljal hote ani ambat dhekar yetat.",
         delayMs: 2400,
       },
-      { speaker: "doctor", lang: "en-IN", text: "Koi dard ki goli leti hain? Ulti hui kya?", delayMs: 2600 },
-      { speaker: "patient", lang: "mr-IN", text: "Jevan zalyavar jast tras hoto.", delayMs: 2200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Koi dard ki goli leti hain? Ulti hui kya?",
+        delayMs: 2600,
+      },
+      {
+        speaker: "patient",
+        lang: "mr-IN",
+        text: "Jevan zalyavar jast tras hoto.",
+        delayMs: 2200,
+      },
       {
         speaker: "doctor",
         lang: "en-IN",
@@ -243,7 +400,8 @@ export const SCENARIOS: Scenario[] = [
   {
     id: "noisy-lasa",
     title: "Noisy clinic - LASA + overdose",
-    subtitle: "Noise gate, look-alike azithromycin prompt, paracetamol overdose, voice fixes",
+    subtitle:
+      "Noise gate, look-alike azithromycin prompt, paracetamol overdose, voice fixes",
     patient: {
       name: "Anita Sharma",
       age: 41,
@@ -253,19 +411,57 @@ export const SCENARIOS: Scenario[] = [
       lang: "hi-IN",
     },
     lines: [
-      { speaker: "doctor", lang: "en-IN", text: "ParchiFlow, naya patient", delayMs: 800 },
-      { speaker: "patient", lang: "en-IN", text: "...[crowd chatter]...", delayMs: 1200, noise: CHATTER },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "ParchiFlow, naya patient",
+        delayMs: 800,
+      },
+      {
+        speaker: "patient",
+        lang: "en-IN",
+        text: "...[crowd chatter]...",
+        delayMs: 1200,
+        noise: CHATTER,
+      },
       {
         speaker: "patient",
         lang: "hi-IN",
         text: "Doctor sahib, teen din se khansi hai aur gale mein kharash hai.",
         delayMs: 1800,
       },
-      { speaker: "patient", lang: "en-IN", text: "...[crowd chatter]...", delayMs: 1000, noise: FAN },
-      { speaker: "doctor", lang: "en-IN", text: "Koi bukhar? Saans phoolna?", delayMs: 2000 },
-      { speaker: "patient", lang: "en-IN", text: "...[crowd chatter]...", delayMs: 900, noise: CHATTER },
-      { speaker: "patient", lang: "hi-IN", text: "Bukhar nahi hai, gala baith gaya hai.", delayMs: 1800 },
-      { speaker: "doctor", lang: "en-IN", text: "Write parchi.", delayMs: 2000 },
+      {
+        speaker: "patient",
+        lang: "en-IN",
+        text: "...[crowd chatter]...",
+        delayMs: 1000,
+        noise: FAN,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Koi bukhar? Saans phoolna?",
+        delayMs: 2000,
+      },
+      {
+        speaker: "patient",
+        lang: "en-IN",
+        text: "...[crowd chatter]...",
+        delayMs: 900,
+        noise: CHATTER,
+      },
+      {
+        speaker: "patient",
+        lang: "hi-IN",
+        text: "Bukhar nahi hai, gala baith gaya hai.",
+        delayMs: 1800,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Write parchi.",
+        delayMs: 2000,
+      },
       {
         speaker: "doctor",
         lang: "en-IN",
@@ -273,21 +469,106 @@ export const SCENARIOS: Scenario[] = [
         delayMs: 1800,
       },
       // safety hold: LASA prompt (line 1) + overdose prompt (line 2)
-      { speaker: "doctor", lang: "en-IN", text: "Azithromycin 500", delayMs: 4200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Azithromycin 500",
+        delayMs: 4200,
+      },
       { speaker: "doctor", lang: "en-IN", text: "Line 2 hatao", delayMs: 3000 },
-      { speaker: "doctor", lang: "en-IN", text: "Tab Dolo 650 TDS for 3 days", delayMs: 2200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Tab Dolo 650 TDS for 3 days",
+        delayMs: 2200,
+      },
       { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2200 },
     ],
   },
 
   // ---- More languages (simulator "More" row). Patient speaks their language in its own script;
-  // the doctor asks one question in it and dictates in English. Every assistant line these play
+  // the doctor asks in English (ParchiFlow's interpreter voice says it in the patient's language)
+  // and dictates in English. Every assistant line these play
   // is pre-rendered (lib/audio/__tests__/tts-coverage.test.ts). Script: docs/language-demos.md.
+  {
+    id: "english-throat",
+    more: true,
+    title: "English · sore throat",
+    subtitle:
+      "Doctor and patient both speak English; look-alike Azithro and misheard Dolo confirmed, antibiotic warning overridden by voice",
+    patient: {
+      name: "Rohan Mehta",
+      age: 29,
+      sex: "M",
+      weightKg: 70,
+      abhaId: "91-4470-2215-9083",
+      phone: "+91 98860 31742",
+      lang: "en-IN",
+    },
+    lines: [
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "ParchiFlow, new patient",
+        delayMs: 800,
+      },
+      {
+        speaker: "patient",
+        lang: "en-IN",
+        text: "Doctor, I've had a sore throat for three days, with fever and a bad cough.",
+        delayMs: 1800,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Any breathlessness? Any trouble swallowing?",
+        delayMs: 2200,
+      },
+      {
+        speaker: "patient",
+        lang: "en-IN",
+        text: "No breathlessness, but it hurts to swallow.",
+        delayMs: 1800,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Write parchi.",
+        delayMs: 2200,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Diagnosis acute pharyngitis. Tab Azithro 500 OD for 3 days after food. Tab Dola 650 TDS for 3 days after food.",
+        delayMs: 1800,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Azithromycin.",
+        delayMs: 1200,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Yes, Dolo 650.",
+        delayMs: 1200,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Override because tonsils have pus.",
+        delayMs: 2000,
+      },
+      { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2400 },
+    ],
+  },
   {
     id: "kannada-dengue",
     more: true,
     title: "ಕನ್ನಡ Kannada · fever",
-    subtitle: "Doctor asks in Kannada and uses the bleeding nudge; misheard Dolo confirmed, Ibuprofen dropped, tests ordered",
+    subtitle:
+      "Doctor asks in Kannada and uses the bleeding nudge; misheard Dolo confirmed, Ibuprofen dropped, tests ordered",
     patient: {
       name: "Manjunath Gowda",
       age: 42,
@@ -298,23 +579,84 @@ export const SCENARIOS: Scenario[] = [
       lang: "kn-IN",
     },
     lines: [
-      { speaker: "doctor", lang: "en-IN", text: "ParchiFlow, new patient", delayMs: 800 },
-      { speaker: "patient", lang: "en-IN", text: "...[crowd chatter]...", delayMs: 1000, noise: CHATTER },
-      { speaker: "patient", lang: "kn-IN", text: "ಡಾಕ್ಟರ್, ನಾಲ್ಕು ದಿನದಿಂದ ತುಂಬಾ ಜ್ವರ, ಮೈ ಕೈ ನೋವು.", delayMs: 1800 },
-      { speaker: "doctor", lang: "kn-IN", text: "ತಲೆನೋವು ಇದೆಯಾ? ಕಣ್ಣಿನ ಹಿಂದೆ ನೋವು ಇದೆಯಾ?", delayMs: 2400 },
-      { speaker: "patient", lang: "kn-IN", text: "ಹೌದು ಡಾಕ್ಟರ್, ತಲೆನೋವು ಇದೆ, ಕಣ್ಣಿನ ಹಿಂದೆ ನೋವು ಇದೆ.", delayMs: 2000 },
-      { speaker: "doctor", lang: "kn-IN", text: "ಒಸಡಿನಿಂದ ರಕ್ತ ಬರುತ್ತಾ? ಕಪ್ಪು ಮಲ ಆಗುತ್ತಾ?", delayMs: 2400 },
-      { speaker: "patient", lang: "kn-IN", text: "ಇಲ್ಲ ಡಾಕ್ಟರ್, ಅಂಥದ್ದೇನೂ ಇಲ್ಲ.", delayMs: 2000 },
-      { speaker: "doctor", lang: "en-IN", text: "Write parchi.", delayMs: 2200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "ParchiFlow, new patient",
+        delayMs: 800,
+      },
+      {
+        speaker: "patient",
+        lang: "en-IN",
+        text: "...[crowd chatter]...",
+        delayMs: 1000,
+        noise: CHATTER,
+      },
+      {
+        speaker: "patient",
+        lang: "kn-IN",
+        text: "ಡಾಕ್ಟರ್, ನಾಲ್ಕು ದಿನದಿಂದ ತುಂಬಾ ಜ್ವರ, ಮೈ ಕೈ ನೋವು.",
+        en: "Doctor, I've had a high fever for four days, and body ache.",
+        delayMs: 1800,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Any headache? Any pain behind the eyes?",
+        interp: "ತಲೆನೋವು ಇದೆಯಾ? ಕಣ್ಣಿನ ಹಿಂದೆ ನೋವು ಇದೆಯಾ?",
+        delayMs: 2400,
+      },
+      {
+        speaker: "patient",
+        lang: "kn-IN",
+        text: "ಹೌದು ಡಾಕ್ಟರ್, ತಲೆನೋವು ಇದೆ, ಕಣ್ಣಿನ ಹಿಂದೆ ನೋವು ಇದೆ.",
+        en: "Yes doctor, I have a headache, and pain behind the eyes.",
+        delayMs: 2000,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Any bleeding from the gums? Any black stools?",
+        interp: "ಒಸಡಿನಿಂದ ರಕ್ತ ಬರುತ್ತಾ? ಕಪ್ಪು ಮಲ ಆಗುತ್ತಾ?",
+        delayMs: 2400,
+      },
+      {
+        speaker: "patient",
+        lang: "kn-IN",
+        text: "ಇಲ್ಲ ಡಾಕ್ಟರ್, ಅಂಥದ್ದೇನೂ ಇಲ್ಲ.",
+        en: "No doctor, nothing like that.",
+        delayMs: 2000,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Write parchi.",
+        delayMs: 2200,
+      },
       {
         speaker: "doctor",
         lang: "en-IN",
         text: "Diagnosis viral fever. Tab Ibuprofen 400 BD for 3 days after food. Tab Dola 650 TDS for 5 days after food.",
         delayMs: 1800,
       },
-      { speaker: "doctor", lang: "en-IN", text: "Yes, Dolo 650.", delayMs: 1200 },
-      { speaker: "doctor", lang: "en-IN", text: "Yes, drop it.", delayMs: 1200 },
-      { speaker: "doctor", lang: "en-IN", text: "Advise CBC and Dengue NS1 test.", delayMs: 2200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Yes, Dolo 650.",
+        delayMs: 1200,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Yes, drop it.",
+        delayMs: 1200,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Advise CBC and Dengue NS1 test.",
+        delayMs: 2200,
+      },
       { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2400 },
     ],
   },
@@ -322,7 +664,8 @@ export const SCENARIOS: Scenario[] = [
     id: "tamil-child",
     more: true,
     title: "தமிழ் Tamil · child",
-    subtitle: "Mother explains in Tamil; Ciprofloxacin for a 6-year-old swapped for Zinc by voice",
+    subtitle:
+      "Mother explains in Tamil; Ciprofloxacin for a 6-year-old swapped for Zinc by voice",
     patient: {
       name: "Kavin Murugan",
       age: 6,
@@ -333,31 +676,61 @@ export const SCENARIOS: Scenario[] = [
       lang: "ta-IN",
     },
     lines: [
-      { speaker: "doctor", lang: "en-IN", text: "ParchiFlow, new patient", delayMs: 800 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "ParchiFlow, new patient",
+        delayMs: 800,
+      },
       {
         speaker: "patient",
         role: "parent",
         lang: "ta-IN",
         text: "டாக்டர், இவனுக்கு ரெண்டு நாளா காய்ச்சல், வயிற்றுப்போக்கு இருக்கு.",
+        en: "Doctor, he has had fever for two days, and loose motions.",
         delayMs: 1800,
       },
-      { speaker: "doctor", lang: "ta-IN", text: "வாந்தி இருக்கா? ஒரு நாளைக்கு எத்தனை தடவை போகுது?", delayMs: 2400 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Any vomiting? How many times a day?",
+        interp: "வாந்தி இருக்கா? ஒரு நாளைக்கு எத்தனை தடவை போகுது?",
+        delayMs: 2400,
+      },
       {
         speaker: "patient",
         role: "parent",
         lang: "ta-IN",
         text: "வாந்தி இல்லை டாக்டர், ஒரு நாளைக்கு நாலு அஞ்சு தடவை போகுது.",
+        en: "No vomiting, doctor; four or five times a day.",
         delayMs: 2000,
       },
-      { speaker: "patient", role: "parent", lang: "ta-IN", text: "வயிறு வலிக்குதுன்னு அழறான் டாக்டர்.", delayMs: 1600 },
-      { speaker: "doctor", lang: "en-IN", text: "Write parchi.", delayMs: 2200 },
+      {
+        speaker: "patient",
+        role: "parent",
+        lang: "ta-IN",
+        text: "வயிறு வலிக்குதுன்னு அழறான் டாக்டர்.",
+        en: "He cries that his tummy hurts, doctor.",
+        delayMs: 1600,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Write parchi.",
+        delayMs: 2200,
+      },
       {
         speaker: "doctor",
         lang: "en-IN",
         text: "Diagnosis acute gastroenteritis. Syp Calpol 250 TDS for 3 days after food. Tab Ciplox 500 BD for 5 days. ORS SOS after every loose motion.",
         delayMs: 1800,
       },
-      { speaker: "doctor", lang: "en-IN", text: "Yes, change it.", delayMs: 1200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Yes, change it.",
+        delayMs: 1200,
+      },
       { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2400 },
     ],
   },
@@ -365,7 +738,8 @@ export const SCENARIOS: Scenario[] = [
     id: "telugu-throat",
     more: true,
     title: "తెలుగు Telugu · sore throat",
-    subtitle: "Look-alike Azithromycin question; a line deleted and the antibiotic warning overridden by voice",
+    subtitle:
+      "Look-alike Azithromycin question; a line deleted and the antibiotic warning overridden by voice",
     patient: {
       name: "Lakshmi Reddy",
       age: 35,
@@ -376,20 +750,63 @@ export const SCENARIOS: Scenario[] = [
       lang: "te-IN",
     },
     lines: [
-      { speaker: "doctor", lang: "en-IN", text: "ParchiFlow, new patient", delayMs: 800 },
-      { speaker: "patient", lang: "te-IN", text: "డాక్టర్ గారు, రెండు రోజులుగా గొంతు నొప్పి, దగ్గు ఉంది.", delayMs: 1800 },
-      { speaker: "doctor", lang: "te-IN", text: "జ్వరం ఉందా? ఆయాసం ఉందా?", delayMs: 2200 },
-      { speaker: "patient", lang: "te-IN", text: "కొంచెం జ్వరం ఉంది, ఆయాసం లేదు.", delayMs: 1800 },
-      { speaker: "doctor", lang: "en-IN", text: "Write parchi.", delayMs: 2200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "ParchiFlow, new patient",
+        delayMs: 800,
+      },
+      {
+        speaker: "patient",
+        lang: "te-IN",
+        text: "డాక్టర్ గారు, రెండు రోజులుగా గొంతు నొప్పి, దగ్గు ఉంది.",
+        en: "Doctor, I've had a sore throat for two days, and a cough.",
+        delayMs: 1800,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Any fever? Any breathlessness?",
+        interp: "జ్వరం ఉందా? ఆయాసం ఉందా?",
+        delayMs: 2200,
+      },
+      {
+        speaker: "patient",
+        lang: "te-IN",
+        text: "కొంచెం జ్వరం ఉంది, ఆయాసం లేదు.",
+        en: "A little fever, no breathlessness.",
+        delayMs: 1800,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Write parchi.",
+        delayMs: 2200,
+      },
       {
         speaker: "doctor",
         lang: "en-IN",
         text: "Diagnosis pharyngitis. Tab Azithro 500 OD for 3 days after food. Tab Levocet 5 HS for 5 days.",
         delayMs: 1800,
       },
-      { speaker: "doctor", lang: "en-IN", text: "Azithromycin.", delayMs: 1200 },
-      { speaker: "doctor", lang: "en-IN", text: "Delete line 2.", delayMs: 2000 },
-      { speaker: "doctor", lang: "en-IN", text: "Override because tonsils have pus.", delayMs: 2000 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Azithromycin.",
+        delayMs: 1200,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Delete line 2.",
+        delayMs: 2000,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Override because tonsils have pus.",
+        delayMs: 2000,
+      },
       { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2400 },
     ],
   },
@@ -397,7 +814,8 @@ export const SCENARIOS: Scenario[] = [
     id: "gujarati-allergy",
     more: true,
     title: "ગુજરાતી Gujarati · allergy",
-    subtitle: "Recorded penicillin allergy catches Augmentin; misheard Panto confirmed; antibiotic re-added by voice",
+    subtitle:
+      "Recorded penicillin allergy catches Augmentin; misheard Panto confirmed; antibiotic re-added by voice",
     patient: {
       name: "Hasmukh Patel",
       age: 58,
@@ -409,16 +827,39 @@ export const SCENARIOS: Scenario[] = [
       lang: "gu-IN",
     },
     lines: [
-      { speaker: "doctor", lang: "en-IN", text: "ParchiFlow, new patient", delayMs: 800 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "ParchiFlow, new patient",
+        delayMs: 800,
+      },
       {
         speaker: "patient",
         lang: "gu-IN",
         text: "ડૉક્ટર સાહેબ, ત્રણ દિવસથી ગળામાં દુખાવો છે અને તાવ આવે છે.",
+        en: "Doctor, my throat has hurt for three days, and I get fever.",
         delayMs: 1800,
       },
-      { speaker: "doctor", lang: "gu-IN", text: "ગળવામાં તકલીફ થાય છે? ખાંસી છે?", delayMs: 2200 },
-      { speaker: "patient", lang: "gu-IN", text: "હા, ગળવામાં તકલીફ થાય છે, ખાંસી નથી.", delayMs: 1800 },
-      { speaker: "doctor", lang: "en-IN", text: "Write parchi.", delayMs: 2200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Any trouble swallowing? Any cough?",
+        interp: "ગળવામાં તકલીફ થાય છે? ઉધરસ છે?",
+        delayMs: 2200,
+      },
+      {
+        speaker: "patient",
+        lang: "gu-IN",
+        text: "હા, ગળવામાં તકલીફ થાય છે, ખાંસી નથી.",
+        en: "Yes, it hurts to swallow; no cough.",
+        delayMs: 1800,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Write parchi.",
+        delayMs: 2200,
+      },
       {
         speaker: "doctor",
         lang: "en-IN",
@@ -426,8 +867,18 @@ export const SCENARIOS: Scenario[] = [
         delayMs: 1800,
       },
       { speaker: "doctor", lang: "en-IN", text: "Yes, Pan 40.", delayMs: 1200 },
-      { speaker: "doctor", lang: "en-IN", text: "Yes, drop it.", delayMs: 1200 },
-      { speaker: "doctor", lang: "en-IN", text: "Add Tab Azithral 500 OD for 3 days after food.", delayMs: 2200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Yes, drop it.",
+        delayMs: 1200,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Add Tab Azithral 500 OD for 3 days after food.",
+        delayMs: 2200,
+      },
       { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2400 },
     ],
   },
@@ -435,7 +886,8 @@ export const SCENARIOS: Scenario[] = [
     id: "malayalam-diabetic",
     more: true,
     title: "മലയാളം Malayalam · diabetic",
-    subtitle: "Look-alike Glycomet question; Ibuprofen swapped for Paracetamol in suspected dengue; tests ordered",
+    subtitle:
+      "Look-alike Glycomet question; Ibuprofen swapped for Paracetamol in suspected dengue; tests ordered",
     patient: {
       name: "Annamma Joseph",
       age: 64,
@@ -446,22 +898,46 @@ export const SCENARIOS: Scenario[] = [
       lang: "ml-IN",
     },
     lines: [
-      { speaker: "doctor", lang: "en-IN", text: "ParchiFlow, new patient", delayMs: 800 },
-      { speaker: "patient", lang: "en-IN", text: "...[crowd chatter]...", delayMs: 1000, noise: FAN },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "ParchiFlow, new patient",
+        delayMs: 800,
+      },
+      {
+        speaker: "patient",
+        lang: "en-IN",
+        text: "...[crowd chatter]...",
+        delayMs: 1000,
+        noise: FAN,
+      },
       {
         speaker: "patient",
         lang: "ml-IN",
         text: "ഡോക്ടർ, അഞ്ചു ദിവസമായി പനിയും ദേഹം മുഴുവൻ വേദനയും ഉണ്ട്.",
+        en: "Doctor, I've had fever for five days, and pain all over my body.",
         delayMs: 1800,
       },
-      { speaker: "doctor", lang: "ml-IN", text: "തലവേദന ഉണ്ടോ? കണ്ണിന്റെ പുറകിൽ വേദന ഉണ്ടോ?", delayMs: 2400 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Any headache? Any pain behind the eyes?",
+        interp: "തലവേദന ഉണ്ടോ? കണ്ണിന്റെ പുറകിൽ വേദന ഉണ്ടോ?",
+        delayMs: 2400,
+      },
       {
         speaker: "patient",
         lang: "ml-IN",
         text: "ഉണ്ട് ഡോക്ടർ, തലവേദനയും കണ്ണിന്റെ പുറകിൽ വേദനയും ഉണ്ട്.",
+        en: "Yes doctor, headache, and pain behind the eyes.",
         delayMs: 2000,
       },
-      { speaker: "doctor", lang: "en-IN", text: "Write parchi.", delayMs: 2200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Write parchi.",
+        delayMs: 2200,
+      },
       {
         speaker: "doctor",
         lang: "en-IN",
@@ -469,8 +945,18 @@ export const SCENARIOS: Scenario[] = [
         delayMs: 1800,
       },
       { speaker: "doctor", lang: "en-IN", text: "Glycomet.", delayMs: 1200 },
-      { speaker: "doctor", lang: "en-IN", text: "Yes, change it.", delayMs: 1200 },
-      { speaker: "doctor", lang: "en-IN", text: "Advise CBC and Dengue NS1 test.", delayMs: 2200 },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Yes, change it.",
+        delayMs: 1200,
+      },
+      {
+        speaker: "doctor",
+        lang: "en-IN",
+        text: "Advise CBC and Dengue NS1 test.",
+        delayMs: 2200,
+      },
       { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2400 },
     ],
   },

@@ -3,16 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import type { SpeechEvent } from "@/lib/contracts";
 import { subscribeSpeech } from "@/lib/audio/tts";
+import { detectLang } from "@/lib/clinical/lang-detect";
+import { NATIVE } from "./LangToggle";
 
 /** How long the caption stays up after ParchiFlow finishes speaking. */
 const HOLD_MS = 2500;
 
 /**
  * On-screen caption for ParchiFlow's own voice ("assistant" role) so a room can
- * read what it says. Simulator doctor/patient lines are ignored.
+ * read what it says. The interpreter voice also shows ("Interpreter ▸ language"). Simulator doctor/patient
+ * lines are ignored.
  */
 export function AssistantCaption() {
   const [text, setText] = useState<string | null>(null);
+  const [interp, setInterp] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [visible, setVisible] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -26,9 +30,10 @@ export function AssistantCaption() {
     };
 
     const unsubscribe = subscribeSpeech((e: SpeechEvent) => {
-      if (e.role !== "assistant") return;
+      if (e.role !== "assistant" && e.role !== "interpreter") return;
       clearHide();
       setText(e.text);
+      setInterp(e.role === "interpreter");
       if (e.phase === "start") {
         setSpeaking(true);
         setVisible(true);
@@ -76,8 +81,15 @@ export function AssistantCaption() {
             )}
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-bold tracking-widest text-teal-200 uppercase">ParchiFlow</p>
-            <p className="text-[22px] leading-snug font-semibold md:text-[26px]">{text}</p>
+            <p className="text-xs font-bold tracking-widest text-teal-200 uppercase">
+              {interp ? `Interpreter ▸ ${NATIVE[detectLang(text).lang]}` : "ParchiFlow"}
+            </p>
+            <p
+              lang={interp ? detectLang(text).lang.slice(0, 2) : undefined}
+              className="text-[22px] leading-snug font-semibold md:text-[26px]"
+            >
+              {text}
+            </p>
           </div>
         </div>
       )}

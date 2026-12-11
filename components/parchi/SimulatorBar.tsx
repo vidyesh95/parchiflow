@@ -129,7 +129,7 @@ export function SimulatorBar({
         >
           {showMore ? "Hide languages" : `More languages (${MORE.length})`}
           <span aria-hidden="true" className="text-xs text-muted">
-            ગુજરાતી · தமிழ் · తెలుగు · ಕನ್ನಡ · മലയാളം
+            English · ಕನ್ನಡ · தமிழ் · తెలుగు · ગુજરાતી · മലയാളം
           </span>
         </button>
         {showMore ? (
