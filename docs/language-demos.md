@@ -158,6 +158,19 @@ language in its own script, and dictation switches to English by itself. Speak t
 doctor lines above. "ParchiFlow, new patient" keeps the picked language for the next patient.
 If "Write parchi" isn't caught, press **W**; "Done parchi", press **D**.
 
+### Live interpreter
+
+Optional; needs internet + a Gemini key. Doctor speaks English, patient speaks their language.
+1. **New Patient**, then pick the patient's language in the dropdown (e.g. **ಕನ್ನಡ**). New Patient resets it to Auto, so pick it after.
+2. Switch **Interpreter** on (next to the language picker). Two buttons appear: **Doctor · English** / **Patient · ಕನ್ನಡ**; press **T** to switch turns. The mic listens in whoever's language is selected.
+3. Doctor turn: ask in English, e.g. *"Do you have fever? Any headache or body pain?"* About a second later the Kannada appears under your line (🔊) and the interpreter (female voice) says it. The mic ignores everything while she speaks, then it flips to **Patient** by itself.
+4. Patient turn: the patient answers in Kannada → their line in Kannada, English under it (EN), symptoms on the board.
+5. Press **T** to take the turn back, ask the next question. For the parchi: press **W** (or say "Write parchi" on your turn) and dictate in English as usual.
+- Commands ("Write parchi", "naya patient", "haan, hata do") are never interpreted. A doctor already speaking the patient's language (e.g. Hinglish to a Hindi patient) is not repeated.
+- No Gemini / no internet: nothing is translated or spoken; the consult itself works as usual. The command bar (Wispr Flow) goes through the interpreter too.
+
+Quick live script (Kannada): Doctor *"Do you have fever? Any headache or body pain?"* → Patient *"ಹೌದು ಡಾಕ್ಟರ್, ಮೂರು ದಿನದಿಂದ ಜ್ವರ ಇದೆ, ತಲೆನೋವು ಕೂಡ ಇದೆ."* → **T** → Doctor *"Any bleeding from the gums?"* → Patient *"ಇಲ್ಲ ಡಾಕ್ಟರ್."* → **W** → dictate → **D**.
+
 ## If a judge asks
 
 - **"Who wrote the translations?"** Instruction strings and symptom words are ours, reviewed for the
@@ -168,9 +181,10 @@ If "Write parchi" isn't caught, press **W**; "Done parchi", press **D**.
   shows in English under the line. Doctors routinely cross state lines: a Mumbai or Delhi doctor
   posted in Bengaluru or rural Karnataka hits a language wall on day one. With ParchiFlow the
   doctor speaks English, the patient hears Hindi or Kannada, and the record stays structured.
-- **"Is the translation live?"** In these demos the translations are scripted, so they play
-  offline. The live path is production work: Gemini Flash translates each utterance behind a
-  time-gated mic lock (so the mic never hears the interpreter), with a latency target under 400 ms.
+- **"Is the translation live?"** On the mic, yes: switch on **Interpreter** (see above). Gemini
+  Flash translates each utterance in about a second, and the mic is locked while the interpreter
+  speaks so it never hears itself. In the simulator demos the translations are scripted, so they
+  play offline.
 - **"Does the doctor have to speak English?"** No: questions in the patient's language are read
   too on the live mic (the nudges tick ✓ from Kannada/Malayalam questions). Drug dictation stays in English because
   that's how brand names, doses and frequencies are spoken in every Indian OPD.

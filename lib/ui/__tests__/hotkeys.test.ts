@@ -42,6 +42,16 @@ describe("hotkeyAction", () => {
     expect(hotkeyAction(ev("D", div, { shiftKey: true }))).toBe("done");
   });
 
+  it("maps t/T to turn (interpreter) and respects the usual guards", () => {
+    expect(hotkeyAction(ev("t"))).toBe("turn");
+    expect(hotkeyAction(ev("T", div, { shiftKey: true }))).toBe("turn");
+    expect(hotkeyAction(ev("t", div, { metaKey: true }))).toBeNull();
+    expect(hotkeyAction(ev("t", div, { ctrlKey: true }))).toBeNull();
+    expect(hotkeyAction(ev("t", div, { repeat: true }))).toBeNull();
+    expect(hotkeyAction(ev("t", input))).toBeNull();
+    expect(hotkeyAction(ev("t", textarea))).toBeNull();
+  });
+
   it("ignores Cmd+W and Ctrl+D", () => {
     expect(hotkeyAction(ev("w", div, { metaKey: true }))).toBeNull();
     expect(hotkeyAction(ev("d", div, { ctrlKey: true }))).toBeNull();

@@ -17,7 +17,7 @@ export interface Tracked {
 
 const LOG_CAP = 32;
 /** Actions that never produce record events: not worth carrying in the log. */
-const UNLOGGED = new Set<WorkflowAction["type"]>(["INTERIM", "ACK_EFFECTS", "SET_ENGINE", "SET_LANG_MODE"]);
+const UNLOGGED = new Set<WorkflowAction["type"]>(["INTERIM", "ACK_EFFECTS", "SET_ENGINE", "SET_LANG_MODE", "ATTACH_TRANSLATION"]);
 
 export function initTracked(init: () => WorkflowState): Tracked {
   return { wf: init(), seq: 0, log: [] };

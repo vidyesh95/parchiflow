@@ -110,7 +110,15 @@ export type WorkflowAction =
   | { type: "START_CONSULT"; now: number }
   | { type: "NEW_PATIENT"; now: number }
   | { type: "INTERIM"; text: string; now: number }
-  | { type: "UTTERANCE"; line: TranscriptLine; source: InputSource }
+  | {
+      type: "UTTERANCE";
+      line: TranscriptLine;
+      source: InputSource;
+      /** Opt-in (live interpreter): trust `line.speaker` in LISTENING instead of re-deriving it. */
+      speakerFixed?: boolean;
+    }
+  /** Display-only: sets the translation sub-line of an existing transcript line. No re-analysis. */
+  | { type: "ATTACH_TRANSLATION"; id: string; translation: NonNullable<TranscriptLine["translation"]> }
   | { type: "FILTERED"; line: TranscriptLine }
   | { type: "RESOLVE_FLAG"; flagId: string; optionIndex: number; now: number }
   | {

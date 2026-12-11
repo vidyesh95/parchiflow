@@ -625,7 +625,7 @@ function tryCommit(prev: WorkflowState, now: number): WorkflowState {
 
 const RX_LEAD = /^(?:diagnosis|provisional diagnosis|dx|tab|tablet|tabs|cap|capsule|syrup|syp|inj|injection|advise|advice|investigations|rx|prescribe)\b/;
 
-function looksLikeRxLine(text: string, lang: TranscriptLine["lang"]): boolean {
+export function looksLikeRxLine(text: string, lang: TranscriptLine["lang"]): boolean {
   const n = text.trim().toLowerCase().replace(/^[^a-z]+/, "");
   if (!RX_LEAD.test(n)) return false;
   const parse = parseDictation(text, lang);
@@ -705,7 +705,7 @@ function onUtterance(
   }
 
   if (state.stage === "LISTENING") {
-    const hint = source.source === "simulator" ? line.speaker : undefined;
+    const hint = source.source === "simulator" || source.speakerFixed ? line.speaker : undefined;
     const parse = analyzeConversation(line.text, line.lang, hint === "system" ? undefined : hint);
     const stamped: TranscriptLine = {
       ...line,
@@ -920,6 +920,14 @@ function reduce(state: WorkflowState, action: WorkflowAction): WorkflowState {
 
     case "UTTERANCE":
       return onUtterance(state, action.line, action);
+
+    case "ATTACH_TRANSLATION": {
+      const i = state.transcript.findIndex((l) => l.id === action.id);
+      if (i === -1) return state;
+      const transcript = state.transcript.slice();
+      transcript[i] = { ...transcript[i], translation: action.translation };
+      return { ...state, transcript };
+    }
 
     case "FILTERED":
       return { ...state, filteredLog: [...state.filteredLog, action.line].slice(-30), interim: "" };

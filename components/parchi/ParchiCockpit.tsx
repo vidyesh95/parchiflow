@@ -10,6 +10,7 @@ import { createEarlyCommandTracker } from "@/lib/workflow/early-command";
 import { createInitialState } from "@/lib/workflow/initial";
 import type { Stage } from "@/lib/workflow/types";
 import { useHotkeys } from "@/hooks/useHotkeys";
+import { useLiveInterpreter } from "@/hooks/useLiveInterpreter";
 import { useKeystrokeCounter } from "@/hooks/useKeystrokeCounter";
 import { useMicPipeline } from "@/hooks/useMicPipeline";
 import { useShowGeneric } from "@/hooks/useShowGeneric";
@@ -24,6 +25,7 @@ import { DebugPanel, debugRowsFromLines } from "./DebugPanel";
 import { DictatingBanner } from "./DictatingBanner";
 import { CommandBar } from "./CommandBar";
 import { CommitDrawer } from "./CommitDrawer";
+import { InterpreterControl } from "./InterpreterControl";
 import { KpiBar } from "./KpiBar";
 import { LangToggle } from "./LangToggle";
 import { MicBanner } from "./MicBanner";
@@ -70,6 +72,7 @@ function recognizerLang(
   source: "auto" | "manual",
   patientLang: LangCode,
   stage: Stage,
+  interpreter?: { active: boolean; turn: "doctor" | "patient" },
 ): LangCode {
   // Rx dictation is English in both modes; the drug parser is strongest on en-IN text.
   if (
@@ -80,6 +83,8 @@ function recognizerLang(
   ) {
     return "en-IN";
   }
+  // Live interpreter: the doctor's turn is English, the patient's turn is their language.
+  if (interpreter?.active) return interpreter.turn === "patient" ? patientLang : "en-IN";
   if (source === "manual") return patientLang;
   // Auto: stay on en-IN. Chrome en-IN keeps the doctor's English (commands,
   // drug names, TDS/BD) in Latin script and writes Hinglish/Marathi
@@ -105,7 +110,8 @@ export function ParchiCockpit() {
     muted,
     onTransition: consult.onTransition,
   });
-  useHotkeys(ingest);
+  const interp = useLiveInterpreter({ state, ingest, dispatch, muted });
+  useHotkeys(ingest, interp.toggleTurn);
 
   const manualLang = state.patientLangSource === "manual";
   // Per-utterance text detection in auto mode; the picked language in manual mode.
@@ -114,6 +120,7 @@ export function ParchiCockpit() {
     state.patientLangSource,
     state.patient.lang,
     state.stage,
+    { active: interp.active, turn: interp.turn },
   );
 
   // Fires "write parchi" / "done parchi" from interim speech so the chime is
@@ -126,6 +133,15 @@ export function ParchiCockpit() {
     onUtterance: (text, meta) => {
       const toIngest = earlyCommands.onFinal(text, Date.now());
       if (toIngest === null) return; // duplicate of a command already fired
+      if (interp.active && !meta.filtered) {
+        if (interp.isLocked()) {
+          // The interpreter is (or just was) speaking: whatever the mic heard is its own echo.
+          ingest(toIngest, { source: "mic", lang: ingestLang, filtered: "tts-echo", peakDb: meta.peakDb });
+        } else {
+          interp.handle(toIngest, { source: "mic", peakDb: meta.peakDb });
+        }
+        return;
+      }
       ingest(toIngest, {
         source: "mic",
         lang: ingestLang,
@@ -134,6 +150,7 @@ export function ParchiCockpit() {
       });
     },
     onInterim: (text, info) => {
+      if (interp.active && interp.isLocked()) return;
       interim(text);
       // Early commands also need a mic level at the command floor.
       if (info.recentPeakDb < COMMAND_FLOOR_DB) return;
@@ -248,6 +265,15 @@ export function ParchiCockpit() {
               }
             />
             <NoiseGateSlider value={noiseGateDb} onChange={setNoiseGateDb} />
+            <InterpreterControl
+              enabled={interp.enabled}
+              onEnabledChange={interp.setEnabled}
+              patientLang={state.patient.lang}
+              active={interp.active}
+              turn={interp.turn}
+              onTurnChange={interp.setTurn}
+              busy={interp.busy}
+            />
           </div>
           <DictatingBanner stage={state.stage} />
           <MicBanner variant={micBanner} />
@@ -279,7 +305,13 @@ export function ParchiCockpit() {
           simulatorPatientName={SCENARIOS.find((s) => s.id === sim.runningId)?.patient.name ?? null}
         />
 
-        <CommandBar onSubmit={(text) => ingest(text, { source: "text", lang: ingestLang })} />
+        <CommandBar
+          onSubmit={(text) =>
+            interp.active
+              ? interp.handle(text, { source: "text" })
+              : ingest(text, { source: "text", lang: ingestLang })
+          }
+        />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
           <ClinicalCopilotPanel

@@ -24,12 +24,15 @@ export interface IngestOptions {
   speakerLabel?: string;
   /** Display-only translation (patient line -> English; doctor line -> patient language). */
   translation?: TranscriptLine["translation"];
+  /** Live interpreter: the explicit `speaker` is authoritative (not re-derived from the text). */
+  speakerFixed?: boolean;
 }
 
 export interface VoiceWorkflow {
   state: WorkflowState;
   dispatch: React.Dispatch<Parameters<typeof workflowReducer>[1]>;
-  ingest(text: string, opts: IngestOptions): void;
+  /** Returns the new transcript line id (undefined when the text was empty). */
+  ingest(text: string, opts: IngestOptions): string | undefined;
   interim(text: string): void;
   geminiAvailable: boolean;
   /** When true, analyze effects are not sent to /api/analyze (e.g. 2× simulator). */
@@ -168,9 +171,9 @@ export function useVoiceWorkflow(opts: {
     })().catch(() => {});
   }, [state.effects, state.stage, runAnalyze]);
 
-  const ingest = useCallback((text: string, o: IngestOptions) => {
+  const ingest = useCallback((text: string, o: IngestOptions): string | undefined => {
     const trimmed = text.trim();
-    if (!trimmed) return;
+    if (!trimmed) return undefined;
     lineCounter += 1;
     const line: TranscriptLine = {
       id: `ln_${lineCounter}`,
@@ -184,7 +187,8 @@ export function useVoiceWorkflow(opts: {
       ...(o.translation ? { translation: o.translation } : {}),
     };
     if (o.filtered) dispatch({ type: "FILTERED", line });
-    else dispatch({ type: "UTTERANCE", line, source: o.source });
+    else dispatch({ type: "UTTERANCE", line, source: o.source, ...(o.speakerFixed ? { speakerFixed: true } : {}) });
+    return line.id;
   }, []);
 
   const interim = useCallback((text: string) => {

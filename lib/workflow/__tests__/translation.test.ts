@@ -81,3 +81,40 @@ describe("interpreter voice", () => {
     expect(tts.pickRoleVoice(voices, "hi-IN", "interpreter")?.name).toBe("Lekha");
   });
 });
+
+describe("ATTACH_TRANSLATION", () => {
+  const withLine = () => {
+    let s = workflowReducer(createInitialState(), { type: "START_CONSULT", now: 1 });
+    s = workflowReducer(s, {
+      type: "UTTERANCE",
+      source: "mic",
+      line: { id: "ln_a", speaker: "doctor", text: "Any headache?", lang: "en-IN", ts: 10 },
+    });
+    return s;
+  };
+
+  it("sets the translation on the matching line and changes nothing else", () => {
+    const s = withLine();
+    const next = workflowReducer(s, { type: "ATTACH_TRANSLATION", id: "ln_a", translation });
+    expect(next.transcript.find((l) => l.id === "ln_a")?.translation).toEqual(translation);
+    expect({ ...next, transcript: [] }).toEqual({ ...s, transcript: [] });
+    expect(next.transcript[0]).toEqual({ ...s.transcript[0], translation });
+  });
+
+  it("is a no-op (same state object) for a missing id", () => {
+    const s = withLine();
+    expect(workflowReducer(s, { type: "ATTACH_TRANSLATION", id: "nope", translation })).toBe(s);
+  });
+});
+
+describe("speakerFixed", () => {
+  const start = () => workflowReducer(createInitialState(), { type: "START_CONSULT", now: 1 });
+
+  it("keeps an explicit patient speaker on a mic line only when opted in", () => {
+    const line: TranscriptLine = { id: "ln_p", speaker: "patient", text: "Any headache?", lang: "en-IN", ts: 10 };
+    const plain = workflowReducer(start(), { type: "UTTERANCE", source: "mic", line });
+    const fixed = workflowReducer(start(), { type: "UTTERANCE", source: "mic", line, speakerFixed: true });
+    expect(plain.transcript.at(-1)?.speaker).toBe("doctor");
+    expect(fixed.transcript.at(-1)?.speaker).toBe("patient");
+  });
+});

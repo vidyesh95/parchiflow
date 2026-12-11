@@ -32,6 +32,7 @@ function actionSource(action: WorkflowAction): RecordSource {
     case "INTERIM":
     case "ACK_EFFECTS":
     case "SET_ENGINE":
+    case "ATTACH_TRANSLATION":
       return "system";
     default:
       return "tap";
@@ -94,7 +95,14 @@ export function deriveRecordEvents(
   next: WorkflowState,
   fallbackAt = 0,
 ): DerivedEvent[] {
-  if (action.type === "ACK_EFFECTS" || action.type === "INTERIM" || action.type === "SET_ENGINE") return [];
+  if (
+    action.type === "ACK_EFFECTS" ||
+    action.type === "INTERIM" ||
+    action.type === "SET_ENGINE" ||
+    action.type === "ATTACH_TRANSLATION"
+  ) {
+    return [];
+  }
 
   const out: DerivedEvent[] = [];
   const src = actionSource(action);

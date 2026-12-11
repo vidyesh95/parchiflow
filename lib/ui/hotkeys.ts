@@ -1,6 +1,6 @@
-/** Keyboard shortcuts for the consult: bare W starts dictation, bare D signs off. */
+/** Keyboard shortcuts for the consult: bare W starts dictation, bare D signs off, bare T flips the interpreter turn. */
 
-export type HotkeyAction = "start" | "done";
+export type HotkeyAction = "start" | "done" | "turn";
 
 type EditableLike = {
   tagName?: unknown;
@@ -62,6 +62,9 @@ export function hotkeyAction(
     case "d":
     case "D":
       return "done";
+    case "t":
+    case "T":
+      return "turn";
     default:
       return null;
   }
