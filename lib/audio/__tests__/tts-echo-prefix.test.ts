@@ -23,6 +23,16 @@ describe("stripEchoPrefixOf: prompt + reply merged into one final", () => {
     expect(stripEchoPrefixOf("Azithromycin", "Doctor, did you mean Azithromycin 500mg or Erythromycin?")).toBeNull();
   });
 
+  it("never cuts replies that echo the middle of a prompt (review findings)", () => {
+    const lasa = "Doctor, did you mean Azithromycin 500mg or Erythromycin?";
+    expect(stripEchoPrefixOf("Azithromycin 500mg or Erythromycin 250 OD", lasa)).toBeNull();
+    expect(stripEchoPrefixOf("Azithromycin 500mg OD for 3 days", lasa)).toBeNull();
+    const allergy = "Doctor, Amoxicillin clavulanate conflicts with the recorded allergy. Shall I drop it from the prescription?";
+    expect(stripEchoPrefixOf("Drop it from the prescription and add paracetamol", allergy)).toBeNull();
+    expect(stripEchoPrefixOf("Amoxicillin clavulanate 625mg BD", allergy)).toBeNull();
+    expect(stripEchoPrefixOf("Ordered CBC and NS1", "Ordered.")).toBeNull();
+  });
+
   it("leaves a pure echo for the echo filter (nothing left to keep)", () => {
     expect(stripEchoPrefixOf("Listening doctor", "Listening, doctor.")).toBeNull();
   });

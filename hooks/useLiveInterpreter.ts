@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LangCode } from "@/lib/clinical/types";
-import { speak } from "@/lib/audio/tts";
+import { cancelSpeech, speak } from "@/lib/audio/tts";
 import { translateText, warmTranslate } from "@/lib/interpreter/client";
 import { otherTurn, shouldInterpretDoctor, shouldTranslatePatient, type InterpreterTurn } from "@/lib/interpreter/policy";
 import type { InputSource, WorkflowAction, WorkflowState } from "@/lib/workflow/types";
@@ -79,10 +79,16 @@ export function useLiveInterpreter({ state, ingest, dispatch, muted }: Opts): Li
     dispatchRef.current = dispatch;
   });
 
+  const speakingRef = useRef(false);
   const reset = useCallback(() => {
     genRef.current += 1;
     lockOwnerRef.current = 0;
     lockUntilRef.current = 0;
+    // A new consult / switch off must not hear the previous patient's question still playing.
+    if (speakingRef.current) {
+      speakingRef.current = false;
+      cancelSpeech();
+    }
   }, []);
 
   // New patient / new consult: drop late translations and release the mic lock.
@@ -153,10 +159,12 @@ export function useLiveInterpreter({ state, ingest, dispatch, muted }: Opts): Li
         dispatchRef.current({ type: "ATTACH_TRANSLATION", id, translation: { lang: patientLang, text: t } });
         if (!mutedRef.current) {
           setDoctorBusy("speaking");
+          speakingRef.current = true;
           await Promise.race([
             speak(t, patientLang, { role: "interpreter", priority: "line" }).catch(() => {}),
             sleep(SPEAK_CAP_MS),
           ]);
+          speakingRef.current = false;
           await sleep(LOCK_TAIL_MS);
         }
         release(0);

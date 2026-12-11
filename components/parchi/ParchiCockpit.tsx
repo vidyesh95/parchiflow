@@ -5,6 +5,7 @@ import type { LangCode } from "@/lib/clinical/types";
 import { savings } from "@/lib/clinical";
 import { unlockChime } from "@/lib/audio/chime";
 import { COMMAND_FLOOR_DB } from "@/lib/audio/noise-gate";
+import { detectCommand } from "@/lib/clinical/commands";
 import { cancelSpeech } from "@/lib/audio/tts";
 import { createEarlyCommandTracker } from "@/lib/workflow/early-command";
 import { createInitialState } from "@/lib/workflow/initial";
@@ -68,6 +69,13 @@ function Toggle({
  * romanised text. Manual: the picked language for the conversation; dictation
  * is English in both modes.
  */
+/** Workflow commands are never the interpreter's echo, so they get through its mic lock. */
+const LOCK_BYPASS = new Set(["start_dictation", "done", "confirm", "new_patient"]);
+function bypassesInterpreterLock(text: string): boolean {
+  const cmd = detectCommand(text);
+  return cmd !== null && LOCK_BYPASS.has(cmd.type);
+}
+
 function recognizerLang(
   source: "auto" | "manual",
   patientLang: LangCode,
@@ -133,13 +141,14 @@ export function ParchiCockpit() {
     onUtterance: (text, meta) => {
       const toIngest = earlyCommands.onFinal(text, Date.now());
       if (toIngest === null) return; // duplicate of a command already fired
+      // The interpreter is (or just was) speaking: what the mic heard is its own echo. Checked even
+      // after the stage leaves LISTENING (its voice can outlast a "Write parchi"); commands still pass.
+      if (!meta.filtered && interp.isLocked() && !bypassesInterpreterLock(toIngest)) {
+        ingest(toIngest, { source: "mic", lang: ingestLang, filtered: "tts-echo", peakDb: meta.peakDb });
+        return;
+      }
       if (interp.active && !meta.filtered) {
-        if (interp.isLocked()) {
-          // The interpreter is (or just was) speaking: whatever the mic heard is its own echo.
-          ingest(toIngest, { source: "mic", lang: ingestLang, filtered: "tts-echo", peakDb: meta.peakDb });
-        } else {
-          interp.handle(toIngest, { source: "mic", peakDb: meta.peakDb });
-        }
+        interp.handle(toIngest, { source: "mic", peakDb: meta.peakDb });
         return;
       }
       ingest(toIngest, {
@@ -150,7 +159,7 @@ export function ParchiCockpit() {
       });
     },
     onInterim: (text, info) => {
-      if (interp.active && interp.isLocked()) return;
+      if (interp.isLocked()) return;
       interim(text);
       // Early commands also need a mic level at the command floor.
       if (info.recentPeakDb < COMMAND_FLOOR_DB) return;

@@ -17,6 +17,9 @@ export function useNow(intervalMs: number, enabled: boolean): number | null {
     return () => {
       clearTimeout(first);
       clearInterval(id);
+      // Forget the reading, so re-enabling never renders against a stale clock (e.g. a countdown
+      // pill computing "Review in 70s" from the previous countdown's last tick).
+      setNow(null);
     };
   }, [intervalMs, enabled]);
 

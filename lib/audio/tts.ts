@@ -157,31 +157,29 @@ function spokenAround(startMs: number, endMs?: number): string[] {
 /**
  * Chrome often returns our own prompt and the doctor's reply as ONE final: "listening doctor new
  * patient", "prescription ready for your review doctor done parchi". If the utterance BEGINS with
- * an in-order re-recognition of a spoken text (the whole phrase, or >= 3 of its words in a row),
- * returns the doctor's remainder; otherwise null. A reply that merely repeats part of a question
- * ("Dolo 650 TDS for 5 days" after "Did you mean Dolo 650?") is never cut.
+ * an in-order re-recognition of the END of a spoken text (>= 2 words, >= 60% of it), returns the
+ * doctor's remainder; otherwise null. A reply that repeats part of a question ("Dolo 650 TDS for 5
+ * days" after "Did you mean Dolo 650?") is never cut.
  */
 export function stripEchoPrefixOf(utterance: string, spokenText: string): string | null {
   const seq = echoTokens(spokenText);
   if (seq.length === 0) return null;
   const words = utterance.trim().split(/\s+/).filter(Boolean);
-  let best = { words: 0, tokens: 0 };
+  // The prompt finished, then the doctor spoke: the echo is a run of words that ENDS where the
+  // spoken text ends (Chrome may have missed its beginning) and covers most of it.
+  let cut = 0;
   for (let j = 0; j < seq.length; j++) {
     let k = j;
-    let used = 0;
     let wi = 0;
     for (; wi < words.length; wi++) {
       const toks = echoTokens(words[wi]!);
-      if (toks.length === 0) break;
-      if (!toks.every((t, n) => seq[k + n] === t)) break;
+      if (toks.length === 0 || !toks.every((t, n) => seq[k + n] === t)) break;
       k += toks.length;
-      used += toks.length;
     }
-    if (used > best.tokens) best = { words: wi, tokens: used };
+    if (wi > cut && k === seq.length && seq.length - j >= 2 && (seq.length - j) / seq.length >= 0.6) cut = wi;
   }
-  if (best.words === 0 || best.words >= words.length) return null;
-  if (best.tokens < 3 && best.tokens !== seq.length) return null;
-  return words.slice(best.words).join(" ");
+  if (cut === 0 || cut >= words.length) return null;
+  return words.slice(cut).join(" ");
 }
 
 /** stripEchoPrefixOf against whatever was spoken around [startMs, endMs] (performance.now()). */

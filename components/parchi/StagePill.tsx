@@ -1,4 +1,4 @@
-import type { Stage } from "@/lib/workflow/types";
+import { COUNTDOWN_MS, type Stage } from "@/lib/workflow/types";
 
 interface StagePillProps {
   stage: Stage;
@@ -25,7 +25,7 @@ function labelFor(stage: Stage, secondsLeft?: number | null): string {
     case "DICTATING":
       return "Dictating parchi";
     case "COUNTDOWN":
-      return `Review in ${secondsLeft ?? 5}s…`;
+      return `Review in ${secondsLeft ?? Math.round(COUNTDOWN_MS / 1000)}s…`;
     case "REVIEW":
       return "Review: say Confirm";
     case "SAFETY_HOLD":
