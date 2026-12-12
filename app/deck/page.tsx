@@ -198,7 +198,7 @@ export default function DeckPage() {
               Web Audio analyser + noise gate. Web Speech with automatic en / hi / mr detection; English record, bilingual WhatsApp.
             </div>
             <div className="box">
-              <h3>Simulators</h3>3 scripted consults
+              <h3>Simulators</h3>9 scripted consults
             </div>
             <div className="box">
               <h3>Wispr Flow text</h3>
@@ -217,12 +217,11 @@ export default function DeckPage() {
             </div>
             <div className="box">
               <h3>Local Clinical Engine</h3>
-              Lexicon: 145 entries, 87 common OPD symptoms in English, Hinglish, Hindi and Marathi. Rx parser. 55-drug Jan Aushadhi DB. 8 protocols. Safety
-              validator.
+              Lexicon (87 OPD symptoms, en / hi / mr / Hinglish), Rx parser, 55-drug Jan Aushadhi DB, 26 safety rules.
             </div>
             <div className="box dashed">
               <h3>Gemini 3.5 Flash-Lite (cloud)</h3>
-              Understands mixed speech, translates; each use shown. Local fallback. Safety never needs the cloud.
+              Speech understanding, translation
             </div>
           </div>
           <div className="arrow">→</div>
@@ -259,7 +258,7 @@ export default function DeckPage() {
             <div className="label">saved on the gastric case (68% of the brand cost)</div>
           </div>
           <div className="stat">
-            <div className="big">53</div>
+            <div className="big">55</div>
             <div className="label">OPD drugs with brand and generic prices (approximate)</div>
           </div>
         </div>
@@ -531,15 +530,12 @@ export default function DeckPage() {
       <Slide n={14} kicker="Roadmap" title="Round 3: from prototype to a Pune pilot">
         <ul>
           <li>
-            <strong>Production STT: Gemini 3.5 Transcribe Live</strong>{" "}
-            (<code>gemini-3.5-transcribe-live</code>): real-time WebSocket streaming with
-            mid-session Indic code-switching and custom drug-vocabulary biasing (Dolo 650, Pan-D,
-            Azithral), replacing browser Web Speech. On-device Indic-Conformer as offline fallback.
+            <strong>Production STT: Gemini 3.5 Transcribe Live</strong>, streaming with Indic code-switching
+            and drug-name biasing (Dolo 650, Pan-D, Azithral), replacing browser Web Speech.
           </li>
           <li>
-            <strong>Compounder-desk vitals pre-fill</strong> (token, BP, height, weight, temp) feeding
-            weight-based dosing, plus <strong>post-chemist strip verification</strong> against the
-            parchi and its regional-script dosing instructions.
+            <strong>Compounder-desk vitals pre-fill</strong> for weight-based dosing, and{" "}
+            <strong>chemist strip check</strong> against the parchi.
           </li>
           <li>
             <strong>Hybrid clinic box</strong> for low connectivity: offline Indic speech and an open Gemma model
@@ -556,7 +552,7 @@ export default function DeckPage() {
             <strong>Live clinic pilot in Pune.</strong>
           </li>
         </ul>
-        <p className="note" style={{ marginTop: 24 }}>
+        <p className="note" style={{ marginTop: 12 }}>
           Vidyesh Churi · Live: parchiflow.vercel.app · Code: github.com/vidyesh95/parchiflow
           <br />
           Prototype for a hackathon. Not for clinical use.
