@@ -7,14 +7,14 @@ import type { Differential, FrequencyCode, LangCode, MealTiming, PrescriptionRow
 const PROTOCOLS = protocolsData as unknown as { id: string; name: string }[];
 const PROTOCOL_IDS = new Set(PROTOCOLS.map((p) => p.id));
 
-const FREQS: readonly FrequencyCode[] = ["OD", "BD", "TDS", "QID", "HS", "SOS", "STAT", "WEEKLY"];
-const MEAL_TO_CODE: Record<MealTiming, ExplainMealCode> = {
+export const FREQS: readonly FrequencyCode[] = ["OD", "BD", "TDS", "QID", "HS", "SOS", "STAT", "WEEKLY"];
+export const MEAL_TO_CODE: Record<MealTiming, ExplainMealCode> = {
   after_food: "af",
   before_food: "bf",
   empty_stomach: "es",
   any: "an",
 };
-const MEAL_CODES = new Set<string>(Object.values(MEAL_TO_CODE));
+export const MEAL_CODES = new Set<string>(Object.values(MEAL_TO_CODE));
 const MAX_MEDS = 12;
 
 export const EXPLAIN_LANGS: readonly ExplainLang[] = ["hi", "mr", "en", "ta", "gu", "te", "kn", "ml"];

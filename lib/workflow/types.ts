@@ -11,6 +11,7 @@ import type {
 } from "@/lib/clinical/types";
 import type { LlmAnalysis } from "@/lib/clinical/schemas";
 import type { SecondOpinionFinding } from "@/lib/contracts";
+import type { PreviousVisit } from "@/lib/visit/types";
 
 /**
  * IDLE        → nothing running
@@ -63,6 +64,8 @@ export interface WorkflowState {
   diagnosis: string | null;
   rows: PrescriptionRow[];
   labs: LabTest[];
+  /** Earlier visit restored from a scanned case-paper QR; null when none. Reset by every fresh consult. */
+  previousVisit: PreviousVisit | null;
   /** Epoch ms when the 5s ring completes; null when not counting. */
   countdownDeadline: number | null;
   /** Remaining ms captured when the ring froze (for display in SAFETY_HOLD). */
@@ -113,6 +116,11 @@ export interface WorkflowState {
 export type WorkflowAction =
   | { type: "START_CONSULT"; now: number }
   | { type: "NEW_PATIENT"; now: number }
+  /** Restore a scanned earlier visit (follow-up QR). Refused mid-consult once the parchi has rows. */
+  | { type: "LOAD_PREVIOUS_VISIT"; visit: PreviousVisit; now: number }
+  /** Add the loaded visit's medicines through the dictation path (today's safety rules re-run). */
+  | { type: "REPEAT_PREVIOUS"; now: number }
+  | { type: "CLEAR_PREVIOUS_VISIT" }
   | { type: "INTERIM"; text: string; now: number }
   | {
       type: "UTTERANCE";

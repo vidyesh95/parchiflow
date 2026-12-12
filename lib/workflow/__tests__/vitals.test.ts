@@ -8,3 +8,13 @@ describe("compounder vitals (display-only)", () => {
     expect(vitalsLine(vitalsFor({ age: 68 }))).toBe("Token #16 · BP 138/84 · Ht 165 cm · Wt 64 kg · Temp 98.6°F");
   });
 });
+
+describe("vitalsFor uses the patient's weight", () => {
+  it("shows toddler values under 3 and the recorded weight", () => {
+    const v = vitalsFor({ age: 1, weightKg: 11 });
+    expect(v.heightCm).toBe(80);
+    expect(v.weightKg).toBe(11);
+    expect(vitalsFor({ age: 6, weightKg: 18 }).weightKg).toBe(18);
+    expect(vitalsFor({ age: 34, weightKg: 82 }).weightKg).toBe(82);
+  });
+});

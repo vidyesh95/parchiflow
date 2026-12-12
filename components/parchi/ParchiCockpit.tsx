@@ -9,6 +9,10 @@ import { detectCommand } from "@/lib/clinical/commands";
 import { cancelSpeech } from "@/lib/audio/tts";
 import { createEarlyCommandTracker } from "@/lib/workflow/early-command";
 import { createInitialState } from "@/lib/workflow/initial";
+import { canLoadPreviousVisit } from "@/lib/workflow/reducer";
+import { VISIT_PREFIX } from "@/lib/visit/codec";
+import { followUpCodeFor } from "@/lib/visit/follow-up";
+import type { PreviousVisit } from "@/lib/visit/types";
 import type { Stage } from "@/lib/workflow/types";
 import { useHotkeys } from "@/hooks/useHotkeys";
 import { useLiveInterpreter } from "@/hooks/useLiveInterpreter";
@@ -35,6 +39,7 @@ import { NOISE_GATE_DEFAULT_DB, NoiseGateSlider } from "./NoiseGateSlider";
 import { TrySaying } from "./TrySaying";
 import { PatientQueue } from "./PatientQueue";
 import { PrintParchi } from "./PrintParchi";
+import { ScanVisitDialog } from "./ScanVisitDialog";
 import { SimulatorBar } from "./SimulatorBar";
 import { SmartParchiPanel } from "./SmartParchiPanel";
 import { TopBar } from "./TopBar";
@@ -71,7 +76,7 @@ function Toggle({
  * is English in both modes.
  */
 /** Workflow commands are never the interpreter's echo, so they get through its mic lock. */
-const LOCK_BYPASS = new Set(["start_dictation", "done", "confirm", "new_patient"]);
+const LOCK_BYPASS = new Set(["start_dictation", "done", "confirm", "new_patient", "repeat_previous"]);
 function bypassesInterpreterLock(text: string): boolean {
   const cmd = detectCommand(text);
   return cmd !== null && LOCK_BYPASS.has(cmd.type);
@@ -109,6 +114,7 @@ export function ParchiCockpit() {
   const [muted, setMuted] = useState(false);
   const [autoPrint, setAutoPrint] = useState(false);
   const [showGeneric, setShowGeneric] = useShowGeneric();
+  const [scanOpen, setScanOpen] = useState(false);
 
   const keystrokes = useKeystrokeCounter();
   const speechSupported = useSpeechSupport();
@@ -242,8 +248,19 @@ export function ParchiCockpit() {
 
   // Typed input (command bar, "Try saying" chips) goes the same way as speech.
   const sendText = (text: string) => {
+    // A follow-up code is for the scanner only: never the analyzer, Gemini or the interpreter.
+    if (text.trim().startsWith(VISIT_PREFIX)) return;
     if (interp.active) interp.handle(text, { source: "text" });
     else ingest(text, { source: "text", lang: ingestLang });
+  };
+
+  const loadVisit = (visit: PreviousVisit) => {
+    dispatch({ type: "LOAD_PREVIOUS_VISIT", visit, now: Date.now() });
+  };
+  /** Command-bar path (USB scanner): returns the refusal reason shown under the bar. */
+  const loadVisitFromBar = (visit: PreviousVisit): string | void => {
+    if (!canLoadPreviousVisit(state)) return "Finish this patient first (Done or Next patient), then scan.";
+    loadVisit(visit);
   };
 
   return (
@@ -337,7 +354,7 @@ export function ParchiCockpit() {
           simulatorPatientName={SCENARIOS.find((s) => s.id === sim.runningId)?.patient.name ?? null}
         />
 
-        <CommandBar onSubmit={sendText} />
+        <CommandBar onSubmit={sendText} onLoadVisit={loadVisitFromBar} />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
           <ClinicalCopilotPanel
@@ -355,6 +372,9 @@ export function ParchiCockpit() {
             onConfirm={confirm}
             onDone={done}
             onSetPatient={(patch) => dispatch({ type: "SET_PATIENT", patch, now: Date.now() })}
+            onScanVisit={() => setScanOpen(true)}
+            onRepeatPrevious={() => dispatch({ type: "REPEAT_PREVIOUS", now: Date.now() })}
+            onDismissPrevious={() => dispatch({ type: "CLEAR_PREVIOUS_VISIT" })}
             showGeneric={showGeneric}
             onShowGenericChange={setShowGeneric}
           />
@@ -370,9 +390,17 @@ export function ParchiCockpit() {
           record={consult.record}
           commitHash={consult.commitHash}
           verifyUrl={consult.verifyUrl}
+          followUpCode={state.stage === "COMMITTED" ? followUpCodeFor(state, consult.commitHash) : ""}
           showGeneric={showGeneric}
         />
       </main>
+
+      <ScanVisitDialog
+        open={scanOpen}
+        onClose={() => setScanOpen(false)}
+        onLoadVisit={loadVisit}
+        canLoad={canLoadPreviousVisit(state)}
+      />
 
       <PrintParchi
         state={state}

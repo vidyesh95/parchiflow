@@ -9,6 +9,7 @@ import { emitSyntheticSpeechEnd, prewarmSpeech, setCloudTtsEnabled, speakDetaile
 import { COMMIT_PROMPT, REVIEW_PROMPT, workflowReducer } from "@/lib/workflow/reducer";
 import { createInitialState } from "@/lib/workflow/initial";
 import type { InputSource, WorkflowAction, WorkflowEffect, WorkflowState } from "@/lib/workflow/types";
+import { VISIT_PREFIX } from "@/lib/visit/codec";
 import { initTracked, trackReducer } from "@/lib/record/tracked";
 
 const trackedReducer = trackReducer(workflowReducer);
@@ -174,6 +175,8 @@ export function useVoiceWorkflow(opts: {
   const ingest = useCallback((text: string, o: IngestOptions): string | undefined => {
     const trimmed = text.trim();
     if (!trimmed) return undefined;
+    // A follow-up code (USB scanner, paste) is data for the visit loader: never the parser, analyzer or interpreter.
+    if (trimmed.startsWith(VISIT_PREFIX)) return undefined;
     lineCounter += 1;
     const line: TranscriptLine = {
       id: `ln_${lineCounter}`,

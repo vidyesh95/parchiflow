@@ -81,6 +81,11 @@ Sources to open once before quoting: Irving et al., BMJ Open 2017 (India ≈ 2 m
 - **English** (doctor and patient both in English: look-alike Azithro, misheard Dolo, override by voice), **ಕನ್ನಡ Kannada** (Bengaluru fever: nudge, misheard Dolo, Ibuprofen dropped), **தமிழ் Tamil** (mother of a 6-year-old: Cipro → Zinc), **తెలుగు Telugu** (look-alike Azithro, delete a line, override with a reason), **ગુજરાતી Gujarati** (penicillin allergy catches Augmentin), **മലയാളം Malayalam** (diabetic: look-alike Glycomet, swap to Paracetamol).
 - For a Bengaluru jury, offer **Kannada** first. Say: "Doctors routinely cross state lines. A Mumbai or Delhi doctor posted in Bengaluru or rural Karnataka hits a language wall on day one. With ParchiFlow the doctor speaks English, the patient hears Hindi or Kannada, and the record stays structured." Full lines with meanings: `docs/language-demos.md`.
 
+**E. Follow-up from the old paper (40 s)**: shows that the paper itself is the record, with no database.
+- Say: "Patients in India carry their old parchi, or a photo of it on WhatsApp. ParchiFlow prints an OPD case paper like the hospitals do, and its top-right QR carries the whole visit."
+- Click **Scan old parchi** → **Try sample paper** (or hold a phone photo of a printed paper up to the laptop camera). The **Follow-up** card shows the last visit: an 11 kg toddler given CPM + phenylephrine drops for a cold.
+- Say "Repeat medicines" (or press the button). Today's rules re-check the old prescription and stop: *"cough and cold medicine is not advised under two years…"*. Say: "An old prescription from somewhere else is checked again, not copied blindly."
+
 **D. Jan Aushadhi (15 s)**: tick **Show Jan Aushadhi (save ₹N)** on the prescription. "Every parchi shows the generic and the saving. That matters to a patient paying out of pocket."
 
 ---
@@ -117,6 +122,7 @@ Plain English works too, for mentors who don't know these phrases (the **Try say
 | "Done" / "finish" / "save" / "print" / "that's it" | syncs the parchi (only once it has a line) |
 | "Yes" / "looks good" at review | confirms |
 | "Next patient" / "new consultation" | starts the next consult |
+| **Scan old parchi** (camera, photo, pasted code or a USB scanner), then "Repeat medicines" / "same medicines" / "wahi dawai" | loads the last visit from the paper's QR and re-adds its medicines; today's safety rules check them again |
 | Pick **Toddler 1½ y**, then "Chlorpheniramine phenylephrine drops three times a day for 3 days" (or "Benadryl syrup 5 ml at night for 3 days") | safety hold: no cough/cold medicine under 2 (DGHS, Oct 2025); CPM + phenylephrine not under 4 (CDSCO / MoHFW) |
 
 **Wispr Flow:** the command bar ("Dictate with Wispr Flow or type a command") accepts the same phrases. If the browser mic struggles, dictate into it with Wispr Flow.
@@ -157,6 +163,7 @@ Plain English works too, for mentors who don't know these phrases (the **Try say
 - **"Does the interpreter work live?"** Yes. It's on by default: pick the patient's language and press **T** for whose turn it is. Gemini Flash translates each utterance (about a second), Gnani speaks the doctor's question in the patient's language, and the mic is locked while it speaks so it never hears itself. Without internet or a key it stays quiet and the consult carries on. The simulator demos use scripted translations so they also run offline.
 - **"The doctor doesn't speak the patient's language?"** That's the interpreter: the doctor asks in English, ParchiFlow asks the patient in Hindi or Kannada, and the answer shows in English. "A Mumbai doctor posted in Bengaluru hits a language wall on day one." Click **More languages → ಕನ್ನಡ**.
 - **"Patient data / privacy?"** Consult records stay on the device. Share links carry the data in the URL fragment, which never reaches our server. Today's prototype uses the browser's speech recognition; production moves to an Indic ASR partner. The ABHA sync shown is an ABDM sandbox simulation.
+- **"No database? How do you see the previous visit?"** The paper is the record. The QR at the top right of the case paper carries the visit: patient, complaints, diagnosis with ICD-10 code, and medicines. Scanning the old paper, a WhatsApp photo of it, or a USB scanner restores it on any device with no server. "Repeat medicines" re-checks them against today's patient. Production adds clinic-owned encrypted backup and ABHA sync for patients who lose the paper.
 - **"Validation?"** A 37-case golden set (command, clinical and adversarial): 100% critical-flag recall, 0 false alarms, p50 5.5 ms. Doctor review is in progress: *[add tonight's clinic-visit quote here]*. Next is the Pune pilot: 100 clinics, 7 KPIs.
 - **"Cost to run?"** The core engine runs locally for free. The LLM is optional per consult, and scripted voice prompts are pre-recorded static files.
 - **"Regulation?"** It's positioned as clinical decision support with the doctor in the loop. Efficacy claims come only after pilot data.

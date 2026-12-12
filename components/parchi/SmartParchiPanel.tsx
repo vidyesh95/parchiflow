@@ -1,10 +1,12 @@
 import { instructionFor } from "@/lib/clinical";
+import { repeatableMeds } from "@/lib/workflow/reducer";
 import type { WorkflowState } from "@/lib/workflow/types";
 import { CountdownRing } from "./CountdownRing";
 import { DiagnosisCard } from "./DiagnosisCard";
 import { LabList } from "./LabList";
 import { PatientCard } from "./PatientCard";
 import { PatientContextSwitcher, type PresetPatch } from "./PatientContextSwitcher";
+import { PreviousVisitCard } from "./PreviousVisitCard";
 import { VitalsStrip } from "./VitalsStrip";
 import { PrescriptionTable } from "./PrescriptionTable";
 import { RegionalInstructions } from "./RegionalInstructions";
@@ -17,6 +19,9 @@ interface SmartParchiPanelProps {
   onConfirm: () => void;
   onDone: () => void;
   onSetPatient: (patch: PresetPatch) => void;
+  onScanVisit: () => void;
+  onRepeatPrevious: () => void;
+  onDismissPrevious: () => void;
   showGeneric: boolean;
   onShowGenericChange: (on: boolean) => void;
 }
@@ -58,6 +63,9 @@ export function SmartParchiPanel({
   onConfirm,
   onDone,
   onSetPatient,
+  onScanVisit,
+  onRepeatPrevious,
+  onDismissPrevious,
   showGeneric,
   onShowGenericChange,
 }: SmartParchiPanelProps) {
@@ -84,17 +92,35 @@ export function SmartParchiPanel({
           frozenRemainingMs={state.frozenRemainingMs}
         />
       </div>
-      <PatientContextSwitcher
-        patient={state.patient}
-        disabled={state.stage === "COMMITTED"}
-        onSelect={onSetPatient}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <PatientContextSwitcher
+          patient={state.patient}
+          disabled={state.stage === "COMMITTED"}
+          onSelect={onSetPatient}
+        />
+        <button
+          type="button"
+          onClick={onScanVisit}
+          className="rounded-lg border border-teal-600 bg-surface px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-teal-700 hover:bg-teal-50"
+        >
+          Scan old parchi
+        </button>
+      </div>
       <VitalsStrip patient={state.patient} />
       <PatientCard
         patient={state.patient}
         langSource={state.patientLangSource}
         langLocked={state.patientLangLocked}
       />
+      {state.previousVisit ? (
+        <PreviousVisitCard
+          visit={state.previousVisit}
+          stage={state.stage}
+          repeatCount={repeatableMeds(state, state.previousVisit).length}
+          onRepeat={onRepeatPrevious}
+          onDismiss={onDismissPrevious}
+        />
+      ) : null}
       <DiagnosisCard diagnosis={state.diagnosis} />
       <PrescriptionTable
         rows={state.rows}

@@ -35,6 +35,9 @@ import type {
   TranscriptLine,
 } from "@/lib/clinical/types";
 import type { LlmAnalysis } from "@/lib/clinical/schemas";
+import { formatVisitDate } from "@/lib/visit/format";
+import type { PreviousVisit } from "@/lib/visit/types";
+import { VISIT_PREFIX } from "@/lib/visit/codec";
 import { createInitialState } from "./initial";
 import {
   COUNTDOWN_MS,
@@ -55,6 +58,7 @@ import {
 // the mic can hear them back.
 export const REVIEW_PROMPT = "Prescription ready for your review, doctor.";
 export const START_PROMPT = "Listening, doctor.";
+export const NO_PREVIOUS_PROMPT = "No previous visit loaded. Scan the old parchi first.";
 const LANG_NAMES: Record<LangCode, string> = {
   "en-IN": "English",
   "hi-IN": "Hindi",
@@ -190,6 +194,96 @@ function appendDictation(state: WorkflowState, parse: DictationParse): WorkflowS
     rows: validateRows([...state.rows, ...newRows], state.patient),
     labs,
   };
+}
+
+/* ------------------------------------------------------------------ */
+/* Follow-up: restore a scanned visit, repeat its medicines            */
+/* ------------------------------------------------------------------ */
+
+/** A scanned visit may replace the consult only before anything is on the parchi. */
+export function canLoadPreviousVisit(state: WorkflowState): boolean {
+  return (
+    state.stage === "IDLE" ||
+    state.stage === "COMMITTED" ||
+    (state.stage === "LISTENING" && state.rows.length === 0)
+  );
+}
+
+function loadPreviousVisit(state: WorkflowState, visit: PreviousVisit, now: number): WorkflowState {
+  if (!canLoadPreviousVisit(state)) return state;
+  // Like NEW_PATIENT (language lock cleared, back to auto), but the language is known from the paper.
+  const fresh = freshConsult(state, now, true);
+  const { weightKg: _w, uhid: _u, ...base } = createInitialState().patient;
+  return {
+    ...fresh,
+    patient: {
+      ...base,
+      name: visit.name,
+      age: visit.age,
+      sex: visit.sex,
+      ...(visit.weightKg !== undefined ? { weightKg: visit.weightKg } : {}),
+      lang: visit.lang,
+      uhid: visit.uhid,
+      // The paper's QR does not carry ABHA or phone: never show the demo default for this patient.
+      abhaId: null,
+      phone: null,
+    },
+    patientLangLocked: visit.lang !== "en-IN",
+    previousVisit: visit,
+    lastCommand: "follow-up loaded",
+  };
+}
+
+const REPEAT_STAGES: ReadonlySet<Stage> = new Set(["IDLE", "LISTENING", "DICTATING", "COUNTDOWN", "REVIEW"]);
+
+/** Medicines of `visit` not yet on the parchi (by drug id), in dictation-parse shape. */
+export function repeatableMeds(state: WorkflowState, visit: PreviousVisit): DictationParse["rows"] {
+  const present = new Set(state.rows.map((r) => r.drugId).filter((id): id is string => Boolean(id)));
+  const rows: DictationParse["rows"] = [];
+  const when = formatVisitDate(visit.date);
+  for (const m of visit.meds) {
+    const d = getDrugById(m.drugId);
+    if (!d || present.has(d.id)) continue;
+    present.add(d.id);
+    const days = m.durationDays ? ` ${m.durationDays} day${m.durationDays === 1 ? "" : "s"}` : "";
+    rows.push({
+      drugId: d.id,
+      rawText: `Repeat from ${when || "last visit"}: ${d.brand} ${m.frequency}${days}`,
+      form: d.form,
+      brand: d.brand,
+      generic: d.generic,
+      strengthMg: d.strengthMg,
+      frequency: m.frequency,
+      durationDays: m.durationDays,
+      meal: m.meal,
+      brandPriceInr: d.brandPriceInr,
+      genericPriceInr: d.genericPriceInr,
+      confidence: 1,
+      source: "local",
+    });
+  }
+  return rows;
+}
+
+/**
+ * Re-prescribe the loaded visit through the dictation path: appendDictation + settle, so validateRows
+ * and the Second Opinion rules re-check every medicine against TODAY's patient. No analyze effect.
+ */
+function repeatPrevious(prev: WorkflowState, now: number, visit: PreviousVisit | null = prev.previousVisit): WorkflowState {
+  if (!visit || visit.meds.length === 0 || !REPEAT_STAGES.has(prev.stage)) return prev;
+  const rows = repeatableMeds(prev, visit);
+  if (rows.length === 0) return prev;
+  let state = prev;
+  if (state.stage === "IDLE") {
+    state = withEffects({ ...freshConsult(state, now), previousVisit: visit }, { type: "speak", text: START_PROMPT, lang: "en-IN" });
+  }
+  if (state.stage === "LISTENING") {
+    state = withEffects({ ...state, stage: "DICTATING", countdownDeadline: null }, { type: "chime" });
+  }
+  return settle(
+    appendDictation({ ...state, lastCommand: "repeat" }, { diagnosis: null, rows, labs: [] }),
+    now,
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -692,6 +786,8 @@ function onUtterance(
   source: WorkflowAction & { type: "UTTERANCE" },
 ): WorkflowState {
   const now = line.ts;
+  // A follow-up code is data for the scanner, never speech: it must not reach the parser or the analyzer.
+  if (line.text.trim().startsWith(VISIT_PREFIX)) return prev;
   let command = detectCommand(line.text, {
     stage: prev.stage,
     symptomCount: prev.symptoms.length,
@@ -705,6 +801,11 @@ function onUtterance(
   // ("Diagnosis ...", "Tab ...", "Syrup ...", "Advise ...") during the
   // conversation enters dictation by itself.
   const patientFixed = (source.source === "simulator" || source.speakerFixed) && line.speaker === "patient";
+  // "wahi dawai" from the patient is a request, not the doctor's order.
+  if (command?.type === "repeat_previous" && patientFixed) command = null;
+  if (command?.type === "repeat_previous" && !prev.previousVisit) {
+    return withEffects(prev, { type: "speak", text: NO_PREVIOUS_PROMPT, lang: "en-IN" });
+  }
   // The command bar is the doctor's own keyboard (or Wispr Flow): a medicine typed there is an order,
   // even a bare "Azithromycin 500" that speech would treat as conversation.
   const typedOrder = source.source === "text" && (!command || command.type === "add") && isTypedOrder(line.text, line.lang);
@@ -738,6 +839,13 @@ function onUtterance(
   }
 
   state = { ...state, interim: "", detectedLangs: addLang(state.detectedLangs, line.lang) };
+
+  if (command?.type === "repeat_previous") {
+    // Logged as the doctor's line; the medicines come from the scanned paper, not from the words.
+    const logged = { ...state, transcript: [...state.transcript, { ...line, speaker: "doctor" as const }] };
+    const repeated = repeatPrevious(logged, now, prev.previousVisit);
+    return repeated === logged ? logged : { ...repeated, previousVisit: prev.previousVisit, lastCommand: "repeat" };
+  }
 
   // Stage 1 → 2
   if (command?.type === "start_dictation") {
@@ -1009,6 +1117,15 @@ function reduce(state: WorkflowState, action: WorkflowAction): WorkflowState {
     case "NEW_PATIENT":
       return { ...freshConsult(state, action.now, true), lastCommand: "new patient" };
 
+    case "LOAD_PREVIOUS_VISIT":
+      return loadPreviousVisit(state, action.visit, action.now);
+
+    case "REPEAT_PREVIOUS":
+      return repeatPrevious(state, action.now);
+
+    case "CLEAR_PREVIOUS_VISIT":
+      return state.previousVisit ? { ...state, previousVisit: null } : state;
+
     case "INTERIM": {
       // Voice activity during the countdown resets the ring ("Add"/"Change" semantics).
       if (state.stage === "COUNTDOWN" && action.text.trim()) {
@@ -1089,7 +1206,14 @@ function reduce(state: WorkflowState, action: WorkflowAction): WorkflowState {
       };
 
     case "SET_PATIENT": {
-      const patient = { ...state.patient, ...action.patch };
+      const merged = { ...state.patient, ...action.patch };
+      // A different person (new name, no UHID given) must not keep the previous patient's UHID or
+      // follow-up visit: those came from the last scanned paper.
+      const otherPerson =
+        action.patch.name !== undefined && action.patch.name !== state.patient.name && action.patch.uhid === undefined;
+      const { uhid: _staleUhid, ...withoutUhid } = merged;
+      const patient = otherPerson ? withoutUhid : merged;
+      if (otherPerson && state.previousVisit) state = { ...state, previousVisit: null };
       // A finalized parchi is immutable; otherwise re-check doses for the new patient context.
       if (state.stage === "COMMITTED") return { ...state, patient };
       const next = { ...state, patient, rows: validateRows(state.rows, patient) };

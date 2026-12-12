@@ -231,8 +231,8 @@ export default function DeckPage() {
               Brand vs generic
             </div>
             <div className="box">
-              <h3>A5 print</h3>
-              Bilingual instructions
+              <h3>A4 OPD case paper</h3>
+              Bilingual · follow-up QR
             </div>
             <div className="box">
               <h3>WhatsApp share</h3>
@@ -413,7 +413,7 @@ export default function DeckPage() {
             <tr>
               <td>WhatsApp</td>
               <td>Business API (wa.me share today)</td>
-              <td>Print the A5 parchi</td>
+              <td>Print the A4 case paper</td>
             </tr>
           </tbody>
         </table>

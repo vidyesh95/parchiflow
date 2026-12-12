@@ -1,18 +1,36 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { decodeVisit, VISIT_PREFIX } from "@/lib/visit/codec";
+import type { PreviousVisit } from "@/lib/visit/types";
 
 interface CommandBarProps {
   onSubmit: (text: string) => void;
+  /** A USB QR scanner types the follow-up code and presses Enter: it lands here, never in ingest. */
+  onLoadVisit: (visit: PreviousVisit) => string | void;
 }
 
-export function CommandBar({ onSubmit }: CommandBarProps) {
+export function CommandBar({ onSubmit, onLoadVisit }: CommandBarProps) {
   const [text, setText] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const t = text.trim();
     if (!t) return;
+    if (t.startsWith(VISIT_PREFIX)) {
+      const visit = decodeVisit(t);
+      if (!visit) {
+        setNotice("That follow-up code looks damaged. Scan it again or choose a photo.");
+        return;
+      }
+      // A string is the refusal reason (a consult is under way); keep the code so it can be resent.
+      const refused = onLoadVisit(visit);
+      setNotice(refused ?? null);
+      if (!refused) setText("");
+      return;
+    }
+    setNotice(null);
     onSubmit(t);
     setText("");
   };
@@ -29,7 +47,10 @@ export function CommandBar({ onSubmit }: CommandBarProps) {
         <input
           type="text"
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value);
+            setNotice(null);
+          }}
           placeholder="e.g. Paracetamol 650 three times a day for 3 days · Remove line 2 · Done"
           aria-labelledby="command-bar-heading"
           autoComplete="off"
@@ -43,6 +64,11 @@ export function CommandBar({ onSubmit }: CommandBarProps) {
           Send
         </button>
       </form>
+      {notice ? (
+        <p role="alert" className="mt-2 text-sm font-medium text-amber-800">
+          {notice}
+        </p>
+      ) : null}
     </section>
   );
 }

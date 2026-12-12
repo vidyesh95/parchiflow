@@ -14,6 +14,8 @@ export type Command =
       mid?: boolean;
     }
   | { type: "done" }
+  /** "repeat previous medicines", "wahi dawai": re-add the scanned earlier visit's medicines. */
+  | { type: "repeat_previous" }
   | { type: "confirm" }
   | { type: "delete_line"; line: number }
   | { type: "add" }
@@ -196,6 +198,33 @@ function detectEdit(n: string): Command | null {
   return { type: "edit_row", ...(name ? { name } : {}), ...sched };
 }
 
+/**
+ * Re-prescribe the scanned previous visit. Tight on purpose: the whole utterance (a few tokens) must be
+ * the phrase, so "repeat CBC after 3 days" / "repeat the dose if fever comes back" / "continue paracetamol"
+ * never match, and a dictated line ("tab dolo 650 tds, repeat after 6 hours") is left alone.
+ */
+const REPEAT_OBJECT = String.raw`(?:medicines?|medications?|meds?|prescription|treatment|rx|dawai|dawa|davai|dava|aushadh(?:e|a)?)`;
+const REPEAT_PREVIOUS_RES: RegExp[] = [
+  // "repeat previous / last / old / same medicines", "repeat the last prescription"
+  new RegExp(String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*repeat\s+(?:the\s+)?(?:previous|last|old|earlier|same)\s+${REPEAT_OBJECT}(?:\s+please)?$`),
+  // "same medicines as last time / as before"
+  new RegExp(String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*(?:the\s+)?same\s+${REPEAT_OBJECT}(?:\s+(?:as\s+(?:last\s+time|before|earlier|previous(?:ly)?)|again))?(?:\s+please)?$`),
+  // "continue the same treatment / medicines"
+  new RegExp(String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*continue\s+(?:the\s+)?same\s+${REPEAT_OBJECT}(?:\s+please)?$`),
+  // Hinglish: "wahi dawai", "pichli dawai repeat / chalu / continue"
+  new RegExp(String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*(?:wahi|wohi|vahi)\s+${REPEAT_OBJECT}(?:\s+(?:repeat|chalu|continue|do|dena|karo))?$`),
+  new RegExp(String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*(?:pichli|pichhli|pehle\s+wali|pehli)\s+${REPEAT_OBJECT}(?:\s+(?:repeat|chalu|continue)(?:\s+(?:karo|kar do|do))?)?$`),
+  // Marathi: "tich aushadhe", "tech aushadh"
+  new RegExp(String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*(?:tich|tech|titch)\s+${REPEAT_OBJECT}(?:\s+(?:dya|de|repeat|chalu))?$`),
+  // Marathi / Hindi native script
+  /^(?:तीच|तेच|वही|वहीं)\s+(?:औषधे|औषध|दवाई|दवा|दवाइयाँ|दवाइयां)(?:\s+(?:द्या|दे|दो|दीजिए))?$/,
+];
+
+function detectRepeatPrevious(n: string): Command | null {
+  if (tokenize(n).length > 7) return null;
+  return REPEAT_PREVIOUS_RES.some((re) => re.test(n)) ? { type: "repeat_previous" } : null;
+}
+
 function detectDeleteDrug(n: string): Command | null {
   const m = DELETE_DRUG_PRE.exec(n) ?? DELETE_DRUG_POST.exec(n);
   const name = drugNameOf(m?.[1]);
@@ -228,6 +257,10 @@ export function detectCommand(text: string, ctx: CommandContext = {}): Command |
     const edit = detectDeleteDrug(n) ?? detectEdit(n);
     if (edit) return edit;
   }
+
+  // Before the new-patient / dictation matchers: "repeat previous prescription" is not "write prescription".
+  const repeat = detectRepeatPrevious(n);
+  if (repeat) return repeat;
 
   if (NEW_N.some((p) => contains(n, p)) && tokenize(n).length <= 6) return { type: "new_patient" };
   if (isWholePhrase(n, NEW_CONSULT_SYNONYMS, FILLERS, 5)) return { type: "new_patient" };

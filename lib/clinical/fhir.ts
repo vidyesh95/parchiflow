@@ -1,3 +1,4 @@
+import { icd10For } from "./icd10";
 import { FREQ_PER_DAY } from "./types";
 import type { FrequencyCode, LabTest, PatientInfo, PrescriptionRow, SymptomChip } from "./types";
 
@@ -13,6 +14,8 @@ export interface FhirBundleInput {
 }
 
 const SNOMED = "http://snomed.info/sct";
+const LOINC = "http://loinc.org";
+const ICD10 = "http://hl7.org/fhir/sid/icd-10";
 const ABHA_SYSTEM = "https://healthid.ndhm.gov.in";
 const TIMING_SYSTEM = "http://terminology.hl7.org/CodeSystem/v3-GTSAbbreviation";
 
@@ -116,6 +119,7 @@ export function buildFhirBundle(input: FhirBundleInput): object {
     period: { start: when, end: when },
   };
 
+  const icd10 = icd10For(diagnosis);
   const conditionRes = diagnosis
     ? {
         resourceType: "Condition",
@@ -123,7 +127,9 @@ export function buildFhirBundle(input: FhirBundleInput): object {
         clinicalStatus: {
           coding: [{ system: "http://terminology.hl7.org/CodeSystem/condition-clinical", code: "active" }],
         },
-        code: { text: diagnosis },
+        code: icd10
+          ? { coding: [{ system: ICD10, code: icd10.code, display: icd10.label }], text: diagnosis }
+          : { text: diagnosis },
         subject: ref("Patient", patientId),
         encounter: ref("Encounter", encounterId),
         recordedDate: when,
@@ -215,7 +221,7 @@ export function buildFhirBundle(input: FhirBundleInput): object {
         ? [
             {
               title: "Diagnosis",
-              code: { coding: [{ system: SNOMED, code: "29308-4", display: "Diagnosis" }] },
+              code: { coding: [{ system: LOINC, code: "29308-4", display: "Diagnosis" }] },
               entry: [ref("Condition", conditionId)],
             },
           ]

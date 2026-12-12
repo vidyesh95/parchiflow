@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ExplainQr } from "./ExplainQr";
 import { FhirModal } from "./FhirModal";
 import { SafetyStamp } from "./SafetyStamp";
 import { WhatsAppCard } from "./WhatsAppCard";
@@ -18,6 +19,8 @@ export interface CommitDrawerProps {
   record?: ConsultRecord | null;
   commitHash?: string | null;
   verifyUrl?: string | null;
+  /** PFV1 follow-up code for the next visit (same text as the QR on the paper); "" hides the block. */
+  followUpCode?: string;
   /** Jan Aushadhi toggle; the WhatsApp message follows it. */
   showGeneric?: boolean;
 }
@@ -59,10 +62,12 @@ export function CommitDrawer({
   record,
   commitHash,
   verifyUrl,
+  followUpCode,
   showGeneric,
 }: CommitDrawerProps) {
   const [fhirOpen, setFhirOpen] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [codeCopied, setCodeCopied] = useState(false);
   if (state.stage !== "COMMITTED") return null;
 
   const duration = formatDuration(state.consultStartedAt, state.committedAt);
@@ -149,6 +154,39 @@ export function CommitDrawer({
           >
             Open /verify
           </button>
+        </div>
+      ) : null}
+
+      {followUpCode ? (
+        <div
+          aria-label="Follow-up code"
+          className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-line bg-surface px-3 py-2"
+        >
+          <ExplainQr
+            value={followUpCode}
+            size={120}
+            level="L"
+            ariaLabel="Follow-up code for the next visit"
+            className="rounded border border-line"
+          />
+          <div className="flex min-w-0 flex-1 flex-col items-start gap-2 text-sm">
+            <p className="text-ink">Next visit: scan this, or the QR at the top right of the paper</p>
+            <button
+              type="button"
+              onClick={() => {
+                void navigator.clipboard
+                  ?.writeText(followUpCode)
+                  .then(() => {
+                    setCodeCopied(true);
+                    setTimeout(() => setCodeCopied(false), 2000);
+                  })
+                  .catch(() => undefined);
+              }}
+              className="rounded-md border border-teal-600 bg-surface px-2.5 py-1 text-xs font-semibold text-teal-700 hover:bg-teal-50"
+            >
+              {codeCopied ? "Copied" : "Copy follow-up code"}
+            </button>
+          </div>
         </div>
       ) : null}
 

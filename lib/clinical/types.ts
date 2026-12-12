@@ -207,6 +207,8 @@ export interface RegionalInstruction {
 }
 
 export interface PatientInfo {
+  /** Hospital-style patient id ("PF" + 10 digits). When unset it is derived (see lib/visit/ids). */
+  uhid?: string;
   name: string;
   age: number | null;
   sex: "M" | "F" | "O" | null;

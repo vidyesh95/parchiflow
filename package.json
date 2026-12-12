@@ -13,6 +13,7 @@
     "doctor": "npx react-doctor@latest",
     "test": "vitest run",
     "eval": "node --experimental-strip-types scripts/eval.ts",
+    "sample:visit": "node --experimental-strip-types scripts/make-sample-visit.ts",
     "rules:sheet": "node --experimental-strip-types scripts/rules-sheet.ts",
     "tts:prewarm": "node --experimental-strip-types scripts/prewarm-tts.ts",
     "tts:prewarm:dry": "node --experimental-strip-types scripts/prewarm-tts.ts --dry-run",
@@ -21,6 +22,8 @@
     "tts:finish": "bash scripts/finish-voices.sh"
   },
   "dependencies": {
+    "jsbarcode": "^3.12.3",
+    "jsqr": "^1.4.0",
     "next": "16.4.6",
     "qrcode": "^1.5.4",
     "react": "19.3.0",
