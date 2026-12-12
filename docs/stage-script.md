@@ -31,7 +31,7 @@ Rule of thumb: let the app talk. When ParchiFlow speaks, stop talking until it f
 
 | Time | Say (verbatim-ish) | Do | They see / hear |
 |---|---|---|---|
-| 0:00–0:20 | "An Indian OPD doctor sees 60 to 100 patients a day, under 3 minutes each. Today that's a handwritten parchi nobody can read, and no time for a safety check. ParchiFlow lets the doctor **speak the consult** and get a safe, printed prescription with **zero keystrokes**." | Point at **Keystrokes: 0** in the top bar. | Cockpit, Ready. |
+| 0:00–0:20 | "An Indian OPD doctor has about two minutes per patient, and a busy clinic sees 60 to 100 a day. Today that's a handwritten parchi nobody can read, and no time for a safety check. ParchiFlow lets the doctor **speak the consult** and get a safe, printed prescription with **zero keystrokes**." | Point at **Keystrokes: 0** in the top bar. | Cockpit, Ready. |
 | 0:20–0:30 | "Ramesh has had fever for four days. He speaks Hindi; the doctor speaks English. Watch ParchiFlow listen." | Click **▶ Stage demo**. | Doctor (male) and patient voices; pill "Listening to consultation"; symptom chips appear; each Hinglish line shows its **English** under it (EN). |
 | 0:30–0:47 | "The doctor asks in English, and ParchiFlow's **interpreter** asks Ramesh in Hindi. It pulls symptoms out of his answers: high fever, body ache, pain behind the eyes. Dengue goes on the board, and the **AI nudges** tell the doctor what to ask next. Watch him take one: bleeding signs." | Point at the 🔊 line under the doctor's question, then the **AI nudges** card. | Doctor: *"Any bleeding from the gums, or black stools?"* → interpreter (female voice) *"मसूड़ों से खून आता है?…"*, the 🔊 line pulses → Patient: *"Nahi sir, aisa kuch nahi."* (EN: No sir, nothing like that.) → the nudge flashes teal and moves to **Asked ✓**. |
 | 0:47–0:58 | "Now he dictates. Watch two things: he prescribes **Ibuprofen**, and the speech engine mishears Dolo as **Dola**." | — | **DICTATING** banner; Rx rows fill in; line 2 reads Dola 650. |
@@ -40,10 +40,26 @@ Rule of thumb: let the app talk. When ParchiFlow speaks, stop talking until it f
 | 1:23–1:40 | "First it makes sure it **heard right**, then it checks it's **safe**, and it names the safer option. The doctor always decides; if he says no, his reason is logged." | Point at **Suggested tests** in the Dengue card. | Doctor: *"Advise CBC and Dengue NS1 test."* → CBC ✓ · Dengue NS1 Antigen ✓; **Done parchi** → "Parchi synced", Verified ✓ 14/14. |
 | 1:40–2:15 | "One consult produces everything: the printed parchi, a WhatsApp copy, and **instructions for the family in their language**." Hand the phone to a judge: "Scan that." | Point at the WhatsApp card and QR in the commit drawer. Optionally **Print parchi** (A5 preview). | Phone opens `/explain` in Hindi ("डेंगू की आशंका…") with **Listen** and the danger signs to watch for. |
 | 2:15–2:30 | "Every consult is sealed in a hash-chained record. If anyone edits it, it shows." | Click **Open /verify** → **Tamper demo**. | "✓ intact" → "✗ Tampered at #N". |
-| 2:30–2:45 | "Safety isn't an LLM's opinion. A deterministic engine with 24 contraindication rules is the gate, and it runs with no API key. On our golden set: 100% critical-flag recall, 2.9 milliseconds." | Switch to the `/evals` tab. | Scorecard tiles. |
+| 2:30–2:45 | "Safety isn't an LLM's opinion. A deterministic engine with 26 contraindication rules is the gate, and it runs with no API key. On our golden set: 100% critical-flag recall, 2.9 milliseconds." | Switch to the `/evals` tab. | Scorecard tiles. |
 | 2:45–3:00 | "We're starting with a Pune pilot: 100 clinics, 7 KPIs. Bottom-up, 50K clinics is a ₹60–90 Cr ARR market. ParchiFlow: speak the consult, skip the typing." | (Optional) switch to `/deck` slide 8 or 14. | — |
 
 > KPI strip: after simulator demos it reads **"Today: N patients (N demo) · DEMO Pace & ₹ impact: from live consults only"**, which is fine to leave on screen. After the live-mic segment it projects from that ~1-minute consult and looks inflated, so don't point at it. Use the deck's numbers.
+
+---
+
+## 2a. Jury opener (Round 2, about 75 s, before the deck)
+
+> Indian OPD doctors spend about two minutes per patient, according to a BMJ Open study, and busy clinics see 60 to 100 patients a day. Doctors speak fast, in English mixed with Hindi, Marathi or Tamil, and in shorthand: "Dolo 650 TDS for 3 days."
+>
+> ParchiFlow is a voice-first clinical copilot and prescription engine for these clinics. The doctor just talks to the patient. ParchiFlow listens, writes the parchi, and checks it before it prints, against Indian and WHO guidance. No ibuprofen in suspected dengue (NVBDCP). No cough and cold medicine for children under two (Health Ministry advisory, October 2025). If something is wrong, it stops and asks. Gemini helps it understand mixed-language speech; the safety checks run on the device and never depend on the cloud.
+>
+> When a treatment goes wrong, Indian doctors face complaints, courts and too often violence: in an IMA study, more than 75% of doctors reported violence at work. A doctor's best defence is the record. ParchiFlow writes a tamper-evident one while they talk: what the patient said, what the doctor asked, what ParchiFlow warned, and what the doctor decided and why.
+>
+> It's free for up to 30 patients a day, then ₹999 a month, less than ₹35 a day.
+>
+> Some senior doctors say good medicine doesn't need AI. The judgement is theirs, and it should stay theirs. AI is a river: you can't stop it, but you can steer it. ParchiFlow never prescribes. The doctor decides; ParchiFlow makes sure nothing is missed, and that it's written down.
+
+Sources to open once before quoting: Irving et al., BMJ Open 2017 (India ≈ 2 min per consult); IMA 2017 study (75%+, cited second-hand); DGHS advisory 3 Oct 2025 (seen via news). Don't say "first" or "only", "proves innocence", or that it works offline in villages.
 
 ---
 
@@ -101,6 +117,7 @@ Plain English works too, for mentors who don't know these phrases (the **Try say
 | "Done" / "finish" / "save" / "print" / "that's it" | syncs the parchi (only once it has a line) |
 | "Yes" / "looks good" at review | confirms |
 | "Next patient" / "new consultation" | starts the next consult |
+| Pick **Toddler 1½ y**, then "Chlorpheniramine phenylephrine drops three times a day for 3 days" (or "Benadryl syrup 5 ml at night for 3 days") | safety hold: no cough/cold medicine under 2 (DGHS, Oct 2025); CPM + phenylephrine not under 4 (CDSCO / MoHFW) |
 
 **Wispr Flow:** the command bar ("Dictate with Wispr Flow or type a command") accepts the same phrases. If the browser mic struggles, dictate into it with Wispr Flow.
 
@@ -131,7 +148,7 @@ Plain English works too, for mentors who don't know these phrases (the **Try say
 
 ## 6. Q&A cheat sheet (honest answers)
 
-- **"What if the AI is wrong?"** The safety gate is deterministic: 24 contraindication rules plus dose, look-alike, duplicate and paediatric checks. The LLM is optional and its output is re-validated by that engine. The doctor makes every call, and overrides are logged with the reason in a tamper-evident record.
+- **"What if the AI is wrong?"** The safety gate is deterministic: 26 contraindication rules plus dose, look-alike, duplicate and paediatric checks. The LLM is optional and its output is re-validated by that engine. The doctor makes every call, and overrides are logged with the reason in a tamper-evident record.
 - **"The doctor accepted dropping the drug. Who fills the gap?"** ParchiFlow names the safer option in the question itself. In the dengue case Paracetamol is already on the parchi, so it says so. If it weren't, it offers *"Shall I swap it for Paracetamol 650?"* and swaps it on a yes. For the child with watery diarrhoea on Ciplox it offers Zinc 20 mg for 14 days instead (ORS + zinc is the WHO/IAP standard), and in other childhood infections it reminds the doctor to choose a non-quinolone. The doctor decides either way.
 - **"What if it mishears a drug name?"** Anything it matched only by sound or spelling, it confirms out loud before checking safety ("Did you mean Dolo 650?"). Exact brand and generic names go straight through.
 - **"Isn't this just transcription?"** Transcription gives you text. ParchiFlow gives you a structured prescription, a safety check that asks before acting, family instructions in their language, a generic-price option, and a sealed record. One flow, zero typing.
@@ -140,20 +157,22 @@ Plain English works too, for mentors who don't know these phrases (the **Try say
 - **"Does the interpreter work live?"** Yes. It's on by default: pick the patient's language and press **T** for whose turn it is. Gemini Flash translates each utterance (about a second), Gnani speaks the doctor's question in the patient's language, and the mic is locked while it speaks so it never hears itself. Without internet or a key it stays quiet and the consult carries on. The simulator demos use scripted translations so they also run offline.
 - **"The doctor doesn't speak the patient's language?"** That's the interpreter: the doctor asks in English, ParchiFlow asks the patient in Hindi or Kannada, and the answer shows in English. "A Mumbai doctor posted in Bengaluru hits a language wall on day one." Click **More languages → ಕನ್ನಡ**.
 - **"Patient data / privacy?"** Consult records stay on the device. Share links carry the data in the URL fragment, which never reaches our server. Today's prototype uses the browser's speech recognition; production moves to an Indic ASR partner. The ABHA sync shown is an ABDM sandbox simulation.
-- **"Validation?"** A 36-case golden set (command, clinical and adversarial): 100% critical-flag recall, 0 false alarms, p50 2.9 ms. Doctor review is in progress: *[add tonight's clinic-visit quote here]*. Next is the Pune pilot: 100 clinics, 7 KPIs.
+- **"Validation?"** A 37-case golden set (command, clinical and adversarial): 100% critical-flag recall, 0 false alarms, p50 5.5 ms. Doctor review is in progress: *[add tonight's clinic-visit quote here]*. Next is the Pune pilot: 100 clinics, 7 KPIs.
 - **"Cost to run?"** The core engine runs locally for free. The LLM is optional per consult, and scripted voice prompts are pre-recorded static files.
 - **"Regulation?"** It's positioned as clinical decision support with the doctor in the loop. Efficacy claims come only after pilot data.
 - **"Business?"** Deck slides 8 and 12: ₹60–90 Cr ARR bottom-up from 50K clinics, landing through trusted channels.
 - **"Competition?"** Deck slide 9. Eka Care and HealthPlix already offer voice prescriptions, which proves doctors want voice. Eka's interaction check is an alert in the doctor's view; ParchiFlow stops the parchi and asks before it prints, and gives the family instructions in their own language. Incumbents could copy the gate, so we'd also offer it to EMRs as an API. Never say "first" or "only" (sources checked 12 Dec 2026).
+- **"Is Gemini doing everything?"** No. Point at the top bar: **Safety: on-device rules** and **✦ Gemini · used N×**. Gemini helps understand mixed-language speech and translates for the interpreter (each translated line is tagged ✦ Gemini). The parser, safety rules, verifiers and record run on this laptop; if Gemini is slow or down, the parchi still gets checked.
+- **"Offline / rural?"** The safety core already runs on the device. Speech recognition needs internet today, so we don't claim villages yet. Roadmap: a shared clinic box per PHC cluster with offline Indic speech models and an open Gemma model, cloud only for hard cases (deck slide 14).
 - **"Risks?"** Deck slide 11: speech errors, a missed warning, incumbents, doctor habits, regulation, drug coverage, each with what we do about it.
 
 ---
 
 ## 7. Numbers you can say (all from the app or deck)
 
-- 60–100+ patients a day, under 3 minutes each (deck slide 2)
-- 54 drugs, 24 contraindication rules, 6 safety-flag types
-- Eval: 36 cases, 100% critical-flag recall (10/10), 100% command accuracy, 0% false alarms, p50 2.9 ms / p95 9.8 ms
+- About 2 minutes per patient (BMJ Open 2017); 60–100+ a day in busy clinics (deck slide 2)
+- 55 drugs, 26 contraindication rules, 6 safety-flag types
+- Eval: 37 cases, 100% critical-flag recall (13/13), 100% command accuracy, 0% false alarms, p50 5.5 ms / p95 18 ms
 - Keystrokes: 0
 - ₹60–90 Cr ARR from 50K clinics (bottom-up estimate); pilot: 100 clinics, 7 KPIs
 

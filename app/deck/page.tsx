@@ -58,7 +58,7 @@ export default function DeckPage() {
       </section>
 
       {/* 2. Problem */}
-      <Slide n={2} kicker="The problem" title="60–100+ patients a day. Under 3 minutes each.">
+      <Slide n={2} kicker="The problem" title="About 2 minutes per patient. 60–100+ a day in busy clinics.">
         <ul>
           <li>
             <strong>Two bad choices:</strong> a slow EMR that breaks eye contact, or an illegible handwritten parchi.
@@ -77,6 +77,10 @@ export default function DeckPage() {
             BD, TDS breaks generic dictation tools.
           </li>
         </ul>
+        <p className="note">
+          Average consultation in India ≈ 2 minutes (Irving et al., BMJ Open 2017). Daily load: what busy OPD
+          clinics report; no national figure.
+        </p>
       </Slide>
 
       {/* 3. Solution */}
@@ -213,12 +217,12 @@ export default function DeckPage() {
             </div>
             <div className="box">
               <h3>Local Clinical Engine</h3>
-              Lexicon: 145 entries, 87 common OPD symptoms in English, Hinglish, Hindi and Marathi. Rx parser. 53-drug Jan Aushadhi DB. 8 protocols. Safety
+              Lexicon: 145 entries, 87 common OPD symptoms in English, Hinglish, Hindi and Marathi. Rx parser. 55-drug Jan Aushadhi DB. 8 protocols. Safety
               validator.
             </div>
             <div className="box dashed">
-              <h3>Optional: Gemini Flash</h3>
-              4 s timeout, silent fallback to local. Output re-validated.
+              <h3>Gemini 3.5 Flash-Lite (cloud)</h3>
+              Understands mixed speech, translates; each use shown. Local fallback. Safety never needs the cloud.
             </div>
           </div>
           <div className="arrow">→</div>
@@ -443,7 +447,7 @@ export default function DeckPage() {
             </tr>
             <tr>
               <td>A missed or wrong safety warning</td>
-              <td>Deterministic rules, doctor decides, every override logged in a tamper-evident record; 36-case regression gate</td>
+              <td>Deterministic rules, doctor decides, every override logged in a tamper-evident record; 37-case regression gate</td>
               <td>Rules cite ICMR, NVBDCP, drug labels; clinician sign-off next</td>
             </tr>
             <tr>
@@ -462,7 +466,7 @@ export default function DeckPage() {
               <td>Consent in pilot build; regulatory advice before claims</td>
             </tr>
             <tr>
-              <td>Drug coverage (54 drugs, 24 rules)</td>
+              <td>Drug coverage (55 drugs, 26 rules)</td>
               <td>Unknown drugs are flagged, never guessed; a new drug or rule is data plus a test</td>
               <td>OPD core covered; grow with pilot data</td>
             </tr>
@@ -538,13 +542,15 @@ export default function DeckPage() {
             parchi and its regional-script dosing instructions.
           </li>
           <li>
+            <strong>Hybrid clinic box</strong> for low connectivity: offline Indic speech and an open Gemma model
+            on one shared box per PHC cluster, cloud only for hard cases.
+          </li>
+          <li>
             <strong>True speaker diarization</strong>, replacing today&rsquo;s heuristic.
           </li>
           <li>
-            <strong>ABDM M1 / M2 / M3 certification</strong> to replace the simulated sync.
-          </li>
-          <li>
-            <strong>Real WhatsApp Business API</strong> delivery.
+            <strong>ABDM M1 / M2 / M3 certification</strong> and <strong>real WhatsApp Business API</strong>{" "}
+            delivery, replacing the simulations.
           </li>
           <li>
             <strong>Live clinic pilot in Pune.</strong>
