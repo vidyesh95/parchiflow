@@ -228,7 +228,9 @@ export function ParchiCockpit() {
         ? "denied"
         : null;
 
-  const openLine = state.rows.find((r) => r.flags.length > 0);
+  // While ParchiFlow is asking a safety question ("Shall I drop X?"), the chips answer that question
+  // (Yes / No, because…), not a lower-priority flag on the same line.
+  const openLine = state.askedFindingId === null ? state.rows.find((r) => r.flags.length > 0) : undefined;
   const holdHint = openLine
     ? {
         line: openLine.line,
@@ -250,6 +252,8 @@ export function ParchiCockpit() {
       <TopBar
         stage={state.stage}
         engine={state.engine}
+        geminiModel={state.geminiModel}
+        geminiUses={state.geminiUses}
         detectedLangs={state.detectedLangs}
         consultStartedAt={state.consultStartedAt}
         countdownDeadline={state.countdownDeadline}

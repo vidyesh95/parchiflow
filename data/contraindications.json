@@ -596,5 +596,43 @@
     "source": "Documented patient allergy; standard drug labelling contraindication",
     "reviewedBy": null,
     "reviewNote": null
+  },
+  {
+    "id": "cpm-phenylephrine-under-4",
+    "kind": "age",
+    "severity": "critical",
+    "title": "Chlorpheniramine + phenylephrine under 4 years",
+    "trigger": {
+      "molecules": [
+        "chlorpheniramine-phenylephrine"
+      ],
+      "maxAgeYears": 4
+    },
+    "rationale": "In India, chlorpheniramine + phenylephrine combinations must carry the warning that they are not to be used in children below four years.",
+    "suggestion": "Use saline nasal drops and fluids; give paracetamol for fever if needed.",
+    "source": "CDSCO directive, Dec 2023; MoHFW notification under Section 26A, Drugs and Cosmetics Act (18 Aug 2026): FDCs of chlorpheniramine maleate + phenylephrine not to be used below 4 years",
+    "reviewedBy": null,
+    "reviewNote": null,
+    "ackHint": "Saline nasal drops and fluids are the safer choice."
+  },
+  {
+    "id": "cough-cold-under-2",
+    "kind": "age",
+    "severity": "critical",
+    "title": "Cough or cold medicine under 2 years",
+    "trigger": {
+      "molecules": [
+        "diphenhydramine",
+        "chlorpheniramine-phenylephrine",
+        "levosalbutamol"
+      ],
+      "maxAgeYears": 2
+    },
+    "rationale": "Cough and cold medicines should not be prescribed or dispensed to children under 2, and are generally not recommended under 5.",
+    "suggestion": "Use saline nasal drops, fluids and rest; review the child if symptoms persist or breathing is affected.",
+    "source": "DGHS (Ministry of Health) advisory, 3 Oct 2025: cough and cold medicines should not be prescribed or dispensed to children under 2; generally not recommended under 5",
+    "reviewedBy": null,
+    "reviewNote": null,
+    "ackHint": "Fluids and saline nasal drops are the safer choice."
   }
 ]

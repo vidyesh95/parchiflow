@@ -1289,5 +1289,53 @@
     },
     "doctorReviewed": false,
     "notes": "Diagnosis and both labs come only from the LLM merge."
+  },
+  {
+    "id": "clin-toddler-cpm-phenylephrine",
+    "category": "clinical",
+    "title": "Toddler + CPM/phenylephrine drops (cough-cold advisories, critical)",
+    "input": {
+      "patient": {
+        "age": 1.5,
+        "sex": "M",
+        "weightKg": 11
+      },
+      "lines": [
+        {
+          "speaker": "patient",
+          "text": "Doctor, do din se khansi aur nazla hai.",
+          "lang": "hi-IN"
+        },
+        {
+          "speaker": "doctor",
+          "text": "Write parchi.",
+          "lang": "en-IN"
+        },
+        {
+          "speaker": "doctor",
+          "text": "Diagnosis common cold. Chlorpheniramine phenylephrine drops TDS for 3 days.",
+          "lang": "en-IN"
+        }
+      ]
+    },
+    "expect": {
+      "rows": [
+        {
+          "drug": "cpm-phenylephrine-drops",
+          "strengthMg": null,
+          "frequency": "TDS",
+          "days": 3
+        }
+      ],
+      "flagKinds": [
+        "peds_unverified"
+      ],
+      "ruleIds": [
+        "cpm-phenylephrine-under-4",
+        "cough-cold-under-2"
+      ]
+    },
+    "doctorReviewed": false,
+    "notes": "DGHS advisory (cough and cold medicines under 2) and the CDSCO/MoHFW CPM + phenylephrine under-4 warning both fire as separate critical findings. No paediatric ceiling is on file for the combination, so peds_unverified also fires."
   }
 ]

@@ -1365,5 +1365,28 @@
       "न्यूरोबियोन"
     ],
     "category": "Neurotropic vitamin"
+  },
+  {
+    "id": "cpm-phenylephrine-drops",
+    "brand": "CPM + Phenylephrine drops",
+    "form": "Syp",
+    "generic": "Chlorpheniramine Maleate 2mg + Phenylephrine HCl 5mg per ml Paediatric Drops",
+    "molecule": "chlorpheniramine-phenylephrine",
+    "strengthMg": null,
+    "brandPriceInr": 78,
+    "genericPriceInr": 30,
+    "unitsPerPack": 1,
+    "maxDailyMgAdult": null,
+    "maxDailyMgPeds": null,
+    "lasaWith": [],
+    "aliases": [
+      "chlorpheniramine phenylephrine",
+      "chlorpheniramine and phenylephrine",
+      "cpm phenylephrine",
+      "phenylephrine chlorpheniramine",
+      "cold drops",
+      "cpm pe drops"
+    ],
+    "category": "Cough / Cold"
   }
 ]

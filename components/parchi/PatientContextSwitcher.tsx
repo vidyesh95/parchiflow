@@ -28,6 +28,11 @@ const PRESETS: Preset[] = [
     patch: { name: "Ananya Kulkarni", age: 6, sex: "F", weightKg: 18 },
   },
   {
+    id: "toddler",
+    label: "Toddler 1½ y · 11 kg",
+    patch: { name: "Aarav Joshi", age: 1.5, sex: "M", weightKg: 11 },
+  },
+  {
     id: "elderly",
     label: "Elderly 68F",
     patch: { name: "Sunita Patil", age: 68, sex: "F", weightKg: 58 },

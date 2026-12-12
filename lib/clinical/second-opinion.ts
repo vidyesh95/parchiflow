@@ -127,6 +127,13 @@ function joinNames(names: string[]): string {
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
+/** "an 18-month-old" for a toddler, "a 3-year-old" otherwise; null when the age is unknown. */
+function spokenAge(age: number | null | undefined): string | null {
+  if (typeof age !== "number") return null;
+  const [n, unit] = age < 2 ? [Math.round(age * 12), "month"] : [age, "year"];
+  return `${/^(8|11|18)/.test(String(n)) ? "an" : "a"} ${n}-${unit}-old`;
+}
+
 /**
  * Spoken question for a finding. The assistant asks; the doctor answers by voice
  * ("haan, hata do" / "no, because ..."). Spoken strings must stay free of
@@ -161,6 +168,16 @@ export function findingPrompt(
         return `${base} Shall I replace it with ${alternativeQuestionLabel(alt)}?`;
       }
       return `${base} ${drop}`;
+    }
+    case "cpm-phenylephrine-under-4":
+    case "cough-cold-under-2": {
+      const name = drug.replace(/chlorpheniramine phenylephrine/i, (m) => m.replace(" ", " and "));
+      const who = spokenAge(ctx.age);
+      const base =
+        f.ruleId === "cpm-phenylephrine-under-4"
+          ? `Doctor, ${name} is not for children under four years${who ? `, and this patient is ${who}` : ""}.`
+          : `Doctor, cough and cold medicine is not advised under two years${who ? `, and this patient is ${who}` : ""}.`;
+      return `${base} Shall I drop ${name}?`;
     }
     case "fever-no-workup": {
       const days = typeof ctx.days === "number" ? `${ctx.days} days` : "several days";

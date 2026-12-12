@@ -278,11 +278,36 @@ function parseBareRows(allTokens: string[]): ParsedRow[] {
   return strong ? [row] : [];
 }
 
+const SCHEDULE_FILLER = new Set(["for", "a", "an", "day", "days", "time", "times", "daily", "of", "the", "x", "mg", "ml"]);
+
+/** True when the tokens say only how often / how long / when ("three times a day for 3 days"), no name. */
+function isScheduleOnly(tokens: string[]): boolean {
+  const claimed = new Set<number>();
+  for (const m of findMatches(tokens)) {
+    if (["frequency", "meal", "duration"].includes(m.entry.category)) {
+      for (let i = m.start; i < m.end; i++) claimed.add(i);
+    }
+  }
+  return tokens.every((t, i) => claimed.has(i) || isNumberToken(t) || SCHEDULE_FILLER.has(t));
+}
+
 function parseRows(fragment: string): ParsedRow[] {
-  const tokens = canonicalizeSchedule(tokenize(normalize(fragment)));
+  return parseRowTokens(canonicalizeSchedule(tokenize(normalize(fragment))));
+}
+
+function parseRowTokens(tokens: string[]): ParsedRow[] {
   if (tokens.length === 0) return [];
   const matches = findMatches(tokens);
   const forms = matches.filter((m) => m.entry.category === "form");
+  // "Chlorpheniramine phenylephrine drops three times a day": a trailing "drops" is part of the name, not a
+  // leading form word, so drop it and parse the rest ("Drops Otrivin ..." and "Eye drops X ..." keep working).
+  const trailing = forms.findIndex((f, i) => {
+    if (f.entry.term !== "Drops" || f.start === 0) return false;
+    const next = forms[i + 1];
+    return isScheduleOnly(tokens.slice(f.end, next ? next.start : tokens.length));
+  });
+  const tf = forms[trailing];
+  if (tf) return parseRowTokens([...tokens.slice(0, tf.start), ...tokens.slice(tf.end)]);
   const rows: ParsedRow[] = [];
 
   if (forms.length === 0) return parseBareRows(tokens);

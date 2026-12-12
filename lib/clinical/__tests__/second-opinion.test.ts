@@ -58,9 +58,9 @@ const ids = (xs: { ruleId: string }[]): string[] => xs.map((f) => f.ruleId);
 
 describe("data/contraindications.json", () => {
   const rules = contraData as unknown as ContraRule[];
-  it("has 20-25 unique, unreviewed rules", () => {
+  it("has 20-30 unique, unreviewed rules", () => {
     expect(rules.length).toBeGreaterThanOrEqual(20);
-    expect(rules.length).toBeLessThanOrEqual(25);
+    expect(rules.length).toBeLessThanOrEqual(30);
     expect(new Set(rules.map((r) => r.id)).size).toBe(rules.length);
     for (const r of rules) {
       expect(r.reviewedBy).toBeNull();
