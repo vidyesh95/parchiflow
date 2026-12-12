@@ -3,7 +3,7 @@ import "./deck-print.css";
 
 export const metadata = { title: "ParchiFlow — Pitch Deck" };
 
-const TOTAL = 12;
+const TOTAL = 14;
 
 function Slide({
   n,
@@ -303,8 +303,81 @@ export default function DeckPage() {
         </p>
       </Slide>
 
-      {/* 9. Dependencies */}
-      <Slide n={9} kicker="Dependencies, unit economics, risks" title="Every third party has a fallback">
+      {/* 9. Competition */}
+      <Slide n={9} kicker="Competition and moat" title="Doctors already want voice. We add the gate that asks.">
+        <table className="compact" style={{ fontSize: 15 }}>
+          <thead>
+            <tr>
+              <th style={{ width: "15%" }}>Player</th>
+              <th style={{ width: "17%" }}>Voice prescription</th>
+              <th style={{ width: "17%" }}>Indian languages</th>
+              <th style={{ width: "19%" }}>Drug-safety check</th>
+              <th style={{ width: "16%" }}>Patient-language output</th>
+              <th>Who it serves</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Eka Care</td>
+              <td>Yes (EkaScribe)</td>
+              <td>15+ (their claim)</td>
+              <td>Interaction alerts in the doctor&rsquo;s view</td>
+              <td>Not found</td>
+              <td>EMR; 90K+ doctors (claim); NHA public-hospital scribe</td>
+            </tr>
+            <tr>
+              <td>HealthPlix</td>
+              <td>Yes (H.A.L.O, Sarvam STT)</td>
+              <td>English, Hindi; more planned</td>
+              <td>Not described</td>
+              <td>Not found</td>
+              <td>EMR; 14K+ doctors</td>
+            </tr>
+            <tr>
+              <td>Augnito</td>
+              <td>Dictation, ambient</td>
+              <td>English found</td>
+              <td>Not described</td>
+              <td>No</td>
+              <td>Hospitals, quote-based</td>
+            </tr>
+            <tr>
+              <td>Global scribes</td>
+              <td>Yes (Abridge, Dragon Copilot, Nabla, Suki)</td>
+              <td>Mostly English; some Hindi</td>
+              <td>Not described</td>
+              <td>Nabla: patient summary</td>
+              <td>US/Europe, ~$200–600/month (est.)</td>
+            </tr>
+            <tr>
+              <td>ParchiFlow</td>
+              <td>Voice-first, zero keystrokes</td>
+              <td>8 + Hinglish, live interpreter</td>
+              <td>Stops and asks before the parchi prints</td>
+              <td>Family page + WhatsApp in their language</td>
+              <td>Solo high-volume OPD; free up to 30 consults/day</td>
+            </tr>
+          </tbody>
+        </table>
+        <ul style={{ fontSize: 17, gap: 4, marginTop: 12 }}>
+          <li>
+            <strong>Moat:</strong> a safety layer tuned to how Indian OPDs speak (misheard brands, Hinglish dosing,
+            1-0-1, look-alikes), regression-tested on every release; doctor trust from a gate that asks and logs every
+            override; low-cost channels (IMA, pharma reps, compounders).
+          </li>
+          <li>
+            <strong>Honest view:</strong> incumbents could copy the gate. Our bet is to be the safety layer, for solo
+            clinics directly and for EMRs as an API.
+          </li>
+        </ul>
+        <p className="note" style={{ fontSize: 13 }}>
+          Public sources checked 12 Dec 2026. &ldquo;Not found / not described&rdquo; means no public claim we could
+          find, not proof of absence.
+        </p>
+      </Slide>
+
+      {/* 10. Dependencies */}
+      <Slide n={10} kicker="Dependencies and unit economics" title="Every third party has a fallback">
         <table style={{ fontSize: 18 }}>
           <thead>
             <tr>
@@ -346,20 +419,59 @@ export default function DeckPage() {
             <strong>Unit cost:</strong> ~₹0.35–0.60 per 3-minute consult (estimate).
           </li>
           <li>
-            <strong>Noisy multilingual OPDs:</strong> transcription errors are caught by the safety gate.
-          </li>
-          <li>
-            <strong>Patchy internet:</strong> local engine works offline; sync is queued.
-          </li>
-          <li>
-            <strong>DPDP Act 2023:</strong> patient audio consent. No audio is stored, text only; consent prompt is
-            part of the pilot build.
+            <strong>Offline:</strong> the clinical engine, safety gate, simulators and pre-recorded voices run with no
+            internet and no API key.
           </li>
         </ul>
       </Slide>
 
-      {/* 10. GTM */}
-      <Slide n={10} kicker="Go-to-market" title="Land through trusted channels">
+      {/* 11. Risks */}
+      <Slide n={11} kicker="Risks and challenges" title="What could go wrong, and what we do about it">
+        <table className="compact" style={{ fontSize: 17.5 }}>
+          <thead>
+            <tr>
+              <th style={{ width: "21%" }}>Risk</th>
+              <th style={{ width: "49%" }}>How we handle it</th>
+              <th>Where it stands</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Speech errors in noisy, multilingual OPDs</td>
+              <td>Misheard or look-alike drugs are confirmed out loud before the safety check; noise gate; echo filter</td>
+              <td>Working today; Indic ASR partner next</td>
+            </tr>
+            <tr>
+              <td>A missed or wrong safety warning</td>
+              <td>Deterministic rules, doctor decides, every override logged in a tamper-evident record; 36-case regression gate</td>
+              <td>Rules cite ICMR, NVBDCP, drug labels; clinician sign-off next</td>
+            </tr>
+            <tr>
+              <td>Incumbents add the same (Eka, HealthPlix)</td>
+              <td>Focus on solo high-volume clinics with a free tier; offer the gate to EMRs as an API</td>
+              <td>Pilot tests conversion</td>
+            </tr>
+            <tr>
+              <td>Doctors don&rsquo;t change habits</td>
+              <td>Zero keystrokes, same printed parchi, compounder-led onboarding in under a day</td>
+              <td>Pilot KPI: ≥70% consults with zero typing</td>
+            </tr>
+            <tr>
+              <td>Regulation and privacy (DPDP, software as a medical device)</td>
+              <td>Decision support only, no efficacy claims, no audio stored, records on device, consent prompt</td>
+              <td>Consent in pilot build; regulatory advice before claims</td>
+            </tr>
+            <tr>
+              <td>Drug coverage (54 drugs, 24 rules)</td>
+              <td>Unknown drugs are flagged, never guessed; a new drug or rule is data plus a test</td>
+              <td>OPD core covered; grow with pilot data</td>
+            </tr>
+          </tbody>
+        </table>
+      </Slide>
+
+      {/* 12. GTM */}
+      <Slide n={12} kicker="Go-to-market" title="Land through trusted channels">
         <ul>
           <li>
             <strong>IMA chapters and clinic associations:</strong> demos at CME events and chapter meetings.
@@ -377,8 +489,8 @@ export default function DeckPage() {
         </ul>
       </Slide>
 
-      {/* 11. KPIs */}
-      <Slide n={11} kicker="90-day pilot" title="How we will prove it: 100 clinics, 7 KPIs">
+      {/* 13. KPIs */}
+      <Slide n={13} kicker="90-day pilot" title="How we will prove it: 100 clinics, 7 KPIs">
         <div className="stat-grid" style={{ gridTemplateColumns: "repeat(4, 1fr)", gap: 16 }}>
           <div className="stat">
             <div className="big" style={{ fontSize: 48 }}>100</div>
@@ -411,8 +523,8 @@ export default function DeckPage() {
         </div>
       </Slide>
 
-      {/* 12. Roadmap */}
-      <Slide n={12} kicker="Roadmap" title="Round 3: from prototype to a Pune pilot">
+      {/* 14. Roadmap */}
+      <Slide n={14} kicker="Roadmap" title="Round 3: from prototype to a Pune pilot">
         <ul>
           <li>
             <strong>Production STT: Gemini 3.5 Transcribe Live</strong>{" "}

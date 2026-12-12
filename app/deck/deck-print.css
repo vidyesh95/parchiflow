@@ -162,6 +162,11 @@
   font-size: 19px;
 }
 
+.slide table.compact th,
+.slide table.compact td {
+  padding: 6px 10px;
+}
+
 .slide td:first-child {
   font-weight: 700;
   color: var(--color-teal-800);

@@ -41,7 +41,7 @@ Rule of thumb: let the app talk. When ParchiFlow speaks, stop talking until it f
 | 1:40–2:15 | "One consult produces everything: the printed parchi, a WhatsApp copy, and **instructions for the family in their language**." Hand the phone to a judge: "Scan that." | Point at the WhatsApp card and QR in the commit drawer. Optionally **Print parchi** (A5 preview). | Phone opens `/explain` in Hindi ("डेंगू की आशंका…") with **Listen** and the danger signs to watch for. |
 | 2:15–2:30 | "Every consult is sealed in a hash-chained record. If anyone edits it, it shows." | Click **Open /verify** → **Tamper demo**. | "✓ intact" → "✗ Tampered at #N". |
 | 2:30–2:45 | "Safety isn't an LLM's opinion. A deterministic engine with 24 contraindication rules is the gate, and it runs with no API key. On our golden set: 100% critical-flag recall, 2.9 milliseconds." | Switch to the `/evals` tab. | Scorecard tiles. |
-| 2:45–3:00 | "We're starting with a Pune pilot: 100 clinics, 7 KPIs. Bottom-up, 50K clinics is a ₹60–90 Cr ARR market. ParchiFlow: speak the consult, skip the typing." | (Optional) switch to `/deck` slide 8 or 12. | — |
+| 2:45–3:00 | "We're starting with a Pune pilot: 100 clinics, 7 KPIs. Bottom-up, 50K clinics is a ₹60–90 Cr ARR market. ParchiFlow: speak the consult, skip the typing." | (Optional) switch to `/deck` slide 8 or 14. | — |
 
 > KPI strip: after simulator demos it reads **"Today: N patients (N demo) · DEMO Pace & ₹ impact: from live consults only"**, which is fine to leave on screen. After the live-mic segment it projects from that ~1-minute consult and looks inflated, so don't point at it. Use the deck's numbers.
 
@@ -90,6 +90,18 @@ Other phrases that work live:
 | "Rehne do" / "keep it" | keeps a flagged line |
 | "Haan, Dolo 650" / just the drug name | confirms a line it asked "did you mean…?" about |
 
+Plain English works too, for mentors who don't know these phrases (the **Try saying** chips under the mic show the next step):
+
+| Phrase | What it does |
+|---|---|
+| "Give paracetamol 650 three times a day for 3 days" | starts dictation by itself and adds the row (no "write parchi" needed) |
+| "1-0-1", "morning and night", "when needed", "once a week" | BD, BD, SOS, weekly |
+| "Remove cetirizine" / "cetirizine hatao" | removes that medicine |
+| "Change paracetamol to 5 days" / "make it twice a day" | edits that row (or the last one) |
+| "Done" / "finish" / "save" / "print" / "that's it" | syncs the parchi (only once it has a line) |
+| "Yes" / "looks good" at review | confirms |
+| "Next patient" / "new consultation" | starts the next consult |
+
 **Wispr Flow:** the command bar ("Dictate with Wispr Flow or type a command") accepts the same phrases. If the browser mic struggles, dictate into it with Wispr Flow.
 
 **Live interpreter (optional; needs internet + Gemini key).** Doctor speaks English, patient speaks their language.
@@ -131,7 +143,9 @@ Other phrases that work live:
 - **"Validation?"** A 36-case golden set (command, clinical and adversarial): 100% critical-flag recall, 0 false alarms, p50 2.9 ms. Doctor review is in progress: *[add tonight's clinic-visit quote here]*. Next is the Pune pilot: 100 clinics, 7 KPIs.
 - **"Cost to run?"** The core engine runs locally for free. The LLM is optional per consult, and scripted voice prompts are pre-recorded static files.
 - **"Regulation?"** It's positioned as clinical decision support with the doctor in the loop. Efficacy claims come only after pilot data.
-- **"Business?"** Deck slides 8 and 10: ₹60–90 Cr ARR bottom-up from 50K clinics, landing through trusted channels.
+- **"Business?"** Deck slides 8 and 12: ₹60–90 Cr ARR bottom-up from 50K clinics, landing through trusted channels.
+- **"Competition?"** Deck slide 9. Eka Care and HealthPlix already offer voice prescriptions, which proves doctors want voice. Eka's interaction check is an alert in the doctor's view; ParchiFlow stops the parchi and asks before it prints, and gives the family instructions in their own language. Incumbents could copy the gate, so we'd also offer it to EMRs as an API. Never say "first" or "only" (sources checked 12 Dec 2026).
+- **"Risks?"** Deck slide 11: speech errors, a missed warning, incumbents, doctor habits, regulation, drug coverage, each with what we do about it.
 
 ---
 
