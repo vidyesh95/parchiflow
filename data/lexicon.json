@@ -14612,6 +14612,31 @@
   },
   {
     "patterns": [
+      "weekly",
+      "once weekly",
+      "once a week",
+      "once in a week",
+      "once per week",
+      "every week",
+      "each week",
+      "1 time a week",
+      "1 time weekly",
+      "1 baar hafte",
+      "hafte mein 1 baar",
+      "hafte me 1 baar",
+      "har hafte",
+      "har hafta",
+      "हफ्ते में 1 बार",
+      "हर हफ्ते",
+      "आठवड्यातून एकदा",
+      "दर आठवड्याला",
+      "आठवड्यातून 1 वेळा"
+    ],
+    "category": "frequency",
+    "term": "WEEKLY"
+  },
+  {
+    "patterns": [
       "khane ke baad",
       "khana khane ke baad",
       "khane ke bad",

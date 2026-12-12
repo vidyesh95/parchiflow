@@ -2,6 +2,7 @@ import { matchDrug } from "./drug-matcher";
 import { findMatches } from "./lexicon";
 import type { LexMatch } from "./lexicon";
 import { capitalize, isNumberToken, normalize, tokenize } from "./normalize";
+import { canonicalizeSchedule, findDuration } from "./schedule";
 import type {
   DictationParse,
   DrugForm,
@@ -93,9 +94,14 @@ function parseSegment(formTerm: DrugForm | null, segTokens: string[], rawText: s
       for (let i = m.start; i < m.end; i++) claimed.add(i);
     }
   }
+  const genDur = findDuration(segTokens);
+  if (genDur) for (let i = genDur.start; i < genDur.end; i++) claimed.add(i);
   const first = (cat: LexMatch["entry"]["category"]) => matches.find((m) => m.entry.category === cat);
 
-  const freqMatch = first("frequency");
+  // "once at bedtime": the bedtime phrase is the schedule, "once" is just how often.
+  const freqs = matches.filter((m) => m.entry.category === "frequency");
+  const hsOnly = freqs.every((m) => m.entry.term === "HS" || m.entry.term === "OD");
+  const freqMatch = (hsOnly ? freqs.find((m) => m.entry.term === "HS") : undefined) ?? freqs[0];
   const mealMatch = first("meal");
   const durMatch = first("duration");
 
@@ -123,7 +129,7 @@ function parseSegment(formTerm: DrugForm | null, segTokens: string[], rawText: s
   const drug = match.drug;
   const frequency = (freqMatch?.entry.term as FrequencyCode | undefined) ?? "OD";
   const meal = (mealMatch?.entry.term as MealTiming | undefined) ?? "any";
-  const durationDays = durMatch ? Number(durMatch.entry.term) : null;
+  const durationDays = durMatch ? Number(durMatch.entry.term) : genDur ? genDur.days : null;
 
   if (!drug) {
     return {
@@ -166,21 +172,92 @@ function parseSegment(formTerm: DrugForm | null, segTokens: string[], rawText: s
   };
 }
 
+/** Words that may open a bare spoken order ("Give paracetamol 650 ...", "Also cetirizine ..."). */
+const ORDER_LEADS = new Set([
+  "give", "prescribe", "prescribing", "start", "add", "also", "take", "continue", "put", "the", "a", "an", "him", "her",
+  "to", "then", "and", "plus", "next", "ok", "okay", "please", "now", "so", "let", "s", "lets", "we", "will", "can",
+  "rx", "patient", "doctor", "aur", "ani",
+]);
+/** Leads that make the line an order even with no schedule ("Add Dolo 650"). */
+const ORDER_VERBS = new Set(["give", "prescribe", "prescribing", "start", "add", "also", "take", "continue", "put"]);
+const SEGMENT_SPLIT = new Set(["and", "aur", "ani", "plus", "also", "then"]);
+/** First words that mean the line is not a drug name ("make it 5 days", "keep dolo for 3 days"). */
+const NOT_A_DRUG = new Set([
+  "make", "change", "set", "keep", "it", "that", "this", "line", "no", "not", "is", "are", "was", "has", "have", "had",
+  "what", "when", "how", "for", "with", "increase", "reduce", "extend", "total", "mg", "ml", "after", "before", "every",
+  "since", "from", "about", "around", "next", "last", "first", "second", "third", "only", "again", "same", "more",
+]);
+
+function stripLeads(tokens: string[]): { tokens: string[]; verb: boolean } {
+  let i = 0;
+  let verb = false;
+  while (i < tokens.length && ORDER_LEADS.has(tokens[i] ?? "")) {
+    if (ORDER_VERBS.has(tokens[i] ?? "")) verb = true;
+    i += 1;
+  }
+  return { tokens: tokens.slice(i), verb };
+}
+
+interface ScheduleEvidence {
+  frequency: boolean;
+  duration: boolean;
+}
+
+function scheduleEvidence(tokens: string[]): ScheduleEvidence {
+  const matches = findMatches(tokens);
+  return {
+    frequency: matches.some((m) => m.entry.category === "frequency"),
+    duration: matches.some((m) => m.entry.category === "duration") || findDuration(tokens) !== null,
+  };
+}
+
+/**
+ * No form word ("Dolo 650 TDS for 5 days", "Give paracetamol 650 three times a day", "Vitamin D3 60000
+ * once a week for 8 weeks"). Known drugs are accepted with a schedule or an order verb. An unrecognised
+ * drug-like line (strength plus a schedule, or frequency plus duration) becomes an unknown_drug row so
+ * the doctor sees it instead of losing it.
+ */
+function parseBareRows(allTokens: string[]): ParsedRow[] {
+  const ev = scheduleEvidence(allTokens);
+  const { verb } = stripLeads(allTokens);
+  const hasSchedule = ev.frequency || ev.duration;
+  if (!hasSchedule && !verb) return [];
+
+  const segments: string[][] = [[]];
+  for (const t of allTokens) {
+    if (SEGMENT_SPLIT.has(t)) segments.push([]);
+    else segments[segments.length - 1]?.push(t);
+  }
+  const rows: ParsedRow[] = [];
+  for (const seg of segments) {
+    const body = stripLeads(seg).tokens;
+    if (body.length === 0) continue;
+    const row = parseSegment(null, body, body.join(" "));
+    if (row && row.drugId !== null && row.confidence >= 0.75) rows.push(row);
+  }
+  if (rows.length > 0) return rows;
+
+  // Unknown drug: needs real drug-like evidence, and a short plain name.
+  const body = stripLeads(allTokens).tokens;
+  const row = parseSegment(null, body, body.join(" "));
+  if (!row || (row.drugId !== null && row.confidence >= 0.75)) return [];
+  const nameTokens = row.brand.toLowerCase().split(" ");
+  if (nameTokens.length > 3 || nameTokens.some((t) => !/^[a-z][a-z0-9]*$/.test(t))) return [];
+  if (NOT_A_DRUG.has(nameTokens[0] ?? "")) return [];
+  if (findMatches(nameTokens).length > 0) return []; // symptom / lexicon words, not a medicine
+  const strong =
+    (row.strengthMg !== null && (ev.frequency || ev.duration)) || (ev.frequency && ev.duration);
+  return strong ? [row] : [];
+}
+
 function parseRows(fragment: string): ParsedRow[] {
-  const tokens = tokenize(normalize(fragment));
+  const tokens = canonicalizeSchedule(tokenize(normalize(fragment)));
   if (tokens.length === 0) return [];
   const matches = findMatches(tokens);
   const forms = matches.filter((m) => m.entry.category === "form");
   const rows: ParsedRow[] = [];
 
-  if (forms.length === 0) {
-    // Bare "Dolo 650 TDS for 5 days": accept only with a schedule keyword and a confident drug match.
-    const hasSchedule = matches.some((m) => m.entry.category === "frequency" || m.entry.category === "duration");
-    if (!hasSchedule) return [];
-    const row = parseSegment(null, tokens, tokens.join(" "));
-    if (row && row.confidence >= 0.75) rows.push(row);
-    return rows;
-  }
+  if (forms.length === 0) return parseBareRows(tokens);
 
   forms.forEach((form, i) => {
     const next = forms[i + 1];
@@ -191,6 +268,38 @@ function parseRows(fragment: string): ParsedRow[] {
     if (row) rows.push(row);
   });
   return rows;
+}
+
+/** What a spoken line says about a prescription: used to tell an order from chatter. */
+export function describeRx(text: string): { strength: boolean; frequency: boolean; duration: boolean } {
+  const tokens = canonicalizeSchedule(tokenize(normalize(text)));
+  const matches = findMatches(tokens);
+  const claimed = new Set<number>();
+  for (const m of matches) {
+    if (["frequency", "meal", "duration"].includes(m.entry.category)) {
+      for (let i = m.start; i < m.end; i++) claimed.add(i);
+    }
+  }
+  const generic = findDuration(tokens);
+  if (generic) for (let i = generic.start; i < generic.end; i++) claimed.add(i);
+  const ev = scheduleEvidence(tokens);
+  return {
+    strength: tokens.some((t, i) => !claimed.has(i) && isNumberToken(t) && Number(t) > 0),
+    ...ev,
+  };
+}
+
+/** Frequency / duration spoken in a short edit ("twice a day", "5 days", "for a week"). */
+export function extractSchedule(text: string): { frequency?: FrequencyCode; durationDays?: number } {
+  const tokens = canonicalizeSchedule(tokenize(normalize(text)));
+  const matches = findMatches(tokens);
+  const freq = matches.find((m) => m.entry.category === "frequency");
+  const generic = findDuration(tokens);
+  const dur = matches.find((m) => m.entry.category === "duration");
+  return {
+    ...(freq ? { frequency: freq.entry.term as FrequencyCode } : {}),
+    ...(dur ? { durationDays: Number(dur.entry.term) } : generic ? { durationDays: generic.days } : {}),
+  };
 }
 
 /* ------------------------------------------------------------------ */

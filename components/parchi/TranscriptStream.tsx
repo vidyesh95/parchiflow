@@ -60,7 +60,7 @@ export function TranscriptStream({ lines, interim, filtered }: TranscriptStreamP
       >
         {empty ? (
           <EmptyState>
-            Start the mic or run a simulator. The consultation appears here live.
+            Press the mic and talk as you would in a normal consult, in English, Hindi or Hinglish. Or run a simulator. The consultation appears here live.
           </EmptyState>
         ) : null}
         {lines.map((l) => {

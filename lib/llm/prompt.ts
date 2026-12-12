@@ -30,7 +30,7 @@ Fields (always return every field):
 - symptoms: array of {key, term, source, durationDays, negated}. key MUST be one of: ${SYMPTOM_KEYS.join(", ")}. Map anything else to the closest key or omit it. term is the clinical English term, source is the exact words spoken, durationDays is an integer number of days or null, negated is true when the symptom is denied ("no fever", "bukhar nahi hai").
 - askedKeys: symptom keys the DOCTOR is asking about (questions only). Empty for patient speech and dictation.
 - diagnosis: dictation mode only, the diagnosis as spoken, else null.
-- rxRows: dictation mode only, array of {rawText, drugName, strengthMg, frequency, durationDays, meal}. drugName exactly as spoken (brand or generic), strengthMg a number or null, frequency one of OD/BD/TDS/QID/HS/SOS/STAT, durationDays integer or null, meal one of after_food/before_food/empty_stomach/any.
+- rxRows: dictation mode only, array of {rawText, drugName, strengthMg, frequency, durationDays, meal}. drugName exactly as spoken (brand or generic), strengthMg a number or null, frequency one of OD/BD/TDS/QID/HS/SOS/STAT/WEEKLY (once a week), durationDays integer or null, meal one of after_food/before_food/empty_stomach/any.
 - labs: dictation mode only, canonical test names such as "CBC", "Dengue NS1 Antigen".
 
 Rules:

@@ -50,7 +50,7 @@ export function MicButton({ active, stage, onClick, disabled = false }: MicButto
       </div>
       <div className="leading-tight">
         <p className="text-base font-semibold text-ink">{active ? "Listening…" : "Tap to start"}</p>
-        <p className="text-xs text-muted">Say &ldquo;Write parchi&rdquo; to begin dictation</p>
+        <p className="text-xs text-muted">Talk as in a normal consult; say &ldquo;Write prescription&rdquo; to dictate</p>
       </div>
     </div>
   );

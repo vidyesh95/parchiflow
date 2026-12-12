@@ -23,7 +23,7 @@ const FORMS: ReadonlyArray<DrugForm> = [
   "Inhaler",
   "Sachet",
 ];
-const FREQS: ReadonlyArray<FrequencyCode> = ["OD", "BD", "TDS", "QID", "HS", "SOS", "STAT"];
+const FREQS: ReadonlyArray<FrequencyCode> = ["OD", "BD", "TDS", "QID", "HS", "SOS", "STAT", "WEEKLY"];
 const NO_STRENGTH_FORMS: ReadonlyArray<DrugForm> = ["Inhaler", "Cream", "Drops", "Sachet"];
 const NO_MEAL_FORMS: ReadonlyArray<DrugForm> = ["Inj", "Inhaler", "Cream", "Drops", "Sachet"];
 const NO_DURATION_FREQS: ReadonlyArray<FrequencyCode> = ["STAT", "SOS"];

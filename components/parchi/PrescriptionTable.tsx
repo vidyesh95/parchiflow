@@ -22,6 +22,7 @@ const SCHEDULE: Record<FrequencyCode, string> = {
   HS: "0-0-1",
   SOS: "as needed",
   STAT: "once, now",
+  WEEKLY: "once a week",
 };
 
 const MEAL: Record<PrescriptionRow["meal"], string> = {

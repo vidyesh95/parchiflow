@@ -7,7 +7,7 @@ import type { Differential, FrequencyCode, LangCode, MealTiming, PrescriptionRow
 const PROTOCOLS = protocolsData as unknown as { id: string; name: string }[];
 const PROTOCOL_IDS = new Set(PROTOCOLS.map((p) => p.id));
 
-const FREQS: readonly FrequencyCode[] = ["OD", "BD", "TDS", "QID", "HS", "SOS", "STAT"];
+const FREQS: readonly FrequencyCode[] = ["OD", "BD", "TDS", "QID", "HS", "SOS", "STAT", "WEEKLY"];
 const MEAL_TO_CODE: Record<MealTiming, ExplainMealCode> = {
   after_food: "af",
   before_food: "bf",

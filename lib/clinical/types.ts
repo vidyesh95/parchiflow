@@ -125,7 +125,7 @@ export interface Differential {
   badge?: string;
 }
 
-export type FrequencyCode = "OD" | "BD" | "TDS" | "QID" | "HS" | "SOS" | "STAT";
+export type FrequencyCode = "OD" | "BD" | "TDS" | "QID" | "HS" | "SOS" | "STAT" | "WEEKLY";
 export type MealTiming = "after_food" | "before_food" | "empty_stomach" | "any";
 
 export const FREQ_PER_DAY: Record<FrequencyCode, number> = {
@@ -136,6 +136,7 @@ export const FREQ_PER_DAY: Record<FrequencyCode, number> = {
   HS: 1,
   SOS: 3, // worst-case assumption for dose ceiling
   STAT: 1,
+  WEEKLY: 1 / 7, // once a week: daily-dose ceilings and pack counts use the per-day average
 };
 
 export type SafetyFlagKind =

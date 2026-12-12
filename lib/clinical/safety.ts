@@ -51,6 +51,19 @@ function optionFor(drug: DrugRecord, strengthMg?: number | null): SafetyOption {
 const DELETE_OPTION: SafetyOption = { label: "Delete this line", action: "delete" };
 const KEEP_OPTION: SafetyOption = { label: "Keep as dictated", action: "keep" };
 
+const LEAD_WORDS = new Set(["tab", "tablet", "tabs", "cap", "capsule", "syrup", "syp", "inj", "injection", "give", "prescribe", "start", "add", "also", "take", "continue"]);
+
+/** The medicine name as the doctor said it: words before the first number, minus "Tab" / "give". */
+export function dictatedName(rawText: string): string {
+  const out: string[] = [];
+  for (const t of rawText.trim().toLowerCase().split(/\s+/)) {
+    if (out.length === 0 && LEAD_WORDS.has(t)) continue;
+    if (/^\d/.test(t) || out.length === 3) break;
+    out.push(t);
+  }
+  return out.map(capitalize).join(" ");
+}
+
 function resolveDrug(row: PrescriptionRow): DrugRecord | null {
   const byId = getDrugById(row.drugId);
   if (byId) return byId;
@@ -249,8 +262,22 @@ export function applyFlagOption(
   if (option.action === "delete") return deleteLine(rows, row.line, patient);
 
   if (option.action === "keep") {
+    // "Keep as dictated" on a guessed match keeps the doctor's own words, never the guess:
+    // "Vitamin D3 60000" must not become "Neurobion Forte 60000 mg".
+    const guessed = row.drugId !== null && row.flags.some((f) => f.id === flagId && f.kind === "low_confidence");
+    const kept: PrescriptionRow = guessed
+      ? {
+          ...row,
+          drugId: null,
+          brand: dictatedName(row.rawText) || row.brand,
+          generic: null,
+          brandPriceInr: null,
+          genericPriceInr: null,
+          confirmed: true,
+        }
+      : { ...row, confirmed: true };
     return validateRows(
-      rows.map((r) => (r.id === row.id ? { ...r, confirmed: true } : r)),
+      rows.map((r) => (r.id === row.id ? kept : r)),
       patient,
     );
   }

@@ -1,7 +1,8 @@
 import { extractNameAndStrength, getDrugById, matchDrug } from "./drug-matcher";
 import type { Stage } from "@/lib/workflow/types";
 import { normalize, normalizeForCommand, tokenize } from "./normalize";
-import type { SafetyFlag } from "./types";
+import { extractSchedule } from "./rx-parser";
+import type { FrequencyCode, SafetyFlag } from "./types";
 
 export type Command =
   | { type: "new_patient" }
@@ -16,7 +17,11 @@ export type Command =
   | { type: "confirm" }
   | { type: "delete_line"; line: number }
   | { type: "add" }
-  | { type: "change" };
+  | { type: "change" }
+  /** "remove azithral", "azithral hatao": resolved against the rows by the reducer. */
+  | { type: "delete_drug"; name: string }
+  /** "make it 5 days", "change Dolo to twice a day": name absent = the last row. */
+  | { type: "edit_row"; name?: string; frequency?: FrequencyCode; durationDays?: number };
 
 const NEW_PATIENT = [
   "naya patient", "new patient", "next patient", "नया पेशेंट", "नया पेशंट", "नया मरीज", "नवीन रुग्ण", "नया patient",
@@ -88,6 +93,10 @@ function isShortWith(text: string, phrases: string[], maxTokens: number): boolea
 export interface CommandContext {
   stage?: Stage;
   symptomCount?: number;
+  /** Rows plus lab tests on the parchi. When given, a sign-off / edit needs at least one. */
+  itemCount?: number;
+  /** A spoken question is open: a bare "yes" belongs to it, not to the review confirmation. */
+  questionOpen?: boolean;
 }
 
 const PARCHI_NOUN = String.raw`(?:parchi|prachi|parcha|parche|paarchi|purchi|parchee|parchy|perchi|parchie|parchis|purchy|purchee|perchy|paachi|pachhi|pachi|parshi|partchi|पर्ची|परची|प्राची|पर्चा|பர்ச்சி|பர்சி|பர்ச்சீ|పర్చి|పర్చీ|ಪರ್ಚಿ|ಪರ್ಚೀ|പർച്ചി|പർച്ചീ|પરચી|પર્ચી)`;
@@ -113,6 +122,86 @@ const DONE_TIGHT = new RegExp(
 );
 const DONE_LOOSE = new RegExp(`${HEAD}${DONE_VERB}${GAP}${PARTY_NOUN}${TAIL}`);
 
+
+/* ------------------------------------------------------------------ */
+/* Off-script phrasing: plain-English synonyms, whole short utterances */
+/* ------------------------------------------------------------------ */
+
+const PARCHI_STAGES: ReadonlySet<Stage> = new Set(["DICTATING", "COUNTDOWN", "REVIEW", "SAFETY_HOLD"]);
+const FILLERS = new Set(["ok", "okay", "please", "now", "doctor", "so", "alright", "ji", "sir", "thanks"]);
+const START_FILLERS = new Set([...FILLERS, "let", "s", "lets", "we", "can", "shall", "i", "will", "to"]);
+
+const DONE_SYNONYMS = new Set([
+  "done", "finish", "finished", "complete", "completed", "save", "save prescription", "submit", "print",
+  "print prescription", "that s it", "thats it", "all done", "done prescription", "prescription done",
+  "end consultation", "sign it", "sign off", "sync",
+]);
+const START_SYNONYMS = new Set([
+  "prescription", "new prescription", "rx", "new rx", "medicines", "medicine", "prescribe", "prescribing",
+  "start prescribing",
+]);
+const NEW_CONSULT_SYNONYMS = new Set([
+  "new consultation", "new consult", "start new consult", "start new consultation", "new case", "start new case",
+  "begin new consultation",
+]);
+/** Greedy: every token must belong to one of these phrases ("yes looks good", "haan theek hai"). */
+const REVIEW_YES = ["looks good", "go ahead", "theek hai", "thik hai", "sahi hai", "yes", "yeah", "yep", "ok", "okay", "correct", "fine", "haan", "ha", "ji", "sure"];
+
+/** Whole short utterance: at most `maxTokens` tokens, and once the fillers go, exactly one of `set`. */
+function isWholePhrase(n: string, set: ReadonlySet<string>, fillers: ReadonlySet<string>, maxTokens: number): boolean {
+  const tokens = tokenize(n);
+  if (tokens.length === 0 || tokens.length > maxTokens) return false;
+  return set.has(tokens.filter((t) => !fillers.has(t)).join(" "));
+}
+
+function isReviewYes(n: string): boolean {
+  let tokens = tokenize(n);
+  if (tokens.length === 0 || tokens.length > 4) return false;
+  tokens = tokens.filter((t) => t !== "please" && t !== "that" && t !== "s" && t !== "is" && t !== "it");
+  let rest = tokens.join(" ");
+  while (rest.length > 0) {
+    const hit = REVIEW_YES.find((p) => rest === p || rest.startsWith(`${p} `));
+    if (!hit) return false;
+    rest = rest.slice(hit.length).trim();
+  }
+  return tokens.length > 0;
+}
+
+const NAMELESS = new Set(["it", "this", "that", "them", "all", "everything", "line", "lines", "the", "one"]);
+const DEL_VERB = String.raw`(?:remove|delete|drop|stop|cancel|discard|take off|hatao|hata do|hata dijiye|हटाओ|हटा दो)`;
+const DELETE_DRUG_PRE = new RegExp(String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*${DEL_VERB}\s+(?:the\s+|this\s+)?(.+?)(?:\s+please)?$`);
+const DELETE_DRUG_POST = new RegExp(String.raw`^(?:the\s+)?(.+?)\s+(?:hatao|hata do|hata dijiye|हटाओ|हटा दो|remove|delete|drop|stop)(?:\s+please)?$`);
+
+function drugNameOf(raw: string | undefined): string | null {
+  const name = (raw ?? "").trim();
+  const tokens = tokenize(name);
+  if (tokens.length === 0 || tokens.length > 3) return null;
+  if (tokens.some((t) => NAMELESS.has(t) || /^\d+$/.test(t) || LINE_WORD_SET.has(t))) return null;
+  return name;
+}
+const LINE_WORD_SET = new Set(["line", "lines", "number", "no", "लाइन", "ओळ"]);
+
+const EDIT_UNNAMED = /^(?:please\s+)?(?:make|set|change|update)\s+(?:it|that|this)\s+(?:to\s+|for\s+|as\s+)?(.+)$/;
+const EDIT_NAMED = /^(?:please\s+)?(?:make|set|change|update)\s+(?:the\s+)?(.+?)\s+(?:to|for|as)\s+(.+)$/;
+
+function detectEdit(n: string): Command | null {
+  const unnamed = EDIT_UNNAMED.exec(n);
+  const named = unnamed ? null : EDIT_NAMED.exec(n);
+  const rest = unnamed?.[1] ?? named?.[2];
+  if (!rest || tokenize(rest).length > 6) return null;
+  const name = named ? drugNameOf(named[1]) : undefined;
+  if (name === null) return null;
+  const sched = extractSchedule(rest);
+  if (sched.frequency === undefined && sched.durationDays === undefined) return null;
+  return { type: "edit_row", ...(name ? { name } : {}), ...sched };
+}
+
+function detectDeleteDrug(n: string): Command | null {
+  const m = DELETE_DRUG_PRE.exec(n) ?? DELETE_DRUG_POST.exec(n);
+  const name = drugNameOf(m?.[1]);
+  return name ? { type: "delete_drug", name } : null;
+}
+
 /**
  * Detects a voice command. Returns null for ordinary speech/dictation.
  * "Add Tab Cetzine 10 HS" returns {type:"add"}; the caller still parses the rows.
@@ -134,7 +223,14 @@ export function detectCommand(text: string, ctx: CommandContext = {}): Command |
     if (line >= 1) return { type: "delete_line", line };
   }
 
+  // Off-script edits of the parchi (only when one exists): "remove azithral", "make it 5 days".
+  if (ctx.stage && PARCHI_STAGES.has(ctx.stage) && (ctx.itemCount === undefined || ctx.itemCount > 0)) {
+    const edit = detectDeleteDrug(n) ?? detectEdit(n);
+    if (edit) return edit;
+  }
+
   if (NEW_N.some((p) => contains(n, p)) && tokenize(n).length <= 6) return { type: "new_patient" };
+  if (isWholePhrase(n, NEW_CONSULT_SYNONYMS, FILLERS, 5)) return { type: "new_patient" };
 
   const lead = START_TIGHT.exec(n);
   if (lead && lead.index === 0) {
@@ -144,8 +240,21 @@ export function detectCommand(text: string, ctx: CommandContext = {}): Command |
   if (startPhrase) return { type: "start_dictation", rest: n.slice(startPhrase.length).trim() };
   if (lead && tokenize(n).length <= 5) return { type: "start_dictation" };
   if (isShortWith(n, START_N, 5)) return { type: "start_dictation" };
+  if ((ctx.stage === "LISTENING" || ctx.stage === "IDLE") && isWholePhrase(n, START_SYNONYMS, START_FILLERS, 4)) {
+    return { type: "start_dictation", rest: "" };
+  }
 
   if (isShortWith(n, DONE_N, 4) || DONE_EXACT_N.includes(n)) return { type: "done" };
+  // Plain-English sign-off ("done", "that's it", "save"): only as a whole short utterance, and only
+  // when a parchi exists, so conversation ("that's it, doctor") in LISTENING never signs anything.
+  if (
+    ctx.stage &&
+    PARCHI_STAGES.has(ctx.stage) &&
+    (ctx.itemCount === undefined || ctx.itemCount > 0) &&
+    isWholePhrase(n, DONE_SYNONYMS, FILLERS, 4)
+  ) {
+    return { type: "done" };
+  }
   // Done before write: "done parchi" must not be read as dictation start.
   const tokens = tokenize(n).length;
   if (tokens <= 8 && (DONE_TIGHT.test(n) || (ctx.stage === "DICTATING" && DONE_LOOSE.test(n)))) {
@@ -163,6 +272,7 @@ export function detectCommand(text: string, ctx: CommandContext = {}): Command |
     };
   }
   if (isShortWith(n, CONFIRM_N, 4)) return { type: "confirm" };
+  if (ctx.stage === "REVIEW" && !ctx.questionOpen && isReviewYes(n)) return { type: "confirm" };
   if (startsWithPhrase(n, "add") || startsWithPhrase(n, "aur likho") || startsWithPhrase(n, "और लिखो")) {
     return { type: "add" };
   }

@@ -32,6 +32,7 @@ import { LangToggle } from "./LangToggle";
 import { MicBanner } from "./MicBanner";
 import { MicButton } from "./MicButton";
 import { NOISE_GATE_DEFAULT_DB, NoiseGateSlider } from "./NoiseGateSlider";
+import { TrySaying } from "./TrySaying";
 import { PatientQueue } from "./PatientQueue";
 import { PrintParchi } from "./PrintParchi";
 import { SimulatorBar } from "./SimulatorBar";
@@ -227,6 +228,22 @@ export function ParchiCockpit() {
         ? "denied"
         : null;
 
+  const openLine = state.rows.find((r) => r.flags.length > 0);
+  const holdHint = openLine
+    ? {
+        line: openLine.line,
+        options: (openLine.flags[0]?.options ?? [])
+          .filter((o) => o.action !== "delete" && o.action !== "keep")
+          .map((o) => o.label),
+      }
+    : null;
+
+  // Typed input (command bar, "Try saying" chips) goes the same way as speech.
+  const sendText = (text: string) => {
+    if (interp.active) interp.handle(text, { source: "text" });
+    else ingest(text, { source: "text", lang: ingestLang });
+  };
+
   return (
     <>
       <AssistantCaption />
@@ -285,6 +302,7 @@ export function ParchiCockpit() {
               busy={interp.busy}
             />
           </div>
+          <TrySaying stage={state.stage} rowCount={state.rows.length} hold={holdHint} onSay={sendText} />
           <DictatingBanner stage={state.stage} />
           <MicBanner variant={micBanner} />
           <fieldset className="flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -315,13 +333,7 @@ export function ParchiCockpit() {
           simulatorPatientName={SCENARIOS.find((s) => s.id === sim.runningId)?.patient.name ?? null}
         />
 
-        <CommandBar
-          onSubmit={(text) =>
-            interp.active
-              ? interp.handle(text, { source: "text" })
-              : ingest(text, { source: "text", lang: ingestLang })
-          }
-        />
+        <CommandBar onSubmit={sendText} />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
           <ClinicalCopilotPanel

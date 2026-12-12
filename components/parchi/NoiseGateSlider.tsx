@@ -17,7 +17,7 @@ const PRESETS = [
 
 export function NoiseGateSlider({ value, onChange, min = -70, max = -20 }: NoiseGateSliderProps) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <label htmlFor="noise-gate" className="text-sm font-semibold whitespace-nowrap text-ink">
         Noise gate
       </label>

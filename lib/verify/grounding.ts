@@ -2,6 +2,7 @@ import { DRUGS, extractNameAndStrength, getDrugById, matchDrug } from "@/lib/cli
 import { findMatches } from "@/lib/clinical/lexicon";
 import { isNumberToken, normalize, tokenize } from "@/lib/clinical/normalize";
 import { parseDictation } from "@/lib/clinical/rx-parser";
+import { canonicalizeSchedule } from "@/lib/clinical/schedule";
 import type { DrugRecord, PrescriptionRow, TranscriptLine } from "@/lib/clinical/types";
 import type { VerifierCheck, VerifierResult } from "@/lib/contracts";
 import type { VerifyInput } from "./types";
@@ -168,7 +169,9 @@ function analyseSegment(lineId: string, tokens: string[]): Segment {
   return { lineId, ...segmentMemo(tokens.join(" "), () => analyseTokens(tokens)) };
 }
 
-function analyseTokens(tokens: string[]): Omit<Segment, "lineId"> {
+function analyseTokens(spoken: string[]): Omit<Segment, "lineId"> {
+  // Same shorthand the parser reads ("1-0-1", "morning and night", "when needed", "for a week").
+  const tokens = canonicalizeSchedule(spoken);
   const matches = findMatches(tokens);
   const claimed = new Set<number>();
   const frequencies: string[] = [];
@@ -198,7 +201,8 @@ function analyseTokens(tokens: string[]): Omit<Segment, "lineId"> {
     const n = Number(tok);
     strengths.push(unit === "mcg" ? n / 1000 : unit === "gm" || unit === "g" ? n * 1000 : n);
   }
-  return { tokens, strengths, frequencies, durations };
+  for (const m of text.matchAll(/(\d+) (?:month|months|mahina|mahine)(?: |$)/g)) durations.push(Number(m[1]) * 30);
+  return { tokens: spoken, strengths, frequencies, durations };
 }
 
 /** Segments of doctor speech that talk about this row: from its drug name to the next row's drug name. */

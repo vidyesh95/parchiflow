@@ -21,7 +21,8 @@ import {
   alternativeAck,
   applicableAlternative,
 } from "@/lib/clinical";
-import { getDrugById, representativeForMolecule } from "@/lib/clinical/drug-matcher";
+import { extractNameAndStrength, getDrugById, representativeForMolecule } from "@/lib/clinical/drug-matcher";
+import { describeRx } from "@/lib/clinical/rx-parser";
 import type { FindingSeverity, SecondOpinionFinding } from "@/lib/contracts";
 import type {
   ConversationParse,
@@ -306,6 +307,7 @@ const FREQUENCY_WORDS: Record<string, string> = {
   QID: "four times a day",
   HS: "at bedtime",
   SOS: "when needed",
+  WEEKLY: "once a week",
 };
 
 /* Asked-question state ------------------------------------------------ */
@@ -625,11 +627,54 @@ function tryCommit(prev: WorkflowState, now: number): WorkflowState {
 
 const RX_LEAD = /^(?:diagnosis|provisional diagnosis|dx|tab|tablet|tabs|cap|capsule|syrup|syp|inj|injection|advise|advice|investigations|rx|prescribe)\b/;
 
-export function looksLikeRxLine(text: string, lang: TranscriptLine["lang"]): boolean {
+/** First-person / past-tense history ("I took Dolo", "was given", "kha raha tha"): the patient's, never an order. */
+const HISTORY_RE =
+  /\b(?:i|i'm|im|i've|ive|my|maine|mujhe|mera|meri|taking|took|taken|had|liya|li thi|le raha|le rahi|kha raha|kha rahi|khaya|khayi|di thi|diya tha|diya thi|di gayi|was given|were given|been taking|have been|(?:was|is|were) on)\b/;
+const QUESTION_RE = /\?\s*$|^(?:do|did|does|have|has|are|is|was|were|any|kya|kab|kitne|how|what|which|when|why|should)\b/;
+/** An order opens with a prescribing verb or form word ("Give ...", "Also ...", "Syrup ..."). */
+const ORDER_VERB_LEAD =
+  /^(?:(?:ok|okay|so|now|please|and|then|doctor)\s+)*(?:give|prescribe|start|add|also|take|continue|put|tab|tablet|tabs|cap|capsule|syrup|syp|inj|injection|rx|let's prescribe)\b/;
+
+export function looksLikeRxLine(
+  text: string,
+  lang: TranscriptLine["lang"],
+  opts: { patientFixed?: boolean } = {},
+): boolean {
   const n = text.trim().toLowerCase().replace(/^[^a-z]+/, "");
-  if (!RX_LEAD.test(n)) return false;
-  const parse = parseDictation(text, lang);
-  return parse.rows.length > 0 || parse.labs.length > 0 || parse.diagnosis !== null;
+  if (RX_LEAD.test(n)) {
+    const parse = parseDictation(text, lang);
+    if (parse.rows.length > 0 || parse.labs.length > 0 || parse.diagnosis !== null) return true;
+  }
+  return !opts.patientFixed && looksLikeImplicitRx(text, lang);
+}
+
+/**
+ * Plain-English / Hinglish order with no magic words ("Give paracetamol 650 three times a day for
+ * 3 days", "Dolo 650 din mein teen baar khane ke baad paanch din"): a known drug matched with good
+ * confidence AND (an order verb, or at least two of strength / frequency / duration). History speech
+ * and questions never qualify.
+ */
+function looksLikeImplicitRx(text: string, lang: TranscriptLine["lang"]): boolean {
+  const n = text.trim().toLowerCase().replace(/^[^a-z]+/, "");
+  if (!n || HISTORY_RE.test(n) || QUESTION_RE.test(n)) return false;
+  const known = parseDictation(text, lang).rows.some((r) => r.drugId !== null && r.confidence >= 0.85);
+  if (!known) return false;
+  if (ORDER_VERB_LEAD.test(n)) return true;
+  const ev = describeRx(text);
+  return [ev.strength, ev.frequency, ev.duration].filter(Boolean).length >= 2;
+}
+
+/** Rows that are the drug the doctor named (brand or molecule; unknown medicines by spoken name). */
+function rowsNamed(rows: PrescriptionRow[], name: string): PrescriptionRow[] {
+  const m = matchDrug(name);
+  const known = m.drug !== null && m.confidence >= 0.75 ? m.drug : null;
+  return rows.filter((r) => {
+    if (known) {
+      const d = getDrugById(r.drugId) ?? matchDrug(r.brand).drug;
+      if (d?.molecule === known.molecule) return true;
+    }
+    return m.spokenName !== "" && extractNameAndStrength(r.brand).name === m.spokenName;
+  });
 }
 
 function onUtterance(
@@ -638,14 +683,24 @@ function onUtterance(
   source: WorkflowAction & { type: "UTTERANCE" },
 ): WorkflowState {
   const now = line.ts;
-  let command = detectCommand(line.text, { stage: prev.stage, symptomCount: prev.symptoms.length });
+  let command = detectCommand(line.text, {
+    stage: prev.stage,
+    symptomCount: prev.symptoms.length,
+    itemCount: prev.rows.length + prev.labs.length,
+    questionOpen: prev.askedFindingId !== null,
+  });
   let state: WorkflowState = prev;
 
   // Implicit "write parchi": live speech recognition often drops the short
   // command, so a doctor line that starts like a prescription line
   // ("Diagnosis ...", "Tab ...", "Syrup ...", "Advise ...") during the
   // conversation enters dictation by itself.
-  if (!command && (prev.stage === "LISTENING" || prev.stage === "IDLE") && looksLikeRxLine(line.text, line.lang)) {
+  const patientFixed = (source.source === "simulator" || source.speakerFixed) && line.speaker === "patient";
+  if (
+    !command &&
+    (prev.stage === "LISTENING" || prev.stage === "IDLE") &&
+    looksLikeRxLine(line.text, line.lang, { patientFixed })
+  ) {
     command = { type: "start_dictation" };
   }
 
@@ -777,6 +832,36 @@ function onUtterance(
         },
         now,
       );
+    case "delete_drug": {
+      const hit = rowsNamed(state.rows, command.name);
+      if (hit.length !== 1 || !hit[0]) break;
+      return settleKeepReview(
+        {
+          ...state,
+          rows: deleteLine(state.rows, hit[0].line, state.patient),
+          lastCommand: `${command.name} hatao`,
+        },
+        now,
+      );
+    }
+    case "edit_row": {
+      const last = state.rows[state.rows.length - 1];
+      const target = command.name ? (rowsNamed(state.rows, command.name).length === 1 ? rowsNamed(state.rows, command.name)[0] : undefined) : last;
+      if (!target) break;
+      const rows = validateRows(
+        state.rows.map((r) =>
+          r.id === target.id
+            ? {
+                ...r,
+                ...(command.frequency ? { frequency: command.frequency } : {}),
+                ...(command.durationDays !== undefined ? { durationDays: command.durationDays } : {}),
+              }
+            : r,
+        ),
+        state.patient,
+      );
+      return settleKeepReview({ ...state, rows, lastCommand: `edit line ${target.line}` }, now);
+    }
     case "done": {
       // "Done parchi" is the doctor's explicit sign-off: sync now (still
       // blocked by any open safety flag). Silence only asks for review.

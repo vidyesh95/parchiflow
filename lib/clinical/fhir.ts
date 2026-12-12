@@ -24,6 +24,7 @@ const FREQUENCY_TEXT: Record<FrequencyCode, string> = {
   HS: "at bedtime",
   SOS: "only if needed",
   STAT: "immediately, once",
+  WEEKLY: "once a week",
 };
 
 const MEAL_TEXT = {
@@ -41,6 +42,7 @@ const TIMING_CODE: Record<FrequencyCode, string> = {
   HS: "HS",
   SOS: "PRN",
   STAT: "STAT",
+  WEEKLY: "WK",
 };
 
 function slug(s: string): string {
@@ -152,9 +154,10 @@ export function buildFhirBundle(input: FhirBundleInput): object {
         text: dosageText(row),
         timing: {
           repeat: {
-            frequency: FREQ_PER_DAY[row.frequency],
+            // Weekly is "1 per 1 week"; everything else is N per day.
+            frequency: row.frequency === "WEEKLY" ? 1 : FREQ_PER_DAY[row.frequency],
             period: 1,
-            periodUnit: "d",
+            periodUnit: row.frequency === "WEEKLY" ? "wk" : "d",
             ...(row.durationDays ? { boundsDuration: { value: row.durationDays, unit: "day", system: "http://unitsofmeasure.org", code: "d" } } : {}),
           },
           code: { coding: [{ system: TIMING_SYSTEM, code: TIMING_CODE[row.frequency] }] },

@@ -6,8 +6,6 @@ interface CommandBarProps {
   onSubmit: (text: string) => void;
 }
 
-const EXAMPLES = ["Write parchi", "Tab Azithro 500 OD for 3 days", "Line 1 hatao", "Done parchi"];
-
 export function CommandBar({ onSubmit }: CommandBarProps) {
   const [text, setText] = useState("");
 
@@ -32,7 +30,7 @@ export function CommandBar({ onSubmit }: CommandBarProps) {
           type="text"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="e.g. Tab Azithral 500 OD for 3 days · Line 2 hatao · Done parchi"
+          placeholder="e.g. Paracetamol 650 three times a day for 3 days · Remove line 2 · Done"
           aria-labelledby="command-bar-heading"
           autoComplete="off"
           className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted"
@@ -45,19 +43,6 @@ export function CommandBar({ onSubmit }: CommandBarProps) {
           Send
         </button>
       </form>
-      <ul className="mt-2 flex flex-wrap gap-2" aria-label="Example commands">
-        {EXAMPLES.map((ex) => (
-          <li key={ex}>
-            <button
-              type="button"
-              onClick={() => onSubmit(ex)}
-              className="rounded-full border border-line bg-paper px-3 py-1 text-xs font-semibold text-ink hover:border-teal-500 hover:bg-teal-50"
-            >
-              {ex}
-            </button>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
