@@ -165,7 +165,7 @@ export function PrescriptionTable({
                         </p>
                         {r.source === "gemini" ? (
                           <span className="mt-1 inline-block rounded bg-teal-50 px-1.5 py-0.5 text-[11px] font-semibold text-teal-700">
-                            Gemini
+                            <span aria-hidden="true">✦ </span>Gemini
                           </span>
                         ) : null}
                       </td>

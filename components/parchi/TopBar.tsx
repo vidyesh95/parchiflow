@@ -3,6 +3,7 @@
 import type { EngineSource, LangCode } from "@/lib/clinical/types";
 import type { Stage } from "@/lib/workflow/types";
 import { useNow } from "@/hooks/useNow";
+import { friendlyModelName } from "@/lib/ui/model-name";
 import { LangBadges } from "./LangBadges";
 import { StagePill } from "./StagePill";
 import { Waveform } from "./Waveform";
@@ -10,6 +11,8 @@ import { Waveform } from "./Waveform";
 interface TopBarProps {
   stage: Stage;
   engine: EngineSource;
+  geminiModel?: string | null;
+  geminiUses?: number;
   detectedLangs: LangCode[];
   consultStartedAt: number | null;
   countdownDeadline: number | null;
@@ -51,9 +54,49 @@ function Counter({
   );
 }
 
+const ENGINE_NOTE =
+  "Gemini helps understand mixed-language speech and translate. Safety checks, verifiers and the record run on this device.";
+
+/** Two compact pills: what runs on this device, and what Gemini did in this consult. */
+function EnginePills({
+  engine,
+  model,
+  uses,
+}: {
+  engine: EngineSource;
+  model: string | null;
+  uses: number;
+}) {
+  const on = engine === "gemini";
+  const geminiLabel = on ? `${friendlyModelName(model)} · used ${uses}×` : "Gemini off · local only";
+  return (
+    <div className="flex flex-wrap items-center gap-1.5" title={ENGINE_NOTE} aria-label={ENGINE_NOTE}>
+      <span className="rounded-full border border-teal-100 bg-teal-50 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-teal-700">
+        Safety: on-device rules
+      </span>
+      <span
+        className={`rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
+          on ? "border-line bg-paper text-ink" : "border-line bg-paper text-muted"
+        }`}
+      >
+        {/* key remounts the flash each time the count goes up */}
+        <span
+          key={uses}
+          className={`-mx-1 rounded-full px-1 ${uses > 0 ? "motion-safe:animate-gemini-flash" : ""}`}
+        >
+          {on ? <span aria-hidden="true">✦ </span> : null}
+          {geminiLabel}
+        </span>
+      </span>
+    </div>
+  );
+}
+
 export function TopBar({
   stage,
   engine,
+  geminiModel = null,
+  geminiUses = 0,
   detectedLangs,
   consultStartedAt,
   countdownDeadline,
@@ -93,12 +136,7 @@ export function TopBar({
 
           <div className="flex flex-wrap items-center gap-2">
             <StagePill stage={stage} secondsLeft={secondsLeft} />
-            <span
-              className="min-w-[10.5rem] rounded-full border border-line bg-paper px-3 py-1 text-center text-xs font-semibold whitespace-nowrap text-ink sm:min-w-0"
-              aria-label={`Engine: ${engine === "gemini" ? "Gemini" : "Local Clinical Engine"}`}
-            >
-              {engine === "gemini" ? "Gemini" : "Local Clinical Engine"}
-            </span>
+            <EnginePills engine={engine} model={geminiModel} uses={geminiUses} />
           </div>
 
           <div className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2 sm:gap-x-5">

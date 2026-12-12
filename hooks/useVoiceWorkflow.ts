@@ -87,7 +87,7 @@ export function useVoiceWorkflow(opts: {
     let cancelled = false;
     fetch("/api/health")
       .then((r) => (r.ok ? r.json() : null))
-      .then((j: { engine?: string } | null) => {
+      .then((j: { engine?: string; model?: string } | null) => {
         if (cancelled) return;
         const on = j?.engine === "gemini";
         geminiRef.current = on;
@@ -97,7 +97,7 @@ export function useVoiceWorkflow(opts: {
           prewarmSpeech(COMMIT_PROMPT, "en-IN", "assistant");
           prewarmSpeech(REVIEW_PROMPT, "en-IN", "assistant");
         }
-        dispatch({ type: "SET_ENGINE", engine: on ? "gemini" : "local" });
+        dispatch({ type: "SET_ENGINE", engine: on ? "gemini" : "local", model: on ? j?.model : undefined });
       })
       .catch(() => {});
     return () => {

@@ -133,7 +133,7 @@ export function useLiveInterpreter({ state, ingest, dispatch, muted }: Opts): Li
       try {
         const en = await translateText(text, lang, "en-IN");
         if (en && gen === genRef.current) {
-          dispatchRef.current({ type: "ATTACH_TRANSLATION", id, translation: { lang: "en-IN", text: en } });
+          dispatchRef.current({ type: "ATTACH_TRANSLATION", id, translation: { lang: "en-IN", text: en, by: "gemini" } });
         }
       } finally {
         setPatientPending((n) => Math.max(0, n - 1));
@@ -156,7 +156,7 @@ export function useLiveInterpreter({ state, ingest, dispatch, muted }: Opts): Li
         const t = await translateText(text, "en-IN", patientLang);
         if (gen !== genRef.current) return release(0);
         if (!t) return release(0); // silent failure: stay on the doctor's turn
-        dispatchRef.current({ type: "ATTACH_TRANSLATION", id, translation: { lang: patientLang, text: t } });
+        dispatchRef.current({ type: "ATTACH_TRANSLATION", id, translation: { lang: patientLang, text: t, by: "gemini" } });
         if (!mutedRef.current) {
           setDoctorBusy("speaking");
           speakingRef.current = true;

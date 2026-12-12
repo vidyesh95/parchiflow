@@ -104,6 +104,7 @@ function freshConsult(prev: WorkflowState, now: number, resetLang = false): Work
     patientLangSource: resetLang ? "auto" : prev.patientLangSource,
     patientLangLocked: resetLang ? false : prev.patientLangLocked,
     engine: prev.engine,
+    geminiModel: prev.geminiModel,
     stage: "LISTENING",
     consultStartedAt: now,
   };
@@ -912,7 +913,7 @@ function applyLlm(
   now: number,
 ): WorkflowState {
   if (state.stage === "COMMITTED" || state.stage === "IDLE") return state;
-  let next: WorkflowState = { ...state, engine: "gemini" };
+  let next: WorkflowState = { ...state, engine: "gemini", geminiUses: state.geminiUses + 1 };
 
   if (mode === "conversation") {
     const known = new Set(next.symptoms.map((s) => s.key));
@@ -1024,7 +1025,11 @@ function reduce(state: WorkflowState, action: WorkflowAction): WorkflowState {
       if (i === -1) return state;
       const transcript = state.transcript.slice();
       transcript[i] = { ...transcript[i], translation: action.translation };
-      return { ...state, transcript };
+      return {
+        ...state,
+        transcript,
+        geminiUses: action.translation.by === "gemini" ? state.geminiUses + 1 : state.geminiUses,
+      };
     }
 
     case "FILTERED":
@@ -1111,7 +1116,7 @@ function reduce(state: WorkflowState, action: WorkflowAction): WorkflowState {
     }
 
     case "SET_ENGINE":
-      return { ...state, engine: action.engine };
+      return { ...state, engine: action.engine, geminiModel: action.model ?? state.geminiModel };
 
     case "ACK_EFFECTS": {
       const ids = new Set(action.ids);

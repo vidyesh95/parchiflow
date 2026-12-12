@@ -29,6 +29,8 @@ export function createInitialState(): WorkflowState {
     frozenRemainingMs: null,
     detectedLangs: [],
     engine: "local",
+    geminiUses: 0,
+    geminiModel: null,
     lastCommand: null,
     askedKeys: [],
     announcedFlagIds: [],

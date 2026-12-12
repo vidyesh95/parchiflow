@@ -69,6 +69,10 @@ export interface WorkflowState {
   frozenRemainingMs: number | null;
   detectedLangs: LangCode[];
   engine: EngineSource;
+  /** Times Gemini actually contributed to THIS consult (analysis merged, or a translation attached). */
+  geminiUses: number;
+  /** Gemini model id reported by /api/health; session-level (kept across consults). */
+  geminiModel: string | null;
   lastCommand: string | null;
   /** Keys the doctor has asked about (closes nudges). */
   askedKeys: string[];
@@ -142,5 +146,5 @@ export type WorkflowAction =
   | { type: "SET_PATIENT"; patch: Partial<PatientInfo>; now?: number }
   | { type: "SET_LANG_MODE"; mode: "auto" }
   | { type: "SET_LANG_MODE"; mode: "manual"; lang: LangCode }
-  | { type: "SET_ENGINE"; engine: EngineSource }
+  | { type: "SET_ENGINE"; engine: EngineSource; model?: string }
   | { type: "ACK_EFFECTS"; ids: string[] };

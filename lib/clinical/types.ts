@@ -25,7 +25,12 @@ export interface TranscriptLine {
    * Display-only translation, never read by the clinical engine. Patient line: English. Doctor line:
    * the question in the patient's language, spoken by the interpreter voice.
    */
-  translation?: { lang: LangCode; text: string };
+  translation?: {
+    lang: LangCode;
+    text: string;
+    /** Set when the text came from Gemini (live interpreter). Scripted/simulator translations leave it unset. */
+    by?: "gemini";
+  };
 }
 
 /* ------------------------------------------------------------------ */

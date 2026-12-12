@@ -116,11 +116,18 @@ export function TranscriptStream({ lines, interim, filtered }: TranscriptStreamP
 function TranslationLine({ line, speaking }: { line: TranscriptLine; speaking: string | null }) {
   const t = line.translation;
   if (!t) return null;
+  const tag =
+    t.by === "gemini" ? (
+      <span className="shrink-0 text-[10px] font-medium text-muted/80" aria-label="Translated by Gemini">
+        <span aria-hidden="true">✦ </span>Gemini
+      </span>
+    ) : null;
   if (t.lang === "en-IN") {
     return (
       <p className="mt-0.5 flex items-baseline gap-1.5 text-xs text-muted">
         <span className="rounded bg-line px-1 text-[10px] font-semibold text-ink">EN</span>
         <span lang="en">{t.text}</span>
+        {tag}
       </p>
     );
   }
@@ -136,6 +143,7 @@ function TranslationLine({ line, speaking }: { line: TranscriptLine; speaking: s
       <span lang={t.lang.slice(0, 2)} className={t.lang === "hi-IN" || t.lang === "mr-IN" ? "font-deva" : ""}>
         {t.text}
       </span>
+      {tag}
     </p>
   );
 }
