@@ -42,8 +42,8 @@ export default function DeckPage() {
         <h1>ParchiFlow</h1>
         <p className="tagline">&ldquo;Speak the consult. Skip the typing.&rdquo;</p>
         <p className="lede">
-          A voice-first clinical copilot and smart prescription engine for Indian OPDs. English, Hindi,
-          Hinglish and Marathi in, a safety-checked parchi out.
+          A voice-first clinical copilot and smart prescription engine for Indian OPDs. Hindi, Marathi,
+          Kannada, Tamil, Telugu, Gujarati, Malayalam, English and Hinglish in, a safety-checked parchi out.
         </p>
         <p className="lede">Vidyesh Churi</p>
         <p className="lede">
@@ -147,10 +147,14 @@ export default function DeckPage() {
               <td>Wispr Flow text bar</td>
               <td>Dictate or type commands when no mic is available</td>
             </tr>
+            <tr>
+              <td>Scan old parchi → Try sample paper</td>
+              <td>Follow-up from the paper&rsquo;s QR, no database; &ldquo;Repeat medicines&rdquo; is re-checked (a toddler&rsquo;s cough syrup is held)</td>
+            </tr>
           </tbody>
         </table>
         <p className="lede" style={{ marginTop: 22 }}>
-          Run it: <strong>docker compose up --build</strong> then open <strong>localhost:3000</strong>.
+          Try it: <strong>parchiflow.vercel.app</strong> (or <strong>docker compose up --build</strong>, then localhost:3000).
         </p>
       </Slide>
 
@@ -402,7 +406,7 @@ export default function DeckPage() {
             </tr>
             <tr>
               <td>TTS</td>
-              <td>Gemini TTS (optional, natural Hindi/Marathi voice)</td>
+              <td>Gnani voices (doctor, patient, interpreter) and Gemini TTS (ParchiFlow&rsquo;s voice); demo lines pre-recorded</td>
               <td>Browser speechSynthesis voice, then on-screen amber prompt and tap</td>
             </tr>
             <tr>
@@ -461,8 +465,8 @@ export default function DeckPage() {
             </tr>
             <tr>
               <td>Regulation and privacy (DPDP, software as a medical device)</td>
-              <td>Decision support only, no efficacy claims, no audio stored, records on device, consent prompt</td>
-              <td>Consent in pilot build; regulatory advice before claims</td>
+              <td>Decision support only, no efficacy claims, no audio stored, records on device</td>
+              <td>Consent step in the pilot build; regulatory advice before claims</td>
             </tr>
             <tr>
               <td>Drug coverage (55 drugs, 26 rules)</td>
