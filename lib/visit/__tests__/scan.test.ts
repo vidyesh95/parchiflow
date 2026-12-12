@@ -29,3 +29,15 @@ describe("decodeQrFromSource", () => {
     expect(await decodeQrFromSource({ width: 0, height: 0 } as never)).toBeNull();
   });
 });
+
+describe("a code inside a forwarded WhatsApp message", () => {
+  it("finds and classifies the code in surrounding text", async () => {
+    const { findVisitCode, visitCodeFromVisit } = await import("../codec");
+    const { SAMPLE_VISIT } = await import("../sample");
+    const code = visitCodeFromVisit(SAMPLE_VISIT);
+    const message = `*Shree Sai Clinic*\nNamaste Aarav Joshi,\n\nAt your next visit, show this message (or the paper) to the doctor. Follow-up code:\n${code}\n   पुढच्या भेटीत हा मेसेज दाखवा.\n\n_Generated via ParchiFlow_`;
+    expect(findVisitCode(message)).toBe(code);
+    expect(classifyScan(message).kind).toBe("visit");
+    expect(findVisitCode("tab dolo 650 tds")).toBeNull();
+  });
+});

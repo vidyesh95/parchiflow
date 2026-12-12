@@ -1,4 +1,4 @@
-import { decodeVisit, VISIT_PREFIX } from "./codec";
+import { decodeVisit, findVisitCode } from "./codec";
 import type { PreviousVisit } from "./types";
 
 export type ScanResult = { kind: "visit"; visit: PreviousVisit } | { kind: "family" } | { kind: "other" };
@@ -6,8 +6,9 @@ export type ScanResult = { kind: "visit"; visit: PreviousVisit } | { kind: "fami
 /** What a scanned / pasted QR text is: our visit code, the family explainer link, or something else. */
 export function classifyScan(text: string): ScanResult {
   const t = (text ?? "").trim();
-  if (t.startsWith(VISIT_PREFIX)) {
-    const visit = decodeVisit(t);
+  const code = findVisitCode(t);
+  if (code) {
+    const visit = decodeVisit(code);
     return visit ? { kind: "visit", visit } : { kind: "other" };
   }
   if (/\/explain#/i.test(t)) return { kind: "family" };

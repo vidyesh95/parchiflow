@@ -249,7 +249,7 @@ export function ParchiCockpit() {
   // Typed input (command bar, "Try saying" chips) goes the same way as speech.
   const sendText = (text: string) => {
     // A follow-up code is for the scanner only: never the analyzer, Gemini or the interpreter.
-    if (text.trim().startsWith(VISIT_PREFIX)) return;
+    if (text.includes(VISIT_PREFIX)) return;
     if (interp.active) interp.handle(text, { source: "text" });
     else ingest(text, { source: "text", lang: ingestLang });
   };

@@ -231,7 +231,13 @@ export function CommitDrawer({
         Auto-print on commit
       </label>
 
-      <WhatsAppCard state={state} clinicName={CLINIC_NAME} doctorName={DOCTOR_NAME} showGeneric={showGeneric} />
+      <WhatsAppCard
+        state={state}
+        clinicName={CLINIC_NAME}
+        doctorName={DOCTOR_NAME}
+        showGeneric={showGeneric}
+        followUpCode={followUpCode}
+      />
       <FhirModal
         state={state}
         open={fhirOpen}

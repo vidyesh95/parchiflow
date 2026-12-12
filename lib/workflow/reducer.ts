@@ -787,7 +787,7 @@ function onUtterance(
 ): WorkflowState {
   const now = line.ts;
   // A follow-up code is data for the scanner, never speech: it must not reach the parser or the analyzer.
-  if (line.text.trim().startsWith(VISIT_PREFIX)) return prev;
+  if (line.text.includes(VISIT_PREFIX)) return prev;
   let command = detectCommand(line.text, {
     stage: prev.stage,
     symptomCount: prev.symptoms.length,

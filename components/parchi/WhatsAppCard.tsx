@@ -5,7 +5,6 @@ import { ExplainQr } from "./ExplainQr";
 import {
   buildWhatsAppLayout,
   buildWhatsAppMessage,
-  parchiFileName,
   waMeUrl,
 } from "@/lib/clinical/whatsapp";
 import { buildExplainPayload } from "@/lib/explain/codec";
@@ -19,6 +18,8 @@ export interface WhatsAppCardProps {
   clinicName: string;
   doctorName: string;
   showGeneric?: boolean;
+  /** Same follow-up code as the paper's QR. */
+  followUpCode?: string;
 }
 
 const LANG_LABEL: Record<LangCode, string> = {
@@ -50,7 +51,7 @@ function renderParts(line: string) {
   );
 }
 
-export function WhatsAppCard({ state, clinicName, doctorName, showGeneric }: WhatsAppCardProps) {
+export function WhatsAppCard({ state, clinicName, doctorName, showGeneric, followUpCode }: WhatsAppCardProps) {
   const explainUrl = explainUrlFor(state);
   const explain = buildExplainPayload({
     rows: state.rows,
@@ -59,11 +60,10 @@ export function WhatsAppCard({ state, clinicName, doctorName, showGeneric }: Wha
     patientLang: state.patient.lang,
   });
   const caption = explainCaption(explain.lang);
-  const ctx = { clinicName, doctorName, explainUrl, showGeneric };
+  const ctx = { clinicName, doctorName, explainUrl, showGeneric, followUpCode };
   const message = buildWhatsAppMessage(state, ctx);
   const layout = buildWhatsAppLayout(state, ctx);
   const href = waMeUrl(state.patient.phone, message);
-  const file = parchiFileName(state.patient.name);
 
   return (
     <div className="rounded-xl border border-line bg-[#ECE5DD] p-3">
@@ -71,15 +71,6 @@ export function WhatsAppCard({ state, clinicName, doctorName, showGeneric }: Wha
         WhatsApp preview{state.patient.phone ? ` · ${state.patient.phone}` : " · no phone on file"}
       </p>
       <div className="ml-auto max-w-[92%] rounded-lg rounded-tr-none bg-[#DCF8C6] p-2.5 text-[13px] leading-snug text-ink shadow-sm">
-        <div className="mb-2 flex items-center gap-2 rounded-md bg-white/70 px-2 py-1.5 text-xs">
-          <span
-            aria-hidden="true"
-            className="rounded bg-danger-500 px-1 py-0.5 text-[10px] font-bold text-white"
-          >
-            PDF
-          </span>
-          <span className="truncate font-medium">PDF · {file}</span>
-        </div>
         <div className="@container max-h-64 overflow-y-auto font-deva break-words">
           <div className="whitespace-pre-wrap">{layout.header.map((l, i) => (
               <div key={i}>{renderParts(l)}</div>

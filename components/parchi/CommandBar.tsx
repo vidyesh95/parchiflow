@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { decodeVisit, VISIT_PREFIX } from "@/lib/visit/codec";
+import { decodeVisit, findVisitCode } from "@/lib/visit/codec";
 import type { PreviousVisit } from "@/lib/visit/types";
 
 interface CommandBarProps {
@@ -18,8 +18,10 @@ export function CommandBar({ onSubmit, onLoadVisit }: CommandBarProps) {
     e.preventDefault();
     const t = text.trim();
     if (!t) return;
-    if (t.startsWith(VISIT_PREFIX)) {
-      const visit = decodeVisit(t);
+    // A scanner types the bare code; a forwarded WhatsApp message carries it inside other text.
+    const code = findVisitCode(t);
+    if (code) {
+      const visit = decodeVisit(code);
       if (!visit) {
         setNotice("That follow-up code looks damaged. Scan it again or choose a photo.");
         return;

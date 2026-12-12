@@ -185,6 +185,16 @@ function decodeText(raw: string, max: number): string {
 }
 
 /** Strict, never throws. Null for anything that is not a well-formed PFV1 visit code. */
+/**
+ * The first follow-up code inside any text, e.g. a whole WhatsApp message the patient forwarded.
+ * Codes never contain whitespace, so the token ends at the first space or line break.
+ */
+export function findVisitCode(text: string | null | undefined): string | null {
+  if (typeof text !== "string") return null;
+  const m = /PFV1\.\S+/.exec(text);
+  return m ? m[0] : null;
+}
+
 export function decodeVisit(text: string | null | undefined): PreviousVisit | null {
   try {
     if (typeof text !== "string") return null;

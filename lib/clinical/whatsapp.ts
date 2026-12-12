@@ -9,7 +9,20 @@ export interface WhatsAppContext {
   explainUrl?: string;
   /** Doctor's Jan Aushadhi toggle; generic names are only shared when it is on (default on). */
   showGeneric?: boolean;
+  /** Follow-up code (PFV1.…), the same one the paper's QR carries; appended when present. */
+  followUpCode?: string;
 }
+
+const NEXT_VISIT_LINE: Record<LangCode, string> = {
+  "en-IN": "At your next visit, show this message (or the paper) to the doctor. Follow-up code:",
+  "hi-IN": "अगली बार आएँ तो यह मैसेज (या पर्ची) डॉक्टर को दिखाएँ।",
+  "mr-IN": "पुढच्या भेटीत हा मेसेज (किंवा पर्ची) डॉक्टरांना दाखवा.",
+  "ta-IN": "அடுத்த முறை வரும்போது இந்த செய்தியை (அல்லது சீட்டை) மருத்துவரிடம் காட்டவும்.",
+  "gu-IN": "આગલી મુલાકાતે આ મેસેજ (અથવા પર્ચી) ડૉક્ટરને બતાવો.",
+  "te-IN": "తదుపరి సారి వచ్చినప్పుడు ఈ మెసేజ్ (లేదా పర్చి) డాక్టర్‌కు చూపించండి.",
+  "kn-IN": "ಮುಂದಿನ ಭೇಟಿಯಲ್ಲಿ ಈ ಸಂದೇಶವನ್ನು (ಅಥವಾ ಪರ್ಚಿಯನ್ನು) ವೈದ್ಯರಿಗೆ ತೋರಿಸಿ.",
+  "ml-IN": "അടുത്ത തവണ വരുമ്പോൾ ഈ സന്ദേശം (അല്ലെങ്കിൽ പർച്ചി) ഡോക്ടറെ കാണിക്കുക.",
+};
 
 const FOLLOW_UP: Record<LangCode, string> = {
   "en-IN": "Follow up if fever persists for more than 3 days.",
@@ -79,15 +92,16 @@ const GREETING: Record<LangCode, { withMeds: (n: string) => string; plain: (n: s
 };
 
 /** Patient-language labels. Clinical values (diagnosis, test names) stay English in both columns. */
-const LABELS: Record<LangCode, { attached: string; diagnosis: string; tests: string }> = {
-  "en-IN": { attached: "Your prescription (parchi) is attached.", diagnosis: "Diagnosis", tests: "Tests advised" },
-  "hi-IN": { attached: "आपकी पर्ची साथ में भेजी गई है।", diagnosis: "निदान", tests: "जाँच करवाएँ" },
-  "mr-IN": { attached: "तुमची चिठ्ठी (पर्ची) सोबत जोडली आहे.", diagnosis: "निदान", tests: "तपासण्या करा" },
-  "ta-IN": { attached: "உங்கள் மருந்துச் சீட்டு இணைக்கப்பட்டுள்ளது.", diagnosis: "நோய் கண்டறிதல்", tests: "பரிசோதனைகள்" },
-  "gu-IN": { attached: "તમારી ચિઠ્ઠી (પર્ચી) સાથે મોકલી છે.", diagnosis: "નિદાન", tests: "તપાસ કરાવો" },
-  "te-IN": { attached: "మీ ప్రిస్క్రిప్షన్ (పర్చి) జతచేయబడింది.", diagnosis: "రోగ నిర్ధారణ", tests: "చేయించుకోవాల్సిన పరీక్షలు" },
-  "kn-IN": { attached: "ನಿಮ್ಮ ಚೀಟಿ (ಪರ್ಚಿ) ಲಗತ್ತಿಸಲಾಗಿದೆ.", diagnosis: "ರೋಗನಿರ್ಣಯ", tests: "ಮಾಡಿಸಬೇಕಾದ ಪರೀಕ್ಷೆಗಳು" },
-  "ml-IN": { attached: "നിങ്ങളുടെ കുറിപ്പടി (പർച്ചി) ഒപ്പം അയച്ചിട്ടുണ്ട്.", diagnosis: "രോഗനിർണയം", tests: "ചെയ്യേണ്ട പരിശോധനകൾ" },
+// "below", not "attached": a wa.me link can only carry text, so nothing is attached.
+const LABELS: Record<LangCode, { below: string; diagnosis: string; tests: string }> = {
+  "en-IN": { below: "Your prescription (parchi) is below.", diagnosis: "Diagnosis", tests: "Tests advised" },
+  "hi-IN": { below: "आपकी पर्ची नीचे लिखी है।", diagnosis: "निदान", tests: "जाँच करवाएँ" },
+  "mr-IN": { below: "तुमची चिठ्ठी (पर्ची) खाली दिली आहे.", diagnosis: "निदान", tests: "तपासण्या करा" },
+  "ta-IN": { below: "உங்கள் மருந்துச் சீட்டு கீழே உள்ளது.", diagnosis: "நோய் கண்டறிதல்", tests: "பரிசோதனைகள்" },
+  "gu-IN": { below: "તમારી ચિઠ્ઠી (પર્ચી) નીચે આપેલી છે.", diagnosis: "નિદાન", tests: "તપાસ કરાવો" },
+  "te-IN": { below: "మీ ప్రిస్క్రిప్షన్ (పర్చి) కింద ఉంది.", diagnosis: "రోగ నిర్ధారణ", tests: "చేయించుకోవాల్సిన పరీక్షలు" },
+  "kn-IN": { below: "ನಿಮ್ಮ ಚೀಟಿ (ಪರ್ಚಿ) ಕೆಳಗೆ ಇದೆ.", diagnosis: "ರೋಗನಿರ್ಣಯ", tests: "ಮಾಡಿಸಬೇಕಾದ ಪರೀಕ್ಷೆಗಳು" },
+  "ml-IN": { below: "നിങ്ങളുടെ കുറിപ്പടി (പർച്ചി) താഴെ നൽകിയിരിക്കുന്നു.", diagnosis: "രോഗനിർണയം", tests: "ചെയ്യേണ്ട പരിശോധനകൾ" },
 };
 
 /** Paired English | patient-language lines. Clinical content (names, diagnosis, tests) stays English. */
@@ -106,7 +120,7 @@ export function buildWhatsAppLayout(state: WorkflowState, ctx: WhatsAppContext):
   });
   const en = LABELS["en-IN"];
   const loc = LABELS[lang] ?? en;
-  out.push({ en: en.attached, regional: regional ? loc.attached : null });
+  out.push({ en: en.below, regional: regional ? loc.below : null });
   if (diagnosis) {
     out.push({
       en: `*${en.diagnosis}:* ${diagnosis}`,
@@ -144,6 +158,14 @@ export function buildWhatsAppLayout(state: WorkflowState, ctx: WhatsAppContext):
     out.push({
       en: `${EXPLAIN_LINE["en-IN"]}\n${ctx.explainUrl}`,
       regional: regional ? EXPLAIN_LINE[lang] : null,
+      gapBefore: true,
+    });
+  }
+
+  if (ctx.followUpCode) {
+    out.push({
+      en: `${NEXT_VISIT_LINE["en-IN"]}\n${ctx.followUpCode}`,
+      regional: regional ? NEXT_VISIT_LINE[lang] : null,
       gapBefore: true,
     });
   }

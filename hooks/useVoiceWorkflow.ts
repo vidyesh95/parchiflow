@@ -176,7 +176,7 @@ export function useVoiceWorkflow(opts: {
     const trimmed = text.trim();
     if (!trimmed) return undefined;
     // A follow-up code (USB scanner, paste) is data for the visit loader: never the parser, analyzer or interpreter.
-    if (trimmed.startsWith(VISIT_PREFIX)) return undefined;
+    if (trimmed.includes(VISIT_PREFIX)) return undefined;
     lineCounter += 1;
     const line: TranscriptLine = {
       id: `ln_${lineCounter}`,

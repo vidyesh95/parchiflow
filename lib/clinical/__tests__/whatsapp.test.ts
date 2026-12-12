@@ -98,7 +98,7 @@ describe("buildWhatsAppMessage", () => {
       CTX,
     );
     expect(layout.rows.every((r) => r.regional !== null)).toBe(true);
-    expect(layout.rows.find((r) => r.en.includes("attached"))?.regional).toContain("जोडली");
+    expect(layout.rows.find((r) => r.en.includes("is below"))?.regional).toContain("खाली");
     expect(layout.rows.find((r) => r.en.startsWith("*Diagnosis"))?.regional).toBe(
       "*निदान:* Acid peptic disease",
     );
@@ -165,5 +165,17 @@ describe("Jan Aushadhi toggle", () => {
     expect(buildWhatsAppMessage(state, CTX)).toContain("Jan Aushadhi: Paracetamol 650mg");
     expect(buildWhatsAppMessage(state, { ...CTX, showGeneric: true })).toContain("Jan Aushadhi");
     expect(buildWhatsAppMessage(state, { ...CTX, showGeneric: false })).not.toContain("Jan Aushadhi");
+  });
+});
+
+describe("WhatsApp follow-up code and honesty", () => {
+  it("never says anything is attached, and carries the follow-up code on its own line", async () => {
+    const { buildWhatsAppMessage } = await import("../whatsapp");
+    const { createInitialState } = await import("@/lib/workflow/initial");
+    const state = createInitialState();
+    const msg = buildWhatsAppMessage(state, { clinicName: "C", doctorName: "D", followUpCode: "PFV1.abc|def" });
+    expect(msg).not.toMatch(/attached/i);
+    expect(msg.split("\n")).toContain("PFV1.abc|def");
+    expect(buildWhatsAppMessage(state, { clinicName: "C", doctorName: "D" })).not.toContain("PFV1.");
   });
 });
