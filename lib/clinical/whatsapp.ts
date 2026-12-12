@@ -129,10 +129,12 @@ export function buildWhatsAppLayout(state: WorkflowState, ctx: WhatsAppContext):
   }
 
   rows.forEach((row, i) => {
+    // The generic name goes on both lines, in English like the diagnosis and tests: the
+    // patient-language line is the one the family shows at the Jan Aushadhi Kendra.
     const generic = row.generic && ctx.showGeneric !== false ? ` _(Jan Aushadhi: ${row.generic})_` : "";
     out.push({
       en: `${i + 1}. *${instructionFor(row, "en-IN").text}*${generic}`,
-      regional: regional ? `${i + 1}. ${instructionFor(row, lang).text}` : null,
+      regional: regional ? `${i + 1}. ${instructionFor(row, lang).text}${generic}` : null,
       gapBefore: i === 0,
     });
   });

@@ -179,3 +179,40 @@ describe("WhatsApp follow-up code and honesty", () => {
     expect(buildWhatsAppMessage(state, { clinicName: "C", doctorName: "D" })).not.toContain("PFV1.");
   });
 });
+
+describe("Jan Aushadhi generic in every language", () => {
+  it("shows the generic on the patient-language line too, and on neither when the toggle is off", async () => {
+    const { buildWhatsAppLayout } = await import("../whatsapp");
+    const { createInitialState } = await import("@/lib/workflow/initial");
+    const base = createInitialState();
+    const row = {
+      id: "r1",
+      line: 1,
+      drugId: "dolo-650",
+      rawText: "dolo 650 tds 5 days",
+      form: "Tab",
+      brand: "Dolo 650",
+      generic: "Paracetamol 650mg",
+      strengthMg: 650,
+      frequency: "TDS",
+      durationDays: 5,
+      meal: "after_food",
+      brandPriceInr: 30,
+      genericPriceInr: 10,
+      confidence: 1,
+      source: "local",
+      flags: [],
+      confirmed: false,
+    } as unknown as (typeof base.rows)[number];
+    const state = { ...base, patient: { ...base.patient, lang: "hi-IN" as const }, rows: [row] };
+    const on = buildWhatsAppLayout(state, { clinicName: "C", doctorName: "D" });
+    const med = on.rows.find((r) => r.en.includes("Dolo 650"));
+    expect(med?.en).toContain("Jan Aushadhi: Paracetamol 650mg");
+    expect(med?.regional).toContain("Jan Aushadhi: Paracetamol 650mg");
+    expect(med?.regional).toMatch(/[ऀ-ॿ]/);
+    const off = buildWhatsAppLayout(state, { clinicName: "C", doctorName: "D", showGeneric: false });
+    const medOff = off.rows.find((r) => r.en.includes("Dolo 650"));
+    expect(medOff?.en).not.toContain("Jan Aushadhi");
+    expect(medOff?.regional).not.toContain("Jan Aushadhi");
+  });
+});

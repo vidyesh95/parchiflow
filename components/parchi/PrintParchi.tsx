@@ -368,6 +368,7 @@ export function PrintParchi({
             {patientLines.map((row) => (
               <p key={row.id} className="font-deva">
                 {instructionFor(row, patient.lang).text}
+                {showGeneric && row.generic ? ` (Jan Aushadhi: ${row.generic})` : ""}
               </p>
             ))}
           </div>
