@@ -105,7 +105,7 @@ function recognizerLang(
 export function ParchiCockpit() {
   const [noiseGateDb, setNoiseGateDb] = useState(NOISE_GATE_DEFAULT_DB);
   const [speed, setSpeed] = useState<1 | 2>(1);
-  const [ttsReadout, setTtsReadout] = useState(false);
+  const [ttsReadout, setTtsReadout] = useState(true); // simulator demos are heard by default
   const [muted, setMuted] = useState(false);
   const [autoPrint, setAutoPrint] = useState(false);
   const [showGeneric, setShowGeneric] = useShowGeneric();
