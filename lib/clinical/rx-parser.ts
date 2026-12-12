@@ -188,6 +188,15 @@ const NOT_A_DRUG = new Set([
   "since", "from", "about", "around", "next", "last", "first", "second", "third", "only", "again", "same", "more",
 ]);
 
+function splitSegments(tokens: string[]): string[][] {
+  const segments: string[][] = [[]];
+  for (const t of tokens) {
+    if (SEGMENT_SPLIT.has(t)) segments.push([]);
+    else segments[segments.length - 1]?.push(t);
+  }
+  return segments.filter((seg) => seg.length > 0);
+}
+
 function stripLeads(tokens: string[]): { tokens: string[]; verb: boolean } {
   let i = 0;
   let verb = false;
@@ -217,19 +226,38 @@ function scheduleEvidence(tokens: string[]): ScheduleEvidence {
  * drug-like line (strength plus a schedule, or frequency plus duration) becomes an unknown_drug row so
  * the doctor sees it instead of losing it.
  */
+const UNITS = new Set(["mg", "ml", "mcg", "g", "gm", "gram", "grams", "iu", "unit", "units"]);
+
+/**
+ * A line that is nothing but a known medicine: name, optional strength / unit, optional meal timing
+ * ("Azithromycin 500", "Cetirizine 10 mg", "Pan 40 before breakfast", "ORS"). Anything else in the
+ * line ("Dolo 650 se aaram nahi hua") makes it conversation, not an order.
+ */
+function pureDrugRow(tokens: string[]): ParsedRow | null {
+  const claimed = new Set<number>();
+  for (const m of findMatches(tokens)) {
+    if (m.entry.category === "meal") for (let i = m.start; i < m.end; i++) claimed.add(i);
+  }
+  const name = tokens.filter((t, i) => !claimed.has(i) && !isNumberToken(t) && !UNITS.has(t));
+  if (name.length === 0 || name.length > 3 || NOT_A_DRUG.has(name[0] ?? "")) return null;
+  const row = parseSegment(null, tokens, tokens.join(" "));
+  if (!row || row.drugId === null || row.confidence < 0.85) return null;
+  const m = matchDrug(name.join(" "));
+  return m.drug !== null && m.confidence >= 0.85 ? row : null;
+}
+
 function parseBareRows(allTokens: string[]): ParsedRow[] {
   const ev = scheduleEvidence(allTokens);
   const { verb } = stripLeads(allTokens);
   const hasSchedule = ev.frequency || ev.duration;
-  if (!hasSchedule && !verb) return [];
-
-  const segments: string[][] = [[]];
-  for (const t of allTokens) {
-    if (SEGMENT_SPLIT.has(t)) segments.push([]);
-    else segments[segments.length - 1]?.push(t);
+  if (!hasSchedule && !verb) {
+    // No schedule and no "give" / "add": only a line that is purely a known medicine counts.
+    const rows = splitSegments(allTokens).map((seg) => pureDrugRow(stripLeads(seg).tokens));
+    return rows.length > 0 && rows.every((r) => r !== null) ? (rows as ParsedRow[]) : [];
   }
+
   const rows: ParsedRow[] = [];
-  for (const seg of segments) {
+  for (const seg of splitSegments(allTokens)) {
     const body = stripLeads(seg).tokens;
     if (body.length === 0) continue;
     const row = parseSegment(null, body, body.join(" "));

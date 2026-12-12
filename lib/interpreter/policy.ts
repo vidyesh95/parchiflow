@@ -1,7 +1,7 @@
 import { detectCommand } from "@/lib/clinical";
 import { detectLang } from "@/lib/clinical/lang-detect";
 import type { LangCode } from "@/lib/clinical/types";
-import { looksLikeRxLine } from "@/lib/workflow/reducer";
+import { isTypedOrder, looksLikeRxLine } from "@/lib/workflow/reducer";
 import type { Stage } from "@/lib/workflow/types";
 
 /** Pure decisions for the live interpreter. */
@@ -16,6 +16,8 @@ export function shouldInterpretDoctor(a: { text: string; patientLang: LangCode; 
   if (text.split(/\s+/).filter(Boolean).length < 2) return false;
   if (detectCommand(text, { stage: a.stage }) !== null) return false;
   if (looksLikeRxLine(text, "en-IN")) return false;
+  // A medicine named on its own ("Azithromycin 500") is an order for the parchi, not a question.
+  if (isTypedOrder(text, "en-IN")) return false;
   // A doctor already speaking the patient's language (Hinglish, Marathi...) is not re-spoken.
   return detectLang(text).lang === "en-IN";
 }

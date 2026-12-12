@@ -48,4 +48,11 @@ describe("otherTurn", () => {
     expect(otherTurn("doctor")).toBe("patient");
     expect(otherTurn("patient")).toBe("doctor");
   });
+
+  it("a medicine named on its own is an order, never re-spoken to the patient", () => {
+    for (const text of ["Azithromycin 500", "Cetirizine 10 mg", "Pan 40 before breakfast"]) {
+      expect(shouldInterpretDoctor({ text, patientLang: "hi-IN", stage: "LISTENING" })).toBe(false);
+    }
+    expect(shouldInterpretDoctor({ text: "Are you taking Dolo 650?", patientLang: "hi-IN", stage: "LISTENING" })).toBe(true);
+  });
 });

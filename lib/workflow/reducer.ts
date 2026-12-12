@@ -664,6 +664,14 @@ function looksLikeImplicitRx(text: string, lang: TranscriptLine["lang"]): boolea
   return [ev.strength, ev.frequency, ev.duration].filter(Boolean).length >= 2;
 }
 
+/** A typed line that adds something to the parchi: a medicine (bare names included), a test or a diagnosis. */
+export function isTypedOrder(text: string, lang: TranscriptLine["lang"]): boolean {
+  const n = text.trim().toLowerCase();
+  if (!n || QUESTION_RE.test(n) || HISTORY_RE.test(n)) return false;
+  const parse = parseDictation(text, lang);
+  return parse.rows.some((r) => r.drugId !== null) || (RX_LEAD.test(n) && (parse.labs.length > 0 || parse.diagnosis !== null));
+}
+
 /** Rows that are the drug the doctor named (brand or molecule; unknown medicines by spoken name). */
 function rowsNamed(rows: PrescriptionRow[], name: string): PrescriptionRow[] {
   const m = matchDrug(name);
@@ -696,10 +704,13 @@ function onUtterance(
   // ("Diagnosis ...", "Tab ...", "Syrup ...", "Advise ...") during the
   // conversation enters dictation by itself.
   const patientFixed = (source.source === "simulator" || source.speakerFixed) && line.speaker === "patient";
+  // The command bar is the doctor's own keyboard (or Wispr Flow): a medicine typed there is an order,
+  // even a bare "Azithromycin 500" that speech would treat as conversation.
+  const typedOrder = source.source === "text" && (!command || command.type === "add") && isTypedOrder(line.text, line.lang);
   if (
-    !command &&
+    (!command || command.type === "add") &&
     (prev.stage === "LISTENING" || prev.stage === "IDLE") &&
-    looksLikeRxLine(line.text, line.lang, { patientFixed })
+    (looksLikeRxLine(line.text, line.lang, { patientFixed }) || typedOrder)
   ) {
     command = { type: "start_dictation" };
   }
@@ -719,8 +730,10 @@ function onUtterance(
   }
   if (state.stage === "IDLE") state = freshConsult(prev, now);
   if (state.stage === "COMMITTED") {
-    // Speech after commit is logged but does not mutate a finalized parchi.
-    return { ...state, transcript: [...state.transcript, line], interim: "" };
+    // Speech after commit is logged but does not mutate a finalized parchi. A medicine TYPED after
+    // sync is a deliberate change: reopen (as the Reopen button does) and add it.
+    if (!typedOrder) return { ...state, transcript: [...state.transcript, line], interim: "" };
+    state = { ...state, stage: "DICTATING", committedAt: null, countdownDeadline: null, lastCommand: "reopen" };
   }
 
   state = { ...state, interim: "", detectedLangs: addLang(state.detectedLangs, line.lang) };
