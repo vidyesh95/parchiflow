@@ -52,3 +52,6 @@ next-env.d.ts
 # phone run sheet (local only)
 docs/run-sheet.html
 docs/run-sheet.txt
+
+# Personal finale prep page (rehearsal notes; repo is public)
+docs/finale-prep.html
