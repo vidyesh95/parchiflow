@@ -167,6 +167,17 @@
   padding: 6px 10px;
 }
 
+.slide table.glossary,
+.slide table.glossary th {
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.slide table.glossary th,
+.slide table.glossary td {
+  padding: 4px 10px;
+}
+
 .slide td:first-child {
   font-weight: 700;
   color: var(--color-teal-800);

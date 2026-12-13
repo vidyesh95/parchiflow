@@ -21,7 +21,7 @@ export function FhirModal({
   open,
   onClose,
   doctorName = "Dr. A. Deshmukh",
-  clinicName = "Shree Sai Clinic, Pune",
+  clinicName = "Shree Sai Clinic, Virar",
 }: FhirModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const [copied, setCopied] = useState(false);

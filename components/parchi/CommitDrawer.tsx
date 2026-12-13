@@ -25,7 +25,7 @@ export interface CommitDrawerProps {
   showGeneric?: boolean;
 }
 
-const CLINIC_NAME = "Shree Sai Clinic, Pune";
+const CLINIC_NAME = "Shree Sai Clinic, Virar";
 const DOCTOR_NAME = "Dr. A. Deshmukh";
 
 function formatDuration(startedAt: number | null, committedAt: number | null): string | null {

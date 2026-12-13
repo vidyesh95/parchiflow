@@ -41,7 +41,7 @@ const LANG_NATIVE: Record<LangCode, string> = {
   "ml-IN": "മലയാളം",
 };
 
-const CLINIC_ADDRESS = "Shivaji Nagar, Pune 411005";
+const CLINIC_ADDRESS = "Virar West, Palghar 401303";
 const CLINIC_PHONE = "Ph: 020-2553 0000";
 const DOCTOR_REG = "MMC 2011/04/1234";
 const DEPARTMENT = "General OPD";

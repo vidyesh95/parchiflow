@@ -3,7 +3,7 @@ import "./deck-print.css";
 
 export const metadata = { title: "ParchiFlow — Pitch Deck" };
 
-const TOTAL = 18;
+const TOTAL = 20;
 
 function Slide({
   n,
@@ -30,6 +30,29 @@ function Slide({
         </span>
       </div>
     </section>
+  );
+}
+
+function GlossaryTable({ rows }: { rows: [string, string, string][] }) {
+  return (
+    <table className="compact glossary">
+      <thead>
+        <tr>
+          <th style={{ width: "15%" }}>Short form</th>
+          <th style={{ width: "40%" }}>Full form</th>
+          <th>What it means</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(([short, full, meaning]) => (
+          <tr key={short}>
+            <td>{short}</td>
+            <td>{full}</td>
+            <td>{meaning}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
@@ -100,14 +123,18 @@ export default function DeckPage() {
       </Slide>
 
       {/* 3. User and evidence */}
-      <Slide n={3} kicker="Who we serve" title="Our user: a solo GP with a full waiting room">
+      <Slide
+        n={3}
+        kicker="Who we serve"
+        title="Our user: a solo family doctor with a full waiting room"
+      >
         <div className="cols" style={{ gap: 28 }}>
           <div className="stage">
             <div className="tag">Persona (illustrative, not a real doctor)</div>
             <ul style={{ fontSize: 20, gap: 8 }}>
               <li>
-                <strong>General physician</strong> with a private OPD in a tier-1/2 city such as
-                Pune. One compounder. 60–100 patients a day.
+                <strong>Family doctor (general physician)</strong> with a private OPD in a tier-1/2
+                city such as Virar, near Mumbai. One compounder. 60–100 patients a day.
               </li>
               <li>
                 Talks to patients in English, Hindi or Marathi, usually mixed. Writes the parchi by
@@ -127,16 +154,12 @@ export default function DeckPage() {
             <div className="tag">Evidence so far, honestly</div>
             <ul style={{ fontSize: 20, gap: 8 }}>
               <li>
-                <strong>Founder-tested only:</strong> end to end, speaking both doctor and patient,
-                in English, Hindi, Marathi and Hinglish.
+                <strong>Founder-tested only, no doctor feedback yet:</strong> tested end to end,
+                speaking both doctor and patient, in English, Hindi, Marathi and Hinglish.
               </li>
               <li>
                 <strong>37-case regression set</strong> (commands, clinical, adversarial) gates
                 every release.
-              </li>
-              <li>
-                <strong>No doctor interviews yet.</strong> First job: 10 GP interviews and a week of
-                OPD shadowing in Pune, before the 100-clinic pilot.
               </li>
               <li>
                 <strong>Market signal:</strong> doctors already adopt voice and EMR tools (Eka Care
@@ -148,30 +171,30 @@ export default function DeckPage() {
       </Slide>
 
       {/* 4. Market */}
-      <Slide n={4} kicker="Market (bottom-up, estimates)" title="₹60–90 Cr ARR from 50K clinics">
+      <Slide n={4} kicker="Market (bottom-up, estimates)" title="₹60–90 Cr a year from 50K clinics">
         <table>
           <thead>
             <tr>
-              <th style={{ width: "16%" }}>Layer</th>
-              <th style={{ width: "46%" }}>Definition</th>
+              <th style={{ width: "28%" }}>Layer</th>
+              <th style={{ width: "40%" }}>Definition</th>
               <th>Size (estimate)</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>TAM</td>
-              <td>Registered allopathic doctors in India</td>
-              <td>~1.3M doctors</td>
+              <td>Total market (TAM: Total Addressable Market)</td>
+              <td>Registered modern-medicine (MBBS) doctors in India</td>
+              <td>~1.3M (13 lakh) doctors</td>
             </tr>
             <tr>
-              <td>SAM</td>
+              <td>Market we can serve (SAM: Serviceable Available Market)</td>
               <td>High-volume private OPD clinics</td>
-              <td>~450K clinics</td>
+              <td>~450K (4.5 lakh) clinics</td>
             </tr>
             <tr>
-              <td>SOM</td>
-              <td>Tier-1/2 clinics at ₹999–1,499 per month SaaS</td>
-              <td>50K clinics ≈ ₹60–90 Cr ARR</td>
+              <td>What we can win (SOM: Serviceable Obtainable Market)</td>
+              <td>Tier-1/2 clinics on a ₹999–1,499 monthly subscription</td>
+              <td>50K clinics ≈ ₹60–90 Cr a year</td>
             </tr>
           </tbody>
         </table>
@@ -190,17 +213,17 @@ export default function DeckPage() {
         <div className="stat-grid" style={{ marginBottom: 22 }}>
           <div className="stat">
             <div className="big">100</div>
-            <div className="label">pilot clinics in Pune, 90 days, free</div>
+            <div className="label">pilot clinics in Virar and Mumbai, 90 days, free</div>
           </div>
           <div className="stat">
             <div className="big">~200</div>
             <div className="label">
-              paying of ~1,000 active clinics by month 12 (≈ ₹24–36 L ARR)
+              paying of ~1,000 active clinics by month 12 (≈ ₹24–36 L a year)
             </div>
           </div>
           <div className="stat">
             <div className="big">~3,000</div>
-            <div className="label">paying of ~10,000 active by year 3 (≈ ₹3.6–5.4 Cr ARR)</div>
+            <div className="label">paying of ~10,000 active by year 3 (≈ ₹3.6–5.4 Cr a year)</div>
           </div>
         </div>
         <div className="cols" style={{ gap: 32 }}>
@@ -227,8 +250,8 @@ export default function DeckPage() {
           </ul>
         </div>
         <p className="note">
-          Assumptions to test, not traction. The 50K clinics on the market slide are the serviceable
-          market, not a forecast.
+          Assumptions to test, not traction. The 50K clinics on the market slide are a ceiling, not
+          a forecast.
         </p>
       </Slide>
 
@@ -770,7 +793,7 @@ export default function DeckPage() {
             <tr>
               <td>Do real doctors want it?</td>
               <td>Only the founder has tested it, playing both doctor and patient</td>
-              <td>10 GP interviews and a week of OPD shadowing in Pune before the pilot</td>
+              <td>The 100-clinic pilot: weekly use and what doctors tell us</td>
             </tr>
             <tr>
               <td>Will solo doctors pay ₹999–1,499 a month?</td>
@@ -850,7 +873,7 @@ export default function DeckPage() {
       </Slide>
 
       {/* 18. Roadmap */}
-      <Slide n={18} kicker="Roadmap" title="Next: from prototype to a Pune pilot">
+      <Slide n={18} kicker="Roadmap" title="Next: from prototype to a Mumbai pilot">
         <ul>
           <li>
             <strong>Production STT: Gemini 3.5 Transcribe Live</strong>, streaming with Indic
@@ -873,7 +896,7 @@ export default function DeckPage() {
             <strong>real WhatsApp Business API</strong> delivery, replacing the simulations.
           </li>
           <li>
-            <strong>Live clinic pilot in Pune.</strong>
+            <strong>Live clinic pilot in Virar and Mumbai.</strong>
           </li>
         </ul>
         <p className="note" style={{ marginTop: 12 }}>
@@ -881,6 +904,122 @@ export default function DeckPage() {
           <br />
           Prototype for a hackathon. Not for clinical use.
         </p>
+      </Slide>
+
+      {/* 19. Glossary: market, business and clinic */}
+      <Slide
+        n={19}
+        kicker="Appendix · short forms (1 of 2)"
+        title="Short forms: market, business and clinic"
+      >
+        <GlossaryTable
+          rows={[
+            ["TAM", "Total Addressable Market", "Everyone who could ever use it"],
+            [
+              "SAM",
+              "Serviceable Available Market",
+              "The part of that market we can actually serve",
+            ],
+            ["SOM", "Serviceable Obtainable Market", "The share we can realistically win"],
+            ["KPI", "Key Performance Indicator", "A number that shows whether the pilot works"],
+            ["K / M", "Thousand / million", "50K = 50,000; 1.3M = 13 lakh"],
+            ["L / Cr", "Lakh / crore", "1 lakh = 1,00,000; 1 crore = 1,00,00,000"],
+            [
+              "OPD",
+              "Outpatient Department",
+              "Walk-in consults; the patient goes home the same day",
+            ],
+            [
+              "EMR",
+              "Electronic Medical Record",
+              "Clinic software where notes and prescriptions are typed",
+            ],
+            ["MBBS", "Bachelor of Medicine, Bachelor of Surgery", "India's basic medical degree"],
+            [
+              "OD / BD / TDS",
+              "Once / twice / three times a day",
+              "Dose timing doctors write on the parchi",
+            ],
+            [
+              "1-0-1",
+              "Morning – afternoon – night",
+              "1 tablet morning, none afternoon, 1 at night",
+            ],
+            ["LASA", "Look-Alike, Sound-Alike", "Drug names that are easy to confuse"],
+            ["IMA", "Indian Medical Association", "India's largest doctors' association"],
+            ["CME", "Continuing Medical Education", "Training events that doctors attend"],
+            ["PHC", "Primary Health Centre", "Government clinic serving a group of villages"],
+            [
+              "Tier-1 / Tier-2",
+              "City size bands",
+              "Tier-1: big metros like Mumbai; tier-2: smaller cities like Nashik",
+            ],
+          ]}
+        />
+      </Slide>
+
+      {/* 20. Glossary: health system, research and technology */}
+      <Slide
+        n={20}
+        kicker="Appendix · short forms (2 of 2)"
+        title="Short forms: health system and technology"
+      >
+        <GlossaryTable
+          rows={[
+            [
+              "ABDM",
+              "Ayushman Bharat Digital Mission",
+              "India's national digital health programme",
+            ],
+            ["ABHA", "Ayushman Bharat Health Account", "The patient's digital health ID"],
+            [
+              "M1 / M2 / M3",
+              "ABDM milestones 1, 2 and 3",
+              "Health ID, then sharing records, then fetching them",
+            ],
+            [
+              "FHIR R4",
+              "Fast Healthcare Interoperability Resources, Release 4",
+              "Standard file format for health records",
+            ],
+            ["NHA", "National Health Authority", "Government body that runs ABDM"],
+            [
+              "ICMR",
+              "Indian Council of Medical Research",
+              "Source of national treatment guidelines",
+            ],
+            [
+              "NVBDCP",
+              "National Vector Borne Disease Control Programme",
+              "Publishes India's dengue guidelines",
+            ],
+            [
+              "BMJ",
+              "British Medical Journal",
+              "Medical journal; BMJ Open is its open-access title",
+            ],
+            ["DPDP", "Digital Personal Data Protection Act, 2023", "India's privacy law"],
+            [
+              "AI / LLM",
+              "Artificial Intelligence / Large Language Model",
+              "The kind of AI behind Gemini",
+            ],
+            [
+              "API",
+              "Application Programming Interface",
+              "How our app calls another company's service",
+            ],
+            [
+              "STT / ASR",
+              "Speech-to-Text / Automatic Speech Recognition",
+              "Turning the doctor's voice into text",
+            ],
+            ["TTS", "Text-to-Speech", "ParchiFlow's spoken voice"],
+            ["QR", "Quick Response code", "Square barcode printed on the parchi"],
+            ["Indic", "Indian languages", "Hindi, Marathi, Tamil, Telugu and others"],
+            ["DB / US", "Database / United States", ""],
+          ]}
+        />
       </Slide>
     </main>
   );

@@ -44,7 +44,7 @@ import { SimulatorBar } from "./SimulatorBar";
 import { SmartParchiPanel } from "./SmartParchiPanel";
 import { TopBar } from "./TopBar";
 
-const CLINIC_NAME = "Shree Sai Clinic, Pune";
+const CLINIC_NAME = "Shree Sai Clinic, Virar";
 const DOCTOR_NAME = "Dr. A. Deshmukh, MBBS";
 
 function Toggle({

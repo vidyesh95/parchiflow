@@ -6,7 +6,7 @@ import type { LangCode } from "@/lib/clinical/types";
 import type { PrescriptionRow, SymptomChip } from "@/lib/clinical";
 import type { WorkflowState } from "@/lib/workflow/types";
 
-const CTX = { clinicName: "Shree Sai Clinic, Pune", doctorName: "Dr. A. Deshmukh" };
+const CTX = { clinicName: "Shree Sai Clinic, Virar", doctorName: "Dr. A. Deshmukh" };
 
 const ROW: PrescriptionRow = {
   id: "r1",
@@ -47,7 +47,7 @@ describe("buildWhatsAppMessage", () => {
       withLang("hi-IN", { rows: [ROW], diagnosis: "Viral fever", symptoms: [fever(false)] }),
       CTX,
     );
-    expect(msg).toContain("*Shree Sai Clinic, Pune*");
+    expect(msg).toContain("*Shree Sai Clinic, Virar*");
     expect(msg).toContain("Namaste Sunita Patil, your medicines:");
     expect(msg).toContain("नमस्ते Sunita Patil, आपकी दवाइयाँ:");
     expect(msg).toContain("Paracetamol 650mg");
