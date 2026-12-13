@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { otherTurn, shouldInterpretDoctor, shouldTranslatePatient } from "../policy";
+import { autoRoute, otherTurn, shouldInterpretDoctor, shouldTranslatePatient } from "../policy";
 
 const base = { patientLang: "hi-IN", stage: "LISTENING" } as const;
 
@@ -81,5 +81,65 @@ describe("otherTurn", () => {
         stage: "LISTENING",
       }),
     ).toBe(true);
+  });
+});
+
+describe("autoRoute", () => {
+  const a = { patientLang: "mr-IN", langLocked: true, stage: "LISTENING" } as const;
+
+  it("routes a Marathi or Hindi line to the patient", () => {
+    expect(autoRoute({ ...a, text: "mala taap aahe", lineLang: "mr-IN" })).toBe("patient");
+    expect(
+      autoRoute({
+        text: "mujhe bukhar hai",
+        lineLang: "hi-IN",
+        patientLang: "en-IN",
+        langLocked: false,
+        stage: "LISTENING",
+      }),
+    ).toBe("patient");
+  });
+
+  it("interprets an English question once the language is locked", () => {
+    expect(
+      autoRoute({ ...a, text: "Do you have fever since how many days?", lineLang: "en-IN" }),
+    ).toBe("doctor-interpret");
+  });
+
+  it("does not interpret before the lock", () => {
+    expect(
+      autoRoute({
+        text: "Do you have fever since how many days?",
+        lineLang: "en-IN",
+        patientLang: "en-IN",
+        langLocked: false,
+        stage: "LISTENING",
+      }),
+    ).toBe("doctor-plain");
+  });
+
+  it("does not re-speak a patient answering in English", () => {
+    const locked = {
+      lineLang: "en-IN" as const,
+      patientLang: "mr-IN" as const,
+      langLocked: true,
+      stage: "LISTENING" as const,
+    };
+    expect(autoRoute({ ...locked, text: "I have fever since two days" })).toBe("doctor-plain");
+    expect(autoRoute({ ...locked, text: "My head hurts a lot" })).toBe("doctor-plain");
+    expect(autoRoute({ ...locked, text: "Do you have any cough?" })).toBe("doctor-interpret");
+  });
+
+  it("never interprets commands or Rx lines", () => {
+    expect(autoRoute({ ...a, text: "Write parchi", lineLang: "en-IN" })).toBe("doctor-plain");
+    expect(autoRoute({ ...a, text: "Paracetamol 650 TDS", lineLang: "en-IN" })).toBe(
+      "doctor-plain",
+    );
+  });
+
+  it("does not interpret outside the conversation stage", () => {
+    expect(
+      autoRoute({ ...a, text: "Any chest pain?", lineLang: "en-IN", stage: "DICTATING" }),
+    ).toBe("doctor-plain");
   });
 });

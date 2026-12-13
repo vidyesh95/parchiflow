@@ -33,7 +33,8 @@ describe("trySaying", () => {
       "start_dictation",
     );
     expect(detectCommand("Done", { stage: "COUNTDOWN", itemCount: 2 })?.type).toBe("done");
-    expect(detectCommand("Confirm", { stage: "REVIEW", itemCount: 1 })?.type).toBe("confirm");
+    expect(detectCommand("Done parchi", { stage: "REVIEW", itemCount: 1 })?.type).toBe("done");
+    expect(trySaying("REVIEW", 1, null)[0]).toBe("Done parchi");
     expect(detectCommand("Next patient", { stage: "COMMITTED" })?.type).toBe("new_patient");
     expect(detectCommand("Delete line 3", { stage: "SAFETY_HOLD", itemCount: 3 })).toEqual({
       type: "delete_line",

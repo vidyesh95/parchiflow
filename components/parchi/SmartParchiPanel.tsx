@@ -18,7 +18,6 @@ interface SmartParchiPanelProps {
   onResolve: (flagId: string, optionIndex: number) => void;
   onDelete: (line: number) => void;
   onRemoveAdvice: (id: string) => void;
-  onConfirm: () => void;
   onDone: () => void;
   onSetPatient: (patch: PresetPatch) => void;
   onScanVisit: () => void;
@@ -46,7 +45,7 @@ function ReviewBanner() {
       </svg>
       <div className="text-sm leading-snug">
         <p className="font-bold text-amber-900">Review before sync</p>
-        <p>Say &ldquo;Confirm&rdquo; or tap Confirm &amp; Sync to finish.</p>
+        <p>Say or tap Done parchi to finish.</p>
         <p className="text-muted">
           To edit: say &ldquo;Line 2 hatao&rdquo;, &ldquo;Add Tab &hellip;&rdquo;, dictate another
           line, or tap &times; on a row.
@@ -61,7 +60,6 @@ export function SmartParchiPanel({
   onResolve,
   onDelete,
   onRemoveAdvice,
-  onConfirm,
   onDone,
   onSetPatient,
   onScanVisit,
@@ -142,7 +140,6 @@ export function SmartParchiPanel({
       <SmartActions
         canConfirm={canConfirm}
         committed={state.stage === "COMMITTED"}
-        onConfirm={onConfirm}
         onDone={onDone}
       />
     </section>

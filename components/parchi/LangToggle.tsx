@@ -45,7 +45,7 @@ export function LangToggle({ source, lang, locked, onChange }: LangToggleProps) 
         <span aria-hidden="true"> · </span>
         <span className="sr-only">, </span>
         {auto && !locked ? (
-          <span className="font-normal text-muted">listening…</span>
+          <span className="font-normal text-muted">detects by itself</span>
         ) : (
           <>
             {auto && <span className="font-normal text-muted">detected: </span>}

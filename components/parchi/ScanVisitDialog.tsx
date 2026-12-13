@@ -14,6 +14,8 @@ export interface ScanVisitDialogProps {
 
 const MSG_CAMERA = "Camera isn't available. Choose a photo of the old parchi instead.";
 const MSG_NONE = "Couldn't find a ParchiFlow code. Hold the paper closer, or choose a photo.";
+const MSG_NO_PDF_CODE =
+  "Couldn't find the follow-up code in this PDF. Try a photo of the paper parchi.";
 const MSG_FAMILY = "That's the family QR. Scan the doctor's QR at the top right of the paper.";
 const MSG_OTHER = "That QR isn't a ParchiFlow follow-up code.";
 const MSG_BUSY = "Finish this patient first (Done or Next patient), then scan.";
@@ -151,8 +153,37 @@ export function ScanVisitDialog({ open, onClose, onLoadVisit, canLoad }: ScanVis
     }
   };
 
+  const decodePdf = async (file: Blob) => {
+    setWorking(true);
+    try {
+      const { pdfPageCanvases } = await import("@/lib/visit/pdf");
+      const canvases = await pdfPageCanvases(file);
+      // The parchi also carries the family QR; keep looking for the follow-up code, and fall back
+      // to whatever QR was found so the user still gets the right hint.
+      let text: string | null = null;
+      for (const canvas of canvases) {
+        const hit = await decodeQrFromSource(canvas);
+        if (!hit) continue;
+        text ??= hit;
+        if (classifyScan(hit).kind === "visit") {
+          text = hit;
+          break;
+        }
+      }
+      if (text) handleText(text);
+      else setMessage(MSG_NO_PDF_CODE);
+    } catch {
+      setMessage(MSG_NO_PDF_CODE);
+    } finally {
+      setWorking(false);
+    }
+  };
+
   const onFile = (file: File | undefined) => {
-    if (file) void decodeBlob(file);
+    if (file) {
+      const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+      void (isPdf ? decodePdf(file) : decodeBlob(file));
+    }
     if (fileRef.current) fileRef.current.value = "";
   };
 
@@ -225,10 +256,10 @@ export function ScanVisitDialog({ open, onClose, onLoadVisit, canLoad }: ScanVis
           <input
             ref={fileRef}
             type="file"
-            accept="image/*"
+            accept="image/*,application/pdf"
             className="sr-only"
             tabIndex={-1}
-            aria-label="Choose photo of the old parchi"
+            aria-label="Choose photo or PDF of the old parchi"
             onChange={(e) => onFile(e.target.files?.[0])}
           />
           <button
@@ -237,7 +268,7 @@ export function ScanVisitDialog({ open, onClose, onLoadVisit, canLoad }: ScanVis
             onClick={() => fileRef.current?.click()}
             className={btn}
           >
-            Choose photo
+            Choose photo or PDF
           </button>
           <button type="button" disabled={working} onClick={() => void trySample()} className={btn}>
             Try sample paper

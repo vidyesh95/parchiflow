@@ -30,12 +30,12 @@ Fields (always return every field):
 - symptoms: array of {key, term, source, durationDays, negated}. key MUST be one of: ${SYMPTOM_KEYS.join(", ")}. Map anything else to the closest key or omit it. term is the clinical English term, source is the exact words spoken, durationDays is an integer number of days or null, negated is true when the symptom is denied ("no fever", "bukhar nahi hai").
 - askedKeys: symptom keys the DOCTOR is asking about (questions only). Empty for patient speech and dictation.
 - diagnosis: dictation mode only, the diagnosis as spoken, else null.
-- rxRows: dictation mode only, array of {rawText, drugName, strengthMg, frequency, durationDays, meal}. drugName exactly as spoken (brand or generic), strengthMg a number or null, frequency one of OD/BD/TDS/QID/HS/SOS/STAT/WEEKLY (once a week), durationDays integer or null, meal one of after_food/before_food/empty_stomach/any.
+- rxRows: dictation mode only, array of {rawText, drugName, strengthMg, frequency, durationDays, meal}. drugName exactly as spoken (brand or generic), strengthMg a number or null, frequency one of OD/BD/TDS/QID/HS/SOS/STAT/WEEKLY (once a week) or null, durationDays integer or null, meal one of after_food/before_food/empty_stomach/any or null. Use null for anything the doctor did not say; never guess a frequency, meal, dose or duration.
 - labs: dictation mode only, canonical test names such as "CBC", "Dengue NS1 Antigen".
 - advice: dictation mode only — non-medicine instructions the doctor gives the patient (fluids, rest, diet, what to avoid, steam/gargles, when to come back, warning signs). Each item: spoken = the exact words, en = one short clinical-English sentence. Never medicines, doses or tests. Empty in conversation mode.
 
 Rules:
-- Never invent drugs, doses, durations, symptoms or tests that were not spoken. When nothing applies, return empty arrays and null.
+- Never invent drugs, doses, durations, symptoms or tests that were not spoken. Return null for any field the speaker did not say. You only transcribe what the doctor said: NEVER suggest, add, correct or complete a medicine, test, advice or diagnosis. When nothing applies, return empty arrays and null.
 - In conversation mode leave diagnosis null and rxRows/labs/advice empty. In dictation mode leave symptoms and askedKeys empty and gloss null.
 - Convert spoken durations to days (1 hafta = 7, 2 din = 2).
 - The previous lines are context only; analyse only the current utterance.

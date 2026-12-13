@@ -109,15 +109,15 @@ describe("live Marathi consult A: dengue, nudges, misheard drug, swap", () => {
     );
   });
 
-  it("confirms the misheard Panto first, then offers the paracetamol swap", () => {
+  it("confirms the misheard Panto first, then asks to drop Ibuprofen (nothing is added)", () => {
     expect(said(s[6]!)).toEqual([
       "Doctor, I may have misheard line 2. Did you mean Pan 40 or Pan-D 40?",
     ]);
     expect(said(s[7]!)).toEqual([
-      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I replace it with Paracetamol 650?",
+      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop Ibuprofen?",
     ]);
-    expect(said(s[8]!)).toEqual(["Swapped. Paracetamol 650, three times a day."]);
-    expect(s[8]!.rows.map((r) => r.drugId)).toEqual(["dolo-650", "pan-40"]);
+    expect(said(s[8]!)).toEqual(["Dropped."]);
+    expect(s[8]!.rows.map((r) => r.drugId)).toEqual(["pan-40"]);
   });
 
   it("records the labs and syncs in Marathi", () => {

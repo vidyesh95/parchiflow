@@ -40,9 +40,10 @@ export const LlmRxRowSchema = z.object({
   rawText: z.string(),
   drugName: z.string(),
   strengthMg: z.number().positive().nullable(),
-  frequency: FrequencySchema,
+  /** null = the doctor did not say; the merge falls back to the local parser's "not said" default. */
+  frequency: FrequencySchema.nullable(),
   durationDays: z.number().int().positive().nullable(),
-  meal: MealSchema,
+  meal: MealSchema.nullable(),
 });
 
 export const LlmAnalysisSchema = z.object({

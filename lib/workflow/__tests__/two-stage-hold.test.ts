@@ -47,7 +47,7 @@ const dictate = (s: WorkflowState, text: string) => say(say(s, "Write parchi"), 
 
 const MISHEARD = "Doctor, I may have misheard line 2. Did you mean Dolo 650?";
 const DROP_COVERED =
-  "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Paracetamol already covers the fever. Shall I drop Ibuprofen?";
+  "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop Ibuprofen?";
 
 const held = () =>
   dictate(patient(34), "Tab Ibuprofen 400 BD for 3 days. Tab Dola 650 TDS for 5 days.");
@@ -108,7 +108,7 @@ describe("two-stage hold: misheard medicine first, finding second", () => {
     s = say(s, "Haan, hata do.");
     expect(dengue(s)?.status).toBe("accepted");
     expect(s.rows.map((r) => r.brand)).toEqual(["Dolo 650"]);
-    expect(spoken(s)).toEqual(["Dropped. Paracetamol stays for fever."]);
+    expect(spoken(s)).toEqual(["Dropped."]);
     expect(s.stage).not.toBe("SAFETY_HOLD");
   });
 
@@ -200,40 +200,26 @@ describe("misheard prompts", () => {
   });
 });
 
-describe("spoken alternative: swap when the safer drug is missing", () => {
-  it("asks to swap, accept replaces the row with the rule's drug, and says so", () => {
+describe("spoken question: the only offer is to drop the risky line", () => {
+  it("asks to drop, accept removes the row only (nothing is added) and says so", () => {
     let s = swapState();
-    expect(questions(s)).toEqual([
-      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I replace it with Paracetamol 650?",
-    ]);
+    expect(questions(s)).toEqual([DROP_COVERED]);
     s = clear(openWindow(s));
     s = say(s, "haan");
-    expect(s.rows).toHaveLength(1);
-    expect(s.rows[0]).toMatchObject({
-      line: 1,
-      brand: "Dolo 650",
-      frequency: "TDS",
-      meal: "after_food",
-      durationDays: 3,
-      source: "rule",
-      ruleId: "dengue-nsaid",
-      flags: [],
-    });
-    expect(spoken(s)).toEqual(["Swapped. Paracetamol 650, three times a day."]);
+    expect(s.rows).toHaveLength(0);
+    expect(s.rows.some((r) => r.source === "rule")).toBe(false);
+    expect(spoken(s)).toEqual(["Dropped."]);
     expect(s.removedMolecules).toContain("ibuprofen");
     expect(s.removedMolecules).not.toContain("paracetamol");
   });
 
-  it("the swapped row is grounded by the accepted finding; a rule row without one is not", () => {
+  it("after the drop the parchi has no ungrounded or rule-sourced row", () => {
     let s = swapState();
     s = clear(openWindow(s));
     s = say(s, "haan");
+    expect(s.rows.every((r) => r.source !== "rule")).toBe(true);
     const g = verifyGrounding(fromState(s));
     expect(g.passed).toBe(g.total);
-    const row = s.rows[0]!;
-    expect(g.checks.some((c) => c.rowId === row.id && c.ok)).toBe(true);
-    const unaccepted = verifyGrounding({ ...fromState(s), findings: [] });
-    expect(unaccepted.checks.filter((c) => c.rowId === row.id).some((c) => !c.ok)).toBe(true);
   });
 
   it("a late Gemini analysis does not re-add the dropped Ibuprofen", () => {
@@ -263,32 +249,23 @@ describe("spoken alternative: swap when the safer drug is missing", () => {
         labs: [],
       },
     });
-    expect(late.rows.map((r) => r.brand)).toEqual(["Dolo 650"]);
+    expect(late.rows).toEqual([]);
   });
 
-  it("a child under 12 gets no swap offer: plain drop wording and the plain ack", () => {
-    let s = dictate(patient(8), "Tab Ibuprofen 400 TDS for 3 days");
-    expect(questions(s)).toEqual([
-      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop it from the prescription?",
-    ]);
-    expect(
-      findingPrompt({ ruleId: "dengue-nsaid", title: "" }, "Ibuprofen", {
-        age: 8,
+  it("the question names the drug in every age case, never an alternative", () => {
+    const s = dictate(patient(8), "Tab Ibuprofen 400 TDS for 3 days");
+    expect(questions(s)).toEqual([DROP_COVERED]);
+    for (const age of [8, null, 34]) {
+      const text = findingPrompt({ ruleId: "dengue-nsaid", title: "" }, "Ibuprofen", {
+        age,
         rxMolecules: ["paracetamol"],
-      }),
-    ).toBe(
-      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop it from the prescription?",
-    );
-    s = clear(openWindow(s));
-    s = say(s, "haan, hata do");
-    expect(s.rows.some((r) => r.source === "rule")).toBe(false);
-    expect(spoken(s)).toEqual(["Dropped."]);
-  });
-
-  it("unknown age counts as 'applies'", () => {
-    expect(
-      findingPrompt({ ruleId: "dengue-nsaid", title: "" }, "Ibuprofen", { age: null }),
-    ).toMatch(/replace it with Paracetamol 650/);
+      });
+      expect(text).toBe(DROP_COVERED);
+    }
+    let t2 = clear(openWindow(s));
+    t2 = say(t2, "haan, hata do");
+    expect(t2.rows.some((r) => r.source === "rule")).toBe(false);
+    expect(spoken(t2)).toEqual(["Dropped."]);
   });
 
   it("drop without alternative but with an ack hint (fq-child): 'Dropped.' + hint", () => {
@@ -305,7 +282,7 @@ describe("spoken alternative: swap when the safer drug is missing", () => {
     s = dictate(s, "Tab Ciplox 500 BD for 5 days");
     expect(s.symptoms.some((x) => x.key === "diarrhoea")).toBe(false);
     expect(questions(s)).toEqual([
-      "Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I drop it from the prescription?",
+      "Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I drop Ciprofloxacin?",
     ]);
     s = clear(openWindow(s));
     s = say(s, "haan, badal do");
@@ -313,30 +290,19 @@ describe("spoken alternative: swap when the safer drug is missing", () => {
     expect(spoken(s)).toEqual(["Dropped. If an antibiotic is needed, choose a non-quinolone."]);
   });
 
-  it("fq-child offers zinc only while diarrhoea / gastroenteritis is active", () => {
+  it("fq-child never offers zinc, whatever is active: always a plain drop question", () => {
     const base = { age: 6, rxMolecules: ["paracetamol"] };
     const rule = { ruleId: "fq-child", title: "" };
-    expect(findingPrompt(rule, "Ciprofloxacin", { ...base, scope: scope("diarrhoea") })).toMatch(
-      /Shall I replace it with Zinc 20 mg for 14 days\?$/,
-    );
-    expect(findingPrompt(rule, "Ciprofloxacin", { ...base, scope: scope("cough") })).toMatch(
-      /Shall I drop it from the prescription\?$/,
-    );
-    expect(findingPrompt(rule, "Ciprofloxacin", base)).toMatch(
-      /Shall I drop it from the prescription\?$/,
-    );
-    const negated = {
-      symptoms: [{ key: "diarrhoea", negated: true }],
-      differentials: [],
-      diagnosis: null,
-    };
-    expect(findingPrompt(rule, "Ciprofloxacin", { ...base, scope: negated })).toMatch(/drop it/);
+    const plain = "Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I drop Ciprofloxacin?";
+    expect(findingPrompt(rule, "Ciprofloxacin", { ...base, scope: scope("diarrhoea") })).toBe(plain);
+    expect(findingPrompt(rule, "Ciprofloxacin", { ...base, scope: scope("cough") })).toBe(plain);
+    expect(findingPrompt(rule, "Ciprofloxacin", base)).toBe(plain);
     expect(
       findingPrompt(rule, "Ciprofloxacin", {
         ...base,
         scope: { symptoms: [], differentials: [], diagnosis: "acute gastroenteritis" },
       }),
-    ).toMatch(/replace it with Zinc/);
+    ).toBe(plain);
   });
 
   it("REMINDER_AFTER_MS reminder still fires for an asked finding", () => {

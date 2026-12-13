@@ -50,11 +50,13 @@ export const GEMINI_RESPONSE_SCHEMA = {
           strengthMg: { type: "NUMBER", nullable: true },
           frequency: {
             type: "STRING",
+            nullable: true,
             enum: ["OD", "BD", "TDS", "QID", "HS", "SOS", "STAT", "WEEKLY"],
           },
           durationDays: intNullable,
           meal: {
             type: "STRING",
+            nullable: true,
             enum: ["after_food", "before_food", "empty_stomach", "any"],
           },
         },

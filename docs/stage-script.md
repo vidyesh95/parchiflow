@@ -20,16 +20,16 @@ Rule of thumb: let the app talk. When ParchiFlow speaks, stop talking until it f
 
 ## 1a. Round 1 (mentor, 4-min slot): 2:30 live, then Q&A
 
-Rule: "complete your core task live, then show your strongest feature". Use the live mic, not the simulator. Noise gate **Stage**; headset if you have one.
+Rule: "complete your core task live, then show your strongest feature". Use the live mic, not the simulator. The clean clinic app is `/`; the full demo screen (simulator, KPIs, Gemini badge, keystroke counter) is `/demo` (☰ menu → **Demo & simulator**). Mic sensitivity **Stage** (☰ menu); headset if you have one.
 
 | Time      | Say                                                                                                                                                                     | Do (live mic)                                                                                                                                                                                                                                                                                   |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0:00–0:15 | "My user is a solo family doctor seeing 60 to 100 patients a day, about two minutes each. The task: speak the consult, get a safety-checked parchi, zero typing. Live." | Cockpit, Ready. Point at **Keystrokes: 0**.                                                                                                                                                                                                                                                     |
+| 0:00–0:15 | "My user is a solo family doctor seeing 60 to 100 patients a day, about two minutes each. The task: speak the consult, get a safety-checked parchi, zero typing. Live." | Clinic app (`/`), Ready. Nothing to click but the mic.                                                                                                                                                                                                                                          |
 | 0:15–1:10 | _(core task, let the app talk)_                                                                                                                                         | **Start listening** → "Write parchi" → "Tab Azithro 500 OD for 3 days khane ke baad" → wait for _"did you mean Azithromycin 500mg or Erythromycin?"_ → "Azithromycin" → "Paracetamol 650 three times a day for 3 days" → "Done parchi" (→ "Confirm" if asked). Show the parchi / WhatsApp card. |
 | 1:10–2:05 | "Now the strongest part: it checks before it prints, and asks."                                                                                                         | "Next patient" → pick **Toddler 1½ y** → "Chlorpheniramine phenylephrine drops three times a day for 3 days" → safety hold, spoken (no cough/cold medicine under 2, DGHS Oct 2025). Answer it by voice.                                                                                         |
-| 2:05–2:30 | "The rules, parser and record run on this laptop. Gemini only helps with messy speech; if it or the mic fails, I type in the Wispr Flow bar and the check still runs."  | Point at **Safety: on-device rules** and **✦ Gemini · used N×** in the top bar. "Want to try it yourself?"                                                                                                                                                                                      |
+| 2:05–2:30 | "The rules, parser and record run on this laptop. Gemini only helps with messy speech; if it or the mic fails, I type in the Wispr Flow bar and the check still runs."  | Typing fallback: ☰ → **Type instead** opens the text bar. The on-device / Gemini badges live on `/demo`. "Want to try it yourself?"                                                                                                                                                            |
 
-Fallback: if the mic fails twice, say "same flow with our simulator" → **▶ Stage demo**, and offer them the keyboard.
+Fallback: if the mic fails twice, say "same flow with our simulator" → ☰ → **Demo & simulator** (`/demo`, keep it open in a second tab) → **▶ Stage demo**, and offer them the keyboard (☰ → **Type instead** on `/`).
 
 Short answers to the three likely questions:
 
@@ -120,7 +120,7 @@ Sources to open once before quoting: Irving et al., BMJ Open 2017 (India ≈ 2 m
 
 - Say: "Six-year-old Ananya, 18 kilos. Her mother does the talking, then Ananya speaks for herself."
 - Click **Child + mother**. Mother and child each get their own voice and a **Mother** / **Child** badge in the transcript.
-- The doctor prescribes Ciplox. ParchiFlow asks: _"Ciprofloxacin is not recommended for a 6-year-old. Shall I replace it with Zinc 20 mg for 14 days?"_ → "Haan, badal do." → _"Swapped. Zinc 20 mg, once a day for 14 days."_ Say: "Watery diarrhoea in a child needs ORS and zinc, not an antibiotic. The copilot offered the textbook answer and the doctor took it."
+- The doctor prescribes Ciplox. ParchiFlow asks: _"Ciprofloxacin is not recommended for a 6-year-old. Shall I drop Ciprofloxacin?"_ → "Haan, hata do." → _"Dropped."_ The card says **Why:** ORS and zinc are the standard, but ParchiFlow does not write them; the doctor dictates any replacement. Say: "ParchiFlow only flags and removes. The doctor writes every medicine."
 - The syrup dose is checked against her weight (mg/kg); ORS stays.
 
 **B. Marathi clinic, noisy (50 s)**: shows Marathi, noise and look-alike drugs.
@@ -154,7 +154,7 @@ Only do this with a headset or lav mic on venue Wi-Fi; live speech recognition n
 3. Say: **"Write parchi."** (or press **W**) → DICTATING banner.
 4. Say: **"Tab Azithro 500 OD for 3 days khane ke baad."**
 5. **Wait** until ParchiFlow finishes asking _"Doctor, did you mean Azithromycin 500mg or Erythromycin?"_, then say **"Azithromycin."**
-6. Say: **"Done parchi."** (or press **D**). If the pill says "Review: say Confirm", say **"Confirm"**.
+6. Say: **"Done parchi."** (or press **D**). There is one button: **Done parchi** (no separate Confirm).
 
 Other phrases that work live:
 
@@ -184,11 +184,13 @@ Plain English works too, for mentors who don't know these phrases (the **Try say
 
 **Live interpreter (optional; needs internet + Gemini key).** Doctor speaks English, patient speaks their language.
 
-1. **New Patient**, then pick the patient's language in the dropdown (e.g. **ಕನ್ನಡ**). New Patient resets it to Auto, so pick it after.
-2. **Interpreter** is on by default (next to the language picker); it starts once you pick the language. Two buttons appear: **Doctor · English** / **Patient · ಕನ್ನಡ**; press **T** to switch turns. The mic listens in whoever's language is selected.
-3. Doctor turn: ask in English, e.g. _"Do you have fever? Any headache or body pain?"_ About a second later the Kannada appears under your line (🔊) and the interpreter (female voice) says it. The mic ignores everything while she speaks, then it flips to **Patient** by itself.
-4. Patient turn: the patient answers in Kannada → their line in Kannada, English under it (EN), symptoms on the board.
-5. Press **T** to take the turn back, ask the next question. For the parchi: press **W** (or say "Write parchi" on your turn) and dictate in English as usual.
+On the clinic app (`/`) there is **no language picker and no turn button**. Gemini speech hears which language each line is in.
+
+1. **Interpreter** is on by default (switch under the mic). It shows "Listens for the patient's language".
+2. Start listening. When the patient first speaks in their language, the line gets an English sub-line (EN) and the switch shows e.g. **Patient speaks: मराठी ⇄ English**.
+3. From then on, ask in English, e.g. _"Do you have fever? Any headache or body pain?"_. About a second later the translation appears under your line (🔊) and the interpreter (female voice) says it. The mic ignores everything while she speaks.
+4. The patient answers in their language: their line, English under it, symptoms on the board. No buttons.
+5. For the parchi, say "Write parchi" and dictate in English as usual. (`/demo` still has the old hand-picked language + **T** turn button.)
 
 - Commands ("Write parchi", "naya patient", "haan, hata do") are never interpreted. A doctor already speaking the patient's language (e.g. Hinglish to a Hindi patient) is not repeated.
 - No Gemini / no internet: nothing is translated or spoken; the consult itself works as usual. The command bar (Wispr Flow) goes through the interpreter too.
@@ -202,8 +204,8 @@ Plain English works too, for mentors who don't know these phrases (the **Try say
 | No sound                                      | The captions carry it; read the caption aloud. Check the output device afterwards.                                               |
 | Speech chip flips to Chrome mid-consult       | Gemini speech failed (Wi-Fi, quota). Keep going: Chrome took over and listening continues. Don't mention it unless asked.        |
 | A line has the wrong speaker                  | Tap the **Doctor/Patient** chip on that line to flip it: "the doctor can always correct it with one tap".                        |
-| Live mic doesn't hear you                     | "Let me show you the same flow with our simulator" → **▶ Stage demo**.                                                           |
-| Question asked but the answer isn't picked up | Tap **Accept** on the Second Opinion card: "the doctor can always tap".                                                          |
+| Live mic doesn't hear you                     | "Let me show you the same flow with our simulator" → `/demo` → **▶ Stage demo**.                                                 |
+| Question asked but the answer isn't picked up | Tap **Remove it** / **Keep (I've checked)** on the Second Opinion card: "the doctor can always tap".                             |
 | Wi-Fi is down                                 | You're on localhost: simulators, voices and safety all work offline. Skip the live mic and the phone scan.                       |
 | A stray safety hold you didn't expect         | Tap **Keep (doctor confirmed)** or **Delete line** on the flagged row and narrate: "it stops the line until the doctor decides". |
 | Page frozen or garbled                        | Reload, tick **Read aloud** again, run **▶ Stage demo** (about 70 s).                                                            |
@@ -214,12 +216,12 @@ Plain English works too, for mentors who don't know these phrases (the **Try say
 ## 6. Q&A cheat sheet (honest answers)
 
 - **"What if the AI is wrong?"** The safety gate is deterministic: 26 contraindication rules plus dose, look-alike, duplicate and paediatric checks. The LLM is optional and its output is re-validated by that engine. The doctor makes every call, and overrides are logged with the reason in a tamper-evident record.
-- **"The doctor accepted dropping the drug. Who fills the gap?"** ParchiFlow names the safer option in the question itself. In the dengue case Paracetamol is already on the parchi, so it says so. If it weren't, it offers _"Shall I swap it for Paracetamol 650?"_ and swaps it on a yes. For the child with watery diarrhoea on Ciplox it offers Zinc 20 mg for 14 days instead (ORS + zinc is the WHO/IAP standard), and in other childhood infections it reminds the doctor to choose a non-quinolone. The doctor decides either way.
+- **"The doctor accepted dropping the drug. Who fills the gap?"** The doctor. ParchiFlow never adds or swaps a medicine or test on its own: on a problem it flags it, explains why (e.g. "ORS + zinc is the WHO/IAP standard" for the child on Ciplox), and on a yes it only removes the risky line. Missed tests or ORS show as reminders the doctor taps **Noted** on. Anything from the cloud helper is kept only if the doctor actually said it.
 - **"What if it mishears a drug name?"** Anything it matched only by sound or spelling, it confirms out loud before checking safety ("Did you mean Dolo 650?"). Exact brand and generic names go straight through.
 - **"Isn't this just transcription?"** Transcription gives you text. ParchiFlow gives you a structured prescription, a safety check that asks before acting, family instructions in their language, a generic-price option, and a sealed record. One flow, zero typing.
 - **"Indian OPDs are loud."** Noise gate with Clinic/Stage presets. Look-alike and possibly misheard drugs always get a spoken confirmation. A yes/no answer only counts after the question has finished. The echo filter ignores its own voice.
 - **"Which languages?"** Eight: Hindi, Marathi, Kannada, Tamil, Telugu, Gujarati, Malayalam and English (plus Hinglish), detected from what the patient says. Family instructions, WhatsApp and the QR page come out in the patient's language. Play any of them from **More languages**.
-- **"Does the interpreter work live?"** Yes. It's on by default: pick the patient's language and press **T** for whose turn it is. Gemini Flash translates each utterance (about a second), Gnani speaks the doctor's question in the patient's language, and the mic is locked while it speaks so it never hears itself. Without internet or a key it stays quiet and the consult carries on. The simulator demos use scripted translations so they also run offline.
+- **"Does the interpreter work live?"** Yes. It's on by default and needs no setup: it hears the patient's language by itself (no picker, no turn button). Gemini Flash translates each utterance (about a second), Gnani speaks the doctor's question in the patient's language, and the mic is locked while it speaks so it never hears itself. Without internet or a key it stays quiet and the consult carries on. The simulator demos use scripted translations so they also run offline.
 - **"The doctor doesn't speak the patient's language?"** That's the interpreter: the doctor asks in English, ParchiFlow asks the patient in Hindi or Kannada, and the answer shows in English. "A Mumbai doctor posted in Bengaluru hits a language wall on day one." Click **More languages → ಕನ್ನಡ**.
 - **"Patient data / privacy?"** Consult records stay on the device. Share links carry the data in the URL fragment, which never reaches our server. Today's prototype uses the browser's speech recognition; production moves to an Indic ASR partner. The ABHA sync shown is an ABDM sandbox simulation.
 - **"No database? How do you see the previous visit?"** The paper is the record. The QR at the top right of the case paper carries the visit: patient, complaints, diagnosis with ICD-10 code, and medicines. Scanning the old paper, a WhatsApp photo of it, or a USB scanner restores it on any device with no server. The WhatsApp message carries the same code as text, so a patient who loses the paper forwards the message and the clinic pastes it in. "Repeat medicines" re-checks them against today's patient. Production adds clinic-owned encrypted backup and ABHA sync for patients who lose the paper.

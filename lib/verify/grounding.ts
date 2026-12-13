@@ -384,3 +384,85 @@ export function verifyGrounding(input: VerifyInput): VerifierResult {
     checks,
   };
 }
+
+/* ------------------------------------------------------------------ */
+/* Cloud (Gemini) items: keep one only if the doctor said it           */
+/* ------------------------------------------------------------------ */
+
+const FILLER = new Set([
+  "the", "and", "for", "with", "ko", "ki", "ka", "ke", "hai", "hain", "ho", "karo", "kar",
+  "karna", "lena", "lo", "do", "de", "dena", "test", "tests", "antigen", "serum", "level",
+  "levels", "count", "profile", "panel", "acute", "mild", "severe", "advice", "patient",
+]);
+
+/** Same word, tolerant of romanised spelling: equal, one edit apart (5+ letters), or a 5+ letter prefix. */
+function looseWord(a: string, b: string): boolean {
+  if (a === b) return true;
+  const [s, l] = a.length <= b.length ? [a, b] : [b, a];
+  if (s.length >= 5 && l.startsWith(s)) return true;
+  if (s.length < 5 || l.length - s.length > 1) return false;
+  // one substitution / insertion / deletion
+  let i = 0;
+  while (i < s.length && s[i] === l[i]) i++;
+  if (s.length === l.length) return s.slice(i + 1) === l.slice(i + 1);
+  return s.slice(i) === l.slice(i + 1);
+}
+
+function contentTokens(text: string): string[] {
+  return tokenize(normalize(text)).filter((t) => t.length >= 2 && !FILLER.has(t) && !isNumberToken(t));
+}
+
+/** Share of `text`'s content words the doctor said in ONE line (0 when nothing to check). */
+function bestCoverage(text: string, transcript: TranscriptLine[], skip?: Set<string>): number {
+  const all = contentTokens(text);
+  // Words too generic to ground on ("fever" alone must not back "dengue fever").
+  const distinct = skip ? all.filter((t) => !skip.has(t)) : all;
+  const want = distinct.length > 0 ? distinct : all;
+  if (want.length === 0) return 0;
+  let best = 0;
+  for (const l of doctorLines(transcript)) {
+    const have = tokenize(normalize(l.text));
+    const hit = want.filter((w) => have.some((h) => looseWord(w, h))).length;
+    best = Math.max(best, hit / want.length);
+  }
+  return best;
+}
+
+/** Did the doctor name this drug (brand, generic or molecule, tolerant of mis-spelling)? */
+export function doctorSaidDrug(drugName: string, transcript: TranscriptLine[]): boolean {
+  const drug = matchDrug(drugName).drug ?? undefined;
+  const names = drug ? namesForMolecule(drug.molecule) : [extractNameAndStrength(drugName).name];
+  const spoken = names.filter((n) => n.length >= 2);
+  if (spoken.length === 0) return false;
+  const sentences = sentencesOf(doctorLines(transcript));
+  if (sentences.some((s) => mentionStart(s, spoken, drug) >= 0)) return true;
+  // Unknown brand: one loose single-word match ("paracetamol" vs "paracetamole").
+  if (drug) return false;
+  return spoken.some(
+    (n) => !n.includes(" ") && sentences.some((s) => s.tokens.some((t) => looseWord(n, t))),
+  );
+}
+
+/** Did the doctor order this test? */
+export function doctorSaidLab(name: string, transcript: TranscriptLine[]): boolean {
+  const want = name.toLowerCase();
+  for (const l of doctorLines(transcript)) {
+    const names = labsMemo(`${l.lang}|${l.text}`, () =>
+      parseDictation(l.text, l.lang).labs.map((x) => x.name),
+    );
+    if (names.some((n) => n.toLowerCase() === want)) return true;
+  }
+  return bestCoverage(name, transcript) >= 1;
+}
+
+/** Did the doctor say this advice? Most of its key words must sit in one doctor line. */
+export function doctorSaidAdvice(spoken: string, transcript: TranscriptLine[]): boolean {
+  return bestCoverage(spoken, transcript) >= 0.6;
+}
+
+const GENERIC_DX = new Set(["fever", "infection", "disease", "syndrome", "illness", "viral"]);
+
+/** Did the doctor say this diagnosis? Half its key words in one line (English gloss of Hinglish). */
+export function doctorSaidDiagnosis(diagnosis: string, transcript: TranscriptLine[]): boolean {
+  return bestCoverage(diagnosis, transcript, GENERIC_DX) >= 0.5;
+}

@@ -8,7 +8,7 @@ describe("child-mother demo through the reducer", () => {
   const idx = (text: string) => scenario.lines.findIndex((l) => l.text === text);
   const afterDictation =
     snaps[idx(scenario.lines.find((l) => l.text.startsWith("Diagnosis"))!.text)]!;
-  const afterAnswer = snaps[idx("Haan, badal do.")]!;
+  const afterAnswer = snaps[idx("Haan, hata do.")]!;
   const afterDone = snaps[idx("Done parchi")]!;
 
   it("marks mother and child lines so the voices and transcript labels differ", () => {
@@ -52,44 +52,38 @@ describe("child-mother demo through the reducer", () => {
     expect(afterDictation.symptoms.some((x) => x.key === "diarrhoea" && !x.negated)).toBe(true);
   });
 
-  it("the question offers zinc, in full", () => {
+  it("the question only offers to drop the risky line (no zinc, no swap)", () => {
     expect(questions(afterDictation)).toEqual([
-      "Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I replace it with Zinc 20 mg for 14 days?",
+      "Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I drop Ciprofloxacin?",
     ]);
   });
 
-  it("'Haan, badal do.' swaps Ciplox for Zinc 20 DT (OD, 14 days, source rule), acknowledges, leaves no open critical", () => {
+  it("'Haan, hata do.' only removes Ciplox: nothing is added, acknowledges, leaves no open critical", () => {
     expect(afterAnswer.rows.some((r) => /ciplox/i.test(r.brand))).toBe(false);
     expect(afterAnswer.rows.map((r) => r.brand)).toEqual([
       expect.stringMatching(/calpol/i),
-      "Zinc 20 DT",
       expect.stringMatching(/ors/i),
     ]);
-    const zinc = afterAnswer.rows[1]!;
-    expect(zinc).toMatchObject({
-      drugId: "zinc-20-dt",
-      frequency: "OD",
-      durationDays: 14,
-      meal: "after_food",
-      source: "rule",
-      ruleId: "fq-child",
-      flags: [],
-    });
+    expect(afterAnswer.rows.some((r) => r.drugId === "zinc-20-dt" || r.source === "rule")).toBe(
+      false,
+    );
+    expect(afterAnswer.removedMolecules).toContain("ciprofloxacin");
     expect(afterAnswer.findings.find((f) => f.ruleId === "fq-child")?.status).toBe("accepted");
     expect(
       afterAnswer.findings.filter((f) => f.status === "open" && f.severity === "critical"),
     ).toHaveLength(0);
     expect(openFlags(afterAnswer)).toEqual([]);
     expect(afterAnswer.stage).not.toBe("SAFETY_HOLD");
-    expect(spokenTexts(afterAnswer)).toEqual(["Swapped. Zinc 20 mg, once a day for 14 days."]);
+    expect(spokenTexts(afterAnswer)).toEqual([
+      "Dropped. If an antibiotic is needed, choose a non-quinolone.",
+    ]);
   });
 
-  it("the swapped zinc row is grounded and the parchi verifies and syncs", () => {
+  it("the remaining doctor-dictated rows are grounded and the parchi verifies and syncs", () => {
     const g = verifyGrounding(fromState(afterAnswer));
     expect(g.passed).toBe(g.total);
-    expect(afterAnswer.rows[1]!.source).toBe("rule");
     expect(afterDone.stage).toBe("COMMITTED");
-    expect(afterDone.rows.some((r) => r.drugId === "zinc-20-dt")).toBe(true);
+    expect(afterDone.rows.some((r) => r.drugId === "zinc-20-dt")).toBe(false);
   });
 
   it("exactly one assistant question in the whole demo", () => {

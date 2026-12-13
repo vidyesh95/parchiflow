@@ -5,9 +5,17 @@ interface MicButtonProps {
   stage: Stage;
   onClick: () => void;
   disabled?: boolean;
+  /** Hide the caption next to the button (the clinic app shows its own status line). */
+  compact?: boolean;
 }
 
-export function MicButton({ active, stage, onClick, disabled = false }: MicButtonProps) {
+export function MicButton({
+  active,
+  stage,
+  onClick,
+  disabled = false,
+  compact = false,
+}: MicButtonProps) {
   const pulsing = active && (stage === "LISTENING" || stage === "DICTATING" || stage === "IDLE");
   const label = active ? "Stop listening" : "Start listening";
 
@@ -48,12 +56,16 @@ export function MicButton({ active, stage, onClick, disabled = false }: MicButto
           </svg>
         </button>
       </div>
-      <div className="leading-tight">
-        <p className="text-base font-semibold text-ink">{active ? "Listening…" : "Tap to start"}</p>
-        <p className="text-xs text-muted">
-          Talk as in a normal consult; say &ldquo;Write prescription&rdquo; to dictate
-        </p>
-      </div>
+      {compact ? null : (
+        <div className="leading-tight">
+          <p className="text-base font-semibold text-ink">
+            {active ? "Listening…" : "Tap to start"}
+          </p>
+          <p className="text-xs text-muted">
+            Talk as in a normal consult; say &ldquo;Write prescription&rdquo; to dictate
+          </p>
+        </div>
+      )}
     </div>
   );
 }

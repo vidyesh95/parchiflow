@@ -151,7 +151,7 @@ export const SCENARIOS: Scenario[] = [
     featured: true,
     title: "Child + mother",
     subtitle:
-      "Mother and child speak in their own voices; ParchiFlow offers zinc instead of Ciplox for a 6-year-old, doctor accepts",
+      "Mother and child speak in their own voices; ParchiFlow flags Ciplox for a 6-year-old and the doctor drops it by voice; the doctor's own ORS stays",
     patient: {
       name: "Ananya Kulkarni",
       age: 6,
@@ -214,7 +214,7 @@ export const SCENARIOS: Scenario[] = [
       {
         speaker: "doctor",
         lang: "en-IN",
-        text: "Haan, badal do.",
+        text: "Haan, hata do.",
         delayMs: 1200,
       },
       { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2400 },
@@ -661,7 +661,7 @@ export const SCENARIOS: Scenario[] = [
     id: "tamil-child",
     more: true,
     title: "தமிழ் Tamil · child",
-    subtitle: "Mother explains in Tamil; Ciprofloxacin for a 6-year-old swapped for Zinc by voice",
+    subtitle: "Mother explains in Tamil; Ciprofloxacin for a 6-year-old flagged and dropped by voice",
     patient: {
       name: "Kavin Murugan",
       age: 6,
@@ -724,7 +724,7 @@ export const SCENARIOS: Scenario[] = [
       {
         speaker: "doctor",
         lang: "en-IN",
-        text: "Yes, change it.",
+        text: "Yes, drop it.",
         delayMs: 1200,
       },
       { speaker: "doctor", lang: "en-IN", text: "Done parchi", delayMs: 2400 },
@@ -883,7 +883,7 @@ export const SCENARIOS: Scenario[] = [
     more: true,
     title: "മലയാളം Malayalam · diabetic",
     subtitle:
-      "Look-alike Glycomet question; Ibuprofen swapped for Paracetamol in suspected dengue; tests ordered",
+      "Look-alike Glycomet question; Ibuprofen dropped in suspected dengue; the doctor's own tests ordered",
     patient: {
       name: "Annamma Joseph",
       age: 64,
@@ -944,7 +944,7 @@ export const SCENARIOS: Scenario[] = [
       {
         speaker: "doctor",
         lang: "en-IN",
-        text: "Yes, change it.",
+        text: "Yes, drop it.",
         delayMs: 1200,
       },
       {

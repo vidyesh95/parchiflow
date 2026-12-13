@@ -44,8 +44,8 @@ describe("kannada-dengue", () => {
   it("speaks the misheard check, the dengue question, the drop, and syncs in Kannada", () => {
     expect(allSaid(snaps)).toEqual([
       "Doctor, I may have misheard line 2. Did you mean Dolo 650?",
-      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Paracetamol already covers the fever. Shall I drop Ibuprofen?",
-      "Dropped. Paracetamol stays for fever.",
+      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop Ibuprofen?",
+      "Dropped.",
       "Prescription synced. Family instructions are ready in Kannada.",
     ]);
     expect(last.rows.map((r) => r.drugId)).toEqual(["dolo-650"]);
@@ -73,13 +73,13 @@ describe("tamil-child", () => {
     expect(s.patient.lang).toBe("ta-IN");
   });
 
-  it("swaps Ciprofloxacin for Zinc and syncs in Tamil", () => {
+  it("drops Ciprofloxacin (no swap) and syncs in Tamil", () => {
     expect(allSaid(snaps)).toEqual([
-      "Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I replace it with Zinc 20 mg for 14 days?",
-      "Swapped. Zinc 20 mg, once a day for 14 days.",
+      "Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I drop Ciprofloxacin?",
+      "Dropped. If an antibiotic is needed, choose a non-quinolone.",
       "Prescription synced. Family instructions are ready in Tamil.",
     ]);
-    expect(last.rows.map((r) => r.drugId)).toContain("zinc-20-dt");
+    expect(last.rows.map((r) => r.drugId)).not.toContain("zinc-20-dt");
     expect(last.rows.map((r) => r.drugId)).not.toContain("ciplox-500");
     expect(last.stage).toBe("COMMITTED");
     const v = verified(last);
@@ -162,14 +162,14 @@ describe("malayalam-diabetic", () => {
     expect(s.patient.lang).toBe("ml-IN");
   });
 
-  it("asks the Glycomet look-alike, swaps Ibuprofen for Paracetamol, orders tests, syncs in Malayalam", () => {
+  it("asks the Glycomet look-alike, drops Ibuprofen (no swap), orders tests, syncs in Malayalam", () => {
     expect(allSaid(snaps)).toEqual([
       "Doctor, did you mean Metformin 500mg or Metronidazole?",
-      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I replace it with Paracetamol 650?",
-      "Swapped. Paracetamol 650, three times a day.",
+      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop Ibuprofen?",
+      "Dropped.",
       "Prescription synced. Family instructions are ready in Malayalam.",
     ]);
-    expect(last.rows.map((r) => r.drugId)).toEqual(["dolo-650", "glycomet-500"]);
+    expect(last.rows.map((r) => r.drugId)).toEqual(["glycomet-500"]);
     expect(last.labs.map((l) => l.name)).toEqual(["CBC", "Dengue NS1 Antigen"]);
     expect(last.stage).toBe("COMMITTED");
     const v = verified(last);

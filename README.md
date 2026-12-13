@@ -33,7 +33,7 @@ pnpm test     # vitest
 
 ## Try the 3 built-in voice simulators
 
-Use the simulator bar on the main screen. No microphone needed.
+Open `/demo` (or ☰ menu → **Demo & simulator** in the clinic app at `/`) and use the simulator bar. No microphone needed.
 
 | Scenario                                          | What it shows                                                                                                                                                                                               |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

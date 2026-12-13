@@ -123,11 +123,6 @@ const capitalise = (s: string): string => {
   return w.charAt(0).toUpperCase() + w.slice(1);
 };
 
-function joinNames(names: string[]): string {
-  if (names.length <= 1) return names.join("");
-  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-}
-
 /** "an 18-month-old" for a toddler, "a 3-year-old" otherwise; null when the age is unknown. */
 function spokenAge(age: number | null | undefined): string | null {
   if (typeof age !== "number") return null;
@@ -146,30 +141,19 @@ export function findingPrompt(
   drug: string,
   ctx: FindingPromptContext = {},
 ): string {
+  // The doctor writes the parchi: the only thing ParchiFlow ever offers is to REMOVE a risky line.
   const drop = "Shall I drop it from the prescription?";
+  const remove = `Shall I drop ${drug}?`;
   switch (f.ruleId) {
     case "dengue-nsaid":
-    case "dengue-aspirin": {
-      const why = `Doctor, ${drug} may worsen bleeding in suspected dengue.`;
-      const alt = applicableAlternative(getContraRule(f.ruleId), ctx.age, ctx.scope);
-      if (!alt) return `${why} ${drop}`;
-      const name = capitalise(alt.drug.molecule);
-      if (ctx.rxMolecules?.includes(alt.drug.molecule)) {
-        return `${why} ${name} already covers ${alt.covers ?? "it"}. Shall I drop ${drug}?`;
-      }
-      return `${why} Shall I replace it with ${alternativeQuestionLabel(alt)}?`;
-    }
+    case "dengue-aspirin":
+      return `Doctor, ${drug} may worsen bleeding in suspected dengue. ${remove}`;
     case "fq-child":
     case "aspirin-child": {
       const an = typeof ctx.age === "number" && /^(8|11|18)/.test(String(ctx.age));
       const who =
         typeof ctx.age === "number" ? `${an ? "an" : "a"} ${ctx.age}-year-old` : "a child";
-      const base = `Doctor, ${drug} is not recommended for ${who}.`;
-      const alt = applicableAlternative(getContraRule(f.ruleId), ctx.age, ctx.scope);
-      if (alt && !ctx.rxMolecules?.includes(alt.drug.molecule)) {
-        return `${base} Shall I replace it with ${alternativeQuestionLabel(alt)}?`;
-      }
-      return `${base} ${drop}`;
+      return `Doctor, ${drug} is not recommended for ${who}. ${remove}`;
     }
     case "cpm-phenylephrine-under-4":
     case "cough-cold-under-2": {
@@ -181,18 +165,15 @@ export function findingPrompt(
           : `Doctor, cough and cold medicine is not advised under two years${who ? `, and this patient is ${who}` : ""}.`;
       return `${base} Shall I drop ${name}?`;
     }
-    case "fever-no-workup": {
-      const days = typeof ctx.days === "number" ? `${ctx.days} days` : "several days";
-      const labs = (ctx.labs ?? []).map((l) => l.replace(/\s*[(/].*$/, "").trim()).filter(Boolean);
-      return `Doctor, fever for ${days} without tests. Shall I order ${labs.length ? joinNames(labs) : "the usual fever tests"}?`;
-    }
-    case "gastroenteritis-no-ors":
-      return "Doctor, ORS is missing for the loose motions. Shall I put ORS on the prescription?";
-    default:
+    default: {
+      const kind = getContraRule(f.ruleId)?.kind;
+      // Missed tests / medicines are reminders on the card only; they are never asked aloud.
+      if (kind === "missing_test" || kind === "missing_drug") return "";
       if (f.ruleId.startsWith("allergy-")) {
         return `Doctor, ${drug} conflicts with the recorded allergy. ${drop}`;
       }
-      return "Doctor, I see a serious concern on the prescription. Shall I apply the suggestion?";
+      return `Doctor, I see a serious concern with ${drug}. ${remove}`;
+    }
   }
 }
 

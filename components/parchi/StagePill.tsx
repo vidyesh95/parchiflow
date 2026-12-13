@@ -27,7 +27,7 @@ function labelFor(stage: Stage, secondsLeft?: number | null): string {
     case "COUNTDOWN":
       return `Review in ${secondsLeft ?? Math.round(COUNTDOWN_MS / 1000)}s…`;
     case "REVIEW":
-      return "Review: say Confirm";
+      return "Review: say Done parchi";
     case "SAFETY_HOLD":
       return "Safety check — confirm";
     case "COMMITTED":

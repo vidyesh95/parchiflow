@@ -25,24 +25,18 @@ export const TTS_PHRASES: TtsRequest[] = [
   // Stage A of the hold: misheard-medicine confirmation (misheardPrompt, line 2 = "Dola" -> Dolo 650). ramesh-stage.
   A("Doctor, I may have misheard line 2. Did you mean Dolo 650?"),
   // Stage B: Second Opinion question once the Rx is settled, findingPrompt({ ruleId: "dengue-nsaid" },
-  // "Ibuprofen", Paracetamol already on the Rx). ramesh-stage.
-  A(
-    "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Paracetamol already covers the fever. Shall I drop Ibuprofen?",
-  ),
-  // Second Opinion question for a 6-year-old on Ciprofloxacin with diarrhoea: fq-child's zinc alternative. child-mother.
-  A(
-    "Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I replace it with Zinc 20 mg for 14 days?",
-  ),
+  // "Ibuprofen"). The only offer is to drop the risky line. ramesh-stage.
+  A("Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop Ibuprofen?"),
+  // Second Opinion question for a 6-year-old on Ciprofloxacin (fq-child). child-mother.
+  A("Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I drop Ciprofloxacin?"),
   // LASA look-alike question (flag.prompt). marathi-clinic.
   A("Doctor, did you mean Azithromycin 500mg or Erythromycin?"),
-  // ackFor(accept) when the rule's alternative (paracetamol) is already on the Rx. ramesh-stage.
-  A("Dropped. Paracetamol stays for fever."),
-  // ackFor(accept) when fq-child's conditional alternative (zinc, 14 days) replaced the row. child-mother.
-  A("Swapped. Zinc 20 mg, once a day for 14 days."),
-  // ackFor(accept) with the rule's ackHint (fq-child without diarrhoea). Not in a featured demo; still spoken live.
+  // ackFor(accept) on a risky-drug finding: the row is removed, nothing is added.
+  A("Dropped."),
+  // ackFor(accept) with the rule's ackHint (fq-child). Not in a featured demo; still spoken live.
   A("Dropped. If an antibiotic is needed, choose a non-quinolone."),
-  // ackFor(accept) when the rule's alternative replaced the row (swap). Not in a featured demo; live-mic fallback.
-  A("Swapped. Paracetamol 650, three times a day."),
+  // ackFor(accept) on a missed-test / missed-drug reminder: nothing changes on the parchi.
+  A("Noted."),
   // commitPrompt(lang): Hindi (ramesh-stage, child-mother), Marathi (marathi-clinic), English
   // (also the COMMIT_PROMPT that useVoiceWorkflow prewarms at load).
   A("Prescription synced. Family instructions are ready in Hindi."),
@@ -62,11 +56,8 @@ export const TTS_PHRASES: TtsRequest[] = [
   ),
   A("Dropped. If an antibiotic is needed, choose a non-penicillin."),
   A("Doctor, Amoxicillin clavulanate is still on hold."),
-  // malayalam-diabetic: look-alike Glycomate, dengue swap (ack shared with the live Marathi test).
+  // malayalam-diabetic: look-alike Glycomate, dengue drop (question shared with ramesh-stage).
   A("Doctor, did you mean Metformin 500mg or Metronidazole?"),
-  A(
-    "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I replace it with Paracetamol 650?",
-  ),
   // telugu-throat: stewardship warning overridden by voice.
   A("Understood. Azithromycin stays; your reason is logged."),
   // REVIEW_PROMPT (silence countdown; also prewarmed by useVoiceWorkflow) and START_PROMPT (mic start).

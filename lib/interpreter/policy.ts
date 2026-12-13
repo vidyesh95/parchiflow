@@ -35,3 +35,30 @@ export function shouldTranslatePatient(a: { text: string; lang: LangCode }): boo
 export function otherTurn(t: InterpreterTurn): InterpreterTurn {
   return t === "doctor" ? "patient" : "doctor";
 }
+
+export type AutoRoute = "patient" | "doctor-interpret" | "doctor-plain";
+
+/** First-person English: the patient talking about themselves, never the doctor's question. */
+const ENGLISH_SELF_REPORT = /(^|\s)(i have|i am|i'm|i've|i was|i took|it hurts|my)(\s|$)/;
+
+/**
+ * Auto mode (no hand-picked language): route a line by the language it was spoken in, not by turn.
+ * A non-English line is the patient's. An English line is the doctor's; it is interpreted only once
+ * the patient's language is known and the line is a plain question (not a command or Rx line).
+ */
+export function autoRoute(a: {
+  text: string;
+  lineLang: LangCode;
+  patientLang: LangCode;
+  langLocked: boolean;
+  stage: Stage;
+}): AutoRoute {
+  if (a.lineLang !== "en-IN") return "patient";
+  if (!a.langLocked || a.patientLang === "en-IN") return "doctor-plain";
+  // A patient answering in English ("I have fever since 2 days") is not re-spoken to themselves.
+  if (!a.text.includes("?") && ENGLISH_SELF_REPORT.test(a.text.toLowerCase()))
+    return "doctor-plain";
+  return shouldInterpretDoctor({ text: a.text, patientLang: a.patientLang, stage: a.stage })
+    ? "doctor-interpret"
+    : "doctor-plain";
+}

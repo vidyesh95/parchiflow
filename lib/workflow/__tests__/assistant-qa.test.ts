@@ -52,9 +52,7 @@ const clearEffects = (s: WorkflowState): WorkflowState =>
   act(s, { type: "ACK_EFFECTS", ids: s.effects.map((e) => e.id) });
 
 const QUESTION =
-  "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Paracetamol already covers the fever. Shall I drop Ibuprofen?";
-const SWAP_QUESTION =
-  "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I replace it with Paracetamol 650?";
+  "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop Ibuprofen?";
 
 describe("assistant asks, the doctor answers by voice", () => {
   it("asks one question when Ibuprofen meets suspected dengue and remembers it", () => {
@@ -102,25 +100,19 @@ describe("assistant asks, the doctor answers by voice", () => {
     expect(dengue(s)?.status).toBe("accepted");
     expect(s.stage).not.toBe("SAFETY_HOLD");
     expect(s.askedFindingId).toBeNull();
-    expect(spokenTexts(s)).toEqual(["Dropped. Paracetamol stays for fever."]);
+    expect(spokenTexts(s)).toEqual(["Dropped."]);
   });
 
-  it("offers a swap and acknowledges it when no paracetamol is on the prescription", () => {
+  it("only offers to drop, never a swap: with no paracetamol on the prescription the row is removed and nothing is added", () => {
     let s = asking(false);
-    expect(questions(s)).toEqual([SWAP_QUESTION]);
+    expect(questions(s)).toEqual([QUESTION]);
     s = act(s, { type: "ANSWER_WINDOW_OPEN", now: t });
     s = clearEffects(s);
     s = say(s, "yes");
-    expect(s.rows).toHaveLength(1);
-    expect(s.rows[0]).toMatchObject({
-      brand: "Dolo 650",
-      frequency: "TDS",
-      meal: "after_food",
-      durationDays: 3,
-      source: "rule",
-      ruleId: "dengue-nsaid",
-    });
-    expect(spokenTexts(s)).toEqual(["Swapped. Paracetamol 650, three times a day."]);
+    expect(s.rows).toHaveLength(0);
+    expect(s.rows.some((r) => r.source === "rule")).toBe(false);
+    expect(s.removedMolecules).toContain("ibuprofen");
+    expect(spokenTexts(s)).toEqual(["Dropped."]);
   });
 
   it("'no, platelets were normal yesterday' overrides with that reason", () => {
@@ -162,7 +154,7 @@ describe("assistant asks, the doctor answers by voice", () => {
     s = act(s, { type: "RESOLVE_FINDING", findingId: dengue(s)!.id, decision: "accept", now: t });
     expect(hasIbuprofen(s)).toBe(false);
     expect(s.askedFindingId).toBeNull();
-    expect(spokenTexts(s)).toEqual(["Dropped. Paracetamol stays for fever."]);
+    expect(spokenTexts(s)).toEqual(["Dropped."]);
   });
 
   it("a LASA answer still resolves through resolveByVoice, and a yes does not", () => {
@@ -255,7 +247,7 @@ describe("one question per row", () => {
     expect(s.rows[0]?.flags.map((f) => f.kind)).toContain("peds_unverified");
     expect(s.findings.some((f) => f.ruleId === "fq-child" && f.status === "open")).toBe(true);
     expect(spokenTexts(s).filter((x) => x.endsWith("?"))).toEqual([
-      "Doctor, Ciprofloxacin is not recommended for an 8-year-old. Shall I drop it from the prescription?",
+      "Doctor, Ciprofloxacin is not recommended for an 8-year-old. Shall I drop Ciprofloxacin?",
     ]);
     expect(s.announcedFlagIds).toEqual([]);
   });

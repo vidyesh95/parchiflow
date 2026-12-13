@@ -34,7 +34,7 @@ export function trySaying(stage: Stage, rowCount: number, hold: HoldHint | null 
         ? [...hold.options.slice(0, 1), "Keep it", `Delete line ${hold.line}`]
         : ["Yes", "No, because I've checked"];
     case "REVIEW":
-      return ["Confirm", "Remove line 1"];
+      return ["Done parchi", "Remove line 1"];
     case "COMMITTED":
       return ["Next patient"];
   }

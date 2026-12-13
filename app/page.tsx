@@ -1,5 +1,5 @@
-import { ParchiCockpit } from "@/components/parchi/ParchiCockpit";
+import { ClinicApp } from "@/components/clinic/ClinicApp";
 
 export default function Home() {
-  return <ParchiCockpit />;
+  return <ClinicApp />;
 }

@@ -131,14 +131,14 @@ describe("live interpreter, Marathi patient + English doctor (docs/live-interpre
     );
   });
 
-  it("A: misheard Panto, Ibuprofen swapped, labs, synced in Marathi", () => {
+  it("A: misheard Panto, Ibuprofen dropped, labs, synced in Marathi", () => {
     expect(a.said).toEqual([
       "Doctor, I may have misheard line 2. Did you mean Pan 40 or Pan-D 40?",
-      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I replace it with Paracetamol 650?",
-      "Swapped. Paracetamol 650, three times a day.",
+      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop Ibuprofen?",
+      "Dropped.",
       "Prescription synced. Family instructions are ready in Marathi.",
     ]);
-    expect(lastA.rows.map((r) => r.brand)).toEqual(["Dolo 650", "Pan 40"]);
+    expect(lastA.rows.map((r) => r.brand)).toEqual(["Pan 40"]);
     expect(lastA.stage).toBe("COMMITTED");
   });
 

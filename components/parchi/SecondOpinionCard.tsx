@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { getContraRule } from "@/lib/clinical/second-opinion";
 import type { SecondOpinionFinding } from "@/lib/contracts";
 import type { WorkflowState } from "@/lib/workflow/types";
 import { EmptyState, Section } from "./Section";
@@ -104,6 +105,9 @@ function FindingItem({
   answerOpen: boolean;
 }) {
   const [overriding, setOverriding] = useState(false);
+  // Missed tests / medicines are reminders: nothing changes on the parchi, the doctor just notes them.
+  const kind = getContraRule(f.ruleId)?.kind;
+  const reminder = kind === "missing_test" || kind === "missing_drug";
 
   if (f.status !== "open") {
     return (
@@ -111,7 +115,9 @@ function FindingItem({
         <span className="truncate">{f.title}</span>
         <span className="shrink-0 font-semibold text-ok-700">
           {f.status === "accepted"
-            ? "✓ accepted"
+            ? reminder
+              ? "✓ noted"
+              : "✓ removed"
             : `⟲ overridden${f.overrideReason ? `: ${f.overrideReason}` : ""}`}
         </span>
       </li>
@@ -148,7 +154,7 @@ function FindingItem({
           </span>
         ))}
       </div>
-      <p className="text-sm font-semibold text-ink">Suggestion: {f.suggestion}</p>
+      <p className="text-sm font-semibold text-ink">Why: {f.suggestion}</p>
       <p className="text-xs text-muted">Source: {f.source}</p>
       {asked && (
         // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- <output> is inline by default; keep the block-level <p> so layout stays identical
@@ -171,15 +177,17 @@ function FindingItem({
             onClick={() => onResolve(f.id, "accept")}
             className="rounded-md border border-teal-600 bg-teal-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-teal-700"
           >
-            Accept
+            {reminder ? "Noted" : "Remove it"}
           </button>
-          <button
-            type="button"
-            onClick={() => setOverriding(true)}
-            className="rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-semibold text-ink hover:bg-paper"
-          >
-            Override
-          </button>
+          {reminder ? null : (
+            <button
+              type="button"
+              onClick={() => setOverriding(true)}
+              className="rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-semibold text-ink hover:bg-paper"
+            >
+              Keep (I&apos;ve checked)
+            </button>
+          )}
         </div>
       )}
     </li>
@@ -215,8 +223,8 @@ export function SecondOpinionCard({ state, onResolve }: SecondOpinionCardProps) 
           </ul>
           {open > 0 && (
             <p className="mt-3 text-xs text-muted">
-              Suggestions only: you decide. Say &quot;accept&quot; or &quot;override because
-              …&quot;.
+              You write the parchi: ParchiFlow only flags. Say &quot;haan&quot; to remove a risky
+              line, or &quot;no, because …&quot; to keep it.
             </p>
           )}
         </>

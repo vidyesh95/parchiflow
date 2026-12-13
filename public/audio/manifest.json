@@ -104,6 +104,20 @@
     "provider": "gnani",
     "voice": "Sneha"
   },
+  "220fdafe9a99ee55": {
+    "lang": "en-IN",
+    "text": "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop Ibuprofen?",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
+  },
+  "233e468b01196fbf": {
+    "lang": "en-IN",
+    "text": "Dropped.",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
+  },
   "23a4f8c852a48f5c": {
     "lang": "en-IN",
     "text": "Dropped. If an antibiotic is needed, choose a non-quinolone.",
@@ -487,6 +501,13 @@
     "provider": "gnani",
     "voice": "Rajeev"
   },
+  "beb3c528fad61c0b": {
+    "lang": "en-IN",
+    "text": "Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I drop Ciprofloxacin?",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
+  },
   "c381985556ae0ee8": {
     "lang": "en-IN",
     "text": "Doctor, Ibuprofen is still on hold.",
@@ -629,6 +650,13 @@
   "edb91cd12bbd4e6a": {
     "lang": "en-IN",
     "text": "Doctor, I may have misheard line 2. Did you mean Dolo 650?",
+    "role": "assistant",
+    "provider": "gemini",
+    "voice": "Charon"
+  },
+  "f54ad63f1e64a6e9": {
+    "lang": "en-IN",
+    "text": "Noted.",
     "role": "assistant",
     "provider": "gemini",
     "voice": "Charon"

@@ -50,7 +50,7 @@ describe("Second Opinion in the workflow", () => {
     expect(crit.map((f) => f.ruleId)).toEqual(["dengue-nsaid"]);
     const prompts = spoken(s).filter(isQuestion);
     expect(prompts).toEqual([
-      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I replace it with Paracetamol 650?",
+      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop Ibuprofen?",
     ]);
     // unrelated chatter re-settles but never repeats the prompt
     s = act(s, { type: "ACK_EFFECTS", ids: s.effects.map((e) => e.id) });
@@ -66,9 +66,10 @@ describe("Second Opinion in the workflow", () => {
     expect(say(s, "Done parchi").stage).toBe("SAFETY_HOLD");
   });
 
-  it("'accept' swaps the offending row for the safer drug and leaves SAFETY_HOLD", () => {
+  it("'accept' removes the offending row only (adds nothing) and leaves SAFETY_HOLD", () => {
     const s = say(withIbuprofen(), "accept");
-    expect(s.rows.map((r) => r.brand)).toEqual(["Dolo 650"]);
+    expect(s.rows).toEqual([]);
+    expect(s.removedMolecules).toContain("ibuprofen");
     expect(s.findings.find((f) => f.ruleId === "dengue-nsaid")).toMatchObject({
       status: "accepted",
       resolvedAt: expect.any(Number),
@@ -94,15 +95,13 @@ describe("Second Opinion in the workflow", () => {
     const base = withIbuprofen();
     const id = base.findings[0]!.id;
     expect(
-      act(base, { type: "RESOLVE_FINDING", findingId: id, decision: "accept", now: t }).rows.map(
-        (r) => r.brand,
-      ),
-    ).toEqual(["Dolo 650"]);
+      act(base, { type: "RESOLVE_FINDING", findingId: id, decision: "accept", now: t }).rows,
+    ).toEqual([]);
     const o = act(base, { type: "RESOLVE_FINDING", findingId: id, decision: "override", now: t });
     expect(o.findings[0]).toMatchObject({ status: "overridden", overrideReason: "" });
   });
 
-  it("missing_test appears only at REVIEW; accept adds CBC and NS1", () => {
+  it("missing_test appears only at REVIEW, is never asked aloud; accept only notes it (no tests added)", () => {
     let s = workflowReducer(createInitialState(), { type: "START_CONSULT", now: t });
     s = say(s, "fever since 5 days", "patient");
     s = say(s, "Write parchi");
@@ -113,12 +112,11 @@ describe("Second Opinion in the workflow", () => {
     expect(s.stage).toBe("REVIEW");
     const f = s.findings.find((x) => x.ruleId === "fever-no-workup");
     expect(f?.status).toBe("open");
-    // major never blocks, so confirm would commit; accept instead:
+    expect(s.askedFindingId).toBeNull();
+    // major never blocks, so confirm would commit; accept instead only marks it noted:
     s = say(s, "accept");
     expect(s.stage).toBe("REVIEW");
-    expect(s.labs.map((l) => l.name)).toEqual(
-      expect.arrayContaining(["CBC", "Dengue NS1 Antigen"]),
-    );
+    expect(s.labs).toEqual([]);
     expect(s.findings.find((x) => x.ruleId === "fever-no-workup")?.status).toBe("accepted");
   });
 
@@ -132,15 +130,20 @@ describe("Second Opinion in the workflow", () => {
     expect(say(s, "confirm").stage).toBe("COMMITTED");
   });
 
-  it("missing ORS: accept adds an ORS row", () => {
+  it("missing ORS: accept only notes it, the doctor's own parchi is unchanged", () => {
     let s = workflowReducer(createInitialState(), { type: "START_CONSULT", now: t });
     s = say(s, "loose motion since 1 day", "patient");
     s = say(s, "Write parchi");
     s = say(s, "Tab Sporlac OD for 3 days");
     s = act(s, { type: "TICK", now: t + 10_001 });
     expect(s.findings.find((f) => f.ruleId === "gastroenteritis-no-ors")?.status).toBe("open");
+    expect(s.askedFindingId).toBeNull();
+    const before = s.rows;
     s = say(s, "accept");
-    expect(s.rows.some((r) => r.drugId === "ors-electral" && r.durationDays === 3)).toBe(true);
+    expect(s.rows).toEqual(before);
+    expect(s.rows.some((r) => r.drugId === "ors-electral")).toBe(false);
+    expect(s.findings.find((f) => f.ruleId === "gastroenteritis-no-ors")?.status).toBe("accepted");
+    expect(spoken(s)).toContain("Noted.");
     expect(s.stage).toBe("REVIEW");
   });
 

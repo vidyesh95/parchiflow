@@ -19,14 +19,8 @@ import {
   getContraRule,
   isConsultFinding,
   findingAnchorRowId,
-  alternativeAck,
-  applicableAlternative,
 } from "@/lib/clinical";
-import {
-  extractNameAndStrength,
-  getDrugById,
-  representativeForMolecule,
-} from "@/lib/clinical/drug-matcher";
+import { extractNameAndStrength, getDrugById } from "@/lib/clinical/drug-matcher";
 import { normalize } from "@/lib/clinical/normalize";
 import { describeRx } from "@/lib/clinical/rx-parser";
 import type { FindingSeverity, SecondOpinionFinding } from "@/lib/contracts";
@@ -45,6 +39,12 @@ import type { LlmAnalysis } from "@/lib/clinical/schemas";
 import { formatVisitDate } from "@/lib/visit/format";
 import type { PreviousVisit } from "@/lib/visit/types";
 import { VISIT_PREFIX } from "@/lib/visit/codec";
+import {
+  doctorSaidAdvice,
+  doctorSaidDiagnosis,
+  doctorSaidDrug,
+  doctorSaidLab,
+} from "@/lib/verify/grounding";
 import { createInitialState } from "./initial";
 import {
   COUNTDOWN_MS,
@@ -411,6 +411,11 @@ function refreshFindings(state: WorkflowState, opts: { consult?: boolean } = {})
 
 const openFindings = (state: WorkflowState): SecondOpinionFinding[] =>
   state.findings.filter((f) => f.status === "open");
+/** Only risky-drug findings are asked aloud; missed tests / drugs stay as reminders on the card. */
+const isAskable = (f: SecondOpinionFinding): boolean => {
+  const kind = getContraRule(f.ruleId)?.kind;
+  return kind !== "missing_test" && kind !== "missing_drug";
+};
 const openCriticals = (state: WorkflowState): SecondOpinionFinding[] =>
   openFindings(state).filter((f) => f.severity === "critical");
 const isBlocked = (state: WorkflowState): boolean =>
@@ -454,26 +459,9 @@ function ackFor(
   }
   const rule = getContraRule(f.ruleId);
   const kind = rule?.kind;
-  if (kind === "missing_test") return "Ordered.";
-  if (kind === "missing_drug") return "ORS is on the prescription.";
-  const alt = applicableAlternative(rule, before.patient.age, before);
-  if (alt) {
-    const covered = rowMolecules(before.rows).has(alt.drug.molecule);
-    if (!covered) return `Swapped. ${alternativeAck(alt, FREQUENCY_WORDS[alt.frequency] ?? "")}.`;
-    return `Dropped. ${moleculeName(alt.drug.molecule)} stays for ${alt.covers ? alt.covers.replace(/^the /, "") : "the same use"}.`;
-  }
+  if (kind === "missing_test" || kind === "missing_drug") return "Noted.";
   return rule?.ackHint ? `Dropped. ${rule.ackHint}` : "Dropped.";
 }
-
-const FREQUENCY_WORDS: Record<string, string> = {
-  OD: "once a day",
-  BD: "twice a day",
-  TDS: "three times a day",
-  QID: "four times a day",
-  HS: "at bedtime",
-  SOS: "when needed",
-  WEEKLY: "once a week",
-};
 
 /* Asked-question state ------------------------------------------------ */
 
@@ -553,78 +541,17 @@ function applyAccept(state: WorkflowState, f: SecondOpinionFinding): WorkflowSta
   const rule = getContraRule(f.ruleId);
   if (!rule) return state;
   switch (rule.kind) {
-    case "missing_test": {
-      const labs = [...state.labs];
-      for (const name of rule.trigger.expects ?? []) {
-        if (!labs.some((l) => l.name.toLowerCase() === name.toLowerCase())) {
-          labs.push({ id: makeId("lab"), name, rawText: name });
-        }
-      }
-      return { ...state, labs };
-    }
-    case "missing_drug": {
-      const rows = [...state.rows];
-      for (const molecule of rule.trigger.expects ?? []) {
-        const drug = representativeForMolecule(molecule);
-        if (!drug || rows.some((r) => getDrugById(r.drugId)?.molecule === molecule)) continue;
-        rows.push({
-          id: makeId("rx"),
-          line: rows.length + 1,
-          drugId: drug.id,
-          rawText: `${drug.brand} as directed for 3 days`,
-          form: drug.form,
-          brand: drug.brand,
-          generic: drug.generic,
-          strengthMg: drug.strengthMg,
-          frequency: "SOS", // "as directed"
-          durationDays: 3,
-          meal: "any",
-          brandPriceInr: drug.brandPriceInr,
-          genericPriceInr: drug.genericPriceInr,
-          confidence: 1,
-          source: "rule",
-          ruleId: rule.id,
-          flags: [],
-          confirmed: false,
-        });
-      }
-      return { ...state, rows: validateRows(rows, state.patient) };
-    }
+    // Missed test / missed drug: a reminder only. The doctor writes the parchi, so accepting just
+    // marks it noted and changes nothing on it.
+    case "missing_test":
+    case "missing_drug":
+      return state;
     default: {
-      // drug_disease / age / allergy / stewardship: delete the offending row;
+      // drug_disease / age / allergy / stewardship: REMOVE the offending row, never swap in a
+      // medicine of our own (the rule's `alternative` is reference text only).
       // drug_drug: the id's row is the later (anchored) row of the pair.
       const row = state.rows.find((r) => r.id === findingAnchorRowId(f));
       if (!row) return state;
-      // Safer alternative not yet on the Rx: swap the row in place (same line and duration).
-      const alt = applicableAlternative(rule, state.patient.age, state);
-      if (alt && !rowMolecules(state.rows).has(alt.drug.molecule)) {
-        const swapped: PrescriptionRow = {
-          ...row,
-          drugId: alt.drug.id,
-          rawText: `${alt.drug.form} ${alt.drug.brand}`,
-          form: alt.drug.form,
-          brand: alt.drug.brand,
-          generic: alt.drug.generic,
-          strengthMg: alt.drug.strengthMg,
-          frequency: alt.frequency,
-          meal: alt.meal ?? "any",
-          durationDays: alt.durationDays ?? row.durationDays,
-          brandPriceInr: alt.drug.brandPriceInr,
-          genericPriceInr: alt.drug.genericPriceInr,
-          confidence: 1,
-          source: "rule",
-          ruleId: rule.id,
-          flags: [],
-          confirmed: false,
-        };
-        return {
-          ...state,
-          rows: validateRows(
-            state.rows.map((r) => (r.id === row.id ? swapped : r)),
-            state.patient,
-          ),
-        };
-      }
       return { ...state, rows: deleteLine(state.rows, row.line, state.patient) };
     }
   }
@@ -690,7 +617,7 @@ function settle(prev: WorkflowState, now: number): WorkflowState {
     // One question at a time: the next critical waits until the asked one is answered.
     const freshFinding =
       state.askedFindingId === null && !identityOpen
-        ? criticals.find((f) => !state.announcedFindingIds.includes(f.id))
+        ? criticals.find((f) => !state.announcedFindingIds.includes(f.id) && isAskable(f))
         : undefined;
     const frozenRemainingMs =
       state.stage === "SAFETY_HOLD"
@@ -1337,6 +1264,7 @@ function mergeLlmAdvice(
   existing: AdviceItem[],
   items: { spoken: string; en: string }[],
   lineId: string | undefined,
+  transcript: TranscriptLine[],
 ): AdviceItem[] {
   let advice = existing;
   for (const { spoken, en } of items) {
@@ -1356,6 +1284,8 @@ function mergeLlmAdvice(
       }
       continue;
     }
+    // The doctor writes the parchi: advice the doctor never said is dropped silently.
+    if (!doctorSaidAdvice(spoken, transcript)) continue;
     advice = [
       ...advice,
       {
@@ -1430,13 +1360,20 @@ function applyLlm(
     next.rows.map((r) => matchDrug(r.brand).drug?.molecule).filter((m): m is string => Boolean(m)),
   );
   const parse: DictationParse = {
-    diagnosis: next.diagnosis ? null : analysis.diagnosis,
+    diagnosis:
+      next.diagnosis ||
+      !analysis.diagnosis ||
+      !doctorSaidDiagnosis(analysis.diagnosis, next.transcript)
+        ? null
+        : analysis.diagnosis,
     rows: [],
     labs: [],
   };
   for (const r of analysis.rxRows) {
     const m = matchDrug(r.drugName);
     if (m.drug && (presentMolecules.has(m.drug.molecule) || removed.has(m.drug.molecule))) continue;
+    // Grounding: a medicine the doctor never named is dropped silently, never added.
+    if (!doctorSaidDrug(r.drugName, next.transcript)) continue;
     parse.rows.push({
       drugId: m.drug?.id ?? null,
       rawText: r.rawText,
@@ -1444,9 +1381,10 @@ function applyLlm(
       brand: m.drug?.brand ?? r.drugName,
       generic: m.drug?.generic ?? null,
       strengthMg: r.strengthMg ?? m.drug?.strengthMg ?? null,
-      frequency: r.frequency,
+      // null = not said: same defaults as the local parser (never guess).
+      frequency: r.frequency ?? "OD",
       durationDays: r.durationDays,
-      meal: r.meal,
+      meal: r.meal ?? "any",
       brandPriceInr: m.drug?.brandPriceInr ?? null,
       genericPriceInr: m.drug?.genericPriceInr ?? null,
       // LLM-sourced rows never get full confidence: forces scrutiny by validator.
@@ -1456,11 +1394,14 @@ function applyLlm(
     if (m.drug) presentMolecules.add(m.drug.molecule);
   }
   for (const name of analysis.labs) {
-    if (!next.labs.some((l) => l.name.toLowerCase() === name.toLowerCase())) {
+    if (
+      !next.labs.some((l) => l.name.toLowerCase() === name.toLowerCase()) &&
+      doctorSaidLab(name, next.transcript)
+    ) {
       parse.labs.push({ name, rawText: name });
     }
   }
-  const advice = mergeLlmAdvice(next.advice, analysis.advice ?? [], lineId);
+  const advice = mergeLlmAdvice(next.advice, analysis.advice ?? [], lineId, next.transcript);
   const adviceChanged = advice !== next.advice;
   if (parse.rows.length === 0 && parse.labs.length === 0 && !parse.diagnosis)
     return adviceChanged ? { ...next, advice } : next;

@@ -88,7 +88,8 @@ describe("advice in dictation", () => {
 
 describe("Gemini advice (APPLY_LLM, dictation)", () => {
   it("adds the English gloss to a matching local item and appends the rest as gemini", () => {
-    const s0 = say(dictating(), "Paani zyada piyo");
+    // the doctor said both lines; the local parser only recognises the first as advice
+    const s0 = say(say(dictating(), "Paani zyada piyo"), "Fir milte hain teen din baad");
     const lineId = s0.advice[0]?.lineId;
     const s = workflowReducer(s0, {
       type: "APPLY_LLM",
@@ -97,7 +98,7 @@ describe("Gemini advice (APPLY_LLM, dictation)", () => {
       lineId,
       analysis: llm([
         { spoken: "paani zyada piyo", en: "Drink plenty of fluids." },
-        { spoken: "teen din baad aana", en: "Review after 3 days." },
+        { spoken: "fir milte hain teen din baad", en: "Review after 3 days." },
       ]),
     });
     expect(s.advice).toHaveLength(2);
@@ -107,7 +108,7 @@ describe("Gemini advice (APPLY_LLM, dictation)", () => {
       source: "voice",
     });
     expect(s.advice[1]).toMatchObject({
-      text: "teen din baad aana",
+      text: "fir milte hain teen din baad",
       en: "Review after 3 days.",
       source: "gemini",
       lineId,
@@ -118,19 +119,34 @@ describe("Gemini advice (APPLY_LLM, dictation)", () => {
       mode: "dictation",
       now: 5_000_001,
       lineId,
-      analysis: llm([{ spoken: "Teen din baad aana", en: "Review after 3 days." }]),
+      analysis: llm([{ spoken: "Fir milte hain teen din baad", en: "Review after 3 days." }]),
     });
     expect(again.advice).toHaveLength(2);
   });
 
   it("an advice-only Gemini response still lands when nothing else changed", () => {
-    const s = workflowReducer(dictating(), {
+    const s = workflowReducer(say(dictating(), "Fir milte hain teen din baad"), {
       type: "APPLY_LLM",
       mode: "dictation",
       now: 5_000_000,
-      analysis: llm([{ spoken: "Complete bed rest", en: "Strict bed rest." }]),
+      analysis: llm([{ spoken: "Fir milte hain teen din baad", en: "Review after 3 days." }]),
     });
-    expect(texts(s)).toEqual(["Complete bed rest"]);
+    expect(texts(s)).toEqual(["Fir milte hain teen din baad"]);
+    expect(s.advice[0]?.source).toBe("gemini");
+  });
+
+  it("advice the doctor never said is dropped silently (never added)", () => {
+    const base = say(dictating(), "Paani zyada piyo");
+    const s = workflowReducer(base, {
+      type: "APPLY_LLM",
+      mode: "dictation",
+      now: 5_000_000,
+      analysis: llm([
+        { spoken: "Complete bed rest", en: "Strict bed rest." },
+        { spoken: "Avoid oily food", en: "Avoid oily food." },
+      ]),
+    });
+    expect(texts(s)).toEqual(["Paani zyada piyo"]);
   });
 
   it("ignores advice in conversation mode", () => {

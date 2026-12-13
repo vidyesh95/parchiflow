@@ -1,10 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { detectLang } from "@/lib/clinical/lang-detect";
 import type { LangCode } from "@/lib/clinical/types";
 import { cancelSpeech, speak } from "@/lib/audio/tts";
 import { translateText, warmTranslate } from "@/lib/interpreter/client";
 import {
+  autoRoute,
   otherTurn,
   shouldInterpretDoctor,
   shouldTranslatePatient,
@@ -30,7 +32,7 @@ interface Opts {
 export interface LiveInterpreter {
   enabled: boolean;
   setEnabled(on: boolean): void;
-  /** enabled AND a non-English patient AND the conversation stage: the only time routing applies. */
+  /** enabled AND the conversation stage AND (a hand-picked non-English language OR Auto mode): the only time routing applies. */
   active: boolean;
   turn: InterpreterTurn;
   setTurn(t: InterpreterTurn): void;
@@ -42,7 +44,13 @@ export interface LiveInterpreter {
   /** Routes one live/typed utterance by turn: ingest, then translate (and speak for the doctor). */
   handle(
     text: string,
-    o: { source: InputSource; filtered?: "noise-gate" | "tts-echo"; peakDb?: number },
+    o: {
+      source: InputSource;
+      filtered?: "noise-gate" | "tts-echo";
+      peakDb?: number;
+      /** Language the speech engine heard (Gemini) or the typed line's language; "auto" = detect from text. */
+      lang?: LangCode | "auto";
+    },
   ): void;
 }
 
@@ -53,7 +61,7 @@ function epochOf(s: WorkflowState): string {
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export function useLiveInterpreter({ state, ingest, dispatch, muted }: Opts): LiveInterpreter {
-  // On by default: it only acts once the doctor picks a non-English patient language by hand.
+  // On by default. Manual: acts once a non-English language is picked. Auto: routes by the language heard.
   const [enabled, setEnabledState] = useState(true);
   const [turnState, setTurnState] = useState<{ turn: InterpreterTurn; epoch: string }>({
     turn: "doctor",
@@ -62,12 +70,11 @@ export function useLiveInterpreter({ state, ingest, dispatch, muted }: Opts): Li
   const [doctorBusy, setDoctorBusy] = useState<InterpreterBusy>(null);
   const [patientPending, setPatientPending] = useState(0);
 
-  // Manual pick only: Auto mode keeps today's flow (one en-IN recognizer, speaker read from the text).
   const active =
     enabled &&
-    state.patientLangSource === "manual" &&
-    state.patient.lang !== "en-IN" &&
-    state.stage === "LISTENING";
+    state.stage === "LISTENING" &&
+    ((state.patientLangSource === "manual" && state.patient.lang !== "en-IN") ||
+      state.patientLangSource === "auto");
   // The turn belongs to one consult's conversation stage: a new patient, or leaving LISTENING, is back to the doctor.
   const epoch = epochOf(state);
   const turn: InterpreterTurn = turnState.epoch === epoch ? turnState.turn : "doctor";
@@ -235,6 +242,28 @@ export function useLiveInterpreter({ state, ingest, dispatch, muted }: Opts): Li
           filtered: o.filtered,
           peakDb: o.peakDb,
         });
+        return;
+      }
+      if (s.patientLangSource === "auto") {
+        // No picked language: route by the language of the line itself, the content rule names the speaker.
+        const lineLang: LangCode =
+          o.lang && o.lang !== "auto" ? o.lang : detectLang(text).lang;
+        if (lineLang !== "en-IN") {
+          const id = ingestRef.current(text, { source: o.source, lang: lineLang, peakDb: o.peakDb });
+          if (id && shouldTranslatePatient({ text, lang: lineLang }))
+            void handlePatient(id, text, lineLang, gen);
+          return;
+        }
+        const id = ingestRef.current(text, { source: o.source, lang: "en-IN", peakDb: o.peakDb });
+        // The language can only lock on a non-English line, so the state read above is current for an English one.
+        const route = autoRoute({
+          text,
+          lineLang,
+          patientLang,
+          langLocked: s.patientLangLocked,
+          stage: s.stage,
+        });
+        if (id && route === "doctor-interpret") void handleDoctor(id, text, patientLang, gen);
         return;
       }
       if (turnRef.current === "patient") {

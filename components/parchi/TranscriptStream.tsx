@@ -63,7 +63,7 @@ export function TranscriptStream({ lines, interim, filtered, onRelabel }: Transc
         {empty ? (
           <EmptyState>
             Press the mic and talk as you would in a normal consult, in English, Hindi or Hinglish.
-            Or run a simulator. The consultation appears here live.
+            The conversation appears here live.
           </EmptyState>
         ) : null}
         {lines.map((l) => {
@@ -90,15 +90,13 @@ export function TranscriptStream({ lines, interim, filtered, onRelabel }: Transc
         {interim ? <p className="text-sm text-muted italic">{interim}</p> : null}
       </div>
 
-      <details className="mt-3 border-t border-line pt-2">
-        <summary className="cursor-pointer text-sm font-medium text-muted">
-          Noise filtered ({filtered.length})
-        </summary>
-        <ul className="mt-2 space-y-1">
-          {filtered.length === 0 ? (
-            <li className="text-xs text-muted">Nothing filtered yet.</li>
-          ) : (
-            filtered.map((l) => (
+      {filtered.length > 0 ? (
+        <details className="mt-3 border-t border-line pt-2">
+          <summary className="cursor-pointer text-sm font-medium text-muted">
+            Noise filtered ({filtered.length})
+          </summary>
+          <ul className="mt-2 space-y-1">
+            {filtered.map((l) => (
               <li key={l.id} className="text-xs text-muted">
                 <span className={`line-through ${isDeva(l) ? "font-deva" : ""}`}>{l.text}</span>{" "}
                 <span>
@@ -106,10 +104,10 @@ export function TranscriptStream({ lines, interim, filtered, onRelabel }: Transc
                   {l.peakDb !== undefined ? `, ${Math.round(l.peakDb)} dB` : ""})
                 </span>
               </li>
-            ))
-          )}
-        </ul>
-      </details>
+            ))}
+          </ul>
+        </details>
+      ) : null}
     </Section>
   );
 }

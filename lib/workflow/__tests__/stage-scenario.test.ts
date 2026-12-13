@@ -15,7 +15,7 @@ const SPOKEN = (s: WorkflowState): string[] =>
 
 const MISHEARD = "Doctor, I may have misheard line 2. Did you mean Dolo 650?";
 const DENGUE =
-  "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Paracetamol already covers the fever. Shall I drop Ibuprofen?";
+  "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop Ibuprofen?";
 
 const isIbuprofen = (r: { brand: string; generic: string | null }): boolean =>
   /brufen|ibuprofen/i.test(`${r.brand} ${r.generic ?? ""}`);
@@ -80,13 +80,13 @@ describe("ramesh-stage pitch script through the reducer", () => {
     expect(SECOND_OPINION(afterDola)).toEqual([DENGUE]);
   });
 
-  it("Haan, hata do.: Ibuprofen row deleted, finding accepted, out of SAFETY_HOLD, assistant acknowledges", () => {
+  it("Haan, hata do.: Ibuprofen row deleted (nothing added), finding accepted, out of SAFETY_HOLD, assistant acknowledges", () => {
     expect(afterAccept.rows.some(isIbuprofen)).toBe(false);
     expect(afterAccept.rows.map((r) => r.brand)).toEqual(["Dolo 650"]);
     expect(afterAccept.findings.find((f) => f.ruleId === "dengue-nsaid")?.status).toBe("accepted");
     expect(afterAccept.stage).not.toBe("SAFETY_HOLD");
     expect(SECOND_OPINION(afterAccept)).toHaveLength(0);
-    expect(SPOKEN(afterAccept)).toEqual(["Dropped. Paracetamol stays for fever."]);
+    expect(SPOKEN(afterAccept)).toEqual(["Dropped."]);
   });
 
   it("exactly two assistant questions in the whole run: misheard, then dengue", () => {
@@ -94,7 +94,7 @@ describe("ramesh-stage pitch script through the reducer", () => {
     expect(snaps.flatMap(SPOKEN)).toEqual([
       MISHEARD,
       DENGUE,
-      "Dropped. Paracetamol stays for fever.",
+      "Dropped.",
       "Prescription synced. Family instructions are ready in Hindi.",
     ]);
   });
