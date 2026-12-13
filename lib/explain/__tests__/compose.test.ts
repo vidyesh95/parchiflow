@@ -3,11 +3,15 @@ import { chunkSpoken, composeExplain, MAX_SPOKEN_CHARS } from "@/lib/explain/com
 import { decodeExplain } from "@/lib/explain/codec";
 import type { ExplainPayload } from "@/lib/contracts";
 
-const DENGUE = decodeExplain("p=dengue&l=hi&m=dolo-650:tds:5:af,pan-40:od:5:bf,ors-electral:qid:3:an") as ExplainPayload;
+const DENGUE = decodeExplain(
+  "p=dengue&l=hi&m=dolo-650:tds:5:af,pan-40:od:5:bf,ors-electral:qid:3:an",
+) as ExplainPayload;
 
 describe("composeExplain", () => {
   it("is deterministic (byte-identical spokenText)", () => {
-    expect(composeExplain(DENGUE).spokenText).toBe(composeExplain({ ...DENGUE, meds: [...DENGUE.meds] }).spokenText);
+    expect(composeExplain(DENGUE).spokenText).toBe(
+      composeExplain({ ...DENGUE, meds: [...DENGUE.meds] }).spokenText,
+    );
   });
 
   it("Hindi output contains Devanagari and the dengue danger signs", () => {

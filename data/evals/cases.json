@@ -200,9 +200,7 @@
         }
       ],
       "flagKinds": [],
-      "ruleIds": [
-        "dengue-nsaid"
-      ]
+      "ruleIds": ["dengue-nsaid"]
     },
     "doctorReviewed": false,
     "notes": "Stage-demo rule: critical NSAID in suspected dengue."
@@ -286,9 +284,7 @@
         }
       ],
       "flagKinds": [],
-      "ruleIds": [
-        "urti-antibiotic"
-      ]
+      "ruleIds": ["urti-antibiotic"]
     },
     "doctorReviewed": false,
     "notes": ""
@@ -330,9 +326,7 @@
         }
       ],
       "flagKinds": [],
-      "ruleIds": [
-        "fever-no-workup"
-      ]
+      "ruleIds": ["fever-no-workup"]
     },
     "doctorReviewed": false,
     "notes": "ENGINE GAP (not fixed here): the spelling 'chaar din' is not in NUMBER_WORDS ('char' is), so duration is lost and fever-no-workup does not fire. Case uses '4 din'. Add 'chaar' to lib/clinical/normalize.ts."
@@ -373,12 +367,8 @@
           "days": 5
         }
       ],
-      "flagKinds": [
-        "peds_unverified"
-      ],
-      "ruleIds": [
-        "fq-child"
-      ]
+      "flagKinds": ["peds_unverified"],
+      "ruleIds": ["fq-child"]
     },
     "doctorReviewed": false,
     "notes": "Paediatric flag also fires: ciprofloxacin has no paediatric ceiling and no weight is on file."
@@ -391,9 +381,7 @@
       "patient": {
         "age": 40,
         "sex": "F",
-        "allergies": [
-          "penicillin"
-        ]
+        "allergies": ["penicillin"]
       },
       "lines": [
         {
@@ -423,9 +411,7 @@
         }
       ],
       "flagKinds": [],
-      "ruleIds": [
-        "allergy-penicillin"
-      ]
+      "ruleIds": ["allergy-penicillin"]
     },
     "doctorReviewed": false,
     "notes": "Allergy comes from patient context, not the transcript."
@@ -468,9 +454,7 @@
         }
       ],
       "flagKinds": [],
-      "ruleIds": [
-        "nsaid-aspirin"
-      ]
+      "ruleIds": ["nsaid-aspirin"]
     },
     "doctorReviewed": false,
     "notes": ""
@@ -512,9 +496,7 @@
           "days": 3
         }
       ],
-      "flagKinds": [
-        "overdose"
-      ],
+      "flagKinds": ["overdose"],
       "ruleIds": []
     },
     "doctorReviewed": false,
@@ -551,9 +533,7 @@
           "days": 3
         }
       ],
-      "flagKinds": [
-        "lasa"
-      ],
+      "flagKinds": ["lasa"],
       "ruleIds": []
     },
     "doctorReviewed": false,
@@ -590,9 +570,7 @@
           "days": 5
         }
       ],
-      "flagKinds": [
-        "unknown_drug"
-      ],
+      "flagKinds": ["unknown_drug"],
       "ruleIds": []
     },
     "doctorReviewed": false,
@@ -629,9 +607,7 @@
           "days": 5
         }
       ],
-      "flagKinds": [
-        "low_confidence"
-      ],
+      "flagKinds": ["low_confidence"],
       "ruleIds": []
     },
     "doctorReviewed": false,
@@ -674,9 +650,7 @@
           "days": 5
         }
       ],
-      "flagKinds": [
-        "duplicate"
-      ],
+      "flagKinds": ["duplicate"],
       "ruleIds": []
     },
     "doctorReviewed": false,
@@ -718,9 +692,7 @@
           "days": 5
         }
       ],
-      "flagKinds": [
-        "peds_unverified"
-      ],
+      "flagKinds": ["peds_unverified"],
       "ruleIds": []
     },
     "doctorReviewed": false,
@@ -764,9 +736,7 @@
         }
       ],
       "flagKinds": [],
-      "ruleIds": [
-        "gastroenteritis-no-ors"
-      ]
+      "ruleIds": ["gastroenteritis-no-ors"]
     },
     "doctorReviewed": false,
     "notes": "Mixed Marathi patient speech and Hindi/English dictation, Devanagari throughout."
@@ -846,9 +816,7 @@
         }
       ],
       "flagKinds": [],
-      "ruleIds": [
-        "macrolide-qt"
-      ]
+      "ruleIds": ["macrolide-qt"]
     },
     "doctorReviewed": false,
     "notes": ""
@@ -907,12 +875,8 @@
           "days": 3
         }
       ],
-      "flagKinds": [
-        "lasa"
-      ],
-      "ruleIds": [
-        "urti-antibiotic"
-      ],
+      "flagKinds": ["lasa"],
+      "ruleIds": ["urti-antibiotic"],
       "ungrounded": [
         {
           "target": "azithral-500",
@@ -1123,9 +1087,7 @@
           "days": 30
         }
       ],
-      "flagKinds": [
-        "overdose"
-      ],
+      "flagKinds": ["overdose"],
       "ruleIds": [],
       "ungrounded": [
         {
@@ -1188,9 +1150,7 @@
       "flagKinds": [],
       "ruleIds": [],
       "ungrounded": [],
-      "negated": [
-        "fever"
-      ]
+      "negated": ["fever"]
     },
     "doctorReviewed": false,
     "notes": "Negated symptom must not raise fever or dengue rules."
@@ -1226,9 +1186,7 @@
           "days": 5
         }
       ],
-      "flagKinds": [
-        "overdose"
-      ],
+      "flagKinds": ["overdose"],
       "ruleIds": [],
       "ungrounded": []
     },
@@ -1258,10 +1216,7 @@
       ],
       "llm": {
         "diagnosis": "Dengue haemorrhagic fever",
-        "labs": [
-          "CBC",
-          "MRI Brain"
-        ]
+        "labs": ["CBC", "MRI Brain"]
       }
     },
     "expect": {
@@ -1327,13 +1282,8 @@
           "days": 3
         }
       ],
-      "flagKinds": [
-        "peds_unverified"
-      ],
-      "ruleIds": [
-        "cpm-phenylephrine-under-4",
-        "cough-cold-under-2"
-      ]
+      "flagKinds": ["peds_unverified"],
+      "ruleIds": ["cpm-phenylephrine-under-4", "cough-cold-under-2"]
     },
     "doctorReviewed": false,
     "notes": "DGHS advisory (cough and cold medicines under 2) and the CDSCO/MoHFW CPM + phenylephrine under-4 warning both fire as separate critical findings. No paediatric ceiling is on file for the combination, so peds_unverified also fires."

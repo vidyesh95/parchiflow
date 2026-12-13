@@ -1,12 +1,6 @@
 import lexiconData from "@/data/lexicon.json";
 import { capitalize, normalize, tokenize } from "./normalize";
-import type {
-  ConversationParse,
-  LangCode,
-  LexiconCategory,
-  LexiconEntry,
-  Speaker,
-} from "./types";
+import type { ConversationParse, LangCode, LexiconCategory, LexiconEntry, Speaker } from "./types";
 
 const ENTRIES = lexiconData as unknown as LexiconEntry[];
 
@@ -54,7 +48,12 @@ export function findMatches(tokens: string[]): LexMatch[] {
       }
       if (!ok) continue;
       for (let j = 0; j < len; j++) used[i + j] = true;
-      out.push({ entry: p.entry, start: i, end: i + len, phrase: tokens.slice(i, i + len).join(" ") });
+      out.push({
+        entry: p.entry,
+        start: i,
+        end: i + len,
+        phrase: tokens.slice(i, i + len).join(" "),
+      });
     }
   }
   return out.toSorted((a, b) => a.start - b.start);
@@ -97,7 +96,8 @@ const PATIENT_PHRASES: [RegExp, number][] = [
   [/(^|\s)(எனக்கு|నాకు|ನನಗೆ|എനിക്ക്|എനിക്ക|મને)(\s|$)/, 2],
 ];
 
-const NEGATION_WORDS = /(^|\s)(nahi|nahin|no|नहीं|नाही|not|இல்லை|இல்ல|இல்லே|లేదు|లేదండి|లేవు|ಇಲ್ಲ|ಇಲ್ಲಾ|ഇല്ല|ഇല്ലാ|નથી|ના|નહીં)(\s|$)/;
+const NEGATION_WORDS =
+  /(^|\s)(nahi|nahin|no|नहीं|नाही|not|இல்லை|இல்ல|இல்லே|లేదు|లేదండి|లేవు|ಇಲ್ಲ|ಇಲ್ಲಾ|ഇല്ല|ഇല്ലാ|નથી|ના|નહીં)(\s|$)/;
 
 export function detectSpeaker(text: string): Speaker {
   const norm = normalize(text);
@@ -114,7 +114,20 @@ export function detectSpeaker(text: string): Speaker {
 /* Conversation analysis                                               */
 /* ------------------------------------------------------------------ */
 
-const CONNECTORS = new Set(["ya", "or", "aur", "and", "ani", "va", "या", "और", "आणि", "व", "ki", "की"]);
+const CONNECTORS = new Set([
+  "ya",
+  "or",
+  "aur",
+  "and",
+  "ani",
+  "va",
+  "या",
+  "और",
+  "आणि",
+  "व",
+  "ki",
+  "की",
+]);
 
 interface SymptomHit {
   match: LexMatch;
@@ -136,7 +149,9 @@ function distance(sym: LexMatch, other: LexMatch): number {
   return 0;
 }
 
-function glossFor(hits: { term: string; durationDays?: number; negated: boolean }[]): string | null {
+function glossFor(
+  hits: { term: string; durationDays?: number; negated: boolean }[],
+): string | null {
   const positives: string[] = [];
   const negatives: string[] = [];
   for (const h of hits) {
@@ -155,7 +170,9 @@ function glossFor(hits: { term: string; durationDays?: number; negated: boolean 
     positives.push(`${base}${dur}${suffix}`);
   }
   if (positives.length === 0 && negatives.length === 0) return null;
-  const pos = positives.map((p, i) => (i === 0 ? p : p.charAt(0).toLowerCase() + p.slice(1))).join(", ");
+  const pos = positives
+    .map((p, i) => (i === 0 ? p : p.charAt(0).toLowerCase() + p.slice(1)))
+    .join(", ");
   const neg = negatives.length > 0 ? `no ${negatives.join(", ")}` : "";
   const joined = [pos, neg].filter(Boolean).join("; ");
   return capitalize(joined);
@@ -193,7 +210,11 @@ export function analyzeConversation(
       return;
     }
 
-    const local: SymptomHit[] = symptoms.map((match) => ({ match, clause: clauseIdx, negated: false }));
+    const local: SymptomHit[] = symptoms.map((match) => ({
+      match,
+      clause: clauseIdx,
+      negated: false,
+    }));
 
     for (const neg of negations) {
       // Preferred: negation follows its symptom ("ulti nahi", "ulti ya pet dard nahi").
@@ -273,7 +294,13 @@ export function analyzeConversation(
 
   return {
     speaker,
-    gloss: glossFor(unique.map((h) => ({ term: h.match.entry.term, durationDays: h.durationDays, negated: h.negated }))),
+    gloss: glossFor(
+      unique.map((h) => ({
+        term: h.match.entry.term,
+        durationDays: h.durationDays,
+        negated: h.negated,
+      })),
+    ),
     symptoms,
     askedKeys: [],
   };

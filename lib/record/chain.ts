@@ -88,7 +88,8 @@ export async function verifyRecord(rec: ConsultRecord): Promise<VerifyResult> {
     finalHash = expectedPrev;
     for (index = 0; index < rec.events.length; index++) {
       const e = rec.events[index]!;
-      if (e.seq !== index || e.prevHash !== expectedPrev) return { ok: false, badSeq: index, finalHash };
+      if (e.seq !== index || e.prevHash !== expectedPrev)
+        return { ok: false, badSeq: index, finalHash };
       const hash = await sha256Hex(expectedPrev + hashBody(e));
       if (hash !== e.hash) return { ok: false, badSeq: index, finalHash };
       expectedPrev = hash;

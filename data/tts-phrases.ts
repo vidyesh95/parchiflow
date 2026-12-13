@@ -26,9 +26,13 @@ export const TTS_PHRASES: TtsRequest[] = [
   A("Doctor, I may have misheard line 2. Did you mean Dolo 650?"),
   // Stage B: Second Opinion question once the Rx is settled, findingPrompt({ ruleId: "dengue-nsaid" },
   // "Ibuprofen", Paracetamol already on the Rx). ramesh-stage.
-  A("Doctor, Ibuprofen may worsen bleeding in suspected dengue. Paracetamol already covers the fever. Shall I drop Ibuprofen?"),
+  A(
+    "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Paracetamol already covers the fever. Shall I drop Ibuprofen?",
+  ),
   // Second Opinion question for a 6-year-old on Ciprofloxacin with diarrhoea: fq-child's zinc alternative. child-mother.
-  A("Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I replace it with Zinc 20 mg for 14 days?"),
+  A(
+    "Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I replace it with Zinc 20 mg for 14 days?",
+  ),
   // LASA look-alike question (flag.prompt). marathi-clinic.
   A("Doctor, did you mean Azithromycin 500mg or Erythromycin?"),
   // ackFor(accept) when the rule's alternative (paracetamol) is already on the Rx. ramesh-stage.
@@ -53,12 +57,16 @@ export const TTS_PHRASES: TtsRequest[] = [
   // "More languages" demos (data/scenarios.ts, more: true).
   // gujarati-allergy: misheard Panto, recorded penicillin allergy, drop with hint, reminder.
   A("Doctor, I may have misheard line 2. Did you mean Pan 40 or Pan-D 40?"),
-  A("Doctor, Amoxicillin clavulanate conflicts with the recorded allergy. Shall I drop it from the prescription?"),
+  A(
+    "Doctor, Amoxicillin clavulanate conflicts with the recorded allergy. Shall I drop it from the prescription?",
+  ),
   A("Dropped. If an antibiotic is needed, choose a non-penicillin."),
   A("Doctor, Amoxicillin clavulanate is still on hold."),
   // malayalam-diabetic: look-alike Glycomate, dengue swap (ack shared with the live Marathi test).
   A("Doctor, did you mean Metformin 500mg or Metronidazole?"),
-  A("Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I replace it with Paracetamol 650?"),
+  A(
+    "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I replace it with Paracetamol 650?",
+  ),
   // telugu-throat: stewardship warning overridden by voice.
   A("Understood. Azithromycin stays; your reason is logged."),
   // REVIEW_PROMPT (silence countdown; also prewarmed by useVoiceWorkflow) and START_PROMPT (mic start).

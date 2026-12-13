@@ -33,8 +33,8 @@ export function CountdownRing({ stage, deadline, frozenRemainingMs }: CountdownR
       : review
         ? "#b45309"
         : stage === "COUNTDOWN"
-        ? "#0e6560"
-        : "#d9d5c9";
+          ? "#0e6560"
+          : "#d9d5c9";
   const caption = committed
     ? "Synced"
     : hold
@@ -42,8 +42,8 @@ export function CountdownRing({ stage, deadline, frozenRemainingMs }: CountdownR
       : review
         ? "Review"
         : stage === "COUNTDOWN"
-        ? "Review soon"
-        : "Idle";
+          ? "Review soon"
+          : "Idle";
   const sub = committed
     ? "Parchi saved and synced"
     : hold
@@ -51,8 +51,8 @@ export function CountdownRing({ stage, deadline, frozenRemainingMs }: CountdownR
       : review
         ? "Waiting for your confirmation"
         : stage === "COUNTDOWN"
-        ? "Speak to add or change a line"
-        : "Pauses on any safety flag";
+          ? "Speak to add or change a line"
+          : "Pauses on any safety flag";
 
   return (
     <output className="flex items-center gap-3">
@@ -114,7 +114,9 @@ export function CountdownRing({ stage, deadline, frozenRemainingMs }: CountdownR
         </span>
       </div>
       <div className="leading-tight">
-        <p className={`text-base font-bold ${hold || review ? "text-amber-800" : "text-ink"}`}>{caption}</p>
+        <p className={`text-base font-bold ${hold || review ? "text-amber-800" : "text-ink"}`}>
+          {caption}
+        </p>
         <p className={`text-sm ${hold ? "font-semibold text-amber-800" : "text-muted"}`}>{sub}</p>
       </div>
     </output>

@@ -71,7 +71,8 @@ async function geminiSynthesize(
   const voice = override?.voice || defaultVoice;
   // Style instructions go before the text, but only for models that follow them: others would
   // read "Speak in a calm, precise..." out loud. Without it the cast voice still speaks plain text.
-  const prompt = override?.style && ttsModelFollowsStyle(model) ? `${override.style} ${text}` : text;
+  const prompt =
+    override?.style && ttsModelFollowsStyle(model) ? `${override.style} ${text}` : text;
   const started = Date.now();
   try {
     const res = await fetch(
@@ -163,7 +164,11 @@ function planFor(req: SynthReq): Plan {
   const cast = VOICE_CAST[req.role];
   if (cast.provider === "gnani") {
     // Fallback Gemini uses the env/default voice with no style (the role's style is for its own voice).
-    return { primary: "gnani", gnani: { voice: castVoiceFor(req.role, req.lang), speed: cast.speed }, gemini: {} };
+    return {
+      primary: "gnani",
+      gnani: { voice: castVoiceFor(req.role, req.lang), speed: cast.speed },
+      gemini: {},
+    };
   }
   return {
     primary: "gemini",
@@ -177,7 +182,10 @@ function planFor(req: SynthReq): Plan {
  * JSON contract. Provider errors are swallowed here (status-only server log), never sent on.
  */
 async function synthesize(req: SynthReq, ip: string, chain: Chain): Promise<SynthResult> {
-  const plan = chain === "gemini" ? { ...planFor({ ...req, role: undefined }), primary: "gemini" as const } : planFor(req);
+  const plan =
+    chain === "gemini"
+      ? { ...planFor({ ...req, role: undefined }), primary: "gemini" as const }
+      : planFor(req);
   // A role has one cast voice. Another provider's default voice would be the wrong person (an
   // Indian female voice for the assistant, a female Gemini voice for the doctor), so a role
   // request never crosses providers: on failure it returns 204 and the client uses the role's
@@ -204,7 +212,8 @@ async function synthesize(req: SynthReq, ip: string, chain: Chain): Promise<Synt
         });
         return { provider: "gnani", audio, contentType: "audio/mpeg", primary };
       } catch (err) {
-        const kind = err instanceof Error && "kind" in err ? String((err as { kind: unknown }).kind) : "error";
+        const kind =
+          err instanceof Error && "kind" in err ? String((err as { kind: unknown }).kind) : "error";
         // oxlint-disable-next-line no-console -- server-side diagnostic, kind only
         console.warn(`[tts] Gnani fallback: ${kind}`);
         lastReason = "error";
@@ -254,11 +263,7 @@ function lruSet(key: string, entry: CacheEntry): void {
   }
 }
 
-async function resolveGet(
-  key: string,
-  req: SynthReq,
-  ip: string,
-): Promise<CacheEntry | null> {
+async function resolveGet(key: string, req: SynthReq, ip: string): Promise<CacheEntry | null> {
   const hit = lruGet(key, Date.now());
   if (hit) return hit;
 
@@ -271,7 +276,13 @@ async function resolveGet(
     if (r.provider === "none") return null;
     const entry: CacheEntry =
       r.provider === "gnani"
-        ? { provider: "gnani", audio: r.audio, contentType: r.contentType, primary: r.primary, expires: r.primary ? Infinity : Date.now() + GEMINI_CACHE_TTL_MS }
+        ? {
+            provider: "gnani",
+            audio: r.audio,
+            contentType: r.contentType,
+            primary: r.primary,
+            expires: r.primary ? Infinity : Date.now() + GEMINI_CACHE_TTL_MS,
+          }
         : {
             provider: "gemini",
             audio: pcmToWav(r.gemini.pcmBase64, r.gemini.sampleRate),
@@ -303,9 +314,13 @@ export async function GET(request: Request): Promise<Response> {
   const rawText = params.get("t") ?? "";
   const lang = LangCodeSchema.safeParse(params.get("l"));
   const rawVoice = params.get("v");
-  const voice = rawVoice === null || rawVoice === "" ? DEFAULT_TTS_VOICE : VoiceSchema.safeParse(rawVoice).data;
+  const voice =
+    rawVoice === null || rawVoice === "" ? DEFAULT_TTS_VOICE : VoiceSchema.safeParse(rawVoice).data;
   const rawRole = params.get("r");
-  const role = rawRole === null || rawRole === "" ? { success: true as const, data: undefined } : RoleSchema.safeParse(rawRole);
+  const role =
+    rawRole === null || rawRole === ""
+      ? { success: true as const, data: undefined }
+      : RoleSchema.safeParse(rawRole);
 
   if (!lang.success || voice === undefined || !role.success) return badRequest();
   const text = normalizeTtsText(rawText);
@@ -313,7 +328,11 @@ export async function GET(request: Request): Promise<Response> {
 
   const req: SynthReq = { text, lang: lang.data, voice, role: role.data };
   // Key on the ORIGINAL text: a Gemini style prefix is applied server-side and never hashed.
-  const entry = await resolveGet(ttsCacheKey({ text, lang: lang.data, voice, role: role.data }), req, getClientIp(request.headers));
+  const entry = await resolveGet(
+    ttsCacheKey({ text, lang: lang.data, voice, role: role.data }),
+    req,
+    getClientIp(request.headers),
+  );
   if (!entry) return noContent();
 
   return new Response(entry.audio, {

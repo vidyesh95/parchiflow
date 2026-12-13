@@ -19,12 +19,21 @@ function fontFor(lang: ExplainLang): string {
 }
 
 /** Speaks chunks with the browser's own voices. Never throws. */
-function speakWithBrowser(chunks: string[], lang: LangCode, isCurrent: () => boolean, onDone: () => void): void {
+function speakWithBrowser(
+  chunks: string[],
+  lang: LangCode,
+  isCurrent: () => boolean,
+  onDone: () => void,
+): void {
   try {
     const synth = window.speechSynthesis;
     if (!synth || chunks.length === 0) return onDone();
     synth.cancel();
-    const voice = synth.getVoices().find((v) => v.lang.replace("_", "-").toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+    const voice = synth
+      .getVoices()
+      .find((v) =>
+        v.lang.replace("_", "-").toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()),
+      );
     chunks.forEach((text, i) => {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = lang;
@@ -137,7 +146,7 @@ export default function ExplainPage() {
           <h1 lang="hi" className="font-deva text-2xl font-bold">
             {hi.emptyTitle}
           </h1>
-          <p lang="hi" className="font-deva mt-2">
+          <p lang="hi" className="mt-2 font-deva">
             {hi.emptyBody}
           </p>
           <h2 lang="en" className="mt-6 text-2xl font-bold">
@@ -234,7 +243,10 @@ export default function ExplainPage() {
         <ul className="mt-3 space-y-3">
           {composed.dangerSigns.map((s, i) => (
             <li key={i} className="flex gap-3 font-medium">
-              <span aria-hidden="true" className="mt-2 h-3 w-3 shrink-0 rounded-full bg-danger-600" />
+              <span
+                aria-hidden="true"
+                className="mt-2 h-3 w-3 shrink-0 rounded-full bg-danger-600"
+              />
               <span>{s}</span>
             </li>
           ))}

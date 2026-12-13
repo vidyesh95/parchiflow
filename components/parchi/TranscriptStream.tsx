@@ -60,7 +60,8 @@ export function TranscriptStream({ lines, interim, filtered }: TranscriptStreamP
       >
         {empty ? (
           <EmptyState>
-            Press the mic and talk as you would in a normal consult, in English, Hindi or Hinglish. Or run a simulator. The consultation appears here live.
+            Press the mic and talk as you would in a normal consult, in English, Hindi or Hinglish.
+            Or run a simulator. The consultation appears here live.
           </EmptyState>
         ) : null}
         {lines.map((l) => {
@@ -76,7 +77,10 @@ export function TranscriptStream({ lines, interim, filtered }: TranscriptStreamP
                 {chip.label}
               </span>
               <div className="min-w-0">
-                <p lang={l.lang.slice(0, 2)} className={`text-sm text-ink ${isDeva(l) ? "font-deva" : ""}`}>
+                <p
+                  lang={l.lang.slice(0, 2)}
+                  className={`text-sm text-ink ${isDeva(l) ? "font-deva" : ""}`}
+                >
                   {l.text}
                 </p>
                 {l.translation ? <TranslationLine line={l} speaking={interpSpeaking} /> : null}
@@ -118,7 +122,10 @@ function TranslationLine({ line, speaking }: { line: TranscriptLine; speaking: s
   if (!t) return null;
   const tag =
     t.by === "gemini" ? (
-      <span className="shrink-0 text-[10px] font-medium text-muted/80" aria-label="Translated by Gemini">
+      <span
+        className="shrink-0 text-[10px] font-medium text-muted/80"
+        aria-label="Translated by Gemini"
+      >
         <span aria-hidden="true">✦ </span>Gemini
       </span>
     ) : null;
@@ -140,7 +147,10 @@ function TranslationLine({ line, speaking }: { line: TranscriptLine; speaking: s
     >
       <span aria-hidden="true">🔊</span>
       <span className="shrink-0 font-semibold">{NATIVE[t.lang]}</span>
-      <span lang={t.lang.slice(0, 2)} className={t.lang === "hi-IN" || t.lang === "mr-IN" ? "font-deva" : ""}>
+      <span
+        lang={t.lang.slice(0, 2)}
+        className={t.lang === "hi-IN" || t.lang === "mr-IN" ? "font-deva" : ""}
+      >
         {t.text}
       </span>
       {tag}

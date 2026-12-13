@@ -20,7 +20,9 @@ describe("isEchoOf", () => {
     expect(isEchoOf("did you mean azithromycin 500", PROMPT)).toBe(true);
   });
   it("a long real answer that merely contains prompt words is not echo (ratio < 0.6)", () => {
-    expect(isEchoOf("no I meant azithromycin 500 mg but please also add paracetamol after food", PROMPT)).toBe(false);
+    expect(
+      isEchoOf("no I meant azithromycin 500 mg but please also add paracetamol after food", PROMPT),
+    ).toBe(false);
   });
   it("handles Devanagari tokens and empty input", () => {
     expect(isEchoOf("", PROMPT)).toBe(false);

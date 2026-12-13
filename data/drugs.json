@@ -12,15 +12,7 @@
     "maxDailyMgAdult": 4000,
     "maxDailyMgPeds": 2000,
     "lasaWith": [],
-    "aliases": [
-      "dolo",
-      "dolo 650",
-      "dollo",
-      "dolo650",
-      "dolo six fifty",
-      "डोलो",
-      "डोलो 650"
-    ],
+    "aliases": ["dolo", "dolo 650", "dollo", "dolo650", "dolo six fifty", "डोलो", "डोलो 650"],
     "category": "Analgesic / Antipyretic",
     "maxMgPerKgDayPeds": 60
   },
@@ -37,13 +29,7 @@
     "maxDailyMgAdult": 4000,
     "maxDailyMgPeds": 2000,
     "lasaWith": [],
-    "aliases": [
-      "crocin",
-      "crocin 500",
-      "krocin",
-      "क्रोसिन",
-      "क्रोसीन"
-    ],
+    "aliases": ["crocin", "crocin 500", "krocin", "क्रोसिन", "क्रोसीन"],
     "category": "Analgesic / Antipyretic",
     "maxMgPerKgDayPeds": 60
   },
@@ -60,13 +46,7 @@
     "maxDailyMgAdult": 4000,
     "maxDailyMgPeds": 2000,
     "lasaWith": [],
-    "aliases": [
-      "calpol",
-      "calpol 500",
-      "kalpol",
-      "कालपोल",
-      "कैलपोल"
-    ],
+    "aliases": ["calpol", "calpol 500", "kalpol", "कालपोल", "कैलपोल"],
     "category": "Analgesic / Antipyretic",
     "maxMgPerKgDayPeds": 60
   },
@@ -83,13 +63,7 @@
     "maxDailyMgAdult": 4000,
     "maxDailyMgPeds": 1500,
     "lasaWith": [],
-    "aliases": [
-      "calpol 250",
-      "calpol syrup",
-      "calpol 250 syrup",
-      "calpol syp",
-      "कालपोल सिरप"
-    ],
+    "aliases": ["calpol 250", "calpol syrup", "calpol 250 syrup", "calpol syp", "कालपोल सिरप"],
     "category": "Analgesic / Antipyretic",
     "maxMgPerKgDayPeds": 60
   },
@@ -136,15 +110,7 @@
     "maxDailyMgAdult": 80,
     "maxDailyMgPeds": null,
     "lasaWith": [],
-    "aliases": [
-      "pan",
-      "pan 40",
-      "pan forty",
-      "pen 40",
-      "पैन",
-      "पैन 40",
-      "पेन 40"
-    ],
+    "aliases": ["pan", "pan 40", "pan forty", "pen 40", "पैन", "पैन 40", "पेन 40"],
     "category": "PPI"
   },
   {
@@ -160,13 +126,7 @@
     "maxDailyMgAdult": 300,
     "maxDailyMgPeds": null,
     "lasaWith": [],
-    "aliases": [
-      "rantac",
-      "rantac 150",
-      "rantak",
-      "रैनटैक",
-      "रेंटॅक"
-    ],
+    "aliases": ["rantac", "rantac 150", "rantak", "रैनटैक", "रेंटॅक"],
     "category": "H2 blocker"
   },
   {
@@ -182,14 +142,7 @@
     "maxDailyMgAdult": 40,
     "maxDailyMgPeds": null,
     "lasaWith": [],
-    "aliases": [
-      "omez",
-      "omez 20",
-      "omes",
-      "omaz",
-      "ओमेज",
-      "ओमेज़ 20"
-    ],
+    "aliases": ["omez", "omez 20", "omes", "omaz", "ओमेज", "ओमेज़ 20"],
     "category": "PPI"
   },
   {
@@ -204,9 +157,7 @@
     "unitsPerPack": 5,
     "maxDailyMgAdult": 1000,
     "maxDailyMgPeds": 500,
-    "lasaWith": [
-      "erythromycin"
-    ],
+    "lasaWith": ["erythromycin"],
     "aliases": [
       "azithral",
       "azithral 500",
@@ -236,16 +187,8 @@
     "unitsPerPack": 5,
     "maxDailyMgAdult": 1000,
     "maxDailyMgPeds": 500,
-    "lasaWith": [
-      "erythromycin"
-    ],
-    "aliases": [
-      "azee",
-      "azee 500",
-      "azi",
-      "अज़ी",
-      "अजी 500"
-    ],
+    "lasaWith": ["erythromycin"],
+    "aliases": ["azee", "azee 500", "azi", "अज़ी", "अजी 500"],
     "category": "Macrolide antibiotic",
     "maxMgPerKgDayPeds": 10
   },
@@ -261,9 +204,7 @@
     "unitsPerPack": 10,
     "maxDailyMgAdult": 4000,
     "maxDailyMgPeds": 2000,
-    "lasaWith": [
-      "azithromycin"
-    ],
+    "lasaWith": ["azithromycin"],
     "aliases": [
       "erythrocin",
       "erythrocin 500",
@@ -392,9 +333,7 @@
     "unitsPerPack": 15,
     "maxDailyMgAdult": 2400,
     "maxDailyMgPeds": null,
-    "lasaWith": [
-      "metformin"
-    ],
+    "lasaWith": ["metformin"],
     "aliases": [
       "metrogyl",
       "metrogyl 400",
@@ -419,9 +358,7 @@
     "unitsPerPack": 20,
     "maxDailyMgAdult": 2000,
     "maxDailyMgPeds": null,
-    "lasaWith": [
-      "metronidazole"
-    ],
+    "lasaWith": ["metronidazole"],
     "aliases": [
       "glycomet",
       "glycomet 500",
@@ -446,18 +383,8 @@
     "unitsPerPack": 30,
     "maxDailyMgAdult": 8,
     "maxDailyMgPeds": null,
-    "lasaWith": [
-      "glipizide"
-    ],
-    "aliases": [
-      "amaryl",
-      "amaryl 1",
-      "glimepiride",
-      "amaril",
-      "अमारिल",
-      "अमरिल 1",
-      "ग्लिमेपिराइड"
-    ],
+    "lasaWith": ["glipizide"],
+    "aliases": ["amaryl", "amaryl 1", "glimepiride", "amaril", "अमारिल", "अमरिल 1", "ग्लिमेपिराइड"],
     "category": "Antidiabetic (sulfonylurea)"
   },
   {
@@ -472,18 +399,8 @@
     "unitsPerPack": 10,
     "maxDailyMgAdult": 40,
     "maxDailyMgPeds": null,
-    "lasaWith": [
-      "glimepiride"
-    ],
-    "aliases": [
-      "glynase",
-      "glynase 5",
-      "glipizide",
-      "glinase",
-      "ग्लाइनेज",
-      "ग्लायनेज 5",
-      "ग्लिपिज़ाइड"
-    ],
+    "lasaWith": ["glimepiride"],
+    "aliases": ["glynase", "glynase 5", "glipizide", "glinase", "ग्लाइनेज", "ग्लायनेज 5", "ग्लिपिज़ाइड"],
     "category": "Antidiabetic (sulfonylurea)"
   },
   {
@@ -498,18 +415,8 @@
     "unitsPerPack": 15,
     "maxDailyMgAdult": 100,
     "maxDailyMgPeds": null,
-    "lasaWith": [
-      "valsartan"
-    ],
-    "aliases": [
-      "losar",
-      "losar 50",
-      "losartan",
-      "lozar",
-      "लोसार",
-      "लोसार 50",
-      "लोसार्टन"
-    ],
+    "lasaWith": ["valsartan"],
+    "aliases": ["losar", "losar 50", "losartan", "lozar", "लोसार", "लोसार 50", "लोसार्टन"],
     "category": "ARB antihypertensive"
   },
   {
@@ -524,18 +431,8 @@
     "unitsPerPack": 10,
     "maxDailyMgAdult": 320,
     "maxDailyMgPeds": null,
-    "lasaWith": [
-      "losartan"
-    ],
-    "aliases": [
-      "valzaar",
-      "valzaar 80",
-      "valsartan",
-      "valzar",
-      "वैलज़ार",
-      "वल्ज़ार 80",
-      "वाल्सार्टन"
-    ],
+    "lasaWith": ["losartan"],
+    "aliases": ["valzaar", "valzaar 80", "valsartan", "valzar", "वैलज़ार", "वल्ज़ार 80", "वाल्सार्टन"],
     "category": "ARB antihypertensive"
   },
   {
@@ -551,15 +448,7 @@
     "maxDailyMgAdult": 80,
     "maxDailyMgPeds": null,
     "lasaWith": [],
-    "aliases": [
-      "telma",
-      "telma 40",
-      "telmisartan",
-      "telmi",
-      "टेल्मा",
-      "टेलमा 40",
-      "टेल्मिसार्टन"
-    ],
+    "aliases": ["telma", "telma 40", "telmisartan", "telmi", "टेल्मा", "टेलमा 40", "टेल्मिसार्टन"],
     "category": "ARB antihypertensive"
   },
   {
@@ -647,15 +536,7 @@
     "maxDailyMgAdult": 180,
     "maxDailyMgPeds": null,
     "lasaWith": [],
-    "aliases": [
-      "allegra",
-      "allegra 120",
-      "fexofenadine",
-      "alegra",
-      "एलेग्रा",
-      "एलेग्रा 120",
-      "अलेग्रा"
-    ],
+    "aliases": ["allegra", "allegra 120", "fexofenadine", "alegra", "एलेग्रा", "एलेग्रा 120", "अलेग्रा"],
     "category": "Antihistamine"
   },
   {
@@ -724,15 +605,7 @@
     "maxDailyMgAdult": 2400,
     "maxDailyMgPeds": 1200,
     "lasaWith": [],
-    "aliases": [
-      "brufen",
-      "brufen 400",
-      "ibuprofen",
-      "brufin",
-      "ब्रूफेन",
-      "ब्रुफेन 400",
-      "इबुप्रोफेन"
-    ],
+    "aliases": ["brufen", "brufen 400", "ibuprofen", "brufin", "ब्रूफेन", "ब्रुफेन 400", "इबुप्रोफेन"],
     "category": "NSAID",
     "maxMgPerKgDayPeds": 30
   },
@@ -828,14 +701,7 @@
     "maxDailyMgAdult": 160,
     "maxDailyMgPeds": null,
     "lasaWith": [],
-    "aliases": [
-      "cyclopam",
-      "cyclopam tablet",
-      "siklopam",
-      "साइक्लोपैम",
-      "सायक्लोपॅम",
-      "सायक्लोपाम"
-    ],
+    "aliases": ["cyclopam", "cyclopam tablet", "siklopam", "साइक्लोपैम", "सायक्लोपॅम", "सायक्लोपाम"],
     "category": "Antispasmodic"
   },
   {
@@ -851,16 +717,7 @@
     "maxDailyMgAdult": 32,
     "maxDailyMgPeds": 12,
     "lasaWith": [],
-    "aliases": [
-      "ondem",
-      "ondem 4",
-      "ondansetron",
-      "ondem four",
-      "ऑन्डेम",
-      "ओंडेम 4",
-      "ऑनडेम",
-      "ओन्डेम"
-    ],
+    "aliases": ["ondem", "ondem 4", "ondansetron", "ondem four", "ऑन्डेम", "ओंडेम 4", "ऑनडेम", "ओन्डेम"],
     "category": "Antiemetic",
     "maxMgPerKgDayPeds": 0.45
   },
@@ -927,15 +784,7 @@
     "maxDailyMgAdult": null,
     "maxDailyMgPeds": null,
     "lasaWith": [],
-    "aliases": [
-      "sporlac",
-      "sporlac sachet",
-      "spor lac",
-      "sporlak",
-      "स्पोरलैक",
-      "स्पोरलॅक",
-      "स्पोरलैक"
-    ],
+    "aliases": ["sporlac", "sporlac sachet", "spor lac", "sporlak", "स्पोरलैक", "स्पोरलॅक", "स्पोरलैक"],
     "category": "Probiotic"
   },
   {
@@ -1135,15 +984,7 @@
     "maxDailyMgAdult": 2000,
     "maxDailyMgPeds": null,
     "lasaWith": [],
-    "aliases": [
-      "limcee",
-      "limcee 500",
-      "limsi",
-      "vitamin c",
-      "लिमसी",
-      "लिम्सी",
-      "लिमसी 500"
-    ],
+    "aliases": ["limcee", "limcee 500", "limsi", "vitamin c", "लिमसी", "लिम्सी", "लिमसी 500"],
     "category": "Supplement"
   },
   {
@@ -1233,15 +1074,7 @@
     "maxDailyMgAdult": null,
     "maxDailyMgPeds": null,
     "lasaWith": [],
-    "aliases": [
-      "digene",
-      "digene tablet",
-      "digine",
-      "dijin",
-      "डाइजीन",
-      "डायजीन",
-      "डाइजिन"
-    ],
+    "aliases": ["digene", "digene tablet", "digine", "dijin", "डाइजीन", "डायजीन", "डाइजिन"],
     "category": "Antacid"
   },
   {
@@ -1330,15 +1163,7 @@
     "maxDailyMgAdult": 10,
     "maxDailyMgPeds": 10,
     "lasaWith": [],
-    "aliases": [
-      "okacet",
-      "okacet 10",
-      "okasit",
-      "okaset",
-      "ओकासेट",
-      "ओकेसेट",
-      "ओकासेट 10"
-    ],
+    "aliases": ["okacet", "okacet 10", "okasit", "okaset", "ओकासेट", "ओकेसेट", "ओकासेट 10"],
     "category": "Antihistamine",
     "maxMgPerKgDayPeds": 0.5
   },

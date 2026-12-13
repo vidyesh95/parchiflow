@@ -41,12 +41,26 @@
     "malaria": ["confusion", "drowsy", "yellow", "no_urine", "repeated_vomit", "breath"],
     "typhoid": ["severe_belly", "black_stool", "confusion", "fever_persist", "repeated_vomit"],
     "acid_peptic": ["black_stool", "vomit_blood", "severe_belly", "chest_pain", "swallow"],
-    "gastroenteritis": ["dehydration", "no_urine", "blood_stool", "repeated_vomit", "drowsy", "severe_belly"],
+    "gastroenteritis": [
+      "dehydration",
+      "no_urine",
+      "blood_stool",
+      "repeated_vomit",
+      "drowsy",
+      "severe_belly"
+    ],
     "urti": ["breath", "fever_persist", "swallow", "drowsy", "rash_swelling"],
     "pharyngitis": ["swallow", "breath", "fever_persist", "rash_swelling"]
   },
   "urgentProtocols": ["dengue"],
-  "genericSigns": ["fever_persist", "breath", "drowsy", "severe_pain", "repeated_vomit", "rash_swelling"],
+  "genericSigns": [
+    "fever_persist",
+    "breath",
+    "drowsy",
+    "severe_pain",
+    "repeated_vomit",
+    "rash_swelling"
+  ],
   "hi": {
     "ui": {
       "pageTitle": "परिवार के लिए पर्ची की जानकारी",

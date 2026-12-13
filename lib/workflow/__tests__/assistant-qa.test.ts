@@ -11,7 +11,11 @@ function act(state: WorkflowState, action: WorkflowAction): WorkflowState {
   return workflowReducer(state, action);
 }
 
-function say(state: WorkflowState, text: string, speaker: "doctor" | "patient" = "doctor"): WorkflowState {
+function say(
+  state: WorkflowState,
+  text: string,
+  speaker: "doctor" | "patient" = "doctor",
+): WorkflowState {
   t += 1000;
   const line = { id: `qa${n++}`, speaker, text, lang: "en-IN" as const, ts: t };
   return act(state, { type: "UTTERANCE", line, source: "simulator" });
@@ -41,7 +45,8 @@ const spokenTexts = (s: WorkflowState): string[] =>
   s.effects.flatMap((e) => (e.type === "speak" ? [e.text] : []));
 const questions = (s: WorkflowState): string[] =>
   spokenTexts(s).filter((x) => x.startsWith("Doctor, ") && x.endsWith("?"));
-const hasIbuprofen = (s: WorkflowState): boolean => s.rows.some((r) => /ibuprofen|brufen/i.test(r.brand));
+const hasIbuprofen = (s: WorkflowState): boolean =>
+  s.rows.some((r) => /ibuprofen|brufen/i.test(r.brand));
 const dengue = (s: WorkflowState) => s.findings.find((f) => f.ruleId === "dengue-nsaid");
 const clearEffects = (s: WorkflowState): WorkflowState =>
   act(s, { type: "ACK_EFFECTS", ids: s.effects.map((e) => e.id) });
@@ -107,7 +112,14 @@ describe("assistant asks, the doctor answers by voice", () => {
     s = clearEffects(s);
     s = say(s, "yes");
     expect(s.rows).toHaveLength(1);
-    expect(s.rows[0]).toMatchObject({ brand: "Dolo 650", frequency: "TDS", meal: "after_food", durationDays: 3, source: "rule", ruleId: "dengue-nsaid" });
+    expect(s.rows[0]).toMatchObject({
+      brand: "Dolo 650",
+      frequency: "TDS",
+      meal: "after_food",
+      durationDays: 3,
+      source: "rule",
+      ruleId: "dengue-nsaid",
+    });
     expect(spokenTexts(s)).toEqual(["Swapped. Paracetamol 650, three times a day."]);
   });
 
@@ -117,7 +129,10 @@ describe("assistant asks, the doctor answers by voice", () => {
     s = clearEffects(s);
     s = say(s, "no, platelets were normal yesterday");
     expect(hasIbuprofen(s)).toBe(true);
-    expect(dengue(s)).toMatchObject({ status: "overridden", overrideReason: "platelets were normal yesterday" });
+    expect(dengue(s)).toMatchObject({
+      status: "overridden",
+      overrideReason: "platelets were normal yesterday",
+    });
     expect(s.askedFindingId).toBeNull();
     expect(spokenTexts(s)).toEqual(["Understood. Ibuprofen stays; your reason is logged."]);
     // "because" is stripped from the reason
@@ -169,7 +184,9 @@ describe("assistant asks, the doctor answers by voice", () => {
     s = act(s, { type: "ANSWER_WINDOW_OPEN", now: t });
     s = say(s, "Azithromycin 500");
     expect(dengue(s)?.status).toBe("open");
-    expect(s.rows.find((r) => /azith/i.test(r.brand))?.flags.some((f) => f.kind === "lasa")).toBe(false);
+    expect(s.rows.find((r) => /azith/i.test(r.brand))?.flags.some((f) => f.kind === "lasa")).toBe(
+      false,
+    );
   });
 });
 
@@ -250,7 +267,9 @@ describe("one question per row", () => {
     s = say(s, "haan, hata do");
     expect(s.rows).toHaveLength(0);
     expect(s.stage).not.toBe("SAFETY_HOLD");
-    expect(spokenTexts(s)).toEqual(["Dropped. If an antibiotic is needed, choose a non-quinolone."]);
+    expect(spokenTexts(s)).toEqual([
+      "Dropped. If an antibiotic is needed, choose a non-quinolone.",
+    ]);
   });
 
   it("overriding the finding then asks about the row's own flag", () => {
@@ -302,7 +321,9 @@ describe("resolveFindingAnswer", () => {
       decision: "override",
       reason: "platelets normal hain",
     });
-    expect(resolveFindingAnswer("mat karo because allergy test negative")?.reason).toBe("allergy test negative");
+    expect(resolveFindingAnswer("mat karo because allergy test negative")?.reason).toBe(
+      "allergy test negative",
+    );
     expect(resolveFindingAnswer("no")).toEqual({ decision: "override" });
   });
 

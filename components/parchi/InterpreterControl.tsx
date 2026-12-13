@@ -70,14 +70,24 @@ export function InterpreterControl({
               onClick={() => onTurnChange("patient")}
               className={`${SEG} border-l border-line ${turn === "patient" ? "bg-teal-700 text-white" : "text-ink hover:bg-teal-50"}`}
             >
-              Patient · <span lang={patientLang.slice(0, 2)} className={deva ? "font-deva" : undefined}>{NATIVE[patientLang]}</span>
+              Patient ·{" "}
+              <span lang={patientLang.slice(0, 2)} className={deva ? "font-deva" : undefined}>
+                {NATIVE[patientLang]}
+              </span>
             </button>
           </fieldset>
-          <kbd className="rounded border border-line bg-paper px-1.5 py-0.5 text-xs font-semibold text-muted" title="Press T to switch turn">
+          <kbd
+            className="rounded border border-line bg-paper px-1.5 py-0.5 text-xs font-semibold text-muted"
+            title="Press T to switch turn"
+          >
             T
           </kbd>
           <span aria-live="polite" className="min-w-[9rem] text-xs text-muted">
-            {busy === "translating" ? "Translating…" : busy === "speaking" ? "Interpreter speaking…" : ""}
+            {busy === "translating"
+              ? "Translating…"
+              : busy === "speaking"
+                ? "Interpreter speaking…"
+                : ""}
           </span>
         </div>
       ) : enabled && !langPicked ? (

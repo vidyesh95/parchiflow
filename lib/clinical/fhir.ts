@@ -49,7 +49,12 @@ const TIMING_CODE: Record<FrequencyCode, string> = {
 };
 
 function slug(s: string): string {
-  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x";
+  return (
+    s
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "x"
+  );
 }
 
 /** Deterministic id derived only from inputs (no randomness, no clock). */
@@ -87,17 +92,39 @@ export function buildFhirBundle(input: FhirBundleInput): object {
     identifier: patient.abhaId
       ? [
           {
-            type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/v2-0203", code: "MR", display: "Medical record number" }] },
+            type: {
+              coding: [
+                {
+                  system: "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  code: "MR",
+                  display: "Medical record number",
+                },
+              ],
+            },
             system: ABHA_SYSTEM,
             value: patient.abhaId,
           },
         ]
       : [],
     name: [{ text: patient.name }],
-    gender: patient.sex === "M" ? "male" : patient.sex === "F" ? "female" : patient.sex === "O" ? "other" : "unknown",
-    ...(patient.age !== null ? { extension: [{ url: "https://parchiflow.example/age-years", valueInteger: patient.age }] } : {}),
+    gender:
+      patient.sex === "M"
+        ? "male"
+        : patient.sex === "F"
+          ? "female"
+          : patient.sex === "O"
+            ? "other"
+            : "unknown",
+    ...(patient.age !== null
+      ? { extension: [{ url: "https://parchiflow.example/age-years", valueInteger: patient.age }] }
+      : {}),
     ...(patient.phone ? { telecom: [{ system: "phone", value: patient.phone }] } : {}),
-    communication: [{ language: { coding: [{ system: "urn:ietf:bcp:47", code: patient.lang }] }, preferred: true }],
+    communication: [
+      {
+        language: { coding: [{ system: "urn:ietf:bcp:47", code: patient.lang }] },
+        preferred: true,
+      },
+    ],
   };
 
   const practitionerRes = {
@@ -112,7 +139,11 @@ export function buildFhirBundle(input: FhirBundleInput): object {
     resourceType: "Encounter",
     id: encounterId,
     status: "finished",
-    class: { system: "http://terminology.hl7.org/CodeSystem/v3-ActCode", code: "AMB", display: "ambulatory" },
+    class: {
+      system: "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+      code: "AMB",
+      display: "ambulatory",
+    },
     subject: ref("Patient", patientId),
     participant: [{ individual: ref("Practitioner", practitionerId) }],
     serviceProvider: ref("Organization", orgId),
@@ -125,7 +156,9 @@ export function buildFhirBundle(input: FhirBundleInput): object {
         resourceType: "Condition",
         id: conditionId,
         clinicalStatus: {
-          coding: [{ system: "http://terminology.hl7.org/CodeSystem/condition-clinical", code: "active" }],
+          coding: [
+            { system: "http://terminology.hl7.org/CodeSystem/condition-clinical", code: "active" },
+          ],
         },
         code: icd10
           ? { coding: [{ system: ICD10, code: icd10.code, display: icd10.label }], text: diagnosis }
@@ -137,7 +170,10 @@ export function buildFhirBundle(input: FhirBundleInput): object {
           ? [
               {
                 text: input.symptoms
-                  .map((s) => `${s.negated ? "No " : ""}${s.term}${s.durationDays ? ` x${s.durationDays}d` : ""}`)
+                  .map(
+                    (s) =>
+                      `${s.negated ? "No " : ""}${s.term}${s.durationDays ? ` x${s.durationDays}d` : ""}`,
+                  )
                   .join("; "),
               },
             ]
@@ -164,7 +200,16 @@ export function buildFhirBundle(input: FhirBundleInput): object {
             frequency: row.frequency === "WEEKLY" ? 1 : FREQ_PER_DAY[row.frequency],
             period: 1,
             periodUnit: row.frequency === "WEEKLY" ? "wk" : "d",
-            ...(row.durationDays ? { boundsDuration: { value: row.durationDays, unit: "day", system: "http://unitsofmeasure.org", code: "d" } } : {}),
+            ...(row.durationDays
+              ? {
+                  boundsDuration: {
+                    value: row.durationDays,
+                    unit: "day",
+                    system: "http://unitsofmeasure.org",
+                    code: "d",
+                  },
+                }
+              : {}),
           },
           code: { coding: [{ system: TIMING_SYSTEM, code: TIMING_CODE[row.frequency] }] },
         },
@@ -205,7 +250,9 @@ export function buildFhirBundle(input: FhirBundleInput): object {
     section: [
       {
         title: "Medications",
-        code: { coding: [{ system: SNOMED, code: "721912009", display: "Medication summary document" }] },
+        code: {
+          coding: [{ system: SNOMED, code: "721912009", display: "Medication summary document" }],
+        },
         entry: medicationRequests.map((m) => ref("MedicationRequest", m.id)),
       },
       ...(serviceRequests.length
@@ -245,7 +292,10 @@ export function buildFhirBundle(input: FhirBundleInput): object {
     id: stableId(input, "bundle", "rx"),
     type: "document",
     timestamp: when,
-    identifier: { system: "https://parchiflow.example/bundle", value: stableId(input, "bundle", "rx") },
+    identifier: {
+      system: "https://parchiflow.example/bundle",
+      value: stableId(input, "bundle", "rx"),
+    },
     entry: resources.map((r) => entry(r as { resourceType: string; id: string })),
   };
 }

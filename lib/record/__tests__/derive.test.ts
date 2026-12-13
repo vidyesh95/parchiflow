@@ -9,7 +9,12 @@ interface Sim {
   state: WorkflowState;
   events: DerivedEvent[];
   step(action: WorkflowAction): DerivedEvent[];
-  say(text: string, ts: number, source?: InputSource, speaker?: "doctor" | "patient"): DerivedEvent[];
+  say(
+    text: string,
+    ts: number,
+    source?: InputSource,
+    speaker?: "doctor" | "patient",
+  ): DerivedEvent[];
 }
 
 function sim(): Sim {
@@ -47,7 +52,14 @@ describe("deriveRecordEvents", () => {
     expect(
       s.step({
         type: "FILTERED",
-        line: { id: "f0", speaker: "doctor", text: "x", lang: "en-IN", ts: 5, filtered: "noise-gate" },
+        line: {
+          id: "f0",
+          speaker: "doctor",
+          text: "x",
+          lang: "en-IN",
+          ts: 5,
+          filtered: "noise-gate",
+        },
       }),
     ).toEqual([]);
   });
@@ -55,7 +67,9 @@ describe("deriveRecordEvents", () => {
   it("START_CONSULT emits consult_started (tap)", () => {
     const s = sim();
     const ev = s.step({ type: "START_CONSULT", now: 1000 });
-    expect(ev).toEqual([{ type: "consult_started", source: "tap", at: 1000, data: { startedAt: 1000 } }]);
+    expect(ev).toEqual([
+      { type: "consult_started", source: "tap", at: 1000, data: { startedAt: 1000 } },
+    ]);
   });
 
   it("utterance in IDLE starts the consult and logs the transcript line with its source", () => {
@@ -85,10 +99,20 @@ describe("deriveRecordEvents", () => {
     s.step({ type: "START_CONSULT", now: 1 });
     const ev = s.step({
       type: "FILTERED",
-      line: { id: "f1", speaker: "doctor", text: "background", lang: "en-IN", ts: 50, filtered: "tts-echo" },
+      line: {
+        id: "f1",
+        speaker: "doctor",
+        text: "background",
+        lang: "en-IN",
+        ts: 50,
+        filtered: "tts-echo",
+      },
     });
     expect(ev).toHaveLength(1);
-    expect(ev[0]).toMatchObject({ type: "transcript", data: { lineId: "f1", filtered: "tts-echo" } });
+    expect(ev[0]).toMatchObject({
+      type: "transcript",
+      data: { lineId: "f1", filtered: "tts-echo" },
+    });
   });
 
   it("write parchi + a dose error: transcript, command, row_added, flag_shown", () => {
@@ -101,7 +125,12 @@ describe("deriveRecordEvents", () => {
     const flag = s.state.rows[0]!.flags[0]!;
     const shown = ev.find((e) => e.type === "flag_shown")!;
     expect(shown.source).toBe("system");
-    expect(shown.data).toMatchObject({ flagId: flag.id, kind: flag.kind, rowId: flag.rowId, message: flag.message });
+    expect(shown.data).toMatchObject({
+      flagId: flag.id,
+      kind: flag.kind,
+      rowId: flag.rowId,
+      message: flag.message,
+    });
     expect(ev.find((e) => e.type === "row_added")!.data).toMatchObject({
       rowId: s.state.rows[0]!.id,
       frequency: s.state.rows[0]!.frequency,
@@ -120,7 +149,12 @@ describe("deriveRecordEvents", () => {
     expect(resolved).toMatchObject({
       source: "tap",
       at: 3000,
-      data: { flagId: flag.id, optionIndex: keep, option: flag.options[keep]!.label, action: "keep" },
+      data: {
+        flagId: flag.id,
+        optionIndex: keep,
+        option: flag.options[keep]!.label,
+        action: "keep",
+      },
     });
     expect(ev.find((e) => e.type === "flag_shown")).toBeUndefined();
   });
@@ -171,7 +205,11 @@ describe("deriveRecordEvents", () => {
     expect(s.state.stage).toBe("COUNTDOWN");
     const review = s.step({ type: "TICK", now: s.state.countdownDeadline! + 1 });
     expect(review).toHaveLength(1);
-    expect(review[0]).toMatchObject({ type: "command", source: "system", data: { command: "silence", to: "REVIEW" } });
+    expect(review[0]).toMatchObject({
+      type: "command",
+      source: "system",
+      data: { command: "silence", to: "REVIEW" },
+    });
 
     const done = s.say("Done parchi", 20_000);
     expect(types(done)).toEqual(["transcript", "committed"]);
@@ -182,7 +220,9 @@ describe("deriveRecordEvents", () => {
     expect(s.state.stage).toBe("COMMITTED");
 
     const reopen = s.step({ type: "REOPEN", now: 30_000 });
-    expect(reopen).toMatchObject([{ type: "command", source: "tap", data: { command: "reopen", to: "DICTATING" } }]);
+    expect(reopen).toMatchObject([
+      { type: "command", source: "tap", data: { command: "reopen", to: "DICTATING" } },
+    ]);
   });
 
   it("CONFIRM by button commits with source tap", () => {
@@ -229,14 +269,19 @@ describe("deriveRecordEvents", () => {
     expect(shown.map((e) => e.type)).toEqual(["finding_shown"]);
     expect(shown[0]!.data).toMatchObject({ findingId: "r1:consult", ruleId: "r1" });
 
-    const accepted = { ...base, findings: [{ ...finding, status: "accepted", resolvedAt: 500 }] } as unknown as WorkflowState;
+    const accepted = {
+      ...base,
+      findings: [{ ...finding, status: "accepted", resolvedAt: 500 }],
+    } as unknown as WorkflowState;
     const acc = deriveRecordEvents(a, withOpen, accepted);
     expect(acc.map((e) => e.type)).toEqual(["finding_accepted"]);
     expect(acc[0]!.at).toBe(500);
 
     const over = {
       ...base,
-      findings: [{ ...finding, status: "overridden", overrideReason: "clinical judgement", resolvedAt: 600 }],
+      findings: [
+        { ...finding, status: "overridden", overrideReason: "clinical judgement", resolvedAt: 600 },
+      ],
     } as unknown as WorkflowState;
     const ov = deriveRecordEvents(a, withOpen, over);
     expect(ov.map((e) => e.type)).toEqual(["finding_overridden"]);

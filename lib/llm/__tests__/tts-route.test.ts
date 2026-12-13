@@ -61,7 +61,9 @@ describe("POST /api/tts", () => {
           candidates: [
             {
               content: {
-                parts: [{ inlineData: { mimeType: "audio/L16;codec=pcm;rate=24000", data: "AAAA" } }],
+                parts: [
+                  { inlineData: { mimeType: "audio/L16;codec=pcm;rate=24000", data: "AAAA" } },
+                ],
               },
             },
           ],

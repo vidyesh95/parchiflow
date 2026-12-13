@@ -35,10 +35,10 @@ pnpm test     # vitest
 
 Use the simulator bar on the main screen. No microphone needed.
 
-| Scenario | What it shows |
-| --- | --- |
-| **Fever - Hinglish** (Ramesh Kumar) | Symptom timeline, dengue nudges, Dolo / Pan-D dictation, Jan Aushadhi generic savings, "Done parchi" syncs (10 s of silence asks for review first) |
-| **Gastric - Marathi** (Sunita Patil) | Marathi symptom idioms, red-flag nudges, H. pylori lab suggestion, Marathi Devanagari instructions |
+| Scenario                                          | What it shows                                                                                                                                                                                               |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fever - Hinglish** (Ramesh Kumar)               | Symptom timeline, dengue nudges, Dolo / Pan-D dictation, Jan Aushadhi generic savings, "Done parchi" syncs (10 s of silence asks for review first)                                                          |
+| **Gastric - Marathi** (Sunita Patil)              | Marathi symptom idioms, red-flag nudges, H. pylori lab suggestion, Marathi Devanagari instructions                                                                                                          |
 | **Noisy clinic - LASA + overdose** (Anita Sharma) | Noise gate drops ceiling-fan and crowd chatter, azithromycin look-alike (LASA) prompt, paracetamol 2000 TDS overdose hold, voice fixes such as "Azithromycin 500", "Line 2 hatao", "Done parchi", "Confirm" |
 
 Paediatric safety: the dose check uses the patient's age and weight. A child patient with no paediatric ceiling on file gets a hold, never the adult limit.
@@ -51,18 +51,18 @@ No mic? Type commands in the command bar (Wispr Flow dictation also works there)
 
 Phrases are matched after normalisation, so Hinglish and Devanagari variants both work.
 
-| Action | Say (examples) |
-| --- | --- |
-| New patient | "naya patient", "new patient", "next patient", "नया पेशेंट", "नवीन रुग्ण" |
-| Start dictation | "write parchi", "prescription likho", "parchi likho", "पर्ची लिखो", "चिठ्ठी लिहा" |
-| Add a line | "add ...", "aur likho", "और लिखो" |
-| Change | "change", "badlo", "बदलो" |
-| Delete a line | "line 2 hatao", "hatao line 2", "लाइन 2 हटाओ" |
-| Resolve a flag | Name the drug, e.g. "Azithromycin 500"; "keep" / "as is" / "rehne do" keeps the original |
-| Done (sync) | "done parchi", "parchi ho gaya", "बस", "पर्ची डन". The doctor's sign-off: the parchi syncs immediately (blocked only by an open safety flag). |
+| Action                   | Say (examples)                                                                                                                                                                     |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| New patient              | "naya patient", "new patient", "next patient", "नया पेशेंट", "नवीन रुग्ण"                                                                                                               |
+| Start dictation          | "write parchi", "prescription likho", "parchi likho", "पर्ची लिखो", "चिठ्ठी लिहा"                                                                                                    |
+| Add a line               | "add ...", "aur likho", "और लिखो"                                                                                                                                                  |
+| Change                   | "change", "badlo", "बदलो"                                                                                                                                                          |
+| Delete a line            | "line 2 hatao", "hatao line 2", "लाइन 2 हटाओ"                                                                                                                                      |
+| Resolve a flag           | Name the drug, e.g. "Azithromycin 500"; "keep" / "as is" / "rehne do" keeps the original                                                                                           |
+| Done (sync)              | "done parchi", "parchi ho gaya", "बस", "पर्ची डन". The doctor's sign-off: the parchi syncs immediately (blocked only by an open safety flag).                                       |
 | Silence (ask for review) | After 10 s of silence the parchi goes to **Review** and ParchiFlow says "Parchi ready for review. Say confirm to sync, or keep dictating to edit." Nothing syncs on silence alone. |
-| Confirm (sync) | "confirm", "haan confirm", "कन्फर्म", or "done parchi"; or tap **Confirm & Sync** |
-| Edit during Review | "line 2 hatao" (delete), "add Tab Pan 40 OD for 5 days" (add), or just dictate another line (the 10 s ring restarts, then Review again); or tap × on a row |
+| Confirm (sync)           | "confirm", "haan confirm", "कन्फर्म", or "done parchi"; or tap **Confirm & Sync**                                                                                                    |
+| Edit during Review       | "line 2 hatao" (delete), "add Tab Pan 40 OD for 5 days" (add), or just dictate another line (the 10 s ring restarts, then Review again); or tap × on a row                         |
 
 ---
 
@@ -117,14 +117,14 @@ No language toggle needed. Every utterance (mic, Wispr Flow text bar, or simulat
 
 Flag kinds (`SafetyFlagKind`):
 
-| Kind | Meaning |
-| --- | --- |
-| `lasa` | Look-alike / sound-alike drug name with low confidence or an inexact spoken name |
-| `overdose` | Per-day dose exceeds the limit (adult or paediatric) |
-| `peds_unverified` | Child patient, no paediatric limit on file; confirm weight-based dose |
-| `low_confidence` | Parsed row confidence below the floor |
-| `unknown_drug` | Spoken drug not found in the catalogue |
-| `duplicate` | Same drug appears on more than one line |
+| Kind              | Meaning                                                                          |
+| ----------------- | -------------------------------------------------------------------------------- |
+| `lasa`            | Look-alike / sound-alike drug name with low confidence or an inexact spoken name |
+| `overdose`        | Per-day dose exceeds the limit (adult or paediatric)                             |
+| `peds_unverified` | Child patient, no paediatric limit on file; confirm weight-based dose            |
+| `low_confidence`  | Parsed row confidence below the floor                                            |
+| `unknown_drug`    | Spoken drug not found in the catalogue                                           |
+| `duplicate`       | Same drug appears on more than one line                                          |
 
 ---
 
@@ -132,14 +132,14 @@ Flag kinds (`SafetyFlagKind`):
 
 Everything runs with no variables set. Copy `.env.example` to `.env` only to override defaults.
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `GEMINI_API_KEY` | unset | Optional. Enables Gemini enhancement of the local engine |
-| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model id |
-| `GEMINI_TTS_MODEL` | `gemini-3.8-flash-lite-tts` | Gemini TTS model for spoken prompts (only with a key; browser voices otherwise) |
-| `GEMINI_TTS_VOICE` | `Kore` | Gemini prebuilt voice name |
-| `PORT` | `3000` | Server port |
-| `NEXT_PUBLIC_APP_NAME` | `ParchiFlow` | Display name |
+| Variable               | Default                     | Description                                                                     |
+| ---------------------- | --------------------------- | ------------------------------------------------------------------------------- |
+| `GEMINI_API_KEY`       | unset                       | Optional. Enables Gemini enhancement of the local engine                        |
+| `GEMINI_MODEL`         | `gemini-3.5-flash-lite`     | Gemini model id                                                                 |
+| `GEMINI_TTS_MODEL`     | `gemini-3.8-flash-lite-tts` | Gemini TTS model for spoken prompts (only with a key; browser voices otherwise) |
+| `GEMINI_TTS_VOICE`     | `Kore`                      | Gemini prebuilt voice name                                                      |
+| `PORT`                 | `3000`                      | Server port                                                                     |
+| `NEXT_PUBLIC_APP_NAME` | `ParchiFlow`                | Display name                                                                    |
 
 Without a key, the top bar shows a **Local Clinical Engine** badge and all features still work. `GET /api/health` reports `"engine": "local"`.
 

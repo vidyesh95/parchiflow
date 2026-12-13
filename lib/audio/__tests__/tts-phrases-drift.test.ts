@@ -40,7 +40,10 @@ describe("TTS_PHRASES drift guard", () => {
     TTS_PHRASES.some((p) => p.role === "assistant" && p.text === text && p.lang === "en-IN");
 
   it("contains the Second Opinion prompt (alternative already on the Rx) verbatim as an assistant phrase", () => {
-    const text = findingPrompt({ ruleId: "dengue-nsaid", title: "" }, "Ibuprofen", { age: 34, rxMolecules: ["paracetamol"] });
+    const text = findingPrompt({ ruleId: "dengue-nsaid", title: "" }, "Ibuprofen", {
+      age: 34,
+      rxMolecules: ["paracetamol"],
+    });
     expect(text).toBe(
       "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Paracetamol already covers the fever. Shall I drop Ibuprofen?",
     );
@@ -51,9 +54,15 @@ describe("TTS_PHRASES drift guard", () => {
     const text = findingPrompt({ ruleId: "fq-child", title: "" }, "Ciprofloxacin", {
       age: 6,
       rxMolecules: ["paracetamol", "ors"],
-      scope: { symptoms: [{ key: "diarrhoea", negated: false }], differentials: [], diagnosis: null },
+      scope: {
+        symptoms: [{ key: "diarrhoea", negated: false }],
+        differentials: [],
+        diagnosis: null,
+      },
     });
-    expect(text).toBe("Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I replace it with Zinc 20 mg for 14 days?");
+    expect(text).toBe(
+      "Doctor, Ciprofloxacin is not recommended for a 6-year-old. Shall I replace it with Zinc 20 mg for 14 days?",
+    );
     expect(hasAssistant(text)).toBe(true);
   });
 

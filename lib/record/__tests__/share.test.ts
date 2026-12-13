@@ -6,7 +6,12 @@ import { decodeRecordFragment, encodeRecordFragment, fragmentFromHash } from "..
 async function bigRecord(): Promise<ConsultRecord> {
   const chain = createChain("1700000000000-k3j9xz", 1700000000000);
   const evs: NewRecordEvent[] = [
-    { type: "consult_started", source: "tap", at: 1700000000000, data: { startedAt: 1700000000000 } },
+    {
+      type: "consult_started",
+      source: "tap",
+      at: 1700000000000,
+      data: { startedAt: 1700000000000 },
+    },
   ];
   for (let i = 0; i < 12; i++) {
     evs.push({
@@ -27,22 +32,65 @@ async function bigRecord(): Promise<ConsultRecord> {
       type: "row_added",
       source: "voice",
       at: 1700000050000 + i,
-      data: { rowId: `rx_${i}`, line: i + 1, brand: "Tab Dolo 650", strengthMg: 650, frequency: "TDS", durationDays: 3 },
+      data: {
+        rowId: `rx_${i}`,
+        line: i + 1,
+        brand: "Tab Dolo 650",
+        strengthMg: 650,
+        frequency: "TDS",
+        durationDays: 3,
+      },
     });
   }
   evs.push(
-    { type: "flag_shown", source: "system", at: 1700000051000, data: { flagId: "f1", kind: "overdose", rowId: "rx_0", message: "Paracetamol 2000mg exceeds the single-dose limit" } },
-    { type: "flag_resolved", source: "voice", at: 1700000052000, data: { flagId: "f1", optionIndex: 1, option: "Paracetamol 650mg", action: "replace" } },
-    { type: "command", source: "voice", at: 1700000053000, data: { command: "write parchi", from: "LISTENING", to: "DICTATING" } },
-    { type: "row_deleted", source: "tap", at: 1700000054000, data: { rowId: "rx_3", brand: "Tab Dolo 650" } },
-    { type: "committed", source: "voice", at: 1700000060000, data: { rowCount: 3, rows: [{ rowId: "rx_0", brand: "Tab Dolo 650" }], labs: ["CBC"] } },
+    {
+      type: "flag_shown",
+      source: "system",
+      at: 1700000051000,
+      data: {
+        flagId: "f1",
+        kind: "overdose",
+        rowId: "rx_0",
+        message: "Paracetamol 2000mg exceeds the single-dose limit",
+      },
+    },
+    {
+      type: "flag_resolved",
+      source: "voice",
+      at: 1700000052000,
+      data: { flagId: "f1", optionIndex: 1, option: "Paracetamol 650mg", action: "replace" },
+    },
+    {
+      type: "command",
+      source: "voice",
+      at: 1700000053000,
+      data: { command: "write parchi", from: "LISTENING", to: "DICTATING" },
+    },
+    {
+      type: "row_deleted",
+      source: "tap",
+      at: 1700000054000,
+      data: { rowId: "rx_3", brand: "Tab Dolo 650" },
+    },
+    {
+      type: "committed",
+      source: "voice",
+      at: 1700000060000,
+      data: { rowCount: 3, rows: [{ rowId: "rx_0", brand: "Tab Dolo 650" }], labs: ["CBC"] },
+    },
   );
   evs.push(
     ...Array.from({ length: 4 }, (_, i): NewRecordEvent => ({
       type: "transcript",
       source: "voice",
       at: 1700000061000 + i,
-      data: { lineId: `ln_x${i}`, speaker: "doctor", text: "thank you", lang: "en-IN", source: "mic" },
+      data: {
+        lineId: `ln_x${i}`,
+        speaker: "doctor",
+        text: "thank you",
+        lang: "en-IN",
+        source: "mic",
+      },
     })),
   );
   return appendEvents(chain, evs);
@@ -71,7 +119,9 @@ describe("share fragment", () => {
     const rec = await bigRecord();
     const frag = await encodeRecordFragment(rec);
     const plain = await encodeRecordFragment(rec, { forcePlain: true });
-    console.log(`events=${rec.events.length} fragment=${frag.length} chars, plain fallback=${plain.length} chars`);
+    console.log(
+      `events=${rec.events.length} fragment=${frag.length} chars, plain fallback=${plain.length} chars`,
+    );
     expect(frag.length).toBeLessThan(plain.length);
   });
 

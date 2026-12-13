@@ -30,5 +30,7 @@ export function BarcodeSvg({ value, height = 36, className, ariaLabel }: Barcode
     }
   }, [value, height]);
 
-  return <svg ref={ref} className={className} role="img" aria-label={ariaLabel ?? `Barcode ${value}`} />;
+  return (
+    <svg ref={ref} className={className} role="img" aria-label={ariaLabel ?? `Barcode ${value}`} />
+  );
 }

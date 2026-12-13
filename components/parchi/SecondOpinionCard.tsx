@@ -27,7 +27,11 @@ const SEVERITY_STYLE: Record<
     card: "border-amber-400 bg-amber-50",
     ring: "before:ring-amber-500",
   },
-  minor: { pill: "bg-line text-muted", card: "border-line bg-paper", ring: "before:ring-amber-400" },
+  minor: {
+    pill: "bg-line text-muted",
+    card: "border-line bg-paper",
+    ring: "before:ring-amber-400",
+  },
 };
 
 function chipsFor(f: SecondOpinionFinding, state: SecondOpinionCardProps["state"]): string[] {
@@ -44,7 +48,13 @@ function chipsFor(f: SecondOpinionFinding, state: SecondOpinionCardProps["state"
   return chips;
 }
 
-function OverrideForm({ onSubmit, onCancel }: { onSubmit: (reason: string) => void; onCancel: () => void }) {
+function OverrideForm({
+  onSubmit,
+  onCancel,
+}: {
+  onSubmit: (reason: string) => void;
+  onCancel: () => void;
+}) {
   const [reason, setReason] = useState("");
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => ref.current?.focus(), []);
@@ -142,9 +152,7 @@ function FindingItem({
       <p className="text-xs text-muted">Source: {f.source}</p>
       {asked && (
         <p role="status" className="text-sm font-bold text-danger-700">
-          {answerOpen
-            ? "Waiting for your answer — say \"haan\" or \"no, because…\""
-            : "Asking…"}
+          {answerOpen ? 'Waiting for your answer — say "haan" or "no, because…"' : "Asking…"}
         </p>
       )}
       {overriding ? (
@@ -187,7 +195,9 @@ export function SecondOpinionCard({ state, onResolve }: SecondOpinionCardProps) 
       }
     >
       {state.findings.length === 0 ? (
-        <EmptyState>Suggestions appear here if anything in the parchi needs a second look.</EmptyState>
+        <EmptyState>
+          Suggestions appear here if anything in the parchi needs a second look.
+        </EmptyState>
       ) : (
         <>
           <ul className="space-y-2">
@@ -204,7 +214,8 @@ export function SecondOpinionCard({ state, onResolve }: SecondOpinionCardProps) 
           </ul>
           {open > 0 && (
             <p className="mt-3 text-xs text-muted">
-              Suggestions only: you decide. Say &quot;accept&quot; or &quot;override because …&quot;.
+              Suggestions only: you decide. Say &quot;accept&quot; or &quot;override because
+              …&quot;.
             </p>
           )}
         </>

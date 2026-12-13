@@ -44,12 +44,18 @@ function fire(drugId: string, age: number) {
     transcript: [],
   });
 }
-const ruleIds = (drugId: string, age: number): string[] => fire(drugId, age).map((f) => f.ruleId).toSorted();
+const ruleIds = (drugId: string, age: number): string[] =>
+  fire(drugId, age)
+    .map((f) => f.ruleId)
+    .toSorted();
 
 describe("India cough and cold advisories (DGHS under 2, CPM + phenylephrine under 4)", () => {
   it("CPM + phenylephrine drops: both critical holds at 18 months", () => {
     const out = fire(CPM, 1.5);
-    expect(out.map((f) => f.ruleId).toSorted()).toEqual(["cough-cold-under-2", "cpm-phenylephrine-under-4"]);
+    expect(out.map((f) => f.ruleId).toSorted()).toEqual([
+      "cough-cold-under-2",
+      "cpm-phenylephrine-under-4",
+    ]);
     for (const f of out) {
       expect(f.severity).toBe("critical");
       expect(f.status).toBe("open");
@@ -93,7 +99,10 @@ describe("India cough and cold advisories (DGHS under 2, CPM + phenylephrine und
 
 describe("parser and workflow", () => {
   it("dictated generic name resolves to the paediatric drops row", () => {
-    const { rows } = parseDictation("Chlorpheniramine phenylephrine drops three times a day for 3 days", "en-IN");
+    const { rows } = parseDictation(
+      "Chlorpheniramine phenylephrine drops three times a day for 3 days",
+      "en-IN",
+    );
     expect(rows).toHaveLength(1);
     expect(rows[0]?.drugId).toBe(CPM);
     expect(rows[0]?.frequency).toBe("TDS");
@@ -107,7 +116,11 @@ describe("parser and workflow", () => {
     let n = 0;
     const run = (age: number): WorkflowState => {
       let s = workflowReducer(createInitialState(), { type: "NEW_PATIENT", now: 1_000_000 });
-      s = workflowReducer(s, { type: "SET_PATIENT", patch: { age, weightKg: age < 2 ? 11 : 18 }, now: 1_000_100 });
+      s = workflowReducer(s, {
+        type: "SET_PATIENT",
+        patch: { age, weightKg: age < 2 ? 11 : 18 },
+        now: 1_000_100,
+      });
       n += 1;
       const line = {
         id: nextId("t"),
@@ -123,10 +136,12 @@ describe("parser and workflow", () => {
     expect(toddler.stage).toBe("SAFETY_HOLD");
     expect(toddler.rows.map((r) => r.drugId)).toEqual([CPM]);
     expect(toddler.patient.age).toBe(1.5);
-    expect(toddler.findings.filter((f) => f.severity === "critical").map((f) => f.ruleId).toSorted()).toEqual([
-      "cough-cold-under-2",
-      "cpm-phenylephrine-under-4",
-    ]);
+    expect(
+      toddler.findings
+        .filter((f) => f.severity === "critical")
+        .map((f) => f.ruleId)
+        .toSorted(),
+    ).toEqual(["cough-cold-under-2", "cpm-phenylephrine-under-4"]);
     const six = run(6);
     expect(six.findings.filter((f) => f.severity === "critical")).toEqual([]);
   });

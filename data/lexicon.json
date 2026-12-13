@@ -14601,12 +14601,7 @@
     "term": "SOS"
   },
   {
-    "patterns": [
-      "stat",
-      "immediately",
-      "turant",
-      "तुरंत"
-    ],
+    "patterns": ["stat", "immediately", "turant", "तुरंत"],
     "category": "frequency",
     "term": "STAT"
   },
@@ -14684,85 +14679,42 @@
     "term": "empty_stomach"
   },
   {
-    "patterns": [
-      "tab",
-      "tabs",
-      "tablet",
-      "tablets",
-      "goli",
-      "गोली",
-      "गोळी",
-      "टैब",
-      "टैबलेट",
-      "tabl"
-    ],
+    "patterns": ["tab", "tabs", "tablet", "tablets", "goli", "गोली", "गोळी", "टैब", "टैबलेट", "tabl"],
     "category": "form",
     "term": "Tab"
   },
   {
-    "patterns": [
-      "cap",
-      "caps",
-      "capsule",
-      "capsules",
-      "कैप",
-      "कैप्सूल",
-      "कॅप्सूल"
-    ],
+    "patterns": ["cap", "caps", "capsule", "capsules", "कैप", "कैप्सूल", "कॅप्सूल"],
     "category": "form",
     "term": "Cap"
   },
   {
-    "patterns": [
-      "syp",
-      "syrup",
-      "sirup",
-      "सिरप",
-      "सायरप"
-    ],
+    "patterns": ["syp", "syrup", "sirup", "सिरप", "सायरप"],
     "category": "form",
     "term": "Syp"
   },
   {
-    "patterns": [
-      "inj",
-      "injection",
-      "इंजेक्शन"
-    ],
+    "patterns": ["inj", "injection", "इंजेक्शन"],
     "category": "form",
     "term": "Inj"
   },
   {
-    "patterns": [
-      "drops",
-      "drop",
-      "ड्रॉप्स"
-    ],
+    "patterns": ["drops", "drop", "ड्रॉप्स"],
     "category": "form",
     "term": "Drops"
   },
   {
-    "patterns": [
-      "inhaler",
-      "इन्हेलर"
-    ],
+    "patterns": ["inhaler", "इन्हेलर"],
     "category": "form",
     "term": "Inhaler"
   },
   {
-    "patterns": [
-      "sachet",
-      "सैशे"
-    ],
+    "patterns": ["sachet", "सैशे"],
     "category": "form",
     "term": "Sachet"
   },
   {
-    "patterns": [
-      "cream",
-      "ointment",
-      "क्रीम"
-    ],
+    "patterns": ["cream", "ointment", "क्रीम"],
     "category": "form",
     "term": "Cream"
   },
@@ -14828,16 +14780,7 @@
     "key": "bleeding"
   },
   {
-    "patterns": [
-      "travel",
-      "safar",
-      "yatra",
-      "mosquito",
-      "machhar",
-      "मच्छर",
-      "सफर",
-      "प्रवास"
-    ],
+    "patterns": ["travel", "safar", "yatra", "mosquito", "machhar", "मच्छर", "सफर", "प्रवास"],
     "category": "command",
     "term": "ask:travel",
     "key": "travel"
@@ -14872,16 +14815,7 @@
     "key": "nsaid"
   },
   {
-    "patterns": [
-      "alcohol",
-      "sharab",
-      "daru",
-      "smoking",
-      "cigarette",
-      "tobacco",
-      "शराब",
-      "दारू"
-    ],
+    "patterns": ["alcohol", "sharab", "daru", "smoking", "cigarette", "tobacco", "शराब", "दारू"],
     "category": "command",
     "term": "ask:alcohol",
     "key": "alcohol"
@@ -14972,13 +14906,7 @@
     "key": "black_stool"
   },
   {
-    "patterns": [
-      "khoon ki ulti",
-      "blood in vomit",
-      "vomiting blood",
-      "खून की उल्टी",
-      "रक्ताची उलटी"
-    ],
+    "patterns": ["khoon ki ulti", "blood in vomit", "vomiting blood", "खून की उल्टी", "रक्ताची उलटी"],
     "category": "command",
     "term": "ask:hematemesis",
     "key": "hematemesis"
@@ -14999,14 +14927,7 @@
     "key": "dehydration"
   },
   {
-    "patterns": [
-      "nigalne mein",
-      "swallow",
-      "swallowing",
-      "khana nigalne",
-      "niglne",
-      "निगलने"
-    ],
+    "patterns": ["nigalne mein", "swallow", "swallowing", "khana nigalne", "niglne", "निगलने"],
     "category": "command",
     "term": "ask:dysphagia",
     "key": "dysphagia"

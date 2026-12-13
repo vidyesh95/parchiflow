@@ -43,7 +43,12 @@ function fnv1a64Hex(input: string): string {
  * Without a role the legacy formula is kept so existing prewarmed files still resolve.
  * The key is always over the ORIGINAL text (a Gemini style prefix is never part of it).
  */
-export function ttsCacheKey(req: { text: string; lang: string; voice?: string; role?: string }): string {
+export function ttsCacheKey(req: {
+  text: string;
+  lang: string;
+  voice?: string;
+  role?: string;
+}): string {
   const text = normalizeTtsText(req.text);
   if (req.role) return fnv1a64Hex(`${text}|${req.lang}|${req.role}|cast-v${CAST_VERSION}`);
   return fnv1a64Hex(`${text}|${req.lang}|${req.voice || DEFAULT_TTS_VOICE}|${KEY_VERSION}`);

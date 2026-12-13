@@ -26,10 +26,13 @@ describe("sample follow-up paper", () => {
   });
 
   // `pnpm sample:visit` sets SAMPLE_VISIT_WRITE and (re)generates the committed PNG.
-  it.runIf(process.env.SAMPLE_VISIT_WRITE === "1")("writes public/samples/visit-qr.png", async () => {
-    await QRCode.toFile(PNG, code, { errorCorrectionLevel: "L", margin: 4, width: 600 });
-    expect(existsSync(PNG)).toBe(true);
-  });
+  it.runIf(process.env.SAMPLE_VISIT_WRITE === "1")(
+    "writes public/samples/visit-qr.png",
+    async () => {
+      await QRCode.toFile(PNG, code, { errorCorrectionLevel: "L", margin: 4, width: 600 });
+      expect(existsSync(PNG)).toBe(true);
+    },
+  );
 
   it("the PNG is in public/samples", () => {
     expect(existsSync(PNG)).toBe(true);

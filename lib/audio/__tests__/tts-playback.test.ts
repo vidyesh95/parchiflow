@@ -81,7 +81,8 @@ beforeEach(() => {
   synth.speak.mockClear();
   synth.cancel.mockClear();
   fetchMock.mockClear();
-  apiResponse = () => new Response(AUDIO_BYTES, { status: 200, headers: { "content-type": "audio/mpeg" } });
+  apiResponse = () =>
+    new Response(AUDIO_BYTES, { status: 200, headers: { "content-type": "audio/mpeg" } });
   vi.stubGlobal("window", { speechSynthesis: synth });
   vi.stubGlobal("Audio", FakeAudio);
   vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
@@ -108,7 +109,9 @@ describe("speak (workflow path)", () => {
     expect(synth.speak).not.toHaveBeenCalled();
     expect(tts.overlapsSpeech(t0, performance.now())).toBe(true);
     expect(tts.overlapsSpeech(t0 - 5000, t0 - 1)).toBe(false); // window starts at real play, not earlier
-    const first = String(fetchMock.mock.calls.find((c) => String(c[0]).startsWith("/api/tts"))?.[0]);
+    const first = String(
+      fetchMock.mock.calls.find((c) => String(c[0]).startsWith("/api/tts"))?.[0],
+    );
     expect(first).toContain("/api/tts?");
     expect(first).toContain("l=en-IN");
   });
@@ -149,7 +152,8 @@ describe("speak (workflow path)", () => {
     const tts = await load();
     await tts.speak("one", "en-IN");
     expect(synth.speak).toHaveBeenCalledTimes(1);
-    const apiCalls = () => fetchMock.mock.calls.filter((c) => String(c[0]).startsWith("/api/tts")).length;
+    const apiCalls = () =>
+      fetchMock.mock.calls.filter((c) => String(c[0]).startsWith("/api/tts")).length;
     expect(apiCalls()).toBe(1);
     await tts.speak("two", "en-IN");
     expect(apiCalls()).toBe(1); // backed off
@@ -197,7 +201,10 @@ describe("speak (workflow path)", () => {
 describe("playTtsInGesture", () => {
   it("sets src and calls play() synchronously (API url when not prewarmed)", async () => {
     const tts = await load();
-    const el = tts.playTtsInGesture({ text: "Listen to this", lang: "hi-IN" }) as unknown as FakeAudio;
+    const el = tts.playTtsInGesture({
+      text: "Listen to this",
+      lang: "hi-IN",
+    }) as unknown as FakeAudio;
     expect(el.playCalls).toBe(1); // before any await
     expect(el.src).toContain("/api/tts?");
     expect(el.src).toContain("l=hi-IN");
@@ -210,7 +217,9 @@ describe("playTtsInGesture", () => {
     const { ttsCacheKey } = await import("../tts-key");
     const req = { text: "Parchi ready for review.", lang: "en-IN" as const };
     const key = ttsCacheKey({ ...req, voice: "Shivani" });
-    fetchMock.mockImplementationOnce(async () => Response.json({ [key]: { lang: "en-IN", voice: "Shivani", text: req.text } }));
+    fetchMock.mockImplementationOnce(async () =>
+      Response.json({ [key]: { lang: "en-IN", voice: "Shivani", text: req.text } }),
+    );
     const tts = await load();
     await flush();
     const el = tts.playTtsInGesture(req) as unknown as FakeAudio;

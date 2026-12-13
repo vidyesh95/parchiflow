@@ -12,10 +12,22 @@ export interface CompounderVitals {
   tempF: number;
 }
 
-const ADULT: CompounderVitals = { token: 14, bp: "118/76", heightCm: 172, weightKg: 68, tempF: 101.4 };
+const ADULT: CompounderVitals = {
+  token: 14,
+  bp: "118/76",
+  heightCm: 172,
+  weightKg: 68,
+  tempF: 101.4,
+};
 const CHILD: CompounderVitals = { token: 15, bp: null, heightCm: 112, weightKg: 18, tempF: 100.8 };
 const TODDLER: CompounderVitals = { token: 15, bp: null, heightCm: 80, weightKg: 11, tempF: 100.4 };
-const ELDERLY: CompounderVitals = { token: 16, bp: "138/84", heightCm: 165, weightKg: 64, tempF: 98.6 };
+const ELDERLY: CompounderVitals = {
+  token: 16,
+  bp: "138/84",
+  heightCm: 165,
+  weightKg: 64,
+  tempF: 98.6,
+};
 
 export function vitalsFor(patient: Pick<PatientInfo, "age" | "weightKg">): CompounderVitals {
   const base =

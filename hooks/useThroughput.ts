@@ -28,7 +28,8 @@ function readLogs(): ConsultLog[] {
         x !== null &&
         typeof (x as ConsultLog).startedAt === "number" &&
         typeof (x as ConsultLog).committedAt === "number" &&
-        ((x as ConsultLog).simulated === undefined || typeof (x as ConsultLog).simulated === "boolean"),
+        ((x as ConsultLog).simulated === undefined ||
+          typeof (x as ConsultLog).simulated === "boolean"),
     );
   } catch {
     return [];

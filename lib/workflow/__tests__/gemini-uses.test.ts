@@ -26,7 +26,11 @@ const line = (id: string, withTranslation = false): TranscriptLine => ({
 });
 const started = () => reduce(createInitialState(), { type: "START_CONSULT", now: 1 });
 const attach = (s: WorkflowState, id: string, by?: "gemini"): WorkflowState =>
-  reduce(s, { type: "ATTACH_TRANSLATION", id, translation: { lang: "en-IN", text: "I have fever", ...(by ? { by } : {}) } } as WorkflowAction);
+  reduce(s, {
+    type: "ATTACH_TRANSLATION",
+    id,
+    translation: { lang: "en-IN", text: "I have fever", ...(by ? { by } : {}) },
+  } as WorkflowAction);
 
 describe("geminiUses", () => {
   it("starts at 0 / null", () => {
@@ -67,14 +71,22 @@ describe("geminiUses", () => {
   });
 
   it("SET_ENGINE stores the model; omitting it keeps the last one", () => {
-    let s = reduce(createInitialState(), { type: "SET_ENGINE", engine: "gemini", model: "gemini-3.5-flash-lite" });
+    let s = reduce(createInitialState(), {
+      type: "SET_ENGINE",
+      engine: "gemini",
+      model: "gemini-3.5-flash-lite",
+    });
     expect(s.geminiModel).toBe("gemini-3.5-flash-lite");
     s = reduce(s, { type: "SET_ENGINE", engine: "gemini" });
     expect(s.geminiModel).toBe("gemini-3.5-flash-lite");
   });
 
   it("resets geminiUses on a new patient and a fresh consult, keeps the model", () => {
-    let s = reduce(createInitialState(), { type: "SET_ENGINE", engine: "gemini", model: "gemini-2.5-flash" });
+    let s = reduce(createInitialState(), {
+      type: "SET_ENGINE",
+      engine: "gemini",
+      model: "gemini-2.5-flash",
+    });
     s = reduce(s, { type: "START_CONSULT", now: 1 });
     s = apply(s);
     expect(s.geminiUses).toBe(1);

@@ -12,7 +12,17 @@ afterEach(() => {
 
 describe("publicOrigin", () => {
   it("uses the deployed origin on localhost / loopback / LAN / .local", () => {
-    for (const h of ["localhost", "127.0.0.1", "::1", "[::1]", "10.1.2.3", "192.168.43.7", "172.16.0.1", "172.31.255.1", "macbook.local"]) {
+    for (const h of [
+      "localhost",
+      "127.0.0.1",
+      "::1",
+      "[::1]",
+      "10.1.2.3",
+      "192.168.43.7",
+      "172.16.0.1",
+      "172.31.255.1",
+      "macbook.local",
+    ]) {
       at(h, `http://${h}:3000`);
       expect(publicOrigin()).toBe("https://parchiflow.vercel.app");
     }

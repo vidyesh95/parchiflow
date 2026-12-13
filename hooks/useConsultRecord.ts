@@ -116,5 +116,12 @@ export function useConsultRecord(): ConsultRecordApi {
     ? ([...record.events].reverse().find((e) => e.type === "committed")?.hash ?? null)
     : null;
 
-  return { record, finalHash: record?.finalHash ?? null, commitHash, verifyUrl, origin, onTransition };
+  return {
+    record,
+    finalHash: record?.finalHash ?? null,
+    commitHash,
+    verifyUrl,
+    origin,
+    onTransition,
+  };
 }

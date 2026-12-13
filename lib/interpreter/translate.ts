@@ -27,7 +27,11 @@ const SCRIPT_NAME: Record<LangCode, string> = {
   "ml-IN": "Malayalam",
 };
 
-export function buildTranslatePrompt(text: string, from: LangCode, to: LangCode): { system: string; user: string } {
+export function buildTranslatePrompt(
+  text: string,
+  from: LangCode,
+  to: LangCode,
+): { system: string; user: string } {
   const target =
     to === "en-IN"
       ? "Use plain, simple English."
@@ -50,7 +54,10 @@ export function cleanTranslation(raw: string): string | null {
   // First line only if the model added a trailing note on later lines after a blank line.
   const blank = t.search(/\n\s*\n/);
   if (blank > 0) t = t.slice(0, blank);
-  t = t.replace(/^\s*(?:translation|translated(?: text)?|output)\s*(?:\([^)]*\))?\s*[:：-]\s*/i, "");
+  t = t.replace(
+    /^\s*(?:translation|translated(?: text)?|output)\s*(?:\([^)]*\))?\s*[:：-]\s*/i,
+    "",
+  );
   t = t.replace(/\s*\n\s*/g, " ").trim();
   const quotePairs: [string, string][] = [
     ['"', '"'],

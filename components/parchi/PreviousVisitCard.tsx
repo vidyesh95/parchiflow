@@ -12,7 +12,13 @@ export interface PreviousVisitCardProps {
   onDismiss: () => void;
 }
 
-export function PreviousVisitCard({ visit, stage, repeatCount, onRepeat, onDismiss }: PreviousVisitCardProps) {
+export function PreviousVisitCard({
+  visit,
+  stage,
+  repeatCount,
+  onRepeat,
+  onDismiss,
+}: PreviousVisitCardProps) {
   const locked = stage === "COMMITTED" || stage === "SAFETY_HOLD";
   const canRepeat = !locked && repeatCount > 0;
   const when = formatVisitDate(visit.date, true);
@@ -45,7 +51,9 @@ export function PreviousVisitCard({ visit, stage, repeatCount, onRepeat, onDismi
           {visit.meds.map((m) => (
             <li key={m.drugId} className="break-words">
               {getDrugById(m.drugId)?.brand ?? m.drugId} · {m.frequency} ·{" "}
-              {m.durationDays ? `${m.durationDays} day${m.durationDays === 1 ? "" : "s"}` : "as advised"}
+              {m.durationDays
+                ? `${m.durationDays} day${m.durationDays === 1 ? "" : "s"}`
+                : "as advised"}
             </li>
           ))}
         </ul>

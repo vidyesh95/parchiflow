@@ -5,14 +5,8 @@
     "severity": "critical",
     "title": "NSAID in suspected dengue",
     "trigger": {
-      "conditions": [
-        "dengue"
-      ],
-      "molecules": [
-        "ibuprofen",
-        "aceclofenac",
-        "mefenamic acid"
-      ]
+      "conditions": ["dengue"],
+      "molecules": ["ibuprofen", "aceclofenac", "mefenamic acid"]
     },
     "rationale": "NSAIDs can worsen bleeding and platelet dysfunction in dengue.",
     "suggestion": "Use paracetamol for fever; avoid NSAIDs until dengue is excluded.",
@@ -33,12 +27,8 @@
     "severity": "critical",
     "title": "Aspirin in suspected dengue",
     "trigger": {
-      "conditions": [
-        "dengue"
-      ],
-      "molecules": [
-        "aspirin"
-      ]
+      "conditions": ["dengue"],
+      "molecules": ["aspirin"]
     },
     "rationale": "Aspirin impairs platelet function and raises bleeding risk in dengue.",
     "suggestion": "Avoid aspirin until dengue is excluded; use paracetamol for fever.",
@@ -113,14 +103,8 @@
     "severity": "major",
     "title": "Fever over 3 days with no basic work-up",
     "trigger": {
-      "conditions": [
-        "fever"
-      ],
-      "expects": [
-        "CBC",
-        "Dengue NS1 Antigen",
-        "Malaria parasite (MP) smear / RDT"
-      ],
+      "conditions": ["fever"],
+      "expects": ["CBC", "Dengue NS1 Antigen", "Malaria parasite (MP) smear / RDT"],
       "minDurationDays": 4
     },
     "rationale": "Fever lasting more than 3 days needs a cause looked for, not just symptomatic treatment.",
@@ -135,10 +119,7 @@
     "severity": "critical",
     "title": "Fluoroquinolone in a child",
     "trigger": {
-      "molecules": [
-        "ciprofloxacin",
-        "norfloxacin"
-      ],
+      "molecules": ["ciprofloxacin", "norfloxacin"],
       "maxAgeYears": 18
     },
     "rationale": "Fluoroquinolones are generally avoided under 18 because of joint and tendon toxicity risk.",
@@ -151,10 +132,7 @@
       "frequency": "OD",
       "meal": "after_food",
       "durationDays": 14,
-      "whenConditions": [
-        "gastroenteritis",
-        "diarrhoea"
-      ]
+      "whenConditions": ["gastroenteritis", "diarrhoea"]
     },
     "ackHint": "If an antibiotic is needed, choose a non-quinolone."
   },
@@ -164,9 +142,7 @@
     "severity": "critical",
     "title": "Aspirin in a child (Reye syndrome)",
     "trigger": {
-      "molecules": [
-        "aspirin"
-      ],
+      "molecules": ["aspirin"],
       "maxAgeYears": 16
     },
     "rationale": "Aspirin in children with viral illness is linked to Reye syndrome.",
@@ -181,13 +157,8 @@
     "severity": "major",
     "title": "Diarrhoea / gastroenteritis without ORS",
     "trigger": {
-      "conditions": [
-        "gastroenteritis",
-        "diarrhoea"
-      ],
-      "expects": [
-        "ors"
-      ]
+      "conditions": ["gastroenteritis", "diarrhoea"],
+      "expects": ["ors"]
     },
     "rationale": "Oral rehydration is the mainstay of treatment for acute diarrhoea.",
     "suggestion": "Add ORS; in children under 5 also consider zinc supplementation.",
@@ -201,12 +172,7 @@
     "severity": "major",
     "title": "Kidney-risk drug during dehydration",
     "trigger": {
-      "conditions": [
-        "dehydration",
-        "gastroenteritis",
-        "diarrhoea",
-        "vomiting"
-      ],
+      "conditions": ["dehydration", "gastroenteritis", "diarrhoea", "vomiting"],
       "molecules": [
         "losartan",
         "valsartan",
@@ -229,17 +195,8 @@
     "severity": "minor",
     "title": "NSAID with acidity / gastritis symptoms",
     "trigger": {
-      "conditions": [
-        "gastritis",
-        "reflux",
-        "indigestion",
-        "postprandial_pain"
-      ],
-      "molecules": [
-        "ibuprofen",
-        "aceclofenac",
-        "mefenamic acid"
-      ]
+      "conditions": ["gastritis", "reflux", "indigestion", "postprandial_pain"],
+      "molecules": ["ibuprofen", "aceclofenac", "mefenamic acid"]
     },
     "rationale": "NSAIDs irritate the stomach lining and can aggravate gastritis or acid symptoms.",
     "suggestion": "Prefer paracetamol if suitable; otherwise add gastroprotection and use the shortest course.",
@@ -253,16 +210,8 @@
     "severity": "major",
     "title": "Two NSAIDs together",
     "trigger": {
-      "molecules": [
-        "ibuprofen",
-        "aceclofenac",
-        "mefenamic acid"
-      ],
-      "withMolecules": [
-        "ibuprofen",
-        "aceclofenac",
-        "mefenamic acid"
-      ]
+      "molecules": ["ibuprofen", "aceclofenac", "mefenamic acid"],
+      "withMolecules": ["ibuprofen", "aceclofenac", "mefenamic acid"]
     },
     "rationale": "Combining NSAIDs adds gastric bleeding and kidney risk without extra pain relief.",
     "suggestion": "Keep only one NSAID.",
@@ -276,14 +225,8 @@
     "severity": "major",
     "title": "NSAID with aspirin",
     "trigger": {
-      "molecules": [
-        "ibuprofen",
-        "aceclofenac",
-        "mefenamic acid"
-      ],
-      "withMolecules": [
-        "aspirin"
-      ]
+      "molecules": ["ibuprofen", "aceclofenac", "mefenamic acid"],
+      "withMolecules": ["aspirin"]
     },
     "rationale": "NSAIDs raise bleeding risk with aspirin and ibuprofen can blunt aspirin's antiplatelet effect.",
     "suggestion": "Avoid the NSAID if aspirin is taken for heart protection; consider paracetamol.",
@@ -297,16 +240,8 @@
     "severity": "major",
     "title": "NSAID with an ARB",
     "trigger": {
-      "molecules": [
-        "ibuprofen",
-        "aceclofenac",
-        "mefenamic acid"
-      ],
-      "withMolecules": [
-        "losartan",
-        "valsartan",
-        "telmisartan"
-      ]
+      "molecules": ["ibuprofen", "aceclofenac", "mefenamic acid"],
+      "withMolecules": ["losartan", "valsartan", "telmisartan"]
     },
     "rationale": "NSAIDs can reduce the blood-pressure effect of ARBs and raise kidney-injury risk.",
     "suggestion": "Prefer paracetamol; if an NSAID is needed keep it short and monitor kidney function and BP.",
@@ -320,14 +255,8 @@
     "severity": "major",
     "title": "Macrolide with a QT-prolonging drug",
     "trigger": {
-      "molecules": [
-        "azithromycin",
-        "erythromycin"
-      ],
-      "withMolecules": [
-        "ondansetron",
-        "domperidone"
-      ]
+      "molecules": ["azithromycin", "erythromycin"],
+      "withMolecules": ["ondansetron", "domperidone"]
     },
     "rationale": "Both drugs can prolong the QT interval, raising the risk of dangerous heart rhythms.",
     "suggestion": "Choose a non-QT-prolonging alternative or check ECG and electrolytes first.",
@@ -341,13 +270,8 @@
     "severity": "major",
     "title": "Ciprofloxacin or erythromycin with theophylline",
     "trigger": {
-      "molecules": [
-        "ciprofloxacin",
-        "erythromycin"
-      ],
-      "withMolecules": [
-        "theophylline"
-      ]
+      "molecules": ["ciprofloxacin", "erythromycin"],
+      "withMolecules": ["theophylline"]
     },
     "rationale": "These antibiotics slow theophylline clearance and can cause theophylline toxicity.",
     "suggestion": "Choose another antibiotic, or reduce the theophylline dose and monitor levels.",
@@ -361,14 +285,8 @@
     "severity": "major",
     "title": "Two sulfonylureas together",
     "trigger": {
-      "molecules": [
-        "glimepiride",
-        "glipizide"
-      ],
-      "withMolecules": [
-        "glimepiride",
-        "glipizide"
-      ]
+      "molecules": ["glimepiride", "glipizide"],
+      "withMolecules": ["glimepiride", "glipizide"]
     },
     "rationale": "Two sulfonylureas duplicate therapy and raise the risk of low blood sugar.",
     "suggestion": "Keep only one sulfonylurea.",
@@ -382,16 +300,8 @@
     "severity": "major",
     "title": "Two ARBs together",
     "trigger": {
-      "molecules": [
-        "losartan",
-        "valsartan",
-        "telmisartan"
-      ],
-      "withMolecules": [
-        "losartan",
-        "valsartan",
-        "telmisartan"
-      ]
+      "molecules": ["losartan", "valsartan", "telmisartan"],
+      "withMolecules": ["losartan", "valsartan", "telmisartan"]
     },
     "rationale": "Two ARBs duplicate therapy and raise the risk of low BP, high potassium and kidney injury.",
     "suggestion": "Keep only one ARB.",
@@ -405,14 +315,8 @@
     "severity": "minor",
     "title": "Quinolone with calcium or antacid",
     "trigger": {
-      "molecules": [
-        "ciprofloxacin",
-        "norfloxacin"
-      ],
-      "withMolecules": [
-        "calcium",
-        "antacid"
-      ]
+      "molecules": ["ciprofloxacin", "norfloxacin"],
+      "withMolecules": ["calcium", "antacid"]
     },
     "rationale": "Calcium and antacids bind quinolones in the gut and lower their absorption.",
     "suggestion": "Space the doses: quinolone at least 2 hours before or 6 hours after the calcium or antacid.",
@@ -435,10 +339,7 @@
         "augmentin",
         "amoxyclav"
       ],
-      "molecules": [
-        "amoxicillin",
-        "amoxicillin-clavulanate"
-      ]
+      "molecules": ["amoxicillin", "amoxicillin-clavulanate"]
     },
     "rationale": "The patient has a recorded penicillin-class allergy.",
     "suggestion": "Do not prescribe; choose a non-penicillin antibiotic and confirm the allergy history.",
@@ -462,9 +363,7 @@
         "augmentin",
         "amoxyclav"
       ],
-      "molecules": [
-        "cefixime"
-      ]
+      "molecules": ["cefixime"]
     },
     "rationale": "Cephalosporins can cross-react in some patients with penicillin allergy.",
     "suggestion": "Confirm the allergy type and severity; consider a non-beta-lactam alternative.",
@@ -486,9 +385,7 @@
         "cefuroxime",
         "cefpodoxime"
       ],
-      "molecules": [
-        "cefixime"
-      ]
+      "molecules": ["cefixime"]
     },
     "rationale": "The patient has a recorded cephalosporin allergy.",
     "suggestion": "Do not prescribe; choose a different antibiotic class.",
@@ -514,12 +411,7 @@
         "ecosprin",
         "brufen"
       ],
-      "molecules": [
-        "ibuprofen",
-        "aceclofenac",
-        "mefenamic acid",
-        "aspirin"
-      ]
+      "molecules": ["ibuprofen", "aceclofenac", "mefenamic acid", "aspirin"]
     },
     "rationale": "The patient has a recorded NSAID or aspirin allergy; NSAIDs can cross-react.",
     "suggestion": "Do not prescribe; use paracetamol and confirm the allergy history.",
@@ -533,17 +425,8 @@
     "severity": "critical",
     "title": "Macrolide with recorded macrolide allergy",
     "trigger": {
-      "conditions": [
-        "macrolide",
-        "macrolides",
-        "azithromycin",
-        "erythromycin",
-        "clarithromycin"
-      ],
-      "molecules": [
-        "azithromycin",
-        "erythromycin"
-      ]
+      "conditions": ["macrolide", "macrolides", "azithromycin", "erythromycin", "clarithromycin"],
+      "molecules": ["azithromycin", "erythromycin"]
     },
     "rationale": "The patient has a recorded macrolide allergy.",
     "suggestion": "Do not prescribe; choose a different antibiotic class.",
@@ -567,10 +450,7 @@
         "levofloxacin",
         "ofloxacin"
       ],
-      "molecules": [
-        "ciprofloxacin",
-        "norfloxacin"
-      ]
+      "molecules": ["ciprofloxacin", "norfloxacin"]
     },
     "rationale": "The patient has a recorded quinolone allergy.",
     "suggestion": "Do not prescribe; choose a different antibiotic class.",
@@ -584,12 +464,8 @@
     "severity": "critical",
     "title": "Prescribed drug matches a recorded allergy",
     "trigger": {
-      "conditions": [
-        "*"
-      ],
-      "molecules": [
-        "*"
-      ]
+      "conditions": ["*"],
+      "molecules": ["*"]
     },
     "rationale": "The patient's recorded allergy names this exact drug.",
     "suggestion": "Do not prescribe; choose an alternative and confirm the allergy history.",
@@ -603,9 +479,7 @@
     "severity": "critical",
     "title": "Chlorpheniramine + phenylephrine under 4 years",
     "trigger": {
-      "molecules": [
-        "chlorpheniramine-phenylephrine"
-      ],
+      "molecules": ["chlorpheniramine-phenylephrine"],
       "maxAgeYears": 4
     },
     "rationale": "In India, chlorpheniramine + phenylephrine combinations must carry the warning that they are not to be used in children below four years.",
@@ -621,11 +495,7 @@
     "severity": "critical",
     "title": "Cough or cold medicine under 2 years",
     "trigger": {
-      "molecules": [
-        "diphenhydramine",
-        "chlorpheniramine-phenylephrine",
-        "levosalbutamol"
-      ],
+      "molecules": ["diphenhydramine", "chlorpheniramine-phenylephrine", "levosalbutamol"],
       "maxAgeYears": 2
     },
     "rationale": "Cough and cold medicines should not be prescribed or dispensed to children under 2, and are generally not recommended under 5.",

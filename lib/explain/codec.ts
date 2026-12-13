@@ -2,12 +2,27 @@ import protocolsData from "@/data/protocols.json";
 import { EXPLAIN_LANG } from "@/lib/contracts";
 import type { ExplainLang, ExplainMealCode, ExplainMed, ExplainPayload } from "@/lib/contracts";
 import { getDrugById } from "@/lib/clinical/drug-matcher";
-import type { Differential, FrequencyCode, LangCode, MealTiming, PrescriptionRow } from "@/lib/clinical/types";
+import type {
+  Differential,
+  FrequencyCode,
+  LangCode,
+  MealTiming,
+  PrescriptionRow,
+} from "@/lib/clinical/types";
 
 const PROTOCOLS = protocolsData as unknown as { id: string; name: string }[];
 const PROTOCOL_IDS = new Set(PROTOCOLS.map((p) => p.id));
 
-export const FREQS: readonly FrequencyCode[] = ["OD", "BD", "TDS", "QID", "HS", "SOS", "STAT", "WEEKLY"];
+export const FREQS: readonly FrequencyCode[] = [
+  "OD",
+  "BD",
+  "TDS",
+  "QID",
+  "HS",
+  "SOS",
+  "STAT",
+  "WEEKLY",
+];
 export const MEAL_TO_CODE: Record<MealTiming, ExplainMealCode> = {
   after_food: "af",
   before_food: "bf",
@@ -17,7 +32,16 @@ export const MEAL_TO_CODE: Record<MealTiming, ExplainMealCode> = {
 export const MEAL_CODES = new Set<string>(Object.values(MEAL_TO_CODE));
 const MAX_MEDS = 12;
 
-export const EXPLAIN_LANGS: readonly ExplainLang[] = ["hi", "mr", "en", "ta", "gu", "te", "kn", "ml"];
+export const EXPLAIN_LANGS: readonly ExplainLang[] = [
+  "hi",
+  "mr",
+  "en",
+  "ta",
+  "gu",
+  "te",
+  "kn",
+  "ml",
+];
 
 export function isExplainLang(v: unknown): v is ExplainLang {
   return typeof v === "string" && Object.hasOwn(EXPLAIN_LANG, v);
@@ -49,7 +73,8 @@ export interface BuildExplainInput {
 
 export function buildExplainPayload(input: BuildExplainInput): ExplainPayload {
   const top = input.differentials?.[0];
-  const protocolId = matchProtocol(top?.id) ?? matchProtocol(top?.name) ?? matchProtocol(input.diagnosis);
+  const protocolId =
+    matchProtocol(top?.id) ?? matchProtocol(top?.name) ?? matchProtocol(input.diagnosis);
   const meds: ExplainMed[] = [];
   for (const row of input.rows) {
     if (!row.drugId || !getDrugById(row.drugId)) continue;
@@ -69,7 +94,9 @@ export function encodeExplain(p: ExplainPayload): string {
   if (p.protocolId) parts.push(`p=${p.protocolId}`);
   parts.push(`l=${p.lang}`);
   if (p.meds.length > 0) {
-    const m = p.meds.map((x) => `${x.id}:${x.freq.toLowerCase()}:${x.days ?? ""}:${x.meal}`).join(",");
+    const m = p.meds
+      .map((x) => `${x.id}:${x.freq.toLowerCase()}:${x.days ?? ""}:${x.meal}`)
+      .join(",");
     parts.push(`m=${m}`);
   }
   return parts.join("&");

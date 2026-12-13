@@ -8,12 +8,26 @@ vi.mock("@/lib/audio/gnani", () => gnani);
 
 const MP3 = new Uint8Array(512).fill(3).buffer;
 let n = 0;
-const url = (t: string, extra = "") => `http://localhost/api/tts?t=${encodeURIComponent(t)}&l=hi-IN${extra}`;
+const url = (t: string, extra = "") =>
+  `http://localhost/api/tts?t=${encodeURIComponent(t)}&l=hi-IN${extra}`;
 const uniq = (label: string) => `${label} ${++n} ${Math.random()}`;
 
 function geminiOk(): Response {
   return Response.json({
-    candidates: [{ content: { parts: [{ inlineData: { mimeType: "audio/L16;rate=24000", data: Buffer.alloc(200).toString("base64") } }] } }],
+    candidates: [
+      {
+        content: {
+          parts: [
+            {
+              inlineData: {
+                mimeType: "audio/L16;rate=24000",
+                data: Buffer.alloc(200).toString("base64"),
+              },
+            },
+          ],
+        },
+      },
+    ],
   });
 }
 
@@ -26,7 +40,10 @@ beforeEach(() => {
   gnani.gnaniAvailable.mockReturnValue(true);
   gnani.gnaniSynthesize.mockReset();
   vi.stubEnv("GEMINI_API_KEY", "gem-test-key");
-  vi.stubGlobal("fetch", vi.fn(async () => geminiOk()));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => geminiOk()),
+  );
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 afterEach(() => {
@@ -61,9 +78,13 @@ describe("GET /api/tts", () => {
   });
 
   it("gnani 429 + gemini ok -> 200 wav with no-store", async () => {
-    gnani.gnaniSynthesize.mockRejectedValue(Object.assign(new Error("gnani rate_limited (429)"), { kind: "rate_limited" }));
+    gnani.gnaniSynthesize.mockRejectedValue(
+      Object.assign(new Error("gnani rate_limited (429)"), { kind: "rate_limited" }),
+    );
     const { GET } = await route();
-    const res = await GET(new Request(url(uniq("fb")), { headers: { "x-forwarded-for": "10.0.0.1" } }));
+    const res = await GET(
+      new Request(url(uniq("fb")), { headers: { "x-forwarded-for": "10.0.0.1" } }),
+    );
     expect(res.status).toBe(200);
     expect(res.headers.get("x-tts-provider")).toBe("gemini");
     expect(res.headers.get("content-type")).toBe("audio/wav");
@@ -74,9 +95,14 @@ describe("GET /api/tts", () => {
 
   it("both providers fail -> 204 with no-store and no body", async () => {
     gnani.gnaniSynthesize.mockRejectedValue(Object.assign(new Error("x"), { kind: "http" }));
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("quota exceeded", { status: 429 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("quota exceeded", { status: 429 })),
+    );
     const { GET } = await route();
-    const res = await GET(new Request(url(uniq("dead")), { headers: { "x-forwarded-for": "10.0.0.2" } }));
+    const res = await GET(
+      new Request(url(uniq("dead")), { headers: { "x-forwarded-for": "10.0.0.2" } }),
+    );
     expect(res.status).toBe(204);
     expect(res.headers.get("cache-control")).toBe("no-store");
     expect(await res.text()).toBe("");
@@ -130,7 +156,8 @@ describe("POST /api/tts (existing JSON contract)", () => {
 });
 
 describe("GET /api/tts role resolution", () => {
-  const rurl = (t: string, role: string) => `http://localhost/api/tts?t=${encodeURIComponent(t)}&l=en-IN&r=${role}`;
+  const rurl = (t: string, role: string) =>
+    `http://localhost/api/tts?t=${encodeURIComponent(t)}&l=en-IN&r=${role}`;
   const geminiBody = () => {
     const call = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.at(-1)!;
     return { url: String(call[0]), body: JSON.parse(String(call[1].body)) };
@@ -139,13 +166,17 @@ describe("GET /api/tts role resolution", () => {
   it("gemini role: voice + style prefix in the request, text unchanged after it, publicly cacheable", async () => {
     const { GET } = await route();
     const text = uniq("Doctor, confirm Dolo 650?");
-    const res = await GET(new Request(rurl(text, "assistant"), { headers: { "x-forwarded-for": "10.1.0.1" } }));
+    const res = await GET(
+      new Request(rurl(text, "assistant"), { headers: { "x-forwarded-for": "10.1.0.1" } }),
+    );
     expect(res.status).toBe(200);
     expect(res.headers.get("x-tts-provider")).toBe("gemini");
     expect(res.headers.get("cache-control")).toContain("immutable");
     expect(gnani.gnaniSynthesize).not.toHaveBeenCalled();
     const { body } = geminiBody();
-    expect(body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).toBe("Charon");
+    expect(body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).toBe(
+      "Charon",
+    );
     const sent: string = body.contents[0].parts[0].text;
     expect(sent.endsWith(` ${text}`)).toBe(true);
     expect(sent.startsWith("Speak in a calm, precise, warm British English accent")).toBe(true);
@@ -155,12 +186,16 @@ describe("GET /api/tts role resolution", () => {
     vi.stubEnv("GEMINI_TTS_MODEL", "gemini-3.8-flash-lite-tts");
     const { GET } = await route();
     const text = uniq("Dropped. Paracetamol stays for fever.");
-    const res = await GET(new Request(rurl(text, "assistant"), { headers: { "x-forwarded-for": "10.1.0.9" } }));
+    const res = await GET(
+      new Request(rurl(text, "assistant"), { headers: { "x-forwarded-for": "10.1.0.9" } }),
+    );
     expect(res.status).toBe(200);
     const { url, body } = geminiBody();
     expect(url).toContain("gemini-3.8-flash-lite-tts");
     expect(body.contents[0].parts[0].text).toBe(text);
-    expect(body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).toBe("Charon");
+    expect(body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).toBe(
+      "Charon",
+    );
   });
 
   it("gnani role: uses the cast voice (and speed) and is publicly cacheable", async () => {
@@ -169,10 +204,14 @@ describe("GET /api/tts role resolution", () => {
     const res = await GET(new Request(rurl(uniq("namaste"), "elder_m")));
     expect(res.headers.get("x-tts-provider")).toBe("gnani");
     expect(res.headers.get("cache-control")).toContain("immutable");
-    expect(gnani.gnaniSynthesize).toHaveBeenCalledWith(expect.objectContaining({ voice: "Mahendra", speed: 0.8 }));
+    expect(gnani.gnaniSynthesize).toHaveBeenCalledWith(
+      expect.objectContaining({ voice: "Mahendra", speed: 0.8 }),
+    );
     gnani.gnaniSynthesize.mockClear();
     await GET(new Request(rurl(uniq("hello"), "patient_f")));
-    expect(gnani.gnaniSynthesize).toHaveBeenCalledWith(expect.objectContaining({ voice: "Neelam" }));
+    expect(gnani.gnaniSynthesize).toHaveBeenCalledWith(
+      expect.objectContaining({ voice: "Neelam" }),
+    );
   });
 
   it("gnani role never crosses to Gemini: 204 so the browser plays the role's voice", async () => {
@@ -180,7 +219,9 @@ describe("GET /api/tts role resolution", () => {
     vi.stubGlobal("fetch", fetchSpy);
     gnani.gnaniSynthesize.mockRejectedValue(Object.assign(new Error("x"), { kind: "http" }));
     const { GET } = await route();
-    const res = await GET(new Request(rurl(uniq("fallback"), "doctor"), { headers: { "x-forwarded-for": "10.1.0.2" } }));
+    const res = await GET(
+      new Request(rurl(uniq("fallback"), "doctor"), { headers: { "x-forwarded-for": "10.1.0.2" } }),
+    );
     expect(res.status).toBe(204);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
@@ -199,16 +240,25 @@ describe("GET /api/tts role resolution", () => {
       return MP3;
     });
     const { GET } = await route();
-    const res = await GET(new Request(rurl(uniq("child line"), "child"), { headers: { "x-forwarded-for": "10.1.0.3" } }));
+    const res = await GET(
+      new Request(rurl(uniq("child line"), "child"), {
+        headers: { "x-forwarded-for": "10.1.0.3" },
+      }),
+    );
     expect(order).toEqual(["gemini"]);
     expect(res.status).toBe(204);
   });
 
   it("both providers fail for a role -> 204", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("x", { status: 500 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("x", { status: 500 })),
+    );
     gnani.gnaniSynthesize.mockRejectedValue(Object.assign(new Error("x"), { kind: "http" }));
     const { GET } = await route();
-    const res = await GET(new Request(rurl(uniq("dead"), "assistant"), { headers: { "x-forwarded-for": "10.1.0.4" } }));
+    const res = await GET(
+      new Request(rurl(uniq("dead"), "assistant"), { headers: { "x-forwarded-for": "10.1.0.4" } }),
+    );
     expect(res.status).toBe(204);
   });
 

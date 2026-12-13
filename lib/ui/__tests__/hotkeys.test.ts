@@ -17,7 +17,11 @@ const editableChild: FakeTarget = {
   closest: (sel) => (sel.includes("contenteditable") ? {} : null),
 };
 
-function ev(key: string, target: FakeTarget | null = div, mods: Partial<Record<string, boolean>> = {}) {
+function ev(
+  key: string,
+  target: FakeTarget | null = div,
+  mods: Partial<Record<string, boolean>> = {},
+) {
   return {
     key,
     metaKey: false,

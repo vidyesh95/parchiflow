@@ -33,7 +33,11 @@ function classifyError(err: unknown): MicError {
   if (name === "NotAllowedError" || name === "SecurityError" || name === "PermissionDeniedError") {
     return new MicError("denied", message);
   }
-  if (name === "NotFoundError" || name === "DevicesNotFoundError" || name === "OverconstrainedError") {
+  if (
+    name === "NotFoundError" ||
+    name === "DevicesNotFoundError" ||
+    name === "OverconstrainedError"
+  ) {
     return new MicError("no-device", message);
   }
   return new MicError("unknown", message);
@@ -115,6 +119,8 @@ export async function createMicAnalyser(): Promise<MicAnalyser> {
     };
   } catch (err) {
     stream.getTracks().forEach((t) => t.stop());
-    throw err instanceof MicError ? err : new MicError("unknown", err instanceof Error ? err.message : String(err));
+    throw err instanceof MicError
+      ? err
+      : new MicError("unknown", err instanceof Error ? err.message : String(err));
   }
 }

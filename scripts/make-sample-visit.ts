@@ -7,9 +7,13 @@ import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
-const res = spawnSync("pnpm", ["exec", "vitest", "run", "lib/visit/__tests__/sample.test.ts", "--reporter=dot"], {
-  cwd: root,
-  stdio: "inherit",
-  env: { ...process.env, SAMPLE_VISIT_WRITE: "1" },
-});
+const res = spawnSync(
+  "pnpm",
+  ["exec", "vitest", "run", "lib/visit/__tests__/sample.test.ts", "--reporter=dot"],
+  {
+    cwd: root,
+    stdio: "inherit",
+    env: { ...process.env, SAMPLE_VISIT_WRITE: "1" },
+  },
+);
 process.exit(res.status ?? 1);

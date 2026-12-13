@@ -22,7 +22,10 @@ const CONSULT_A: Step[] = [
   ["doctor", "Any bleeding from the gums? Any rash on the body?"],
   ["patient", "नाही, असं काही नाही."],
   ["doctor", "Write parchi."],
-  ["doctor", "Diagnosis viral fever, suspected dengue. Tab Brufen 400 TDS for 3 days after food. Tab Panto 40 OD for 5 days before food."],
+  [
+    "doctor",
+    "Diagnosis viral fever, suspected dengue. Tab Brufen 400 TDS for 3 days after food. Tab Panto 40 OD for 5 days before food.",
+  ],
   ["doctor", "Yes, Pan 40."],
   ["doctor", "Yes, change it."],
   ["doctor", "Advise CBC and Dengue NS1 test."],
@@ -36,7 +39,10 @@ const CONSULT_B: Step[] = [
   ["doctor", "Any fever? Any breathlessness?"],
   ["patient", "थोडा ताप आहे."],
   ["doctor", "Write parchi."],
-  ["doctor", "Diagnosis pharyngitis. Tab Azithro 500 OD for 3 days after food. Tab Levocet 5 HS for 5 days."],
+  [
+    "doctor",
+    "Diagnosis pharyngitis. Tab Azithro 500 OD for 3 days after food. Tab Levocet 5 HS for 5 days.",
+  ],
   ["doctor", "Azithromycin."],
   ["doctor", "Delete line 2."],
   ["doctor", "Override because tonsils have pus."],
@@ -54,7 +60,10 @@ function play(steps: Step[], start?: WorkflowState): Played {
   let now = 3_000_000;
   let state = start ?? workflowReducer(createInitialState(), { type: "NEW_PATIENT", now });
   if (!start) {
-    state = workflowReducer(state, { type: "SET_PATIENT", patch: { name: "Sunita Patil", age: 68, sex: "F", weightKg: 58 } });
+    state = workflowReducer(state, {
+      type: "SET_PATIENT",
+      patch: { name: "Sunita Patil", age: 68, sex: "F", weightKg: 58 },
+    });
     state = workflowReducer(state, { type: "SET_LANG_MODE", mode: "manual", lang: "mr-IN" });
   }
   const out: Played = { snaps: [], said: [], interpreted: [], translatedPatient: [] };
@@ -65,7 +74,11 @@ function play(steps: Step[], start?: WorkflowState): Played {
       state = workflowReducer(state, { type: "ACK_EFFECTS", ids: state.effects.map((e) => e.id) });
     }
     if (state.askedEffectId && state.answerOpenAt === null) {
-      state = workflowReducer(state, { type: "ANSWER_WINDOW_OPEN", effectId: state.askedEffectId, now });
+      state = workflowReducer(state, {
+        type: "ANSWER_WINDOW_OPEN",
+        effectId: state.askedEffectId,
+        now,
+      });
     }
     const patientLang = state.patient.lang;
     const interpreterActive = state.stage === "LISTENING" && patientLang !== "en-IN";
@@ -73,9 +86,16 @@ function play(steps: Step[], start?: WorkflowState): Played {
     if (interpreterActive) {
       const lang: LangCode = turn === "doctor" ? "en-IN" : patientLang;
       line = { id: `li${i}`, speaker: turn, text, lang, ts: now };
-      if (turn === "doctor" && shouldInterpretDoctor({ text, patientLang, stage: state.stage })) out.interpreted.push(text);
-      if (turn === "patient" && shouldTranslatePatient({ text, lang })) out.translatedPatient.push(text);
-      state = workflowReducer(state, { type: "UTTERANCE", line, source: "mic", speakerFixed: true });
+      if (turn === "doctor" && shouldInterpretDoctor({ text, patientLang, stage: state.stage }))
+        out.interpreted.push(text);
+      if (turn === "patient" && shouldTranslatePatient({ text, lang }))
+        out.translatedPatient.push(text);
+      state = workflowReducer(state, {
+        type: "UTTERANCE",
+        line,
+        source: "mic",
+        speakerFixed: true,
+      });
     } else {
       line = { id: `li${i}`, speaker: "doctor", text, lang: patientLang, ts: now };
       state = workflowReducer(state, { type: "UTTERANCE", line, source: "mic" });
@@ -101,10 +121,14 @@ describe("live interpreter, Marathi patient + English doctor (docs/live-interpre
   it("A: Marathi symptoms + English asks drive dengue and tick the nudges", () => {
     const s = a.snaps[5]!;
     expect(s.symptoms.find((x) => x.key === "fever")?.durationDays).toBe(4);
-    expect(s.symptoms.map((x) => x.key)).toEqual(expect.arrayContaining(["myalgia", "headache", "retro_orbital"]));
+    expect(s.symptoms.map((x) => x.key)).toEqual(
+      expect.arrayContaining(["myalgia", "headache", "retro_orbital"]),
+    );
     expect(s.symptoms.some((x) => x.key === "bleeding" || x.key === "rash")).toBe(false);
     const asked = s.nudges.filter((n) => n.asked).map((n) => n.id);
-    expect(asked).toEqual(expect.arrayContaining(["dengue.retro_orbital", "dengue.bleeding", "dengue.rash"]));
+    expect(asked).toEqual(
+      expect.arrayContaining(["dengue.retro_orbital", "dengue.bleeding", "dengue.rash"]),
+    );
   });
 
   it("A: misheard Panto, Ibuprofen swapped, labs, synced in Marathi", () => {
@@ -119,8 +143,13 @@ describe("live interpreter, Marathi patient + English doctor (docs/live-interpre
   });
 
   it("B: voice new patient keeps मराठी; look-alike, delete, override; commands never interpreted", () => {
-    expect(b.interpreted).toEqual(["What brings you here today?", "Any fever? Any breathlessness?"]);
-    expect(b.snaps[4]!.symptoms.map((x) => x.key)).toEqual(expect.arrayContaining(["sore_throat", "cough", "fever"]));
+    expect(b.interpreted).toEqual([
+      "What brings you here today?",
+      "Any fever? Any breathlessness?",
+    ]);
+    expect(b.snaps[4]!.symptoms.map((x) => x.key)).toEqual(
+      expect.arrayContaining(["sore_throat", "cough", "fever"]),
+    );
     expect(b.said.slice(1)).toEqual([
       "Doctor, did you mean Azithromycin 500mg or Erythromycin?",
       "Understood. Azithromycin stays; your reason is logged.",

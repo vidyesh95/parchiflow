@@ -68,9 +68,15 @@ function EnginePills({
   uses: number;
 }) {
   const on = engine === "gemini";
-  const geminiLabel = on ? `${friendlyModelName(model)} · used ${uses}×` : "Gemini off · local only";
+  const geminiLabel = on
+    ? `${friendlyModelName(model)} · used ${uses}×`
+    : "Gemini off · local only";
   return (
-    <div className="flex flex-wrap items-center gap-1.5" title={ENGINE_NOTE} aria-label={ENGINE_NOTE}>
+    <div
+      className="flex flex-wrap items-center gap-1.5"
+      title={ENGINE_NOTE}
+      aria-label={ENGINE_NOTE}
+    >
       <span className="rounded-full border border-teal-100 bg-teal-50 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-teal-700">
         Safety: on-device rules
       </span>

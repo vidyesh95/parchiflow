@@ -18,7 +18,11 @@ interface PatientCardProps {
   langLocked?: boolean;
 }
 
-export function PatientCard({ patient, langSource = "auto", langLocked = false }: PatientCardProps) {
+export function PatientCard({
+  patient,
+  langSource = "auto",
+  langLocked = false,
+}: PatientCardProps) {
   const langNote = langSource === "manual" ? "(manual)" : langLocked ? "(auto-detected)" : "(auto)";
   const demo = [
     patient.age !== null ? `${patient.age} yrs` : null,

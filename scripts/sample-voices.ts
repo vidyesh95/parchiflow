@@ -28,7 +28,15 @@ const TIMEOUT_MS = 20000;
 const PLACEHOLDER = /^your[-_]|^replace[-_]|placeholder|changeme|^<.+>$/i;
 
 type Clip =
-  | { file: string; role: string; provider: "gnani"; voice: string; lang: string; speed?: number; text: string }
+  | {
+      file: string;
+      role: string;
+      provider: "gnani";
+      voice: string;
+      lang: string;
+      speed?: number;
+      text: string;
+    }
   | { file: string; role: string; provider: "gemini"; voice: string; style: string; text: string };
 
 const CLIPS: Clip[] = [
@@ -96,7 +104,8 @@ const CLIPS: Clip[] = [
     role: "child",
     provider: "gemini",
     voice: "Leda",
-    style: "Speak like a shy six-year-old Indian girl talking to her doctor, small soft voice, in Hindi:",
+    style:
+      "Speak like a shy six-year-old Indian girl talking to her doctor, small soft voice, in Hindi:",
     text: "Mumma, pet mein dard ho raha hai.",
   },
 ];
@@ -158,13 +167,17 @@ async function runGnani(clip: Extract<Clip, { provider: "gnani" }>): Promise<Res
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!res.ok) return { ok: false, status: `HTTP ${res.status}` };
-    if ((res.headers.get("content-type") ?? "").includes("json")) return { ok: false, status: `HTTP ${res.status} non-audio` };
+    if ((res.headers.get("content-type") ?? "").includes("json"))
+      return { ok: false, status: `HTTP ${res.status} non-audio` };
     const audio = Buffer.from(await res.arrayBuffer());
     if (audio.byteLength < 256) return { ok: false, status: `HTTP ${res.status} short audio` };
     writeFileSync(resolve(OUT, clip.file), audio);
     return { ok: true };
   } catch (err) {
-    return { ok: false, status: err instanceof Error && err.name === "TimeoutError" ? "timeout" : "network error" };
+    return {
+      ok: false,
+      status: err instanceof Error && err.name === "TimeoutError" ? "timeout" : "network error",
+    };
   }
 }
 
@@ -198,18 +211,27 @@ async function runGemini(clip: Extract<Clip, { provider: "gemini" }>): Promise<R
     }
     if (!res.ok) return { ok: false, status: `HTTP ${res.status}` };
     const data = (await res.json()) as {
-      candidates?: { content?: { parts?: { inlineData?: { mimeType?: string; data?: string } }[] } }[];
+      candidates?: {
+        content?: { parts?: { inlineData?: { mimeType?: string; data?: string } }[] };
+      }[];
     };
-    const inline = (data.candidates?.[0]?.content?.parts ?? []).find((p) => typeof p.inlineData?.data === "string")
-      ?.inlineData;
+    const inline = (data.candidates?.[0]?.content?.parts ?? []).find(
+      (p) => typeof p.inlineData?.data === "string",
+    )?.inlineData;
     if (!inline?.data) return { ok: false, status: "HTTP 200 no audio" };
     const rateMatch = /rate=(\d+)/i.exec(inline.mimeType ?? "");
     const rate = rateMatch ? Number(rateMatch[1]) : 24000;
     const sampleRate = rate >= 8000 && rate <= 48000 ? rate : 24000;
-    writeFileSync(resolve(OUT, clip.file), pcmToWav(Buffer.from(inline.data, "base64"), sampleRate));
+    writeFileSync(
+      resolve(OUT, clip.file),
+      pcmToWav(Buffer.from(inline.data, "base64"), sampleRate),
+    );
     return { ok: true };
   } catch (err) {
-    return { ok: false, status: err instanceof Error && err.name === "TimeoutError" ? "timeout" : "network error" };
+    return {
+      ok: false,
+      status: err instanceof Error && err.name === "TimeoutError" ? "timeout" : "network error",
+    };
   }
 }
 
@@ -220,7 +242,10 @@ const rows: string[] = [
 ];
 
 for (const clip of CLIPS) {
-  const target = clip.provider === "gnani" ? `gnani/${clip.voice}${clip.speed ? ` speed=${clip.speed}` : ""}` : `gemini/${clip.voice}`;
+  const target =
+    clip.provider === "gnani"
+      ? `gnani/${clip.voice}${clip.speed ? ` speed=${clip.speed}` : ""}`
+      : `gemini/${clip.voice}`;
   const path = resolve(OUT, clip.file);
   let status: string;
   if (existsSync(path)) {

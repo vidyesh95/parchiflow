@@ -21,7 +21,11 @@ import {
   alternativeAck,
   applicableAlternative,
 } from "@/lib/clinical";
-import { extractNameAndStrength, getDrugById, representativeForMolecule } from "@/lib/clinical/drug-matcher";
+import {
+  extractNameAndStrength,
+  getDrugById,
+  representativeForMolecule,
+} from "@/lib/clinical/drug-matcher";
 import { describeRx } from "@/lib/clinical/rx-parser";
 import type { FindingSeverity, SecondOpinionFinding } from "@/lib/contracts";
 import type {
@@ -234,11 +238,19 @@ function loadPreviousVisit(state: WorkflowState, visit: PreviousVisit, now: numb
   };
 }
 
-const REPEAT_STAGES: ReadonlySet<Stage> = new Set(["IDLE", "LISTENING", "DICTATING", "COUNTDOWN", "REVIEW"]);
+const REPEAT_STAGES: ReadonlySet<Stage> = new Set([
+  "IDLE",
+  "LISTENING",
+  "DICTATING",
+  "COUNTDOWN",
+  "REVIEW",
+]);
 
 /** Medicines of `visit` not yet on the parchi (by drug id), in dictation-parse shape. */
 export function repeatableMeds(state: WorkflowState, visit: PreviousVisit): DictationParse["rows"] {
-  const present = new Set(state.rows.map((r) => r.drugId).filter((id): id is string => Boolean(id)));
+  const present = new Set(
+    state.rows.map((r) => r.drugId).filter((id): id is string => Boolean(id)),
+  );
   const rows: DictationParse["rows"] = [];
   const when = formatVisitDate(visit.date);
   for (const m of visit.meds) {
@@ -269,16 +281,26 @@ export function repeatableMeds(state: WorkflowState, visit: PreviousVisit): Dict
  * Re-prescribe the loaded visit through the dictation path: appendDictation + settle, so validateRows
  * and the Second Opinion rules re-check every medicine against TODAY's patient. No analyze effect.
  */
-function repeatPrevious(prev: WorkflowState, now: number, visit: PreviousVisit | null = prev.previousVisit): WorkflowState {
+function repeatPrevious(
+  prev: WorkflowState,
+  now: number,
+  visit: PreviousVisit | null = prev.previousVisit,
+): WorkflowState {
   if (!visit || visit.meds.length === 0 || !REPEAT_STAGES.has(prev.stage)) return prev;
   const rows = repeatableMeds(prev, visit);
   if (rows.length === 0) return prev;
   let state = prev;
   if (state.stage === "IDLE") {
-    state = withEffects({ ...freshConsult(state, now), previousVisit: visit }, { type: "speak", text: START_PROMPT, lang: "en-IN" });
+    state = withEffects(
+      { ...freshConsult(state, now), previousVisit: visit },
+      { type: "speak", text: START_PROMPT, lang: "en-IN" },
+    );
   }
   if (state.stage === "LISTENING") {
-    state = withEffects({ ...state, stage: "DICTATING", countdownDeadline: null }, { type: "chime" });
+    state = withEffects(
+      { ...state, stage: "DICTATING", countdownDeadline: null },
+      { type: "chime" },
+    );
   }
   return settle(
     appendDictation({ ...state, lastCommand: "repeat" }, { diagnosis: null, rows, labs: [] }),
@@ -290,7 +312,12 @@ function repeatPrevious(prev: WorkflowState, now: number, visit: PreviousVisit |
 /* Second Opinion                                                      */
 /* ------------------------------------------------------------------ */
 
-const FINDING_STAGES: ReadonlySet<Stage> = new Set(["DICTATING", "COUNTDOWN", "REVIEW", "SAFETY_HOLD"]);
+const FINDING_STAGES: ReadonlySet<Stage> = new Set([
+  "DICTATING",
+  "COUNTDOWN",
+  "REVIEW",
+  "SAFETY_HOLD",
+]);
 const SEVERITY_RANK: Record<FindingSeverity, number> = { critical: 0, major: 1, minor: 2 };
 
 function sortFindings(fs: SecondOpinionFinding[]): SecondOpinionFinding[] {
@@ -336,7 +363,9 @@ function refreshFindings(state: WorkflowState, opts: { consult?: boolean } = {})
     (f) => f.status !== "open" && !computed.some((c) => c.id === f.id),
   );
   const findings = sortFindings([...merged, ...history]);
-  return JSON.stringify(findings) === JSON.stringify(state.findings) ? state : { ...state, findings };
+  return JSON.stringify(findings) === JSON.stringify(state.findings)
+    ? state
+    : { ...state, findings };
 }
 
 const openFindings = (state: WorkflowState): SecondOpinionFinding[] =>
@@ -547,7 +576,13 @@ function applyAccept(state: WorkflowState, f: SecondOpinionFinding): WorkflowSta
           flags: [],
           confirmed: false,
         };
-        return { ...state, rows: validateRows(state.rows.map((r) => (r.id === row.id ? swapped : r)), state.patient) };
+        return {
+          ...state,
+          rows: validateRows(
+            state.rows.map((r) => (r.id === row.id ? swapped : r)),
+            state.patient,
+          ),
+        };
       }
       return { ...state, rows: deleteLine(state.rows, row.line, state.patient) };
     }
@@ -590,7 +625,8 @@ function resolveFinding(
  * spoken once per flag); otherwise restart the 5 s silence ring (if rows exist).
  */
 function settle(prev: WorkflowState, now: number): WorkflowState {
-  if (prev.stage === "COMMITTED" || prev.stage === "IDLE" || prev.stage === "LISTENING") return prev;
+  if (prev.stage === "COMMITTED" || prev.stage === "IDLE" || prev.stage === "LISTENING")
+    return prev;
   let state = clearStaleAsked(refreshFindings(prev));
   const criticals = openCriticals(state);
   // Two-stage hold: while a medicine is unidentified no finding is asked. A question that was
@@ -628,17 +664,27 @@ function settle(prev: WorkflowState, now: number): WorkflowState {
       stage: "SAFETY_HOLD",
       countdownDeadline: null,
       frozenRemainingMs,
-      announcedFlagIds: freshFlag ? [...state.announcedFlagIds, freshFlag.id] : state.announcedFlagIds,
+      announcedFlagIds: freshFlag
+        ? [...state.announcedFlagIds, freshFlag.id]
+        : state.announcedFlagIds,
       announcedFindingIds: spoken
         ? [...state.announcedFindingIds, spoken.id]
         : state.announcedFindingIds,
     };
     if (freshFlag) {
-      return withEffects(next, { type: "chime" }, { type: "speak", text: freshFlag.prompt, lang: "en-IN" });
+      return withEffects(
+        next,
+        { type: "chime" },
+        { type: "speak", text: freshFlag.prompt, lang: "en-IN" },
+      );
     }
     if (!spoken) return next;
     const question = promptForFinding(next, spoken);
-    const asked = withEffects(next, { type: "chime" }, { type: "speak", text: question, lang: "en-IN" });
+    const asked = withEffects(
+      next,
+      { type: "chime" },
+      { type: "speak", text: question, lang: "en-IN" },
+    );
     return {
       ...asked,
       askedFindingId: spoken.id,
@@ -680,7 +726,12 @@ function enterReview(state: WorkflowState, now: number): WorkflowState {
   if (isBlocked(state)) return tryCommit(state, now);
   if (state.rows.length === 0 && state.labs.length === 0) return state;
   return withEffects(
-    refreshFindings({ ...state, stage: "REVIEW", countdownDeadline: null, frozenRemainingMs: null }),
+    refreshFindings({
+      ...state,
+      stage: "REVIEW",
+      countdownDeadline: null,
+      frozenRemainingMs: null,
+    }),
     { type: "chime" },
     { type: "speak", text: REVIEW_PROMPT, lang: "en-IN" },
   );
@@ -720,12 +771,14 @@ function tryCommit(prev: WorkflowState, now: number): WorkflowState {
 /* Utterance handling                                                  */
 /* ------------------------------------------------------------------ */
 
-const RX_LEAD = /^(?:diagnosis|provisional diagnosis|dx|tab|tablet|tabs|cap|capsule|syrup|syp|inj|injection|advise|advice|investigations|rx|prescribe)\b/;
+const RX_LEAD =
+  /^(?:diagnosis|provisional diagnosis|dx|tab|tablet|tabs|cap|capsule|syrup|syp|inj|injection|advise|advice|investigations|rx|prescribe)\b/;
 
 /** First-person / past-tense history ("I took Dolo", "was given", "kha raha tha"): the patient's, never an order. */
 const HISTORY_RE =
   /\b(?:i|i'm|im|i've|ive|my|maine|mujhe|mera|meri|taking|took|taken|had|liya|li thi|le raha|le rahi|kha raha|kha rahi|khaya|khayi|di thi|diya tha|diya thi|di gayi|was given|were given|been taking|have been|(?:was|is|were) on)\b/;
-const QUESTION_RE = /\?\s*$|^(?:do|did|does|have|has|are|is|was|were|any|kya|kab|kitne|how|what|which|when|why|should)\b/;
+const QUESTION_RE =
+  /\?\s*$|^(?:do|did|does|have|has|are|is|was|were|any|kya|kab|kitne|how|what|which|when|why|should)\b/;
 /** An order opens with a prescribing verb or form word ("Give ...", "Also ...", "Syrup ..."). */
 const ORDER_VERB_LEAD =
   /^(?:(?:ok|okay|so|now|please|and|then|doctor)\s+)*(?:give|prescribe|start|add|also|take|continue|put|tab|tablet|tabs|cap|capsule|syrup|syp|inj|injection|rx|let's prescribe)\b/;
@@ -735,7 +788,10 @@ export function looksLikeRxLine(
   lang: TranscriptLine["lang"],
   opts: { patientFixed?: boolean } = {},
 ): boolean {
-  const n = text.trim().toLowerCase().replace(/^[^a-z]+/, "");
+  const n = text
+    .trim()
+    .toLowerCase()
+    .replace(/^[^a-z]+/, "");
   if (RX_LEAD.test(n)) {
     const parse = parseDictation(text, lang);
     if (parse.rows.length > 0 || parse.labs.length > 0 || parse.diagnosis !== null) return true;
@@ -750,9 +806,14 @@ export function looksLikeRxLine(
  * and questions never qualify.
  */
 function looksLikeImplicitRx(text: string, lang: TranscriptLine["lang"]): boolean {
-  const n = text.trim().toLowerCase().replace(/^[^a-z]+/, "");
+  const n = text
+    .trim()
+    .toLowerCase()
+    .replace(/^[^a-z]+/, "");
   if (!n || HISTORY_RE.test(n) || QUESTION_RE.test(n)) return false;
-  const known = parseDictation(text, lang).rows.some((r) => r.drugId !== null && r.confidence >= 0.85);
+  const known = parseDictation(text, lang).rows.some(
+    (r) => r.drugId !== null && r.confidence >= 0.85,
+  );
   if (!known) return false;
   if (ORDER_VERB_LEAD.test(n)) return true;
   const ev = describeRx(text);
@@ -764,7 +825,10 @@ export function isTypedOrder(text: string, lang: TranscriptLine["lang"]): boolea
   const n = text.trim().toLowerCase();
   if (!n || QUESTION_RE.test(n) || HISTORY_RE.test(n)) return false;
   const parse = parseDictation(text, lang);
-  return parse.rows.some((r) => r.drugId !== null) || (RX_LEAD.test(n) && (parse.labs.length > 0 || parse.diagnosis !== null));
+  return (
+    parse.rows.some((r) => r.drugId !== null) ||
+    (RX_LEAD.test(n) && (parse.labs.length > 0 || parse.diagnosis !== null))
+  );
 }
 
 /** Rows that are the drug the doctor named (brand or molecule; unknown medicines by spoken name). */
@@ -800,7 +864,8 @@ function onUtterance(
   // command, so a doctor line that starts like a prescription line
   // ("Diagnosis ...", "Tab ...", "Syrup ...", "Advise ...") during the
   // conversation enters dictation by itself.
-  const patientFixed = (source.source === "simulator" || source.speakerFixed) && line.speaker === "patient";
+  const patientFixed =
+    (source.source === "simulator" || source.speakerFixed) && line.speaker === "patient";
   // "wahi dawai" from the patient is a request, not the doctor's order.
   if (command?.type === "repeat_previous" && patientFixed) command = null;
   if (command?.type === "repeat_previous" && !prev.previousVisit) {
@@ -808,7 +873,10 @@ function onUtterance(
   }
   // The command bar is the doctor's own keyboard (or Wispr Flow): a medicine typed there is an order,
   // even a bare "Azithromycin 500" that speech would treat as conversation.
-  const typedOrder = source.source === "text" && (!command || command.type === "add") && isTypedOrder(line.text, line.lang);
+  const typedOrder =
+    source.source === "text" &&
+    (!command || command.type === "add") &&
+    isTypedOrder(line.text, line.lang);
   if (
     (!command || command.type === "add") &&
     (prev.stage === "LISTENING" || prev.stage === "IDLE") &&
@@ -835,16 +903,27 @@ function onUtterance(
     // Speech after commit is logged but does not mutate a finalized parchi. A medicine TYPED after
     // sync is a deliberate change: reopen (as the Reopen button does) and add it.
     if (!typedOrder) return { ...state, transcript: [...state.transcript, line], interim: "" };
-    state = { ...state, stage: "DICTATING", committedAt: null, countdownDeadline: null, lastCommand: "reopen" };
+    state = {
+      ...state,
+      stage: "DICTATING",
+      committedAt: null,
+      countdownDeadline: null,
+      lastCommand: "reopen",
+    };
   }
 
   state = { ...state, interim: "", detectedLangs: addLang(state.detectedLangs, line.lang) };
 
   if (command?.type === "repeat_previous") {
     // Logged as the doctor's line; the medicines come from the scanned paper, not from the words.
-    const logged = { ...state, transcript: [...state.transcript, { ...line, speaker: "doctor" as const }] };
+    const logged = {
+      ...state,
+      transcript: [...state.transcript, { ...line, speaker: "doctor" as const }],
+    };
     const repeated = repeatPrevious(logged, now, prev.previousVisit);
-    return repeated === logged ? logged : { ...repeated, previousVisit: prev.previousVisit, lastCommand: "repeat" };
+    return repeated === logged
+      ? logged
+      : { ...repeated, previousVisit: prev.previousVisit, lastCommand: "repeat" };
   }
 
   // Stage 1 → 2
@@ -868,7 +947,10 @@ function onUtterance(
     };
     // Mid-sentence command ("...lifted something heavy, write parchi"): only
     // the words after it are dictation.
-    const parse = parseDictation(command.mid && command.rest !== undefined ? command.rest : line.text, line.lang);
+    const parse = parseDictation(
+      command.mid && command.rest !== undefined ? command.rest : line.text,
+      line.lang,
+    );
     if (parse.rows.length === 0 && parse.labs.length === 0 && !parse.diagnosis) return withLine;
     return settle(
       withEffects(appendDictation(withLine, parse), {
@@ -904,7 +986,11 @@ function onUtterance(
 
   // Stage 2/3: DICTATING | COUNTDOWN | REVIEW | SAFETY_HOLD — doctor speaking
   // Any doctor utterance also silences the pending "still on hold" reminder.
-  state = { ...state, transcript: [...state.transcript, { ...line, speaker: "doctor" }], reminded: true };
+  state = {
+    ...state,
+    transcript: [...state.transcript, { ...line, speaker: "doctor" }],
+    reminded: true,
+  };
 
   // Stage A of the hold: an unidentified medicine is resolved by voice BEFORE any finding
   // answer, so "Haan, Dolo 650." can never be read as a yes to a Second Opinion question.
@@ -912,7 +998,12 @@ function onUtterance(
   const resolveFlagByVoice = (flags: SafetyFlag[]): WorkflowState | null => {
     const resolution = resolveByVoice(line.text, flags);
     if (!resolution) return null;
-    const rows = applyFlagOption(state.rows, resolution.flagId, resolution.optionIndex, state.patient);
+    const rows = applyFlagOption(
+      state.rows,
+      resolution.flagId,
+      resolution.optionIndex,
+      state.patient,
+    );
     return settle({ ...state, rows, lastCommand: `resolved: ${line.text}` }, now);
   };
   if (state.stage === "SAFETY_HOLD" && identity.length > 0) {
@@ -930,7 +1021,8 @@ function onUtterance(
   const targetFinding = asked ?? (identity.length > 0 ? undefined : openFindings(state)[0]);
   if (targetFinding) {
     const decision = resolveFindingByVoice(line.text);
-    if (decision) return resolveFinding(state, targetFinding.id, decision.decision, decision.reason, now);
+    if (decision)
+      return resolveFinding(state, targetFinding.id, decision.decision, decision.reason, now);
   }
   // Spoken yes / no ("haan, hata do" / "no, because ..."): only for the finding actually asked, and only
   // once the assistant has finished asking. Before that a short yes / no is not an answer (it may be chatter).
@@ -968,7 +1060,11 @@ function onUtterance(
     }
     case "edit_row": {
       const last = state.rows[state.rows.length - 1];
-      const target = command.name ? (rowsNamed(state.rows, command.name).length === 1 ? rowsNamed(state.rows, command.name)[0] : undefined) : last;
+      const target = command.name
+        ? rowsNamed(state.rows, command.name).length === 1
+          ? rowsNamed(state.rows, command.name)[0]
+          : undefined
+        : last;
       if (!target) break;
       const rows = validateRows(
         state.rows.map((r) =>
@@ -976,7 +1072,9 @@ function onUtterance(
             ? {
                 ...r,
                 ...(command.frequency ? { frequency: command.frequency } : {}),
-                ...(command.durationDays !== undefined ? { durationDays: command.durationDays } : {}),
+                ...(command.durationDays !== undefined
+                  ? { durationDays: command.durationDays }
+                  : {}),
               }
             : r,
         ),
@@ -1088,7 +1186,9 @@ function applyLlm(
 /* ------------------------------------------------------------------ */
 
 const rowMolecules = (rows: WorkflowState["rows"]): Set<string> =>
-  new Set(rows.map((r) => matchDrug(r.brand).drug?.molecule).filter((m): m is string => Boolean(m)));
+  new Set(
+    rows.map((r) => matchDrug(r.brand).drug?.molecule).filter((m): m is string => Boolean(m)),
+  );
 
 export function workflowReducer(state: WorkflowState, action: WorkflowAction): WorkflowState {
   const reduced = reduce(state, action);
@@ -1101,9 +1201,16 @@ export function workflowReducer(state: WorkflowState, action: WorkflowAction): W
       ? { ...reduced, simulatedConsult: true }
       : reduced;
   // Same consult, rows changed: remember any molecule the doctor's action took off the Rx.
-  if (next === state || next.rows === state.rows || next.consultStartedAt !== state.consultStartedAt) return next;
+  if (
+    next === state ||
+    next.rows === state.rows ||
+    next.consultStartedAt !== state.consultStartedAt
+  )
+    return next;
   const after = rowMolecules(next.rows);
-  const gone = [...rowMolecules(state.rows)].filter((m) => !after.has(m) && !next.removedMolecules.includes(m));
+  const gone = [...rowMolecules(state.rows)].filter(
+    (m) => !after.has(m) && !next.removedMolecules.includes(m),
+  );
   return gone.length ? { ...next, removedMolecules: [...next.removedMolecules, ...gone] } : next;
 }
 
@@ -1111,7 +1218,11 @@ function reduce(state: WorkflowState, action: WorkflowAction): WorkflowState {
   switch (action.type) {
     case "START_CONSULT":
       return state.stage === "IDLE" || state.stage === "COMMITTED"
-        ? withEffects(freshConsult(state, action.now), { type: "speak", text: START_PROMPT, lang: "en-IN" })
+        ? withEffects(freshConsult(state, action.now), {
+            type: "speak",
+            text: START_PROMPT,
+            lang: "en-IN",
+          })
         : state;
 
     case "NEW_PATIENT":
@@ -1158,7 +1269,13 @@ function reduce(state: WorkflowState, action: WorkflowAction): WorkflowState {
     }
 
     case "RESOLVE_FINDING":
-      return resolveFinding(state, action.findingId, action.decision, action.reason ?? "", action.now);
+      return resolveFinding(
+        state,
+        action.findingId,
+        action.decision,
+        action.reason ?? "",
+        action.now,
+      );
 
     case "DELETE_LINE":
       return settleKeepReview(
@@ -1210,14 +1327,18 @@ function reduce(state: WorkflowState, action: WorkflowAction): WorkflowState {
       // A different person (new name, no UHID given) must not keep the previous patient's UHID or
       // follow-up visit: those came from the last scanned paper.
       const otherPerson =
-        action.patch.name !== undefined && action.patch.name !== state.patient.name && action.patch.uhid === undefined;
+        action.patch.name !== undefined &&
+        action.patch.name !== state.patient.name &&
+        action.patch.uhid === undefined;
       const { uhid: _staleUhid, ...withoutUhid } = merged;
       const patient = otherPerson ? withoutUhid : merged;
       if (otherPerson && state.previousVisit) state = { ...state, previousVisit: null };
       // A finalized parchi is immutable; otherwise re-check doses for the new patient context.
       if (state.stage === "COMMITTED") return { ...state, patient };
       const next = { ...state, patient, rows: validateRows(state.rows, patient) };
-      return state.rows.length > 0 ? settleKeepReview(next, action.now ?? 0) : reconcile(next, action.now ?? 0);
+      return state.rows.length > 0
+        ? settleKeepReview(next, action.now ?? 0)
+        : reconcile(next, action.now ?? 0);
     }
 
     case "SET_LANG_MODE": {

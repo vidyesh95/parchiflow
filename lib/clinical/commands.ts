@@ -26,38 +26,101 @@ export type Command =
   | { type: "edit_row"; name?: string; frequency?: FrequencyCode; durationDays?: number };
 
 const NEW_PATIENT = [
-  "naya patient", "new patient", "next patient", "नया पेशेंट", "नया पेशंट", "नया मरीज", "नवीन रुग्ण", "नया patient",
-  "न्यू पेशेंट", "न्यू पेशंट", "नेक्स्ट पेशेंट", "नेक्स्ट पेशंट",
+  "naya patient",
+  "new patient",
+  "next patient",
+  "नया पेशेंट",
+  "नया पेशंट",
+  "नया मरीज",
+  "नवीन रुग्ण",
+  "नया patient",
+  "न्यू पेशेंट",
+  "न्यू पेशंट",
+  "नेक्स्ट पेशेंट",
+  "नेक्स्ट पेशंट",
   // Tamil / Telugu / Kannada / Malayalam / Gujarati: transliterated and native
-  "நியூ பேஷண்ட்", "நியூ பேஷன்ட்", "நெக்ஸ்ட் பேஷண்ட்", "புது நோயாளி", "அடுத்த நோயாளி",
-  "న్యూ పేషెంట్", "నెక్స్ట్ పేషెంట్", "కొత్త పేషెంట్", "కొత్త రోగి", "తర్వాతి పేషెంట్",
-  "ನ್ಯೂ ಪೇಷೆಂಟ್", "ನೆಕ್ಸ್ಟ್ ಪೇಷೆಂಟ್", "ಹೊಸ ರೋಗಿ", "ಹೊಸ ಪೇಷೆಂಟ್", "ಮುಂದಿನ ರೋಗಿ",
-  "ന്യൂ പേഷ്യന്റ്", "നെക്സ്റ്റ് പേഷ്യന്റ്", "പുതിയ രോഗി", "അടുത്ത രോഗി",
-  "ન્યૂ પેશન્ટ", "નેક્સ્ટ પેશન્ટ", "નવો દર્દી", "નવા દર્દી", "આગલા દર્દી",
+  "நியூ பேஷண்ட்",
+  "நியூ பேஷன்ட்",
+  "நெக்ஸ்ட் பேஷண்ட்",
+  "புது நோயாளி",
+  "அடுத்த நோயாளி",
+  "న్యూ పేషెంట్",
+  "నెక్స్ట్ పేషెంట్",
+  "కొత్త పేషెంట్",
+  "కొత్త రోగి",
+  "తర్వాతి పేషెంట్",
+  "ನ್ಯೂ ಪೇಷೆಂಟ್",
+  "ನೆಕ್ಸ್ಟ್ ಪೇಷೆಂಟ್",
+  "ಹೊಸ ರೋಗಿ",
+  "ಹೊಸ ಪೇಷೆಂಟ್",
+  "ಮುಂದಿನ ರೋಗಿ",
+  "ന്യൂ പേഷ്യന്റ്",
+  "നെക്സ്റ്റ് പേഷ്യന്റ്",
+  "പുതിയ രോഗി",
+  "അടുത്ത രോഗി",
+  "ન્યૂ પેશન્ટ",
+  "નેક્સ્ટ પેશન્ટ",
+  "નવો દર્દી",
+  "નવા દર્દી",
+  "આગલા દર્દી",
 ];
 /**
  * Non-fuzzy start phrases. The fuzzy "write parchi" family (en-IN / hi-IN
  * mis-hearings) is handled by START_TIGHT / START_LOOSE below.
  */
 const START_DICTATION = [
-  "write prescription", "start prescription", "write rx", "prescription likho", "prescription likhiye",
-  "parchi likho", "parchi likhiye", "start dictation", "पर्ची लिखो", "पर्ची लिखिए", "प्रिस्क्रिप्शन लिखो",
-  "प्रिस्क्रिप्शन लिखिए", "चिठ्ठी लिहा", "चिट्ठी लिखो",
-  "राइट प्रिस्क्रिप्शन", "राइट आरएक्स", "स्टार्ट डिक्टेशन",
+  "write prescription",
+  "start prescription",
+  "write rx",
+  "prescription likho",
+  "prescription likhiye",
+  "parchi likho",
+  "parchi likhiye",
+  "start dictation",
+  "पर्ची लिखो",
+  "पर्ची लिखिए",
+  "प्रिस्क्रिप्शन लिखो",
+  "प्रिस्क्रिप्शन लिखिए",
+  "चिठ्ठी लिहा",
+  "चिट्ठी लिखो",
+  "राइट प्रिस्क्रिप्शन",
+  "राइट आरएक्स",
+  "स्टार्ट डिक्टेशन",
 ];
 const DONE = [
-  "parchi complete", "parchi ho gaya", "parchi ho gayi", "that is all", "that s all", "bas ho gaya", "बस हो गया",
-  "पर्ची डन", "पर्ची हो गई", "दैट्स ऑल", "दैट इज ऑल", "parchi is done",
+  "parchi complete",
+  "parchi ho gaya",
+  "parchi ho gayi",
+  "that is all",
+  "that s all",
+  "bas ho gaya",
+  "बस हो गया",
+  "पर्ची डन",
+  "पर्ची हो गई",
+  "दैट्स ऑल",
+  "दैट इज ऑल",
+  "parchi is done",
 ];
 /** Only matched when it is the whole utterance ("bas"), never inside a longer sentence. */
 const DONE_EXACT = ["bas", "बस"];
 const CONFIRM = [
-  "confirm", "confirmed", "theek hai confirm", "haan confirm", "ha confirm", "ok confirm", "कन्फर्म", "हाँ कन्फर्म",
-  "हां कन्फर्म", "ठीक है कन्फर्म", "कंफर्म", "कन्फर्म्ड",
+  "confirm",
+  "confirmed",
+  "theek hai confirm",
+  "haan confirm",
+  "ha confirm",
+  "ok confirm",
+  "कन्फर्म",
+  "हाँ कन्फर्म",
+  "हां कन्फर्म",
+  "ठीक है कन्फर्म",
+  "कंफर्म",
+  "कन्फर्म्ड",
 ];
 const CHANGE = ["change", "badlo", "change karo", "बदलो", "बदल दो", "बदला"];
 
-const DELETE_WORDS = "hatao|hata do|hata dijiye|hata|delete|remove|हटाओ|हटा दो|हटाइए|हटा|काढा|काढून टाका|डिलीट";
+const DELETE_WORDS =
+  "hatao|hata do|hata dijiye|hata|delete|remove|हटाओ|हटा दो|हटाइए|हटा|काढा|काढून टाका|डिलीट";
 const LINE_WORDS = "line|lines|लाइन|ओळ|number|no";
 const DELETE_AFTER = new RegExp(`(?:${LINE_WORDS})\\s*(\\d+)\\s*(?:${DELETE_WORDS})`);
 const DELETE_BEFORE = new RegExp(`(?:${DELETE_WORDS})\\s*(?:${LINE_WORDS})\\s*(\\d+)`);
@@ -124,33 +187,109 @@ const DONE_TIGHT = new RegExp(
 );
 const DONE_LOOSE = new RegExp(`${HEAD}${DONE_VERB}${GAP}${PARTY_NOUN}${TAIL}`);
 
-
 /* ------------------------------------------------------------------ */
 /* Off-script phrasing: plain-English synonyms, whole short utterances */
 /* ------------------------------------------------------------------ */
 
-const PARCHI_STAGES: ReadonlySet<Stage> = new Set(["DICTATING", "COUNTDOWN", "REVIEW", "SAFETY_HOLD"]);
-const FILLERS = new Set(["ok", "okay", "please", "now", "doctor", "so", "alright", "ji", "sir", "thanks"]);
-const START_FILLERS = new Set([...FILLERS, "let", "s", "lets", "we", "can", "shall", "i", "will", "to"]);
+const PARCHI_STAGES: ReadonlySet<Stage> = new Set([
+  "DICTATING",
+  "COUNTDOWN",
+  "REVIEW",
+  "SAFETY_HOLD",
+]);
+const FILLERS = new Set([
+  "ok",
+  "okay",
+  "please",
+  "now",
+  "doctor",
+  "so",
+  "alright",
+  "ji",
+  "sir",
+  "thanks",
+]);
+const START_FILLERS = new Set([
+  ...FILLERS,
+  "let",
+  "s",
+  "lets",
+  "we",
+  "can",
+  "shall",
+  "i",
+  "will",
+  "to",
+]);
 
 const DONE_SYNONYMS = new Set([
-  "done", "finish", "finished", "complete", "completed", "save", "save prescription", "submit", "print",
-  "print prescription", "that s it", "thats it", "all done", "done prescription", "prescription done",
-  "end consultation", "sign it", "sign off", "sync",
+  "done",
+  "finish",
+  "finished",
+  "complete",
+  "completed",
+  "save",
+  "save prescription",
+  "submit",
+  "print",
+  "print prescription",
+  "that s it",
+  "thats it",
+  "all done",
+  "done prescription",
+  "prescription done",
+  "end consultation",
+  "sign it",
+  "sign off",
+  "sync",
 ]);
 const START_SYNONYMS = new Set([
-  "prescription", "new prescription", "rx", "new rx", "medicines", "medicine", "prescribe", "prescribing",
+  "prescription",
+  "new prescription",
+  "rx",
+  "new rx",
+  "medicines",
+  "medicine",
+  "prescribe",
+  "prescribing",
   "start prescribing",
 ]);
 const NEW_CONSULT_SYNONYMS = new Set([
-  "new consultation", "new consult", "start new consult", "start new consultation", "new case", "start new case",
+  "new consultation",
+  "new consult",
+  "start new consult",
+  "start new consultation",
+  "new case",
+  "start new case",
   "begin new consultation",
 ]);
 /** Greedy: every token must belong to one of these phrases ("yes looks good", "haan theek hai"). */
-const REVIEW_YES = ["looks good", "go ahead", "theek hai", "thik hai", "sahi hai", "yes", "yeah", "yep", "ok", "okay", "correct", "fine", "haan", "ha", "ji", "sure"];
+const REVIEW_YES = [
+  "looks good",
+  "go ahead",
+  "theek hai",
+  "thik hai",
+  "sahi hai",
+  "yes",
+  "yeah",
+  "yep",
+  "ok",
+  "okay",
+  "correct",
+  "fine",
+  "haan",
+  "ha",
+  "ji",
+  "sure",
+];
 
 /** Whole short utterance: at most `maxTokens` tokens, and once the fillers go, exactly one of `set`. */
-function isWholePhrase(n: string, set: ReadonlySet<string>, fillers: ReadonlySet<string>, maxTokens: number): boolean {
+function isWholePhrase(
+  n: string,
+  set: ReadonlySet<string>,
+  fillers: ReadonlySet<string>,
+  maxTokens: number,
+): boolean {
   const tokens = tokenize(n);
   if (tokens.length === 0 || tokens.length > maxTokens) return false;
   return set.has(tokens.filter((t) => !fillers.has(t)).join(" "));
@@ -159,7 +298,9 @@ function isWholePhrase(n: string, set: ReadonlySet<string>, fillers: ReadonlySet
 function isReviewYes(n: string): boolean {
   let tokens = tokenize(n);
   if (tokens.length === 0 || tokens.length > 4) return false;
-  tokens = tokens.filter((t) => t !== "please" && t !== "that" && t !== "s" && t !== "is" && t !== "it");
+  tokens = tokens.filter(
+    (t) => t !== "please" && t !== "that" && t !== "s" && t !== "is" && t !== "it",
+  );
   let rest = tokens.join(" ");
   while (rest.length > 0) {
     const hit = REVIEW_YES.find((p) => rest === p || rest.startsWith(`${p} `));
@@ -169,10 +310,25 @@ function isReviewYes(n: string): boolean {
   return tokens.length > 0;
 }
 
-const NAMELESS = new Set(["it", "this", "that", "them", "all", "everything", "line", "lines", "the", "one"]);
+const NAMELESS = new Set([
+  "it",
+  "this",
+  "that",
+  "them",
+  "all",
+  "everything",
+  "line",
+  "lines",
+  "the",
+  "one",
+]);
 const DEL_VERB = String.raw`(?:remove|delete|drop|stop|cancel|discard|take off|hatao|hata do|hata dijiye|हटाओ|हटा दो)`;
-const DELETE_DRUG_PRE = new RegExp(String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*${DEL_VERB}\s+(?:the\s+|this\s+)?(.+?)(?:\s+please)?$`);
-const DELETE_DRUG_POST = new RegExp(String.raw`^(?:the\s+)?(.+?)\s+(?:hatao|hata do|hata dijiye|हटाओ|हटा दो|remove|delete|drop|stop)(?:\s+please)?$`);
+const DELETE_DRUG_PRE = new RegExp(
+  String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*${DEL_VERB}\s+(?:the\s+|this\s+)?(.+?)(?:\s+please)?$`,
+);
+const DELETE_DRUG_POST = new RegExp(
+  String.raw`^(?:the\s+)?(.+?)\s+(?:hatao|hata do|hata dijiye|हटाओ|हटा दो|remove|delete|drop|stop)(?:\s+please)?$`,
+);
 
 function drugNameOf(raw: string | undefined): string | null {
   const name = (raw ?? "").trim();
@@ -183,8 +339,10 @@ function drugNameOf(raw: string | undefined): string | null {
 }
 const LINE_WORD_SET = new Set(["line", "lines", "number", "no", "लाइन", "ओळ"]);
 
-const EDIT_UNNAMED = /^(?:please\s+)?(?:make|set|change|update)\s+(?:it|that|this)\s+(?:to\s+|for\s+|as\s+)?(.+)$/;
-const EDIT_NAMED = /^(?:please\s+)?(?:make|set|change|update)\s+(?:the\s+)?(.+?)\s+(?:to|for|as)\s+(.+)$/;
+const EDIT_UNNAMED =
+  /^(?:please\s+)?(?:make|set|change|update)\s+(?:it|that|this)\s+(?:to\s+|for\s+|as\s+)?(.+)$/;
+const EDIT_NAMED =
+  /^(?:please\s+)?(?:make|set|change|update)\s+(?:the\s+)?(.+?)\s+(?:to|for|as)\s+(.+)$/;
 
 function detectEdit(n: string): Command | null {
   const unnamed = EDIT_UNNAMED.exec(n);
@@ -206,16 +364,28 @@ function detectEdit(n: string): Command | null {
 const REPEAT_OBJECT = String.raw`(?:medicines?|medications?|meds?|prescription|treatment|rx|dawai|dawa|davai|dava|aushadh(?:e|a)?)`;
 const REPEAT_PREVIOUS_RES: RegExp[] = [
   // "repeat previous / last / old / same medicines", "repeat the last prescription"
-  new RegExp(String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*repeat\s+(?:the\s+)?(?:previous|last|old|earlier|same)\s+${REPEAT_OBJECT}(?:\s+please)?$`),
+  new RegExp(
+    String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*repeat\s+(?:the\s+)?(?:previous|last|old|earlier|same)\s+${REPEAT_OBJECT}(?:\s+please)?$`,
+  ),
   // "same medicines as last time / as before"
-  new RegExp(String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*(?:the\s+)?same\s+${REPEAT_OBJECT}(?:\s+(?:as\s+(?:last\s+time|before|earlier|previous(?:ly)?)|again))?(?:\s+please)?$`),
+  new RegExp(
+    String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*(?:the\s+)?same\s+${REPEAT_OBJECT}(?:\s+(?:as\s+(?:last\s+time|before|earlier|previous(?:ly)?)|again))?(?:\s+please)?$`,
+  ),
   // "continue the same treatment / medicines"
-  new RegExp(String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*continue\s+(?:the\s+)?same\s+${REPEAT_OBJECT}(?:\s+please)?$`),
+  new RegExp(
+    String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*continue\s+(?:the\s+)?same\s+${REPEAT_OBJECT}(?:\s+please)?$`,
+  ),
   // Hinglish: "wahi dawai", "pichli dawai repeat / chalu / continue"
-  new RegExp(String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*(?:wahi|wohi|vahi)\s+${REPEAT_OBJECT}(?:\s+(?:repeat|chalu|continue|do|dena|karo))?$`),
-  new RegExp(String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*(?:pichli|pichhli|pehle\s+wali|pehli)\s+${REPEAT_OBJECT}(?:\s+(?:repeat|chalu|continue)(?:\s+(?:karo|kar do|do))?)?$`),
+  new RegExp(
+    String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*(?:wahi|wohi|vahi)\s+${REPEAT_OBJECT}(?:\s+(?:repeat|chalu|continue|do|dena|karo))?$`,
+  ),
+  new RegExp(
+    String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*(?:pichli|pichhli|pehle\s+wali|pehli)\s+${REPEAT_OBJECT}(?:\s+(?:repeat|chalu|continue)(?:\s+(?:karo|kar do|do))?)?$`,
+  ),
   // Marathi: "tich aushadhe", "tech aushadh"
-  new RegExp(String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*(?:tich|tech|titch)\s+${REPEAT_OBJECT}(?:\s+(?:dya|de|repeat|chalu))?$`),
+  new RegExp(
+    String.raw`^(?:(?:please|ok|okay|now|doctor)\s+)*(?:tich|tech|titch)\s+${REPEAT_OBJECT}(?:\s+(?:dya|de|repeat|chalu))?$`,
+  ),
   // Marathi / Hindi native script
   /^(?:तीच|तेच|वही|वहीं)\s+(?:औषधे|औषध|दवाई|दवा|दवाइयाँ|दवाइयां)(?:\s+(?:द्या|दे|दो|दीजिए))?$/,
 ];
@@ -253,7 +423,11 @@ export function detectCommand(text: string, ctx: CommandContext = {}): Command |
   }
 
   // Off-script edits of the parchi (only when one exists): "remove azithral", "make it 5 days".
-  if (ctx.stage && PARCHI_STAGES.has(ctx.stage) && (ctx.itemCount === undefined || ctx.itemCount > 0)) {
+  if (
+    ctx.stage &&
+    PARCHI_STAGES.has(ctx.stage) &&
+    (ctx.itemCount === undefined || ctx.itemCount > 0)
+  ) {
     const edit = detectDeleteDrug(n) ?? detectEdit(n);
     if (edit) return edit;
   }
@@ -273,7 +447,10 @@ export function detectCommand(text: string, ctx: CommandContext = {}): Command |
   if (startPhrase) return { type: "start_dictation", rest: n.slice(startPhrase.length).trim() };
   if (lead && tokenize(n).length <= 5) return { type: "start_dictation" };
   if (isShortWith(n, START_N, 5)) return { type: "start_dictation" };
-  if ((ctx.stage === "LISTENING" || ctx.stage === "IDLE") && isWholePhrase(n, START_SYNONYMS, START_FILLERS, 4)) {
+  if (
+    (ctx.stage === "LISTENING" || ctx.stage === "IDLE") &&
+    isWholePhrase(n, START_SYNONYMS, START_FILLERS, 4)
+  ) {
     return { type: "start_dictation", rest: "" };
   }
 
@@ -306,7 +483,11 @@ export function detectCommand(text: string, ctx: CommandContext = {}): Command |
   }
   if (isShortWith(n, CONFIRM_N, 4)) return { type: "confirm" };
   if (ctx.stage === "REVIEW" && !ctx.questionOpen && isReviewYes(n)) return { type: "confirm" };
-  if (startsWithPhrase(n, "add") || startsWithPhrase(n, "aur likho") || startsWithPhrase(n, "और लिखो")) {
+  if (
+    startsWithPhrase(n, "add") ||
+    startsWithPhrase(n, "aur likho") ||
+    startsWithPhrase(n, "और लिखो")
+  ) {
     return { type: "add" };
   }
   if (isShortWith(n, CHANGE_N, 3)) return { type: "change" };
@@ -326,7 +507,10 @@ const keepIdx = (f: SafetyFlag) => f.options.findIndex((o) => o.action === "keep
 /** Leading yes-words are dropped before matching ("Haan, Dolo 650." -> "Dolo 650"). */
 // Native-script yes words (Tamil / Telugu / Kannada / Malayalam / Gujarati) need a letter-aware boundary: JS \b is Latin-only.
 const NATIVE_YES = String.raw`(?:ஆமாம்|ஆமா|சரி|అవునండి|అవును|సరే|ಹೌದು|ಸರಿ|അതെ|ശരി|હાં|હા|બરાબર)(?![\p{L}\p{M}])`;
-const LEADING_YES = new RegExp(String.raw`^(?:(?:(?:haanji|haan|haa|han|ha|yes|ji)\b|${NATIVE_YES})[\s,.!?;:-]*)+`, "iu");
+const LEADING_YES = new RegExp(
+  String.raw`^(?:(?:(?:haanji|haan|haa|han|ha|yes|ji)\b|${NATIVE_YES})[\s,.!?;:-]*)+`,
+  "iu",
+);
 const YES_ONLY = new RegExp(
   String.raw`^(?:(?:(?:haanji|haan|haa|han|ha|yes|yeah|ji)\b|${NATIVE_YES})[\s,.!?;:-]*)+$`,
   "iu",
@@ -375,8 +559,10 @@ export function resolveByVoice(
         if (label === spokenName) score = 0.9;
         else if (label.startsWith(spokenName) || spokenName.startsWith(label)) score = 0.75;
       }
-      if (score > 0 && o.strengthMg !== undefined && spoken.spokenStrength === o.strengthMg) score += 0.02;
-      if (score >= 0.7 && (!best || score > best.score)) best = { flagId: f.id, optionIndex, score };
+      if (score > 0 && o.strengthMg !== undefined && spoken.spokenStrength === o.strengthMg)
+        score += 0.02;
+      if (score >= 0.7 && (!best || score > best.score))
+        best = { flagId: f.id, optionIndex, score };
     });
   }
   const chosen = best as { flagId: string; optionIndex: number; score: number } | null;
@@ -394,7 +580,14 @@ export interface FindingVoiceDecision {
 }
 
 const ACCEPT_PHRASES = norm([
-  "accept", "accepted", "accept karo", "accept it", "theek hai accept", "haan accept", "एक्सेप्ट", "स्वीकार",
+  "accept",
+  "accepted",
+  "accept karo",
+  "accept it",
+  "theek hai accept",
+  "haan accept",
+  "एक्सेप्ट",
+  "स्वीकार",
 ]);
 const OVERRIDE_PHRASES = norm(["override", "over ride", "overwrite", "ओवरराइड"]);
 const REASON_WORDS = norm(["because", "kyunki", "kyonki", "kyuki", "क्योंकि", "since", "as"]);
@@ -439,16 +632,74 @@ export interface FindingAnswer {
 }
 
 const YES_PHRASES = norm([
-  "yes", "yeah", "yep", "haan", "ha", "haanji", "ji haan", "ok", "okay", "theek hai", "thik hai", "sure",
-  "go ahead", "do it", "kar do", "hata do", "badal do", "badal dijiye", "take it off", "हाँ", "हां", "ठीक है", "हटा दो", "कर दो", "बदल दो",
+  "yes",
+  "yeah",
+  "yep",
+  "haan",
+  "ha",
+  "haanji",
+  "ji haan",
+  "ok",
+  "okay",
+  "theek hai",
+  "thik hai",
+  "sure",
+  "go ahead",
+  "do it",
+  "kar do",
+  "hata do",
+  "badal do",
+  "badal dijiye",
+  "take it off",
+  "हाँ",
+  "हां",
+  "ठीक है",
+  "हटा दो",
+  "कर दो",
+  "बदल दो",
   // Tamil / Telugu / Kannada / Malayalam / Gujarati
-  "ஆமா", "ஆமாம்", "சரி", "అవును", "అవునండి", "సరే", "ಹೌದು", "ಸರಿ", "അതെ", "ശരി", "હા", "હાં", "બરાબર",
+  "ஆமா",
+  "ஆமாம்",
+  "சரி",
+  "అవును",
+  "అవునండి",
+  "సరే",
+  "ಹೌದು",
+  "ಸರಿ",
+  "അതെ",
+  "ശരി",
+  "હા",
+  "હાં",
+  "બરાબર",
   // STT mis-hearings of "accept"
-  "accept", "except", "expect",
+  "accept",
+  "except",
+  "expect",
 ]);
 const NO_PHRASES = norm([
-  "no", "nope", "nahi", "nahin", "mat", "mat karo", "rehne do", "keep it", "override", "नहीं", "नही", "रहने दो",
-  "வேண்டாம்", "இல்லை", "వద్దు", "లేదు", "ಬೇಡ", "ಇಲ್ಲ", "വേണ്ട", "ഇല്ല", "ના", "નહીં", "રહેવા દો",
+  "no",
+  "nope",
+  "nahi",
+  "nahin",
+  "mat",
+  "mat karo",
+  "rehne do",
+  "keep it",
+  "override",
+  "नहीं",
+  "नही",
+  "रहने दो",
+  "வேண்டாம்",
+  "இல்லை",
+  "వద్దు",
+  "లేదు",
+  "ಬೇಡ",
+  "ಇಲ್ಲ",
+  "വേണ്ട",
+  "ഇല്ല",
+  "ના",
+  "નહીં",
+  "રહેવા દો",
 ]).toSorted((a, b) => b.length - a.length); // longest first: "mat karo" before "mat"
 const ANSWER_REASON_LEAD = norm(["because", "kyunki", "kyonki", "क्योंकि", "since"]);
 const ANSWER_MAX_TOKENS = 8;

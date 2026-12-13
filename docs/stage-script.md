@@ -8,13 +8,15 @@ Rule of thumb: let the app talk. When ParchiFlow speaks, stop talking until it f
 ## 1. Before you walk on (10 min)
 
 **Laptop**
+
 - [ ] Power connected, Do Not Disturb on, notifications off, only Chrome open.
 - [ ] Use a fresh **Incognito** window. The "Today / avg / +N/day" counters and the `/verify` list then start empty. Allow the mic once.
 - [ ] Run locally: `pnpm build && pnpm start`, then open `http://localhost:3000`. Simulators, voices and safety all work offline from static files. Keep `https://parchiflow.vercel.app` open in a second tab as a backup.
 - [ ] Zoom the browser to 110–125% so the back row can read the parchi. The ParchiFlow caption is already large.
 - [ ] Route audio out through HDMI/venue PA. Play the Stage demo for 5 s to set the volume, then click **Stop** and **New Patient**.
 
-**Settings on the cockpit** (re-check after every reload; *Read aloud* resets to OFF)
+**Settings on the cockpit** (re-check after every reload; _Read aloud_ resets to OFF)
+
 - [ ] **Read aloud (TTS)**: ON
 - [ ] **Mute voice prompts**: OFF
 - [ ] Speed **1x**
@@ -29,19 +31,19 @@ Rule of thumb: let the app talk. When ParchiFlow speaks, stop talking until it f
 
 ## 2. The 3-minute run
 
-| Time | Say (verbatim-ish) | Do | They see / hear |
-|---|---|---|---|
-| 0:00–0:20 | "An Indian OPD doctor has about two minutes per patient, and a busy clinic sees 60 to 100 a day. Today that's a handwritten parchi nobody can read, and no time for a safety check. ParchiFlow lets the doctor **speak the consult** and get a safe, printed prescription with **zero keystrokes**." | Point at **Keystrokes: 0** in the top bar. | Cockpit, Ready. |
-| 0:20–0:30 | "Ramesh has had fever for four days. He speaks Hindi; the doctor speaks English. Watch ParchiFlow listen." | Click **▶ Stage demo**. | Doctor (male) and patient voices; pill "Listening to consultation"; symptom chips appear; each Hinglish line shows its **English** under it (EN). |
-| 0:30–0:47 | "The doctor asks in English, and ParchiFlow's **interpreter** asks Ramesh in Hindi. It pulls symptoms out of his answers: high fever, body ache, pain behind the eyes. Dengue goes on the board, and the **AI nudges** tell the doctor what to ask next. Watch him take one: bleeding signs." | Point at the 🔊 line under the doctor's question, then the **AI nudges** card. | Doctor: *"Any bleeding from the gums, or black stools?"* → interpreter (female voice) *"मसूड़ों से खून आता है?…"*, the 🔊 line pulses → Patient: *"Nahi sir, aisa kuch nahi."* (EN: No sir, nothing like that.) → the nudge flashes teal and moves to **Asked ✓**. |
-| 0:47–0:58 | "Now he dictates. Watch two things: he prescribes **Ibuprofen**, and the speech engine mishears Dolo as **Dola**." | — | **DICTATING** banner; Rx rows fill in; line 2 reads Dola 650. |
-| 0:58–1:08 | *(stop talking)* | — | ParchiFlow: *"Doctor, I may have misheard line 2. Did you mean Dolo 650?"* → Doctor: *"Haan, Dolo 650."* → line 2 confirmed. |
-| 1:08–1:23 | *(stop talking)* | — | ParchiFlow: *"Doctor, Ibuprofen may worsen bleeding in suspected dengue. Paracetamol already covers the fever. Shall I drop Ibuprofen?"* The Second Opinion card pulses. Doctor: *"Haan, hata do."* → *"Dropped. Paracetamol stays for fever."* |
-| 1:23–1:40 | "First it makes sure it **heard right**, then it checks it's **safe**, and it names the safer option. The doctor always decides; if he says no, his reason is logged." | Point at **Suggested tests** in the Dengue card. | Doctor: *"Advise CBC and Dengue NS1 test."* → CBC ✓ · Dengue NS1 Antigen ✓; **Done parchi** → "Parchi synced", Verified ✓ 14/14. |
-| 1:40–2:15 | "One consult produces everything: the printed parchi, a WhatsApp copy, and **instructions for the family in their language**." Hand the phone to a judge: "Scan that." | Point at the WhatsApp card and QR in the commit drawer. Optionally **Print parchi** (A5 preview). | Phone opens `/explain` in Hindi ("डेंगू की आशंका…") with **Listen** and the danger signs to watch for. |
-| 2:15–2:30 | "Every consult is sealed in a hash-chained record. If anyone edits it, it shows." | Click **Open /verify** → **Tamper demo**. | "✓ intact" → "✗ Tampered at #N". |
-| 2:30–2:45 | "Safety isn't an LLM's opinion. A deterministic engine with 26 contraindication rules is the gate, and it runs with no API key. On our golden set: 100% critical-flag recall, 2.9 milliseconds." | Switch to the `/evals` tab. | Scorecard tiles. |
-| 2:45–3:00 | "We're starting with a Pune pilot: 100 clinics, 7 KPIs. Bottom-up, 50K clinics is a ₹60–90 Cr ARR market. ParchiFlow: speak the consult, skip the typing." | (Optional) switch to `/deck` slide 8 or 14. | — |
+| Time      | Say (verbatim-ish)                                                                                                                                                                                                                                                                                   | Do                                                                                                | They see / hear                                                                                                                                                                                                                                              |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0:00–0:20 | "An Indian OPD doctor has about two minutes per patient, and a busy clinic sees 60 to 100 a day. Today that's a handwritten parchi nobody can read, and no time for a safety check. ParchiFlow lets the doctor **speak the consult** and get a safe, printed prescription with **zero keystrokes**." | Point at **Keystrokes: 0** in the top bar.                                                        | Cockpit, Ready.                                                                                                                                                                                                                                              |
+| 0:20–0:30 | "Ramesh has had fever for four days. He speaks Hindi; the doctor speaks English. Watch ParchiFlow listen."                                                                                                                                                                                           | Click **▶ Stage demo**.                                                                           | Doctor (male) and patient voices; pill "Listening to consultation"; symptom chips appear; each Hinglish line shows its **English** under it (EN).                                                                                                            |
+| 0:30–0:47 | "The doctor asks in English, and ParchiFlow's **interpreter** asks Ramesh in Hindi. It pulls symptoms out of his answers: high fever, body ache, pain behind the eyes. Dengue goes on the board, and the **AI nudges** tell the doctor what to ask next. Watch him take one: bleeding signs."        | Point at the 🔊 line under the doctor's question, then the **AI nudges** card.                    | Doctor: _"Any bleeding from the gums, or black stools?"_ → interpreter (female voice) _"मसूड़ों से खून आता है?…"_, the 🔊 line pulses → Patient: _"Nahi sir, aisa kuch nahi."_ (EN: No sir, nothing like that.) → the nudge flashes teal and moves to **Asked ✓**. |
+| 0:47–0:58 | "Now he dictates. Watch two things: he prescribes **Ibuprofen**, and the speech engine mishears Dolo as **Dola**."                                                                                                                                                                                   | —                                                                                                 | **DICTATING** banner; Rx rows fill in; line 2 reads Dola 650.                                                                                                                                                                                                |
+| 0:58–1:08 | _(stop talking)_                                                                                                                                                                                                                                                                                     | —                                                                                                 | ParchiFlow: _"Doctor, I may have misheard line 2. Did you mean Dolo 650?"_ → Doctor: _"Haan, Dolo 650."_ → line 2 confirmed.                                                                                                                                 |
+| 1:08–1:23 | _(stop talking)_                                                                                                                                                                                                                                                                                     | —                                                                                                 | ParchiFlow: _"Doctor, Ibuprofen may worsen bleeding in suspected dengue. Paracetamol already covers the fever. Shall I drop Ibuprofen?"_ The Second Opinion card pulses. Doctor: _"Haan, hata do."_ → _"Dropped. Paracetamol stays for fever."_              |
+| 1:23–1:40 | "First it makes sure it **heard right**, then it checks it's **safe**, and it names the safer option. The doctor always decides; if he says no, his reason is logged."                                                                                                                               | Point at **Suggested tests** in the Dengue card.                                                  | Doctor: _"Advise CBC and Dengue NS1 test."_ → CBC ✓ · Dengue NS1 Antigen ✓; **Done parchi** → "Parchi synced", Verified ✓ 14/14.                                                                                                                             |
+| 1:40–2:15 | "One consult produces everything: the printed parchi, a WhatsApp copy, and **instructions for the family in their language**." Hand the phone to a judge: "Scan that."                                                                                                                               | Point at the WhatsApp card and QR in the commit drawer. Optionally **Print parchi** (A5 preview). | Phone opens `/explain` in Hindi ("डेंगू की आशंका…") with **Listen** and the danger signs to watch for.                                                                                                                                                           |
+| 2:15–2:30 | "Every consult is sealed in a hash-chained record. If anyone edits it, it shows."                                                                                                                                                                                                                    | Click **Open /verify** → **Tamper demo**.                                                         | "✓ intact" → "✗ Tampered at #N".                                                                                                                                                                                                                             |
+| 2:30–2:45 | "Safety isn't an LLM's opinion. A deterministic engine with 26 contraindication rules is the gate, and it runs with no API key. On our golden set: 100% critical-flag recall, 2.9 milliseconds."                                                                                                     | Switch to the `/evals` tab.                                                                       | Scorecard tiles.                                                                                                                                                                                                                                             |
+| 2:45–3:00 | "We're starting with a Pune pilot: 100 clinics, 7 KPIs. Bottom-up, 50K clinics is a ₹60–90 Cr ARR market. ParchiFlow: speak the consult, skip the typing."                                                                                                                                           | (Optional) switch to `/deck` slide 8 or 14.                                                       | —                                                                                                                                                                                                                                                            |
 
 > KPI strip: after simulator demos it reads **"Today: N patients (N demo) · DEMO Pace & ₹ impact: from live consults only"**, which is fine to leave on screen. After the live-mic segment it projects from that ~1-minute consult and looks inflated, so don't point at it. Use the deck's numbers.
 
@@ -66,25 +68,29 @@ Sources to open once before quoting: Irving et al., BMJ Open 2017 (India ≈ 2 m
 ## 3. Extension (+2 min, if the slot allows)
 
 **A. Child + mother (60 s)**: shows multiple speakers, paediatric safety and distinct voices.
+
 - Say: "Six-year-old Ananya, 18 kilos. Her mother does the talking, then Ananya speaks for herself."
 - Click **Child + mother**. Mother and child each get their own voice and a **Mother** / **Child** badge in the transcript.
-- The doctor prescribes Ciplox. ParchiFlow asks: *"Ciprofloxacin is not recommended for a 6-year-old. Shall I replace it with Zinc 20 mg for 14 days?"* → "Haan, badal do." → *"Swapped. Zinc 20 mg, once a day for 14 days."* Say: "Watery diarrhoea in a child needs ORS and zinc, not an antibiotic. The copilot offered the textbook answer and the doctor took it."
+- The doctor prescribes Ciplox. ParchiFlow asks: _"Ciprofloxacin is not recommended for a 6-year-old. Shall I replace it with Zinc 20 mg for 14 days?"_ → "Haan, badal do." → _"Swapped. Zinc 20 mg, once a day for 14 days."_ Say: "Watery diarrhoea in a child needs ORS and zinc, not an antibiotic. The copilot offered the textbook answer and the doctor took it."
 - The syrup dose is checked against her weight (mg/kg); ORS stays.
 
 **B. Marathi clinic, noisy (50 s)**: shows Marathi, noise and look-alike drugs.
+
 - Say: "Sunita Patil, 68, a Marathi consult in a crowded OPD. The crowd chatter gets filtered out." The patient context switches to **Elderly 68F**.
 - Click **Marathi clinic · noisy**. The language pill reads **Auto · detected: मराठी**, and the noise lines are dropped.
-- The doctor says "Azithro 500". ParchiFlow asks: *"Doctor, did you mean Azithromycin 500mg or Erythromycin?"* → "Azithromycin." → resolved; Marathi instructions.
+- The doctor says "Azithro 500". ParchiFlow asks: _"Doctor, did you mean Azithromycin 500mg or Erythromycin?"_ → "Azithromycin." → resolved; Marathi instructions.
 
 **C. Any of five more languages, or English (40–60 s each, on request)**: click **More languages (6)** under the demos.
+
 - In every language demo the doctor asks in English and the **interpreter** (female voice) asks the patient in their language; the patient's answers show in English under each line.
 - **English** (doctor and patient both in English: look-alike Azithro, misheard Dolo, override by voice), **ಕನ್ನಡ Kannada** (Bengaluru fever: nudge, misheard Dolo, Ibuprofen dropped), **தமிழ் Tamil** (mother of a 6-year-old: Cipro → Zinc), **తెలుగు Telugu** (look-alike Azithro, delete a line, override with a reason), **ગુજરાતી Gujarati** (penicillin allergy catches Augmentin), **മലയാളം Malayalam** (diabetic: look-alike Glycomet, swap to Paracetamol).
 - For a Bengaluru jury, offer **Kannada** first. Say: "Doctors routinely cross state lines. A Mumbai or Delhi doctor posted in Bengaluru or rural Karnataka hits a language wall on day one. With ParchiFlow the doctor speaks English, the patient hears Hindi or Kannada, and the record stays structured." Full lines with meanings: `docs/language-demos.md`.
 
 **E. Follow-up from the old paper (40 s)**: shows that the paper itself is the record, with no database.
+
 - Say: "Patients in India carry their old parchi, or a photo of it on WhatsApp. ParchiFlow prints an OPD case paper like the hospitals do, and its top-right QR carries the whole visit."
 - Click **Scan old parchi** → **Try sample paper** (or hold a phone photo of a printed paper up to the laptop camera). The **Follow-up** card shows the last visit: an 11 kg toddler given CPM + phenylephrine drops for a cold.
-- Say "Repeat medicines" (or press the button). Today's rules re-check the old prescription and stop: *"cough and cold medicine is not advised under two years…"*. Say: "An old prescription from somewhere else is checked again, not copied blindly."
+- Say "Repeat medicines" (or press the button). Today's rules re-check the old prescription and stop: _"cough and cold medicine is not advised under two years…"_. Say: "An old prescription from somewhere else is checked again, not copied blindly."
 
 **D. Jan Aushadhi (15 s)**: tick **Show Jan Aushadhi (save ₹N)** on the prescription. "Every parchi shows the generic and the saving. That matters to a patient paying out of pocket."
 
@@ -98,41 +104,43 @@ Only do this with a headset or lav mic on venue Wi-Fi; live speech recognition n
 2. Say: **"ParchiFlow, naya patient."** A new consult starts with the next patient in the queue.
 3. Say: **"Write parchi."** (or press **W**) → DICTATING banner.
 4. Say: **"Tab Azithro 500 OD for 3 days khane ke baad."**
-5. **Wait** until ParchiFlow finishes asking *"Doctor, did you mean Azithromycin 500mg or Erythromycin?"*, then say **"Azithromycin."**
+5. **Wait** until ParchiFlow finishes asking _"Doctor, did you mean Azithromycin 500mg or Erythromycin?"_, then say **"Azithromycin."**
 6. Say: **"Done parchi."** (or press **D**). If the pill says "Review: say Confirm", say **"Confirm"**.
 
 Other phrases that work live:
 
-| Phrase | What it does |
-|---|---|
-| "Line 2 hatao" / "delete line 2" | removes a row |
-| "Haan" / "yes" / "hata do" | after a question: accept |
-| "No, because platelets were normal" | after a question: override, reason logged |
-| "Rehne do" / "keep it" | keeps a flagged line |
+| Phrase                                | What it does                                    |
+| ------------------------------------- | ----------------------------------------------- |
+| "Line 2 hatao" / "delete line 2"      | removes a row                                   |
+| "Haan" / "yes" / "hata do"            | after a question: accept                        |
+| "No, because platelets were normal"   | after a question: override, reason logged       |
+| "Rehne do" / "keep it"                | keeps a flagged line                            |
 | "Haan, Dolo 650" / just the drug name | confirms a line it asked "did you mean…?" about |
 
 Plain English works too, for mentors who don't know these phrases (the **Try saying** chips under the mic show the next step):
 
-| Phrase | What it does |
-|---|---|
-| "Give paracetamol 650 three times a day for 3 days" | starts dictation by itself and adds the row (no "write parchi" needed) |
-| "1-0-1", "morning and night", "when needed", "once a week" | BD, BD, SOS, weekly |
-| "Remove cetirizine" / "cetirizine hatao" | removes that medicine |
-| "Change paracetamol to 5 days" / "make it twice a day" | edits that row (or the last one) |
-| "Done" / "finish" / "save" / "print" / "that's it" | syncs the parchi (only once it has a line) |
-| "Yes" / "looks good" at review | confirms |
-| "Next patient" / "new consultation" | starts the next consult |
-| **Scan old parchi** (camera, photo, pasted code or a USB scanner), then "Repeat medicines" / "same medicines" / "wahi dawai" | loads the last visit from the paper's QR and re-adds its medicines; today's safety rules check them again |
+| Phrase                                                                                                                                         | What it does                                                                                                  |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| "Give paracetamol 650 three times a day for 3 days"                                                                                            | starts dictation by itself and adds the row (no "write parchi" needed)                                        |
+| "1-0-1", "morning and night", "when needed", "once a week"                                                                                     | BD, BD, SOS, weekly                                                                                           |
+| "Remove cetirizine" / "cetirizine hatao"                                                                                                       | removes that medicine                                                                                         |
+| "Change paracetamol to 5 days" / "make it twice a day"                                                                                         | edits that row (or the last one)                                                                              |
+| "Done" / "finish" / "save" / "print" / "that's it"                                                                                             | syncs the parchi (only once it has a line)                                                                    |
+| "Yes" / "looks good" at review                                                                                                                 | confirms                                                                                                      |
+| "Next patient" / "new consultation"                                                                                                            | starts the next consult                                                                                       |
+| **Scan old parchi** (camera, photo, pasted code or a USB scanner), then "Repeat medicines" / "same medicines" / "wahi dawai"                   | loads the last visit from the paper's QR and re-adds its medicines; today's safety rules check them again     |
 | Pick **Toddler 1½ y**, then "Chlorpheniramine phenylephrine drops three times a day for 3 days" (or "Benadryl syrup 5 ml at night for 3 days") | safety hold: no cough/cold medicine under 2 (DGHS, Oct 2025); CPM + phenylephrine not under 4 (CDSCO / MoHFW) |
 
 **Wispr Flow:** the command bar ("Dictate with Wispr Flow or type a command") accepts the same phrases. If the browser mic struggles, dictate into it with Wispr Flow.
 
 **Live interpreter (optional; needs internet + Gemini key).** Doctor speaks English, patient speaks their language.
+
 1. **New Patient**, then pick the patient's language in the dropdown (e.g. **ಕನ್ನಡ**). New Patient resets it to Auto, so pick it after.
 2. **Interpreter** is on by default (next to the language picker); it starts once you pick the language. Two buttons appear: **Doctor · English** / **Patient · ಕನ್ನಡ**; press **T** to switch turns. The mic listens in whoever's language is selected.
-3. Doctor turn: ask in English, e.g. *"Do you have fever? Any headache or body pain?"* About a second later the Kannada appears under your line (🔊) and the interpreter (female voice) says it. The mic ignores everything while she speaks, then it flips to **Patient** by itself.
+3. Doctor turn: ask in English, e.g. _"Do you have fever? Any headache or body pain?"_ About a second later the Kannada appears under your line (🔊) and the interpreter (female voice) says it. The mic ignores everything while she speaks, then it flips to **Patient** by itself.
 4. Patient turn: the patient answers in Kannada → their line in Kannada, English under it (EN), symptoms on the board.
 5. Press **T** to take the turn back, ask the next question. For the parchi: press **W** (or say "Write parchi" on your turn) and dictate in English as usual.
+
 - Commands ("Write parchi", "naya patient", "haan, hata do") are never interpreted. A doctor already speaking the patient's language (e.g. Hinglish to a Hindi patient) is not repeated.
 - No Gemini / no internet: nothing is translated or spoken; the consult itself works as usual. The command bar (Wispr Flow) goes through the interpreter too.
 
@@ -140,22 +148,22 @@ Plain English works too, for mentors who don't know these phrases (the **Try say
 
 ## 5. If something breaks
 
-| Problem | Do this (don't apologise, keep talking) |
-|---|---|
-| No sound | The captions carry it; read the caption aloud. Check the output device afterwards. |
-| Live mic doesn't hear you | "Let me show you the same flow with our simulator" → **▶ Stage demo**. |
-| Question asked but the answer isn't picked up | Tap **Accept** on the Second Opinion card: "the doctor can always tap". |
-| Wi-Fi is down | You're on localhost: simulators, voices and safety all work offline. Skip the live mic and the phone scan. |
-| A stray safety hold you didn't expect | Tap **Keep (doctor confirmed)** or **Delete line** on the flagged row and narrate: "it stops the line until the doctor decides". |
-| Page frozen or garbled | Reload, tick **Read aloud** again, run **▶ Stage demo** (about 70 s). |
-| Laptop dies | Play the backup video from your phone or another laptop, then go to the deck. |
+| Problem                                       | Do this (don't apologise, keep talking)                                                                                          |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| No sound                                      | The captions carry it; read the caption aloud. Check the output device afterwards.                                               |
+| Live mic doesn't hear you                     | "Let me show you the same flow with our simulator" → **▶ Stage demo**.                                                           |
+| Question asked but the answer isn't picked up | Tap **Accept** on the Second Opinion card: "the doctor can always tap".                                                          |
+| Wi-Fi is down                                 | You're on localhost: simulators, voices and safety all work offline. Skip the live mic and the phone scan.                       |
+| A stray safety hold you didn't expect         | Tap **Keep (doctor confirmed)** or **Delete line** on the flagged row and narrate: "it stops the line until the doctor decides". |
+| Page frozen or garbled                        | Reload, tick **Read aloud** again, run **▶ Stage demo** (about 70 s).                                                            |
+| Laptop dies                                   | Play the backup video from your phone or another laptop, then go to the deck.                                                    |
 
 ---
 
 ## 6. Q&A cheat sheet (honest answers)
 
 - **"What if the AI is wrong?"** The safety gate is deterministic: 26 contraindication rules plus dose, look-alike, duplicate and paediatric checks. The LLM is optional and its output is re-validated by that engine. The doctor makes every call, and overrides are logged with the reason in a tamper-evident record.
-- **"The doctor accepted dropping the drug. Who fills the gap?"** ParchiFlow names the safer option in the question itself. In the dengue case Paracetamol is already on the parchi, so it says so. If it weren't, it offers *"Shall I swap it for Paracetamol 650?"* and swaps it on a yes. For the child with watery diarrhoea on Ciplox it offers Zinc 20 mg for 14 days instead (ORS + zinc is the WHO/IAP standard), and in other childhood infections it reminds the doctor to choose a non-quinolone. The doctor decides either way.
+- **"The doctor accepted dropping the drug. Who fills the gap?"** ParchiFlow names the safer option in the question itself. In the dengue case Paracetamol is already on the parchi, so it says so. If it weren't, it offers _"Shall I swap it for Paracetamol 650?"_ and swaps it on a yes. For the child with watery diarrhoea on Ciplox it offers Zinc 20 mg for 14 days instead (ORS + zinc is the WHO/IAP standard), and in other childhood infections it reminds the doctor to choose a non-quinolone. The doctor decides either way.
 - **"What if it mishears a drug name?"** Anything it matched only by sound or spelling, it confirms out loud before checking safety ("Did you mean Dolo 650?"). Exact brand and generic names go straight through.
 - **"Isn't this just transcription?"** Transcription gives you text. ParchiFlow gives you a structured prescription, a safety check that asks before acting, family instructions in their language, a generic-price option, and a sealed record. One flow, zero typing.
 - **"Indian OPDs are loud."** Noise gate with Clinic/Stage presets. Look-alike and possibly misheard drugs always get a spoken confirmation. A yes/no answer only counts after the question has finished. The echo filter ignores its own voice.
@@ -164,7 +172,7 @@ Plain English works too, for mentors who don't know these phrases (the **Try say
 - **"The doctor doesn't speak the patient's language?"** That's the interpreter: the doctor asks in English, ParchiFlow asks the patient in Hindi or Kannada, and the answer shows in English. "A Mumbai doctor posted in Bengaluru hits a language wall on day one." Click **More languages → ಕನ್ನಡ**.
 - **"Patient data / privacy?"** Consult records stay on the device. Share links carry the data in the URL fragment, which never reaches our server. Today's prototype uses the browser's speech recognition; production moves to an Indic ASR partner. The ABHA sync shown is an ABDM sandbox simulation.
 - **"No database? How do you see the previous visit?"** The paper is the record. The QR at the top right of the case paper carries the visit: patient, complaints, diagnosis with ICD-10 code, and medicines. Scanning the old paper, a WhatsApp photo of it, or a USB scanner restores it on any device with no server. The WhatsApp message carries the same code as text, so a patient who loses the paper forwards the message and the clinic pastes it in. "Repeat medicines" re-checks them against today's patient. Production adds clinic-owned encrypted backup and ABHA sync for patients who lose the paper.
-- **"Validation?"** A 37-case golden set (command, clinical and adversarial): 100% critical-flag recall, 0 false alarms, p50 5.5 ms. Doctor review is in progress: *[add tonight's clinic-visit quote here]*. Next is the Pune pilot: 100 clinics, 7 KPIs.
+- **"Validation?"** A 37-case golden set (command, clinical and adversarial): 100% critical-flag recall, 0 false alarms, p50 5.5 ms. Doctor review is in progress: _[add tonight's clinic-visit quote here]_. Next is the Pune pilot: 100 clinics, 7 KPIs.
 - **"Cost to run?"** The core engine runs locally for free. The LLM is optional per consult, and scripted voice prompts are pre-recorded static files.
 - **"Regulation?"** It's positioned as clinical decision support with the doctor in the loop. Efficacy claims come only after pilot data.
 - **"Business?"** Deck slides 8 and 12: ₹60–90 Cr ARR bottom-up from 50K clinics, landing through trusted channels.

@@ -30,7 +30,9 @@ export function preloadTtsManifest(): Promise<TtsManifest> {
       .then(async (res) => {
         if (!res.ok) return {} as TtsManifest; // 404: nothing prewarmed
         const json: unknown = await res.json();
-        return json && typeof json === "object" && !Array.isArray(json) ? (json as TtsManifest) : {};
+        return json && typeof json === "object" && !Array.isArray(json)
+          ? (json as TtsManifest)
+          : {};
       })
       .then((m) => (manifest = m))
       .catch(() => {

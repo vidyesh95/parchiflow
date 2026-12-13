@@ -20,13 +20,68 @@ export interface LangDetection {
 /** Marathi-only markers (not used in Hindi). */
 const MARATHI = new Set([
   // Devanagari
-  "आहे", "आहेत", "नाही", "मला", "माझ्या", "माझा", "माझी", "तुम्ही", "तुमची", "आणि", "झाला", "झाली",
-  "झालं", "होतंय", "होतो", "होते", "दुखतंय", "दुखते", "काय", "पासून", "दिवस", "जळजळ", "अंबट",
-  "पोटात", "येतात", "येते", "जास्त", "त्रास", "जेवण", "झाल्यावर",
+  "आहे",
+  "आहेत",
+  "नाही",
+  "मला",
+  "माझ्या",
+  "माझा",
+  "माझी",
+  "तुम्ही",
+  "तुमची",
+  "आणि",
+  "झाला",
+  "झाली",
+  "झालं",
+  "होतंय",
+  "होतो",
+  "होते",
+  "दुखतंय",
+  "दुखते",
+  "काय",
+  "पासून",
+  "दिवस",
+  "जळजळ",
+  "अंबट",
+  "पोटात",
+  "येतात",
+  "येते",
+  "जास्त",
+  "त्रास",
+  "जेवण",
+  "झाल्यावर",
   // Latin
-  "aahe", "ahe", "aahet", "mala", "majha", "majhi", "tumhi", "tumchi", "aani", "ani", "zala", "zali",
-  "zalyavar", "hotay", "hotoy", "hoto", "dukhtay", "dukhte", "pasun", "yetat", "yete", "potat",
-  "jaljal", "ambat", "dhekar", "jast", "tras", "jevan", "divas", "kay", "nahiye",
+  "aahe",
+  "ahe",
+  "aahet",
+  "mala",
+  "majha",
+  "majhi",
+  "tumhi",
+  "tumchi",
+  "aani",
+  "ani",
+  "zala",
+  "zali",
+  "zalyavar",
+  "hotay",
+  "hotoy",
+  "hoto",
+  "dukhtay",
+  "dukhte",
+  "pasun",
+  "yetat",
+  "yete",
+  "potat",
+  "jaljal",
+  "ambat",
+  "dhekar",
+  "jast",
+  "tras",
+  "jevan",
+  "divas",
+  "kay",
+  "nahiye",
 ]);
 
 /**
@@ -35,11 +90,44 @@ const MARATHI = new Set([
  */
 const HINDI = new Set([
   // Devanagari
-  "है", "हैं", "नहीं", "मुझे", "मेरा", "मेरी", "मेरे", "रहा", "रही", "रहे", "क्या", "आप", "और",
-  "में", "गया", "गयी", "हुआ", "हुई",
+  "है",
+  "हैं",
+  "नहीं",
+  "मुझे",
+  "मेरा",
+  "मेरी",
+  "मेरे",
+  "रहा",
+  "रही",
+  "रहे",
+  "क्या",
+  "आप",
+  "और",
+  "में",
+  "गया",
+  "गयी",
+  "हुआ",
+  "हुई",
   // Latin
-  "hai", "hain", "nahi", "nahin", "mujhe", "mera", "meri", "mere", "raha", "rahi", "rahe", "kya",
-  "aap", "aur", "mein", "gaya", "gayi", "hua", "hui",
+  "hai",
+  "hain",
+  "nahi",
+  "nahin",
+  "mujhe",
+  "mera",
+  "meri",
+  "mere",
+  "raha",
+  "rahi",
+  "rahe",
+  "kya",
+  "aap",
+  "aur",
+  "mein",
+  "gaya",
+  "gayi",
+  "hua",
+  "hui",
 ]);
 
 const DEVANAGARI = /[\u0900-\u097F]/g;
@@ -55,7 +143,10 @@ const SCRIPTS: { lang: DetectedLang; re: RegExp }[] = [
 
 function tokenize(text: string): string[] {
   // Devanagari-aware: letters + combining marks form a word; \b does not work for Devanagari.
-  return text.toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
+  return text
+    .toLowerCase()
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
+    .filter(Boolean);
 }
 
 export function detectLang(text: string): LangDetection {

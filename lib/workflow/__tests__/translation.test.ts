@@ -18,14 +18,22 @@ const doctor = (text: string, ts: number, id = `t${ts}`): TranscriptLine => ({
 describe("display-only translation", () => {
   it("is kept on an UTTERANCE in LISTENING", () => {
     let s = workflowReducer(createInitialState(), { type: "START_CONSULT", now: 1 });
-    s = workflowReducer(s, { type: "UTTERANCE", source: "simulator", line: doctor("Any headache?", 10) });
+    s = workflowReducer(s, {
+      type: "UTTERANCE",
+      source: "simulator",
+      line: doctor("Any headache?", 10),
+    });
     expect(s.stage).toBe("LISTENING");
     expect(s.transcript.at(-1)?.translation).toEqual(translation);
   });
 
   it("never feeds symptoms: translation words are not analysed, text only", () => {
     let s = workflowReducer(createInitialState(), { type: "START_CONSULT", now: 1 });
-    s = workflowReducer(s, { type: "UTTERANCE", source: "simulator", line: doctor("Any headache?", 10) });
+    s = workflowReducer(s, {
+      type: "UTTERANCE",
+      source: "simulator",
+      line: doctor("Any headache?", 10),
+    });
     expect(s.symptoms).toEqual([]);
     const line = s.transcript.at(-1)!;
     // The gloss is computed from the (English) text, never from the Hindi translation.
@@ -111,9 +119,20 @@ describe("speakerFixed", () => {
   const start = () => workflowReducer(createInitialState(), { type: "START_CONSULT", now: 1 });
 
   it("keeps an explicit patient speaker on a mic line only when opted in", () => {
-    const line: TranscriptLine = { id: "ln_p", speaker: "patient", text: "Any headache?", lang: "en-IN", ts: 10 };
+    const line: TranscriptLine = {
+      id: "ln_p",
+      speaker: "patient",
+      text: "Any headache?",
+      lang: "en-IN",
+      ts: 10,
+    };
     const plain = workflowReducer(start(), { type: "UTTERANCE", source: "mic", line });
-    const fixed = workflowReducer(start(), { type: "UTTERANCE", source: "mic", line, speakerFixed: true });
+    const fixed = workflowReducer(start(), {
+      type: "UTTERANCE",
+      source: "mic",
+      line,
+      speakerFixed: true,
+    });
     expect(plain.transcript.at(-1)?.speaker).toBe("doctor");
     expect(fixed.transcript.at(-1)?.speaker).toBe("patient");
   });

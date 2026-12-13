@@ -6,7 +6,8 @@ import { openFlags, playScenario, questions, spokenTexts } from "./scenario-play
 describe("child-mother demo through the reducer", () => {
   const { scenario, snaps } = playScenario("child-mother");
   const idx = (text: string) => scenario.lines.findIndex((l) => l.text === text);
-  const afterDictation = snaps[idx(scenario.lines.find((l) => l.text.startsWith("Diagnosis"))!.text)]!;
+  const afterDictation =
+    snaps[idx(scenario.lines.find((l) => l.text.startsWith("Diagnosis"))!.text)]!;
   const afterAnswer = snaps[idx("Haan, badal do.")]!;
   const afterDone = snaps[idx("Done parchi")]!;
 
@@ -18,7 +19,9 @@ describe("child-mother demo through the reducer", () => {
 
   it("no medicine in the dictation needs a misheard confirmation (no low_confidence flag anywhere)", () => {
     for (const snap of snaps) {
-      expect(snap.rows.flatMap((r) => r.flags).filter((f) => f.kind === "low_confidence")).toEqual([]);
+      expect(snap.rows.flatMap((r) => r.flags).filter((f) => f.kind === "low_confidence")).toEqual(
+        [],
+      );
     }
   });
 
@@ -29,7 +32,11 @@ describe("child-mother demo through the reducer", () => {
 
   it("dictation: Calpol + Ciplox + ORS rows, open critical fq-child, exactly one question, nothing else open", () => {
     const brands = afterDictation.rows.map((r) => r.brand);
-    expect(brands).toEqual([expect.stringMatching(/calpol/i), expect.stringMatching(/ciplox/i), expect.stringMatching(/ors/i)]);
+    expect(brands).toEqual([
+      expect.stringMatching(/calpol/i),
+      expect.stringMatching(/ciplox/i),
+      expect.stringMatching(/ors/i),
+    ]);
     const open = afterDictation.findings.filter((f) => f.status === "open");
     expect(open.map((f) => `${f.ruleId}:${f.severity}`)).toEqual(["fq-child:critical"]);
     expect(afterDictation.stage).toBe("SAFETY_HOLD");
@@ -69,7 +76,9 @@ describe("child-mother demo through the reducer", () => {
       flags: [],
     });
     expect(afterAnswer.findings.find((f) => f.ruleId === "fq-child")?.status).toBe("accepted");
-    expect(afterAnswer.findings.filter((f) => f.status === "open" && f.severity === "critical")).toHaveLength(0);
+    expect(
+      afterAnswer.findings.filter((f) => f.status === "open" && f.severity === "critical"),
+    ).toHaveLength(0);
     expect(openFlags(afterAnswer)).toEqual([]);
     expect(afterAnswer.stage).not.toBe("SAFETY_HOLD");
     expect(spokenTexts(afterAnswer)).toEqual(["Swapped. Zinc 20 mg, once a day for 14 days."]);
@@ -84,7 +93,9 @@ describe("child-mother demo through the reducer", () => {
   });
 
   it("exactly one assistant question in the whole demo", () => {
-    const asked = snaps.flatMap((x) => spokenTexts(x)).filter((x) => x.startsWith("Doctor, ") && x.endsWith("?"));
+    const asked = snaps
+      .flatMap((x) => spokenTexts(x))
+      .filter((x) => x.startsWith("Doctor, ") && x.endsWith("?"));
     expect(asked).toHaveLength(1);
   });
 
@@ -104,8 +115,22 @@ describe("child-mother demo through the reducer", () => {
         askedKeys: [],
         diagnosis: "Acute gastroenteritis",
         rxRows: [
-          { rawText: "Syp Calpol 250 TDS for 3 days", drugName: "Calpol 250", strengthMg: 250, frequency: "TDS", durationDays: 3, meal: "any" },
-          { rawText: "Tab Ciplox 500 BD for 5 days", drugName: "Ciplox 500", strengthMg: 500, frequency: "BD", durationDays: 5, meal: "any" },
+          {
+            rawText: "Syp Calpol 250 TDS for 3 days",
+            drugName: "Calpol 250",
+            strengthMg: 250,
+            frequency: "TDS",
+            durationDays: 3,
+            meal: "any",
+          },
+          {
+            rawText: "Tab Ciplox 500 BD for 5 days",
+            drugName: "Ciplox 500",
+            strengthMg: 500,
+            frequency: "BD",
+            durationDays: 5,
+            meal: "any",
+          },
         ],
         labs: [],
       },

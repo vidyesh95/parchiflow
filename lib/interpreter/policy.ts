@@ -9,7 +9,11 @@ import type { Stage } from "@/lib/workflow/types";
 export type InterpreterTurn = "doctor" | "patient";
 
 /** The doctor's English question should be re-spoken in the patient's language. */
-export function shouldInterpretDoctor(a: { text: string; patientLang: LangCode; stage: Stage }): boolean {
+export function shouldInterpretDoctor(a: {
+  text: string;
+  patientLang: LangCode;
+  stage: Stage;
+}): boolean {
   const text = a.text.trim();
   if (a.stage !== "LISTENING") return false;
   if (a.patientLang === "en-IN") return false;

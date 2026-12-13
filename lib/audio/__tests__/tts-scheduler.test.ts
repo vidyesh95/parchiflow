@@ -66,14 +66,18 @@ const synth = {
 };
 
 const AUDIO = new Uint8Array(1024);
-const audioRes = () => new Response(AUDIO, { status: 200, headers: { "content-type": "audio/mpeg" } });
+const audioRes = () =>
+  new Response(AUDIO, { status: 200, headers: { "content-type": "audio/mpeg" } });
 let apiHang = false;
 const defaultFetch = (input: string, init?: { signal?: AbortSignal }): Promise<Response> => {
   const u = String(input);
-  if (u.startsWith("/audio/manifest.json")) return Promise.resolve(new Response("nf", { status: 404 }));
+  if (u.startsWith("/audio/manifest.json"))
+    return Promise.resolve(new Response("nf", { status: 404 }));
   if (apiHang) {
     return new Promise<Response>((_, reject) => {
-      init?.signal?.addEventListener("abort", () => reject(Object.assign(new Error("aborted"), { name: "AbortError" })));
+      init?.signal?.addEventListener("abort", () =>
+        reject(Object.assign(new Error("aborted"), { name: "AbortError" })),
+      );
     });
   }
   return Promise.resolve(audioRes());
@@ -239,7 +243,9 @@ describe("assistant / line scheduling", () => {
     const events: SpeechEvent[] = [];
     tts.subscribeSpeech((e) => events.push(e));
     tts.emitSyntheticSpeechEnd({ text: "x", id: "m1" });
-    expect(events).toEqual([{ role: "assistant", text: "x", id: "m1", phase: "end", completed: false }]);
+    expect(events).toEqual([
+      { role: "assistant", text: "x", id: "m1", phase: "end", completed: false },
+    ]);
   });
 });
 
@@ -266,7 +272,11 @@ describe("failsafe", () => {
   it("force-resolves a browser utterance whose onend never fires and advances the queue", async () => {
     vi.useFakeTimers();
     fetchMock.mockImplementation((input: string) =>
-      Promise.resolve(String(input).startsWith("/audio/manifest") ? new Response("nf", { status: 404 }) : new Response(null, { status: 204 })),
+      Promise.resolve(
+        String(input).startsWith("/audio/manifest")
+          ? new Response("nf", { status: 404 })
+          : new Response(null, { status: 204 }),
+      ),
     );
     synthAutoEnd = false;
     const tts = await load();
@@ -318,7 +328,10 @@ describe("assistant cloud timeout (2500 ms)", () => {
     const key = ttsCacheKey({ text: "Parchi ready.", lang: "en-IN", role: "assistant" });
     fetchMock.mockImplementation((input: string) => {
       const u = String(input);
-      if (u.startsWith("/audio/manifest")) return Promise.resolve(Response.json({ [key]: { lang: "en-IN", voice: "x", text: "Parchi ready." } }));
+      if (u.startsWith("/audio/manifest"))
+        return Promise.resolve(
+          Response.json({ [key]: { lang: "en-IN", voice: "x", text: "Parchi ready." } }),
+        );
       return new Promise<Response>((resolve) => setTimeout(() => resolve(audioRes()), 3500));
     });
     vi.useFakeTimers();
@@ -331,7 +344,8 @@ describe("assistant cloud timeout (2500 ms)", () => {
 });
 
 describe("pickRoleVoice", () => {
-  const v = (name: string, lang: string) => ({ name, lang, localService: true }) as SpeechSynthesisVoice;
+  const v = (name: string, lang: string) =>
+    ({ name, lang, localService: true }) as SpeechSynthesisVoice;
   it("uses nameHints in order for the role's language", async () => {
     const tts = await load();
     const voices = [v("Samantha", "en-GB"), v("Arthur", "en-GB"), v("Daniel", "en-GB")];

@@ -26,7 +26,9 @@ export function pcmTooLong(pcm: Buffer, sampleRate: number, text: string): boole
 }
 const PLACEHOLDER = /^your[-_]|^replace[-_]|placeholder|changeme|^<.+>$/i;
 
-export type CallResult = { ok: true; audio: Buffer } | { ok: false; status: string; rateLimited?: boolean };
+export type CallResult =
+  | { ok: true; audio: Buffer }
+  | { ok: false; status: string; rateLimited?: boolean };
 
 export function readKey(name: string): string | null {
   const key = (process.env[name] ?? "").trim();
@@ -59,8 +61,10 @@ export async function gnaniCall(
       }),
       signal: AbortSignal.timeout(timeoutMs),
     });
-    if (!res.ok) return { ok: false, status: `HTTP ${res.status}`, rateLimited: res.status === 429 };
-    if ((res.headers.get("content-type") ?? "").includes("json")) return { ok: false, status: `HTTP ${res.status} non-audio` };
+    if (!res.ok)
+      return { ok: false, status: `HTTP ${res.status}`, rateLimited: res.status === 429 };
+    if ((res.headers.get("content-type") ?? "").includes("json"))
+      return { ok: false, status: `HTTP ${res.status} non-audio` };
     const audio = Buffer.from(await res.arrayBuffer());
     if (audio.byteLength < 256) return { ok: false, status: `HTTP ${res.status} short audio` };
     return { ok: true, audio };
@@ -93,16 +97,24 @@ export async function geminiPcmCall(
         signal: AbortSignal.timeout(timeoutMs),
       },
     );
-    if (!res.ok) return { ok: false, status: `HTTP ${res.status}`, rateLimited: res.status === 429 };
+    if (!res.ok)
+      return { ok: false, status: `HTTP ${res.status}`, rateLimited: res.status === 429 };
     const data = (await res.json()) as {
-      candidates?: { content?: { parts?: { inlineData?: { mimeType?: string; data?: string } }[] } }[];
+      candidates?: {
+        content?: { parts?: { inlineData?: { mimeType?: string; data?: string } }[] };
+      }[];
     };
-    const inline = (data.candidates?.[0]?.content?.parts ?? []).find((p) => typeof p.inlineData?.data === "string")
-      ?.inlineData;
+    const inline = (data.candidates?.[0]?.content?.parts ?? []).find(
+      (p) => typeof p.inlineData?.data === "string",
+    )?.inlineData;
     if (!inline?.data) return { ok: false, status: "HTTP 200 no audio" };
     const m = /rate=(\d+)/i.exec(inline.mimeType ?? "");
     const rate = m ? Number(m[1]) : 24000;
-    return { ok: true, audio: Buffer.from(inline.data, "base64"), sampleRate: rate >= 8000 && rate <= 48000 ? rate : 24000 };
+    return {
+      ok: true,
+      audio: Buffer.from(inline.data, "base64"),
+      sampleRate: rate >= 8000 && rate <= 48000 ? rate : 24000,
+    };
   } catch (err) {
     return failure(err);
   }
@@ -116,7 +128,27 @@ export function ffmpegAvailable(): boolean {
 export function pcmToMp3(pcm: Buffer, sampleRate: number): Buffer | null {
   const r = spawnSync(
     "ffmpeg",
-    ["-v", "error", "-f", "s16le", "-ar", String(sampleRate), "-ac", "1", "-i", "pipe:0", "-ar", "24000", "-ac", "1", "-b:a", "64k", "-f", "mp3", "pipe:1"],
+    [
+      "-v",
+      "error",
+      "-f",
+      "s16le",
+      "-ar",
+      String(sampleRate),
+      "-ac",
+      "1",
+      "-i",
+      "pipe:0",
+      "-ar",
+      "24000",
+      "-ac",
+      "1",
+      "-b:a",
+      "64k",
+      "-f",
+      "mp3",
+      "pipe:1",
+    ],
     { input: pcm, maxBuffer: 32 * 1024 * 1024 },
   );
   return r.status === 0 && r.stdout.length > 256 ? r.stdout : null;

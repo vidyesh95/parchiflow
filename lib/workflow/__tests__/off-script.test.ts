@@ -15,7 +15,11 @@ let seq = 0;
 function say(
   state: WorkflowState,
   text: string,
-  extra: { source?: "mic" | "simulator"; speaker?: TranscriptLine["speaker"]; speakerFixed?: boolean } = {},
+  extra: {
+    source?: "mic" | "simulator";
+    speaker?: TranscriptLine["speaker"];
+    speakerFixed?: boolean;
+  } = {},
 ): WorkflowState {
   clock += 1500;
   const line: TranscriptLine = {
@@ -55,7 +59,12 @@ function inReview(): WorkflowState {
   return review;
 }
 const first = (t: string) => parseDictation(t, "en-IN").rows[0];
-const base3 = () => dictating("Tab Dolo 650 TDS for 3 days", "Tab Azithral 500 OD for 3 days", "Tab Cetzine 10 HS for 5 days");
+const base3 = () =>
+  dictating(
+    "Tab Dolo 650 TDS for 3 days",
+    "Tab Azithral 500 OD for 3 days",
+    "Tab Cetzine 10 HS for 5 days",
+  );
 const base2 = () => dictating("Tab Dolo 650 TDS for 3 days", "Tab Azithral 500 OD for 3 days");
 
 describe("1. plain-English / Hinglish Rx lines start dictation by themselves", () => {
@@ -130,13 +139,32 @@ describe("1. plain-English / Hinglish Rx lines start dictation by themselves", (
 
 describe("2. 'done' synonyms need a parchi", () => {
   const DONE = [
-    "done", "finish", "finished", "complete", "save", "save prescription", "submit", "print", "print prescription",
-    "that's it", "all done", "ok done", "done prescription", "prescription done", "end consultation", "sign it", "sync",
-    "Okay, done.", "Done please",
+    "done",
+    "finish",
+    "finished",
+    "complete",
+    "save",
+    "save prescription",
+    "submit",
+    "print",
+    "print prescription",
+    "that's it",
+    "all done",
+    "ok done",
+    "done prescription",
+    "prescription done",
+    "end consultation",
+    "sign it",
+    "sync",
+    "Okay, done.",
+    "Done please",
   ];
   it.each(DONE)("%s", (text) => {
     for (const stage of IN_PARCHI) {
-      expect([stage, detectCommand(text, { stage, itemCount: 1 })]).toEqual([stage, { type: "done" }]);
+      expect([stage, detectCommand(text, { stage, itemCount: 1 })]).toEqual([
+        stage,
+        { type: "done" },
+      ]);
     }
   });
 
@@ -173,20 +201,29 @@ describe("2. 'done' synonyms need a parchi", () => {
 });
 
 describe("3. start / new-patient synonyms", () => {
-  it.each(["prescription", "new prescription", "rx", "medicines", "let's prescribe", "ok prescription please"])(
-    "%s starts dictation in LISTENING / IDLE",
+  it.each([
+    "prescription",
+    "new prescription",
+    "rx",
+    "medicines",
+    "let's prescribe",
+    "ok prescription please",
+  ])("%s starts dictation in LISTENING / IDLE", (text) => {
+    expect(detectCommand(text, { stage: "LISTENING", symptomCount: 0 })?.type).toBe(
+      "start_dictation",
+    );
+    expect(detectCommand(text, { stage: "IDLE" })?.type).toBe("start_dictation");
+    expect(say(start(), text).stage).toBe("DICTATING");
+  });
+
+  it.each(["prescription", "new prescription", "rx", "medicines"])(
+    "%s is null elsewhere",
     (text) => {
-      expect(detectCommand(text, { stage: "LISTENING", symptomCount: 0 })?.type).toBe("start_dictation");
-      expect(detectCommand(text, { stage: "IDLE" })?.type).toBe("start_dictation");
-      expect(say(start(), text).stage).toBe("DICTATING");
+      expect(detectCommand(text, { stage: "DICTATING" })).toBeNull();
+      expect(detectCommand(text, { stage: "REVIEW", itemCount: 1 })).toBeNull();
+      expect(detectCommand(text)).toBeNull();
     },
   );
-
-  it.each(["prescription", "new prescription", "rx", "medicines"])("%s is null elsewhere", (text) => {
-    expect(detectCommand(text, { stage: "DICTATING" })).toBeNull();
-    expect(detectCommand(text, { stage: "REVIEW", itemCount: 1 })).toBeNull();
-    expect(detectCommand(text)).toBeNull();
-  });
 
   it.each([
     "the prescription is on the table",
@@ -196,29 +233,49 @@ describe("3. start / new-patient synonyms", () => {
     expect(detectCommand(text, { stage: "LISTENING", symptomCount: 1 })).toBeNull();
   });
 
-  it.each(["new consultation", "new consult", "start new consult", "start new consultation", "new case"])(
-    "%s resets to a new patient",
-    (text) => {
-      expect(detectCommand(text)).toEqual({ type: "new_patient" });
-      expect(detectCommand(text, { stage: "DICTATING", itemCount: 1 })).toEqual({ type: "new_patient" });
-    },
-  );
+  it.each([
+    "new consultation",
+    "new consult",
+    "start new consult",
+    "start new consultation",
+    "new case",
+  ])("%s resets to a new patient", (text) => {
+    expect(detectCommand(text)).toEqual({ type: "new_patient" });
+    expect(detectCommand(text, { stage: "DICTATING", itemCount: 1 })).toEqual({
+      type: "new_patient",
+    });
+  });
 
   it("bare 'next' and long sentences are not new patient", () => {
     expect(detectCommand("next")).toBeNull();
-    expect(detectCommand("this is a new case of fever that came from the village", { stage: "LISTENING" })).toBeNull();
+    expect(
+      detectCommand("this is a new case of fever that came from the village", {
+        stage: "LISTENING",
+      }),
+    ).toBeNull();
   });
 });
 
 describe("4. REVIEW confirmation by plain yes", () => {
-  it.each(["yes", "yeah", "ok", "okay", "looks good", "correct", "fine", "haan", "theek hai", "sahi hai", "go ahead", "Yes, looks good.", "haan theek hai"])(
-    "%s confirms in REVIEW",
-    (text) => {
-      const s = say(inReview(), text);
-      expect(s.stage).toBe("COMMITTED");
-      expect(s.effects.some((e) => e.type === "print")).toBe(true);
-    },
-  );
+  it.each([
+    "yes",
+    "yeah",
+    "ok",
+    "okay",
+    "looks good",
+    "correct",
+    "fine",
+    "haan",
+    "theek hai",
+    "sahi hai",
+    "go ahead",
+    "Yes, looks good.",
+    "haan theek hai",
+  ])("%s confirms in REVIEW", (text) => {
+    const s = say(inReview(), text);
+    expect(s.stage).toBe("COMMITTED");
+    expect(s.effects.some((e) => e.type === "print")).toBe(true);
+  });
 
   it.each(["yes", "ok", "looks good", "theek hai"])("%s is nothing outside REVIEW", (text) => {
     for (const stage of ["LISTENING", "DICTATING", "COUNTDOWN", "SAFETY_HOLD", "IDLE"] as Stage[]) {
@@ -230,7 +287,12 @@ describe("4. REVIEW confirmation by plain yes", () => {
   });
 
   it("only short utterances; a pending question keeps the yes", () => {
-    expect(detectCommand("yes but add one more medicine for the cough", { stage: "REVIEW", itemCount: 1 })).toBeNull();
+    expect(
+      detectCommand("yes but add one more medicine for the cough", {
+        stage: "REVIEW",
+        itemCount: 1,
+      }),
+    ).toBeNull();
     expect(detectCommand("yes", { stage: "REVIEW", itemCount: 1, questionOpen: true })).toBeNull();
     const s = say(inReview(), "ok but change the dose of dolo first");
     expect(s.stage).toBe("REVIEW");
@@ -262,7 +324,10 @@ describe("5. frequency notation and duration", () => {
   });
 
   it("does not read a strength or the 'din mein' per-day phrase as a duration", () => {
-    expect(first("Dolo 650 din mein 3 baar khane ke baad 5 din")).toMatchObject({ frequency: "TDS", durationDays: 5 });
+    expect(first("Dolo 650 din mein 3 baar khane ke baad 5 din")).toMatchObject({
+      frequency: "TDS",
+      durationDays: 5,
+    });
     expect(first("Tab Dolo 650 1 0 1 mg")?.frequency).not.toBe("BD");
   });
 });
@@ -302,7 +367,6 @@ describe("6. no drug is silently dropped while dictating", () => {
 });
 
 describe("7. remove by drug name", () => {
-
   it.each([
     ["remove azithral", "azithral"],
     ["delete the paracetamol", "dolo"],
@@ -347,12 +411,19 @@ describe("7. remove by drug name", () => {
   });
 
   it("a pending spoken question keeps precedence: 'yes remove it' is the answer", () => {
-    let s = say(start(), "Patient has high fever for 4 days, severe body ache and pain behind the eyes");
+    let s = say(
+      start(),
+      "Patient has high fever for 4 days, severe body ache and pain behind the eyes",
+    );
     s = say(s, "Write prescription");
     s = say(s, "Paracetamol 650 three times a day for 3 days");
     s = say(s, "Ibuprofen 400 twice a day for 3 days");
     expect(s.askedEffectId).not.toBeNull();
-    s = workflowReducer(s, { type: "ANSWER_WINDOW_OPEN", effectId: s.askedEffectId ?? undefined, now: clock + 4000 });
+    s = workflowReducer(s, {
+      type: "ANSWER_WINDOW_OPEN",
+      effectId: s.askedEffectId ?? undefined,
+      now: clock + 4000,
+    });
     clock += 4000;
     s = say(s, "yes remove it");
     expect(brands(s).some((b) => b.includes("ibuprofen"))).toBe(false);
@@ -362,7 +433,6 @@ describe("7. remove by drug name", () => {
 });
 
 describe("8. edit a row by voice", () => {
-
   it("'make it 5 days' edits the last row", () => {
     const s = say(base2(), "make it 5 days");
     expect(s.rows).toHaveLength(2);
@@ -371,7 +441,10 @@ describe("8. edit a row by voice", () => {
   });
 
   it("'make it twice a day' edits frequency of the last row", () => {
-    expect(say(base2(), "make it twice a day").rows[1]).toMatchObject({ frequency: "BD", durationDays: 3 });
+    expect(say(base2(), "make it twice a day").rows[1]).toMatchObject({
+      frequency: "BD",
+      durationDays: 3,
+    });
   });
 
   it("'change Dolo to twice a day' edits the named row", () => {
@@ -385,7 +458,10 @@ describe("8. edit a row by voice", () => {
   });
 
   it("an unknown name or nothing schedule-like is not an edit", () => {
-    expect(say(base2(), "change ibuprofen to twice a day").rows.map((r) => r.frequency)).toEqual(["TDS", "OD"]);
+    expect(say(base2(), "change ibuprofen to twice a day").rows.map((r) => r.frequency)).toEqual([
+      "TDS",
+      "OD",
+    ]);
     expect(detectCommand("make it better", { stage: "COUNTDOWN", itemCount: 1 })).toBeNull();
     expect(detectCommand("make it 5 days", { stage: "LISTENING" })).toBeNull();
   });

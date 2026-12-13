@@ -107,10 +107,15 @@ export function deriveRecordEvents(
   const out: DerivedEvent[] = [];
   const src = actionSource(action);
   const at = actionAt(action, fallbackAt);
-  const push = (type: RecordEvent["type"], source: RecordSource, d: Record<string, unknown>, when = at) =>
-    out.push({ type, source, at: when, data: data(d) });
+  const push = (
+    type: RecordEvent["type"],
+    source: RecordSource,
+    d: Record<string, unknown>,
+    when = at,
+  ) => out.push({ type, source, at: when, data: data(d) });
 
-  const consultChanged = next.consultStartedAt !== null && next.consultStartedAt !== prev.consultStartedAt;
+  const consultChanged =
+    next.consultStartedAt !== null && next.consultStartedAt !== prev.consultStartedAt;
   if (consultChanged) {
     push("consult_started", src, { startedAt: next.consultStartedAt }, next.consultStartedAt!);
   } else if (next.consultStartedAt === null) {
@@ -137,7 +142,8 @@ export function deriveRecordEvents(
 
   // command: leaving conversation for dictation ("write parchi" / reopen), or entering REVIEW
   if (next.stage !== baseStage) {
-    const fromConversation = baseStage === "IDLE" || baseStage === "LISTENING" || baseStage === "COMMITTED";
+    const fromConversation =
+      baseStage === "IDLE" || baseStage === "LISTENING" || baseStage === "COMMITTED";
     const inDictation =
       next.stage === "DICTATING" ||
       next.stage === "COUNTDOWN" ||
@@ -196,11 +202,21 @@ export function deriveRecordEvents(
   // flag_shown
   for (const [flagId, flag] of nextFlags) {
     if (prevFlags.has(flagId)) continue;
-    push("flag_shown", "system", { flagId, kind: flag.kind, rowId: flag.rowId, message: flag.message });
+    push("flag_shown", "system", {
+      flagId,
+      kind: flag.kind,
+      rowId: flag.rowId,
+      message: flag.message,
+    });
   }
 
   // Second Opinion findings (state.findings is optional until that track lands)
-  const prevFindings = new Map(findingsOf(consultChanged ? ({ findings: [] } as unknown as WorkflowState) : prev).map((f) => [f.id, f]));
+  const prevFindings = new Map(
+    findingsOf(consultChanged ? ({ findings: [] } as unknown as WorkflowState) : prev).map((f) => [
+      f.id,
+      f,
+    ]),
+  );
   for (const f of findingsOf(next)) {
     const before = prevFindings.get(f.id);
     const base = { findingId: f.id, ruleId: f.ruleId, severity: f.severity, title: f.title };
@@ -211,18 +227,24 @@ export function deriveRecordEvents(
     if (f.status !== was) {
       const when = f.resolvedAt ?? at;
       if (f.status === "accepted") push("finding_accepted", src, base, when);
-      else if (f.status === "overridden") push("finding_overridden", src, { ...base, reason: f.overrideReason ?? null }, when);
+      else if (f.status === "overridden")
+        push("finding_overridden", src, { ...base, reason: f.overrideReason ?? null }, when);
     }
   }
 
   // committed
   if (next.stage === "COMMITTED" && baseStage !== "COMMITTED") {
-    push("committed", src, {
-      committedAt: next.committedAt,
-      rowCount: next.rows.length,
-      rows: next.rows.map(rowSummary),
-      labs: next.labs.map((l) => l.name),
-    }, next.committedAt ?? at);
+    push(
+      "committed",
+      src,
+      {
+        committedAt: next.committedAt,
+        rowCount: next.rows.length,
+        rows: next.rows.map(rowSummary),
+        labs: next.labs.map((l) => l.name),
+      },
+      next.committedAt ?? at,
+    );
   }
 
   return out;

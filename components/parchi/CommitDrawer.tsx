@@ -125,7 +125,10 @@ export function CommitDrawer({
           className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm"
         >
           <span className="font-semibold text-ink">Consult record</span>
-          <code className="rounded bg-paper px-1.5 py-0.5 font-mono text-xs" title={commitHash ?? record.finalHash}>
+          <code
+            className="rounded bg-paper px-1.5 py-0.5 font-mono text-xs"
+            title={commitHash ?? record.finalHash}
+          >
             {(commitHash ?? record.finalHash).slice(0, 12)}
           </code>
           <span className="text-muted">{record.events.length} events</span>
@@ -170,7 +173,9 @@ export function CommitDrawer({
             className="rounded border border-line"
           />
           <div className="flex min-w-0 flex-1 flex-col items-start gap-2 text-sm">
-            <p className="text-ink">Next visit: scan this, or the QR at the top right of the paper</p>
+            <p className="text-ink">
+              Next visit: scan this, or the QR at the top right of the paper
+            </p>
             <button
               type="button"
               onClick={() => {

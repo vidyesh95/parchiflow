@@ -2,7 +2,11 @@ import { z } from "zod";
 import { LangCodeSchema } from "@/lib/clinical/schemas";
 import { getGeminiConfig } from "@/lib/env";
 import { checkRateLimit, getClientIp } from "@/lib/llm/rate-limit";
-import { buildTranslatePrompt, cleanTranslation, MAX_TRANSLATE_CHARS } from "@/lib/interpreter/translate";
+import {
+  buildTranslatePrompt,
+  cleanTranslation,
+  MAX_TRANSLATE_CHARS,
+} from "@/lib/interpreter/translate";
 
 const TIMEOUT_MS = 4500;
 const CACHE_MAX = 64;
@@ -13,7 +17,9 @@ const RequestSchema = z.object({
   to: LangCodeSchema,
 });
 
-type Body = { text: string } | { text: null; reason: "invalid" | "no_key" | "rate_limited" | "timeout" | "error" };
+type Body =
+  | { text: string }
+  | { text: null; reason: "invalid" | "no_key" | "rate_limited" | "timeout" | "error" };
 
 /** Tiny in-memory LRU (Map keeps insertion order). */
 const cache = new Map<string, string>();
@@ -42,7 +48,9 @@ function isTimeout(err: unknown): boolean {
   return err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
 }
 
-type GeminiBody = { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
+type GeminiBody = {
+  candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+};
 
 /** Warm-up ping (no Gemini call): the cockpit hits it when the interpreter is switched on so the
  * first real translation doesn't pay a cold start (dev compile / serverless boot). */

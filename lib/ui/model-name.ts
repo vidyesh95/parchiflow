@@ -3,7 +3,10 @@
  * Falls back to "Gemini" for anything that is not a recognisable gemini-* id.
  */
 export function friendlyModelName(id: string | null | undefined): string {
-  const raw = (id ?? "").trim().toLowerCase().replace(/^models\//, "");
+  const raw = (id ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/^models\//, "");
   if (!raw.startsWith("gemini")) return "Gemini";
   const parts = raw.split("-").slice(1).filter(Boolean);
   if (parts.length === 0) return "Gemini";

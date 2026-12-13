@@ -46,7 +46,12 @@ export function windowsOverlap(
 
 /** Normalized word tokens (letters/marks/digits, any script), lowercased. */
 export function echoTokens(t: string): string[] {
-  return t.normalize("NFC").toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+  return (
+    t
+      .normalize("NFC")
+      .toLowerCase()
+      .match(/[\p{L}\p{M}\p{N}]+/gu) ?? []
+  );
 }
 
 /**
@@ -96,7 +101,8 @@ function setSpeaking(v: boolean, discard = false): void {
   } else {
     if (!discard) {
       lastEndAt = t;
-      if (openStart !== null) pushWindow(speakWindows, { start: openStart, end: t, text: openText });
+      if (openStart !== null)
+        pushWindow(speakWindows, { start: openStart, end: t, text: openText });
     }
     openStart = null;
     openText = "";
@@ -176,7 +182,8 @@ export function stripEchoPrefixOf(utterance: string, spokenText: string): string
       if (toks.length === 0 || !toks.every((t, n) => seq[k + n] === t)) break;
       k += toks.length;
     }
-    if (wi > cut && k === seq.length && seq.length - j >= 2 && (seq.length - j) / seq.length >= 0.6) cut = wi;
+    if (wi > cut && k === seq.length && seq.length - j >= 2 && (seq.length - j) / seq.length >= 0.6)
+      cut = wi;
   }
   if (cut === 0 || cut >= words.length) return null;
   return words.slice(cut).join(" ");
@@ -217,7 +224,13 @@ export function subscribeSpeech(cb: (e: SpeechEvent) => void): () => void {
 
 /** Synthetic `end` (completed false) for a speak effect that was skipped (e.g. muted). */
 export function emitSyntheticSpeechEnd(e: { role?: VoiceRole; text: string; id?: string }): void {
-  emitSpeech({ role: e.role ?? "assistant", text: e.text, id: e.id, phase: "end", completed: false });
+  emitSpeech({
+    role: e.role ?? "assistant",
+    text: e.text,
+    id: e.id,
+    phase: "end",
+    completed: false,
+  });
 }
 
 function loadVoices(s: SpeechSynthesis): Promise<SpeechSynthesisVoice[]> {
@@ -284,7 +297,6 @@ export function pickVoice(
   }
   return null;
 }
-
 
 const hasHint = (name: string, hint: string): boolean => {
   const n = name.toLowerCase();
@@ -554,7 +566,9 @@ function enqueue(text: string, lang: LangCode, opts?: SpeakOpts): Promise<boolea
 
   if (item.priority === "assistant") {
     const key = normalizeTtsText(text);
-    const dup = aQueue.find((q) => q.lang === lang && q.role === item.role && normalizeTtsText(q.text) === key);
+    const dup = aQueue.find(
+      (q) => q.lang === lang && q.role === item.role && normalizeTtsText(q.text) === key,
+    );
     if (dup) {
       return new Promise<boolean>((resolve) => {
         dup.resolvers.push(resolve);
@@ -567,7 +581,10 @@ function enqueue(text: string, lang: LangCode, opts?: SpeakOpts): Promise<boolea
     item.resolvers.push(resolve);
     if (item.priority === "assistant") {
       aQueue.push(item);
-      while (aQueue.length + (current?.priority === "assistant" ? 1 : 0) > MAX_ASSISTANT_ITEMS && aQueue.length > 1) {
+      while (
+        aQueue.length + (current?.priority === "assistant" ? 1 : 0) > MAX_ASSISTANT_ITEMS &&
+        aQueue.length > 1
+      ) {
         dropItem(aQueue.shift() as Item); // oldest non-playing
       }
       syncGuard(); // window starts NOW, before any fetch
@@ -768,12 +785,18 @@ function urlWithin(req: TtsRequest, ms: number): Promise<string> {
 
 async function playItem(item: Item, failsafe: number): Promise<boolean> {
   if (typeof window !== "undefined" && typeof Audio !== "undefined") {
-    const url = await urlWithin({ text: item.text, lang: item.lang, role: item.role }, MANIFEST_WAIT_MS);
+    const url = await urlWithin(
+      { text: item.text, lang: item.lang, role: item.role },
+      MANIFEST_WAIT_MS,
+    );
     if (item.cancelled) return false;
     if (!isApiUrl(url) || Date.now() >= cloudBackoffUntil) {
       const ctl = new AbortController();
       item.ctl = ctl;
-      const cloudMs = item.priority === "assistant" && isApiUrl(url) ? ASSISTANT_CLOUD_TIMEOUT_MS : CLOUD_TIMEOUT_MS;
+      const cloudMs =
+        item.priority === "assistant" && isApiUrl(url)
+          ? ASSISTANT_CLOUD_TIMEOUT_MS
+          : CLOUD_TIMEOUT_MS;
       const { blob, timedOut } = await fetchAudioBlob(url, ctl, cloudMs);
       item.ctl = null;
       if (item.cancelled) return false;
@@ -799,7 +822,11 @@ async function playItem(item: Item, failsafe: number): Promise<boolean> {
  * Speech with a result: resolves when the utterance ends (or is dropped/cancelled);
  * `completed` is true only when it played to the end.
  */
-export async function speakDetailed(text: string, lang: LangCode, opts?: SpeakOpts): Promise<{ completed: boolean }> {
+export async function speakDetailed(
+  text: string,
+  lang: LangCode,
+  opts?: SpeakOpts,
+): Promise<{ completed: boolean }> {
   return { completed: await enqueue(text, lang, opts) };
 }
 

@@ -2,7 +2,10 @@ const DEFAULT_ORIGIN = "https://parchiflow.vercel.app";
 
 /** localhost, loopback, *.local and RFC1918 private LAN addresses: unreachable from a patient's phone. */
 export function isLocalHost(hostname: string): boolean {
-  const h = hostname.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  const h = hostname
+    .trim()
+    .toLowerCase()
+    .replace(/^\[|\]$/g, "");
   if (h === "localhost" || h === "127.0.0.1" || h === "::1" || h === "0.0.0.0") return true;
   if (h.endsWith(".local") || h.endsWith(".localhost")) return true;
   const m = /^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/.exec(h);

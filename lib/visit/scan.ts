@@ -1,7 +1,10 @@
 import { decodeVisit, findVisitCode } from "./codec";
 import type { PreviousVisit } from "./types";
 
-export type ScanResult = { kind: "visit"; visit: PreviousVisit } | { kind: "family" } | { kind: "other" };
+export type ScanResult =
+  | { kind: "visit"; visit: PreviousVisit }
+  | { kind: "family" }
+  | { kind: "other" };
 
 /** What a scanned / pasted QR text is: our visit code, the family explainer link, or something else. */
 export function classifyScan(text: string): ScanResult {
@@ -49,7 +52,10 @@ function sizeOf(source: QrSource): { w: number; h: number } {
   if (typeof HTMLVideoElement !== "undefined" && source instanceof HTMLVideoElement) {
     return { w: source.videoWidth, h: source.videoHeight };
   }
-  return { w: (source as ImageBitmap | HTMLCanvasElement).width, h: (source as ImageBitmap | HTMLCanvasElement).height };
+  return {
+    w: (source as ImageBitmap | HTMLCanvasElement).width,
+    h: (source as ImageBitmap | HTMLCanvasElement).height,
+  };
 }
 
 async function jsQrAt(source: QrSource, maxSide: number): Promise<string | null> {

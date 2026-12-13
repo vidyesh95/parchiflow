@@ -3,11 +3,22 @@ import contraData from "@/data/contraindications.json";
 import type { ContraRule } from "@/lib/contracts";
 import { getDrugById } from "@/lib/clinical/drug-matcher";
 import { secondOpinion, type SecondOpinionInput } from "@/lib/clinical/second-opinion";
-import type { Differential, LabTest, PrescriptionRow, SymptomChip, TranscriptLine } from "@/lib/clinical/types";
+import type {
+  Differential,
+  LabTest,
+  PrescriptionRow,
+  SymptomChip,
+  TranscriptLine,
+} from "@/lib/clinical/types";
 
 const DENGUE: Differential = { id: "dengue", name: "Dengue Fever", likelihood: "medium" };
 
-function line(id: string, text: string, speaker: TranscriptLine["speaker"] = "patient", ts = 1): TranscriptLine {
+function line(
+  id: string,
+  text: string,
+  speaker: TranscriptLine["speaker"] = "patient",
+  ts = 1,
+): TranscriptLine {
   return { id, speaker, text, lang: "en-IN", ts };
 }
 
@@ -71,7 +82,10 @@ describe("data/contraindications.json", () => {
 });
 
 describe("drug-disease: dengue", () => {
-  const transcript = [line("t1", "mujhe tez bukhar hai 2 din se"), line("t2", "write ibuprofen 400 tds", "doctor")];
+  const transcript = [
+    line("t1", "mujhe tez bukhar hai 2 din se"),
+    line("t2", "write ibuprofen 400 tds", "doctor"),
+  ];
   const base = {
     symptoms: [chip("fever", "tez bukhar", { durationDays: 2 })],
     differentials: [DENGUE],
@@ -79,7 +93,9 @@ describe("drug-disease: dengue", () => {
   };
 
   it("dengue + ibuprofen -> critical, cites fever line and ibuprofen row", () => {
-    const out = secondOpinion(input({ ...base, rows: [row(1, "brufen-400", "ibuprofen 400 tds")] }));
+    const out = secondOpinion(
+      input({ ...base, rows: [row(1, "brufen-400", "ibuprofen 400 tds")] }),
+    );
     const f = out.find((x) => x.ruleId === "dengue-nsaid");
     expect(f).toBeDefined();
     expect(f?.severity).toBe("critical");
@@ -93,11 +109,15 @@ describe("drug-disease: dengue", () => {
   });
 
   it("dengue + paracetamol -> no finding", () => {
-    expect(secondOpinion(input({ ...base, rows: [row(1, "dolo-650")], labs: [lab("CBC")] }))).toEqual([]);
+    expect(
+      secondOpinion(input({ ...base, rows: [row(1, "dolo-650")], labs: [lab("CBC")] })),
+    ).toEqual([]);
   });
 
   it("dengue + aspirin -> critical", () => {
-    const out = secondOpinion(input({ ...base, rows: [row(1, "ecosprin-75")], labs: [lab("CBC")] }));
+    const out = secondOpinion(
+      input({ ...base, rows: [row(1, "ecosprin-75")], labs: [lab("CBC")] }),
+    );
     expect(out.find((f) => f.ruleId === "dengue-aspirin")?.severity).toBe("critical");
   });
 
@@ -120,10 +140,15 @@ describe("drug-disease: dengue", () => {
 
 describe("stewardship: viral URTI", () => {
   const symptoms = [chip("cough", "khansi"), chip("runny_nose", "naak behna")];
-  const transcript = [line("t1", "khansi aur naak behna hai"), line("t2", "azithromycin 500 od", "doctor")];
+  const transcript = [
+    line("t1", "khansi aur naak behna hai"),
+    line("t2", "azithromycin 500 od", "doctor"),
+  ];
 
   it("URTI + azithromycin -> major stewardship", () => {
-    const out = secondOpinion(input({ symptoms, transcript, rows: [row(1, "azithral-500", "azithromycin 500 od")] }));
+    const out = secondOpinion(
+      input({ symptoms, transcript, rows: [row(1, "azithral-500", "azithromycin 500 od")] }),
+    );
     const f = out.find((x) => x.ruleId === "urti-antibiotic");
     expect(f?.severity).toBe("major");
     expect(f?.citations.transcriptLineIds).toEqual(expect.arrayContaining(["t1", "t2"]));
@@ -181,7 +206,9 @@ describe("age rules", () => {
     expect(ids(secondOpinion(input({ rows: [row(1, "ciplox-500")] })))).not.toContain("fq-child");
   });
   it("unknown age never triggers", () => {
-    expect(secondOpinion(input({ patient: { age: null }, rows: [row(1, "ciplox-500")] }))).toEqual([]);
+    expect(secondOpinion(input({ patient: { age: null }, rows: [row(1, "ciplox-500")] }))).toEqual(
+      [],
+    );
   });
   it("child 8 y + aspirin -> critical (Reye)", () => {
     const out = secondOpinion(input({ patient: { age: 8 }, rows: [row(1, "ecosprin-75")] }));
@@ -214,16 +241,22 @@ describe("allergy", () => {
     expect(f?.citations.rowIds).toEqual(["r1"]);
   });
   it("penicillin allergy + cefixime -> major cross-reactivity only", () => {
-    const out = secondOpinion(input({ patient: { age: 30, allergies: ["penicillin"] }, rows: [row(1, "taxim-o-200")] }));
+    const out = secondOpinion(
+      input({ patient: { age: 30, allergies: ["penicillin"] }, rows: [row(1, "taxim-o-200")] }),
+    );
     expect(ids(out)).toEqual(["allergy-penicillin-cephalosporin"]);
     expect(out[0].severity).toBe("major");
   });
   it("exact-drug allergy outside any class rule", () => {
-    const out = secondOpinion(input({ patient: { age: 30, allergies: ["metronidazole"] }, rows: [row(1, "metrogyl-400")] }));
+    const out = secondOpinion(
+      input({ patient: { age: 30, allergies: ["metronidazole"] }, rows: [row(1, "metrogyl-400")] }),
+    );
     expect(ids(out)).toEqual(["allergy-exact-drug"]);
   });
   it("no double-fire when a class rule already covers the row", () => {
-    const out = secondOpinion(input({ patient: { age: 30, allergies: ["amoxicillin"] }, rows: [row(1, "mox-500")] }));
+    const out = secondOpinion(
+      input({ patient: { age: 30, allergies: ["amoxicillin"] }, rows: [row(1, "mox-500")] }),
+    );
     expect(ids(out)).toEqual(["allergy-penicillin"]);
   });
   it("no allergies -> nothing", () => {
@@ -259,7 +292,9 @@ describe("drug-drug pairs", () => {
   });
 
   it("three NSAIDs give unique ids anchored on later rows", () => {
-    const out = secondOpinion(input({ rows: [row(1, "brufen-400"), row(2, "zerodol-p"), row(3, "meftal-spas")] }));
+    const out = secondOpinion(
+      input({ rows: [row(1, "brufen-400"), row(2, "zerodol-p"), row(3, "meftal-spas")] }),
+    );
     const nn = out.filter((f) => f.ruleId === "nsaid-nsaid");
     expect(nn.map((f) => f.id)).toEqual(["nsaid-nsaid:r2", "nsaid-nsaid:r3"]);
     expect(nn[1].citations.rowIds.toSorted()).toEqual(["r1", "r2", "r3"]);

@@ -86,7 +86,9 @@ export function ScanVisitDialog({ open, onClose, onLoadVisit, canLoad }: ScanVis
     (async () => {
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("no camera api");
-        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        const s = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+        });
         if (cancelled) {
           s.getTracks().forEach((t) => t.stop());
           return;
@@ -187,7 +189,8 @@ export function ScanVisitDialog({ open, onClose, onLoadVisit, canLoad }: ScanVis
               Scan old parchi
             </h2>
             <p className="text-xs text-muted">
-              Point the camera at the doctor&apos;s QR (top right of the paper). Nothing leaves this device.
+              Point the camera at the doctor&apos;s QR (top right of the paper). Nothing leaves this
+              device.
             </p>
           </div>
           <button type="button" onClick={onClose} className={btn}>
@@ -196,7 +199,13 @@ export function ScanVisitDialog({ open, onClose, onLoadVisit, canLoad }: ScanVis
         </header>
 
         <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-ink">
-          <video ref={videoRef} muted playsInline aria-label="Camera preview" className="size-full object-cover" />
+          <video
+            ref={videoRef}
+            muted
+            playsInline
+            aria-label="Camera preview"
+            className="size-full object-cover"
+          />
           {cameraOn ? null : (
             <p className="absolute inset-0 grid place-items-center px-4 text-center text-sm text-teal-50">
               Starting camera&hellip;
@@ -204,7 +213,10 @@ export function ScanVisitDialog({ open, onClose, onLoadVisit, canLoad }: ScanVis
           )}
         </div>
 
-        <output aria-live="polite" className={`block min-h-5 text-sm ${message ? "font-medium text-amber-800" : "text-muted"}`}>
+        <output
+          aria-live="polite"
+          className={`block min-h-5 text-sm ${message ? "font-medium text-amber-800" : "text-muted"}`}
+        >
           {message ?? (canLoad ? "" : MSG_BUSY)}
         </output>
 
@@ -218,7 +230,12 @@ export function ScanVisitDialog({ open, onClose, onLoadVisit, canLoad }: ScanVis
             aria-label="Choose photo of the old parchi"
             onChange={(e) => onFile(e.target.files?.[0])}
           />
-          <button type="button" disabled={working} onClick={() => fileRef.current?.click()} className={btn}>
+          <button
+            type="button"
+            disabled={working}
+            onClick={() => fileRef.current?.click()}
+            className={btn}
+          >
             Choose photo
           </button>
           <button type="button" disabled={working} onClick={() => void trySample()} className={btn}>
@@ -227,7 +244,10 @@ export function ScanVisitDialog({ open, onClose, onLoadVisit, canLoad }: ScanVis
         </div>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor={`${titleId}-paste`} className="text-xs font-semibold tracking-wider text-muted uppercase">
+          <label
+            htmlFor={`${titleId}-paste`}
+            className="text-xs font-semibold tracking-wider text-muted uppercase"
+          >
             Paste code
           </label>
           <textarea

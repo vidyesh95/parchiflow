@@ -18,7 +18,14 @@ describe("sha256", () => {
   });
 
   it("both paths agree on unicode and long inputs (padding boundaries)", async () => {
-    const inputs = ["मुझे बुखार है", "😀 é", "a".repeat(55), "a".repeat(56), "a".repeat(64), "x".repeat(1000)];
+    const inputs = [
+      "मुझे बुखार है",
+      "😀 é",
+      "a".repeat(55),
+      "a".repeat(56),
+      "a".repeat(64),
+      "x".repeat(1000),
+    ];
     for (const s of inputs) expect(sha256HexJs(s)).toBe(await sha256Hex(s));
   });
 

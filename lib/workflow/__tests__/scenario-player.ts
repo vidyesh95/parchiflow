@@ -19,15 +19,23 @@ export function playScenario(id: Scenario["id"]): { scenario: Scenario; snaps: W
   const { lang: _scenarioLang, ...patient } = scenario.patient;
   let now = 1_000_000;
   let state = workflowReducer(createInitialState(), { type: "NEW_PATIENT", now });
-  state = workflowReducer(state, { type: "SET_PATIENT", patch: { weightKg: undefined, ...patient } });
+  state = workflowReducer(state, {
+    type: "SET_PATIENT",
+    patch: { weightKg: undefined, ...patient },
+  });
 
   const snaps: WorkflowState[] = [];
   scenario.lines.forEach((l, i) => {
     now += l.delayMs;
     // The hook consumes (speaks/runs) pending effects before the next line.
-    if (state.effects.length > 0) state = workflowReducer(state, { type: "ACK_EFFECTS", ids: state.effects.map((e) => e.id) });
+    if (state.effects.length > 0)
+      state = workflowReducer(state, { type: "ACK_EFFECTS", ids: state.effects.map((e) => e.id) });
     if (state.askedEffectId && state.answerOpenAt === null) {
-      state = workflowReducer(state, { type: "ANSWER_WINDOW_OPEN", effectId: state.askedEffectId, now });
+      state = workflowReducer(state, {
+        type: "ANSWER_WINDOW_OPEN",
+        effectId: state.askedEffectId,
+        now,
+      });
     }
     const line: TranscriptLine = {
       id: `${id}${i}`,

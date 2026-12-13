@@ -14,10 +14,12 @@ import type {
 
 type ParsedRow = DictationParse["rows"][number];
 
-const DX_RE = /^\s*(?:the\s+)?(?:diagnosis|dx|nidan|निदान|डायग्नोसिस)\s*(?:is\b|hai\b|है|:|-)?\s*(.*)$/i;
+const DX_RE =
+  /^\s*(?:the\s+)?(?:diagnosis|dx|nidan|निदान|डायग्नोसिस)\s*(?:is\b|hai\b|है|:|-)?\s*(.*)$/i;
 const FORM_CUT_RE = /\b(?:tab|tablet|cap|capsule|syp|syrup|inj)\b/i;
 const ADVISE_RE = /\b(?:advise|advice|suggest|investigations?)\b/i;
-const TEST_SUFFIX_RE = /(?:test|tests|jaanch|jach|karwao|karao|karwana|karwa|kijiye|करवाओ|करवा|जांच)/;
+const TEST_SUFFIX_RE =
+  /(?:test|tests|jaanch|jach|karwao|karao|karwana|karwa|kijiye|करवाओ|करवा|जांच)/;
 
 /* ------------------------------------------------------------------ */
 /* Labs                                                                */
@@ -86,17 +88,26 @@ function strengthFrom(tokens: string[], idx: number): number {
   return base;
 }
 
-function parseSegment(formTerm: DrugForm | null, segTokens: string[], rawText: string): ParsedRow | null {
+function parseSegment(
+  formTerm: DrugForm | null,
+  segTokens: string[],
+  rawText: string,
+): ParsedRow | null {
   const matches = findMatches(segTokens);
   const claimed = new Set<number>();
   for (const m of matches) {
-    if (m.entry.category === "frequency" || m.entry.category === "meal" || m.entry.category === "duration") {
+    if (
+      m.entry.category === "frequency" ||
+      m.entry.category === "meal" ||
+      m.entry.category === "duration"
+    ) {
       for (let i = m.start; i < m.end; i++) claimed.add(i);
     }
   }
   const genDur = findDuration(segTokens);
   if (genDur) for (let i = genDur.start; i < genDur.end; i++) claimed.add(i);
-  const first = (cat: LexMatch["entry"]["category"]) => matches.find((m) => m.entry.category === cat);
+  const first = (cat: LexMatch["entry"]["category"]) =>
+    matches.find((m) => m.entry.category === cat);
 
   // "once at bedtime": the bedtime phrase is the schedule, "once" is just how often.
   const freqs = matches.filter((m) => m.entry.category === "frequency");
@@ -174,18 +185,100 @@ function parseSegment(formTerm: DrugForm | null, segTokens: string[], rawText: s
 
 /** Words that may open a bare spoken order ("Give paracetamol 650 ...", "Also cetirizine ..."). */
 const ORDER_LEADS = new Set([
-  "give", "prescribe", "prescribing", "start", "add", "also", "take", "continue", "put", "the", "a", "an", "him", "her",
-  "to", "then", "and", "plus", "next", "ok", "okay", "please", "now", "so", "let", "s", "lets", "we", "will", "can",
-  "rx", "patient", "doctor", "aur", "ani",
+  "give",
+  "prescribe",
+  "prescribing",
+  "start",
+  "add",
+  "also",
+  "take",
+  "continue",
+  "put",
+  "the",
+  "a",
+  "an",
+  "him",
+  "her",
+  "to",
+  "then",
+  "and",
+  "plus",
+  "next",
+  "ok",
+  "okay",
+  "please",
+  "now",
+  "so",
+  "let",
+  "s",
+  "lets",
+  "we",
+  "will",
+  "can",
+  "rx",
+  "patient",
+  "doctor",
+  "aur",
+  "ani",
 ]);
 /** Leads that make the line an order even with no schedule ("Add Dolo 650"). */
-const ORDER_VERBS = new Set(["give", "prescribe", "prescribing", "start", "add", "also", "take", "continue", "put"]);
+const ORDER_VERBS = new Set([
+  "give",
+  "prescribe",
+  "prescribing",
+  "start",
+  "add",
+  "also",
+  "take",
+  "continue",
+  "put",
+]);
 const SEGMENT_SPLIT = new Set(["and", "aur", "ani", "plus", "also", "then"]);
 /** First words that mean the line is not a drug name ("make it 5 days", "keep dolo for 3 days"). */
 const NOT_A_DRUG = new Set([
-  "make", "change", "set", "keep", "it", "that", "this", "line", "no", "not", "is", "are", "was", "has", "have", "had",
-  "what", "when", "how", "for", "with", "increase", "reduce", "extend", "total", "mg", "ml", "after", "before", "every",
-  "since", "from", "about", "around", "next", "last", "first", "second", "third", "only", "again", "same", "more",
+  "make",
+  "change",
+  "set",
+  "keep",
+  "it",
+  "that",
+  "this",
+  "line",
+  "no",
+  "not",
+  "is",
+  "are",
+  "was",
+  "has",
+  "have",
+  "had",
+  "what",
+  "when",
+  "how",
+  "for",
+  "with",
+  "increase",
+  "reduce",
+  "extend",
+  "total",
+  "mg",
+  "ml",
+  "after",
+  "before",
+  "every",
+  "since",
+  "from",
+  "about",
+  "around",
+  "next",
+  "last",
+  "first",
+  "second",
+  "third",
+  "only",
+  "again",
+  "same",
+  "more",
 ]);
 
 function splitSegments(tokens: string[]): string[][] {
@@ -278,7 +371,21 @@ function parseBareRows(allTokens: string[]): ParsedRow[] {
   return strong ? [row] : [];
 }
 
-const SCHEDULE_FILLER = new Set(["for", "a", "an", "day", "days", "time", "times", "daily", "of", "the", "x", "mg", "ml"]);
+const SCHEDULE_FILLER = new Set([
+  "for",
+  "a",
+  "an",
+  "day",
+  "days",
+  "time",
+  "times",
+  "daily",
+  "of",
+  "the",
+  "x",
+  "mg",
+  "ml",
+]);
 
 /** True when the tokens say only how often / how long / when ("three times a day for 3 days"), no name. */
 function isScheduleOnly(tokens: string[]): boolean {
@@ -316,15 +423,24 @@ function parseRowTokens(tokens: string[]): ParsedRow[] {
     const next = forms[i + 1];
     const segTokens = tokens.slice(form.end, next ? next.start : tokens.length);
     const seg = [...segTokens];
-    while (seg.length > 0 && ["and", "aur", "ani", "और", "आणि"].includes(seg[seg.length - 1] ?? "")) seg.pop();
-    const row = parseSegment(form.entry.term as DrugForm, seg, `${form.phrase} ${seg.join(" ")}`.trim());
+    while (seg.length > 0 && ["and", "aur", "ani", "और", "आणि"].includes(seg[seg.length - 1] ?? ""))
+      seg.pop();
+    const row = parseSegment(
+      form.entry.term as DrugForm,
+      seg,
+      `${form.phrase} ${seg.join(" ")}`.trim(),
+    );
     if (row) rows.push(row);
   });
   return rows;
 }
 
 /** What a spoken line says about a prescription: used to tell an order from chatter. */
-export function describeRx(text: string): { strength: boolean; frequency: boolean; duration: boolean } {
+export function describeRx(text: string): {
+  strength: boolean;
+  frequency: boolean;
+  duration: boolean;
+} {
   const tokens = canonicalizeSchedule(tokenize(normalize(text)));
   const matches = findMatches(tokens);
   const claimed = new Set<number>();
@@ -343,7 +459,10 @@ export function describeRx(text: string): { strength: boolean; frequency: boolea
 }
 
 /** Frequency / duration spoken in a short edit ("twice a day", "5 days", "for a week"). */
-export function extractSchedule(text: string): { frequency?: FrequencyCode; durationDays?: number } {
+export function extractSchedule(text: string): {
+  frequency?: FrequencyCode;
+  durationDays?: number;
+} {
   const tokens = canonicalizeSchedule(tokenize(normalize(text)));
   const matches = findMatches(tokens);
   const freq = matches.find((m) => m.entry.category === "frequency");
@@ -351,7 +470,11 @@ export function extractSchedule(text: string): { frequency?: FrequencyCode; dura
   const dur = matches.find((m) => m.entry.category === "duration");
   return {
     ...(freq ? { frequency: freq.entry.term as FrequencyCode } : {}),
-    ...(dur ? { durationDays: Number(dur.entry.term) } : generic ? { durationDays: generic.days } : {}),
+    ...(dur
+      ? { durationDays: Number(dur.entry.term) }
+      : generic
+        ? { durationDays: generic.days }
+        : {}),
   };
 }
 

@@ -15,8 +15,24 @@ import type { FrequencyCode } from "./types";
 
 const BIT = new Set(["0", "1", "zero"]);
 const NOT_NOTATION_NEXT = new Set([
-  "mg", "mcg", "ml", "gm", "g", "days", "day", "din", "week", "weeks", "hafta", "hafte", "times", "time", "baar",
-  "month", "months", "mahina",
+  "mg",
+  "mcg",
+  "ml",
+  "gm",
+  "g",
+  "days",
+  "day",
+  "din",
+  "week",
+  "weeks",
+  "hafta",
+  "hafte",
+  "times",
+  "time",
+  "baar",
+  "month",
+  "months",
+  "mahina",
 ]);
 
 function doseNotation(bits: number[]): FrequencyCode | null {
@@ -84,7 +100,9 @@ const MONTH_UNITS = new Set(["month", "months", "mahina", "mahine"]);
 const PER_DAY_FOLLOWERS = new Set(["mein", "me", "में", "ma"]);
 
 /** "N days / weeks / months" (Latin units, sane sizes) -> total days, plus the token span it used. */
-export function findDuration(tokens: string[]): { days: number; start: number; end: number } | null {
+export function findDuration(
+  tokens: string[],
+): { days: number; start: number; end: number } | null {
   for (let i = 0; i + 1 < tokens.length; i++) {
     const tok = tokens[i] ?? "";
     if (!/^\d+$/.test(tok)) continue;

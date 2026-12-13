@@ -12,7 +12,7 @@ export function DictatingBanner({ stage }: DictatingBannerProps) {
   const hint =
     stage === "COUNTDOWN"
       ? "Silence countdown running. Speak to keep dictating."
-      : "Dictate the prescription. Say \"done parchi\" or press D to finish.";
+      : 'Dictate the prescription. Say "done parchi" or press D to finish.';
   return (
     <div
       role="status"

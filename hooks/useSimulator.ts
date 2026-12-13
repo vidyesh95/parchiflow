@@ -29,7 +29,11 @@ const WORD_MS = 70;
 /** Real time for React to flush the ingested line and enqueue the assistant's reply prompt. */
 const REDUCER_SETTLE_MS = 150;
 
-const SPEAKER_LABEL: Partial<Record<VoiceRole, string>> = { child: "Child", parent_f: "Mother", parent_m: "Father" };
+const SPEAKER_LABEL: Partial<Record<VoiceRole, string>> = {
+  child: "Child",
+  parent_f: "Mother",
+  parent_m: "Father",
+};
 
 /** Plays a scenario's lines through ingest(), as if they were spoken. */
 export function useSimulator(options: UseSimulatorOptions): Simulator {
@@ -75,11 +79,14 @@ export function useSimulator(options: UseSimulatorOptions): Simulator {
       const sleep = (ms: number) =>
         new Promise<void>((resolve) => {
           wakeRef.current = resolve;
-          timerRef.current = setTimeout(() => {
-            timerRef.current = null;
-            wakeRef.current = null;
-            resolve();
-          }, Math.max(0, ms));
+          timerRef.current = setTimeout(
+            () => {
+              timerRef.current = null;
+              wakeRef.current = null;
+              resolve();
+            },
+            Math.max(0, ms),
+          );
         });
 
       // Never talk over the assistant: let any queued/playing prompt finish first.
@@ -109,12 +116,17 @@ export function useSimulator(options: UseSimulatorOptions): Simulator {
         }
         await waitAssistantIdle();
         if (!alive()) return;
-        const voiceRole: VoiceRole = line.speaker === "doctor" ? "doctor" : patientVoiceRole(scenario.patient, line.role);
+        const voiceRole: VoiceRole =
+          line.speaker === "doctor" ? "doctor" : patientVoiceRole(scenario.patient, line.role);
         if (o.ttsReadout) {
           await sleep(300 / o.speed);
           if (!alive()) return;
           await Promise.all([
-            speak(line.text, line.lang, { role: voiceRole, priority: "line", rate: o.speed === 2 ? 1.4 : 1 }),
+            speak(line.text, line.lang, {
+              role: voiceRole,
+              priority: "line",
+              rate: o.speed === 2 ? 1.4 : 1,
+            }),
             streamWords(line.text),
           ]);
         } else {
@@ -124,7 +136,8 @@ export function useSimulator(options: UseSimulatorOptions): Simulator {
         }
         if (!alive()) return;
         // Scenario `lang` only picks the TTS voice; the transcript language is detected from the text.
-        const speakerLabel = line.speaker === "patient" && line.role ? SPEAKER_LABEL[voiceRole] : undefined;
+        const speakerLabel =
+          line.speaker === "patient" && line.role ? SPEAKER_LABEL[voiceRole] : undefined;
         // Display-only translation (patient line -> English, doctor line -> patient language); the
         // clinical engine never reads it.
         const translation: IngestOptions["translation"] =

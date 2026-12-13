@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createIdGenerator, findingPrompt, parseDictation, resolveByVoice, validateRows } from "@/lib/clinical";
+import {
+  createIdGenerator,
+  findingPrompt,
+  parseDictation,
+  resolveByVoice,
+  validateRows,
+} from "@/lib/clinical";
 import type { PrescriptionRow } from "@/lib/clinical";
 import { misheardPrompt } from "@/lib/clinical/safety";
 import { fromState, verifyGrounding } from "@/lib/verify";
@@ -10,13 +16,24 @@ import type { WorkflowAction, WorkflowState } from "../types";
 let t = 5_000_000;
 let n = 0;
 const act = (s: WorkflowState, a: WorkflowAction): WorkflowState => workflowReducer(s, a);
-function say(state: WorkflowState, text: string, speaker: "doctor" | "patient" = "doctor"): WorkflowState {
+function say(
+  state: WorkflowState,
+  text: string,
+  speaker: "doctor" | "patient" = "doctor",
+): WorkflowState {
   t += 1000;
-  return act(state, { type: "UTTERANCE", line: { id: `ts${n++}`, speaker, text, lang: "en-IN", ts: t }, source: "simulator" });
+  return act(state, {
+    type: "UTTERANCE",
+    line: { id: `ts${n++}`, speaker, text, lang: "en-IN", ts: t },
+    source: "simulator",
+  });
 }
-const spoken = (s: WorkflowState): string[] => s.effects.flatMap((e) => (e.type === "speak" ? [e.text] : []));
-const questions = (s: WorkflowState): string[] => spoken(s).filter((x) => x.startsWith("Doctor, ") && x.endsWith("?"));
-const clear = (s: WorkflowState): WorkflowState => act(s, { type: "ACK_EFFECTS", ids: s.effects.map((e) => e.id) });
+const spoken = (s: WorkflowState): string[] =>
+  s.effects.flatMap((e) => (e.type === "speak" ? [e.text] : []));
+const questions = (s: WorkflowState): string[] =>
+  spoken(s).filter((x) => x.startsWith("Doctor, ") && x.endsWith("?"));
+const clear = (s: WorkflowState): WorkflowState =>
+  act(s, { type: "ACK_EFFECTS", ids: s.effects.map((e) => e.id) });
 const openWindow = (s: WorkflowState): WorkflowState =>
   s.askedEffectId ? act(s, { type: "ANSWER_WINDOW_OPEN", effectId: s.askedEffectId, now: t }) : s;
 const dengue = (s: WorkflowState) => s.findings.find((f) => f.ruleId === "dengue-nsaid");
@@ -33,7 +50,8 @@ const DROP_COVERED =
   "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Paracetamol already covers the fever. Shall I drop Ibuprofen?";
 
 describe("two-stage hold: misheard medicine first, finding second", () => {
-  const held = () => dictate(patient(34), "Tab Ibuprofen 400 BD for 3 days. Tab Dola 650 TDS for 5 days.");
+  const held = () =>
+    dictate(patient(34), "Tab Ibuprofen 400 BD for 3 days. Tab Dola 650 TDS for 5 days.");
 
   it("one utterance with a misheard drug and a dengue NSAID asks only the misheard question", () => {
     const s = held();
@@ -116,17 +134,28 @@ describe("misheard prompts", () => {
     const r = parseDictation(text, "en-IN").rows[0]!;
     return { ...r, id: nextId("row"), line: 3, flags: [], confirmed: false, ...patch };
   };
-  const flagOf = (row: PrescriptionRow) => validateRows([row], { age: 40 })[0]!.flags.find((f) => f.kind === "low_confidence");
+  const flagOf = (row: PrescriptionRow) =>
+    validateRows([row], { age: 40 })[0]!.flags.find((f) => f.kind === "low_confidence");
 
   it("formats the three shapes", () => {
-    expect(misheardPrompt(2, ["Dolo 650"])).toBe("Doctor, I may have misheard line 2. Did you mean Dolo 650?");
-    expect(misheardPrompt(2, ["Dolo 650", "Calpol 500"])).toBe("Doctor, I may have misheard line 2. Did you mean Dolo 650 or Calpol 500?");
-    expect(misheardPrompt(4, ["A", "B", "C"])).toBe("Doctor, I may have misheard line 4. Did you mean A, B or C?");
-    expect(misheardPrompt(5, [])).toBe("Doctor, I didn't catch the medicine on line 5. Please say it again.");
+    expect(misheardPrompt(2, ["Dolo 650"])).toBe(
+      "Doctor, I may have misheard line 2. Did you mean Dolo 650?",
+    );
+    expect(misheardPrompt(2, ["Dolo 650", "Calpol 500"])).toBe(
+      "Doctor, I may have misheard line 2. Did you mean Dolo 650 or Calpol 500?",
+    );
+    expect(misheardPrompt(4, ["A", "B", "C"])).toBe(
+      "Doctor, I may have misheard line 4. Did you mean A, B or C?",
+    );
+    expect(misheardPrompt(5, [])).toBe(
+      "Doctor, I didn't catch the medicine on line 5. Please say it again.",
+    );
   });
 
   it("one candidate: a fuzzy-only match is confirmed, brand / generic / alias matches are not", () => {
-    expect(flagOf(rowOf("Tab Dola 650 TDS for 5 days"))?.prompt).toBe("Doctor, I may have misheard line 3. Did you mean Dolo 650?");
+    expect(flagOf(rowOf("Tab Dola 650 TDS for 5 days"))?.prompt).toBe(
+      "Doctor, I may have misheard line 3. Did you mean Dolo 650?",
+    );
     for (const ok of ["Tab Dolo 650 TDS", "Tab Paracetamol 650 TDS", "Tab Ibuprofen 400 BD"]) {
       expect(flagOf(rowOf(ok))).toBeUndefined();
     }
@@ -139,13 +168,18 @@ describe("misheard prompts", () => {
     expect(multi?.prompt).toMatch(/^Doctor, I may have misheard line 3\. Did you mean .+ or .+\?$/);
     expect(multi!.options.filter((o) => o.action === "replace").length).toBeGreaterThanOrEqual(2);
     const none = flagOf(rowOf("Tab Dolo 650 TDS", { rawText: "Tab Zzyzxq", confidence: 0.4 }));
-    expect(none?.prompt).toBe("Doctor, I didn't catch the medicine on line 3. Please say it again.");
+    expect(none?.prompt).toBe(
+      "Doctor, I didn't catch the medicine on line 3. Please say it again.",
+    );
   });
 
   it("resolveByVoice strips yes-words; a bare yes only picks a single low_confidence candidate", () => {
     const flag = flagOf(rowOf("Tab Dola 650 TDS for 5 days"))!;
     const dolo = flag.options.findIndex((o) => o.action === "replace");
-    expect(resolveByVoice("Haan, Dolo 650.", [flag])).toEqual({ flagId: flag.id, optionIndex: dolo });
+    expect(resolveByVoice("Haan, Dolo 650.", [flag])).toEqual({
+      flagId: flag.id,
+      optionIndex: dolo,
+    });
     expect(resolveByVoice("haan", [flag])).toEqual({ flagId: flag.id, optionIndex: dolo });
     expect(resolveByVoice("Yes.", [flag])).toEqual({ flagId: flag.id, optionIndex: dolo });
     const multi = flagOf(rowOf("Tab Calpol 250 TDS", { confidence: 0.7 }))!;
@@ -162,7 +196,9 @@ describe("spoken alternative: swap when the safer drug is missing", () => {
 
   it("asks to swap, accept replaces the row with the rule's drug, and says so", () => {
     let s = swapState();
-    expect(questions(s)).toEqual(["Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I replace it with Paracetamol 650?"]);
+    expect(questions(s)).toEqual([
+      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I replace it with Paracetamol 650?",
+    ]);
     s = clear(openWindow(s));
     s = say(s, "haan");
     expect(s.rows).toHaveLength(1);
@@ -207,7 +243,16 @@ describe("spoken alternative: swap when the safer drug is missing", () => {
         symptoms: [],
         askedKeys: [],
         diagnosis: null,
-        rxRows: [{ rawText: "Tab Ibuprofen 400 TDS for 3 days", drugName: "Ibuprofen 400", strengthMg: 400, frequency: "TDS", durationDays: 3, meal: "any" }],
+        rxRows: [
+          {
+            rawText: "Tab Ibuprofen 400 TDS for 3 days",
+            drugName: "Ibuprofen 400",
+            strengthMg: 400,
+            frequency: "TDS",
+            durationDays: 3,
+            meal: "any",
+          },
+        ],
         labs: [],
       },
     });
@@ -216,8 +261,15 @@ describe("spoken alternative: swap when the safer drug is missing", () => {
 
   it("a child under 12 gets no swap offer: plain drop wording and the plain ack", () => {
     let s = dictate(patient(8), "Tab Ibuprofen 400 TDS for 3 days");
-    expect(questions(s)).toEqual(["Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop it from the prescription?"]);
-    expect(findingPrompt({ ruleId: "dengue-nsaid", title: "" }, "Ibuprofen", { age: 8, rxMolecules: ["paracetamol"] })).toBe(
+    expect(questions(s)).toEqual([
+      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop it from the prescription?",
+    ]);
+    expect(
+      findingPrompt({ ruleId: "dengue-nsaid", title: "" }, "Ibuprofen", {
+        age: 8,
+        rxMolecules: ["paracetamol"],
+      }),
+    ).toBe(
       "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I drop it from the prescription?",
     );
     s = clear(openWindow(s));
@@ -227,7 +279,9 @@ describe("spoken alternative: swap when the safer drug is missing", () => {
   });
 
   it("unknown age counts as 'applies'", () => {
-    expect(findingPrompt({ ruleId: "dengue-nsaid", title: "" }, "Ibuprofen", { age: null })).toMatch(/replace it with Paracetamol 650/);
+    expect(
+      findingPrompt({ ruleId: "dengue-nsaid", title: "" }, "Ibuprofen", { age: null }),
+    ).toMatch(/replace it with Paracetamol 650/);
   });
 
   it("drop without alternative but with an ack hint (fq-child): 'Dropped.' + hint", () => {
@@ -253,18 +307,33 @@ describe("spoken alternative: swap when the safer drug is missing", () => {
   });
 
   it("fq-child offers zinc only while diarrhoea / gastroenteritis is active", () => {
-    const scope = (key: string) => ({ symptoms: [{ key, negated: false }], differentials: [], diagnosis: null });
+    const scope = (key: string) => ({
+      symptoms: [{ key, negated: false }],
+      differentials: [],
+      diagnosis: null,
+    });
     const base = { age: 6, rxMolecules: ["paracetamol"] };
     const rule = { ruleId: "fq-child", title: "" };
     expect(findingPrompt(rule, "Ciprofloxacin", { ...base, scope: scope("diarrhoea") })).toMatch(
       /Shall I replace it with Zinc 20 mg for 14 days\?$/,
     );
-    expect(findingPrompt(rule, "Ciprofloxacin", { ...base, scope: scope("cough") })).toMatch(/Shall I drop it from the prescription\?$/);
-    expect(findingPrompt(rule, "Ciprofloxacin", base)).toMatch(/Shall I drop it from the prescription\?$/);
-    const negated = { symptoms: [{ key: "diarrhoea", negated: true }], differentials: [], diagnosis: null };
+    expect(findingPrompt(rule, "Ciprofloxacin", { ...base, scope: scope("cough") })).toMatch(
+      /Shall I drop it from the prescription\?$/,
+    );
+    expect(findingPrompt(rule, "Ciprofloxacin", base)).toMatch(
+      /Shall I drop it from the prescription\?$/,
+    );
+    const negated = {
+      symptoms: [{ key: "diarrhoea", negated: true }],
+      differentials: [],
+      diagnosis: null,
+    };
     expect(findingPrompt(rule, "Ciprofloxacin", { ...base, scope: negated })).toMatch(/drop it/);
     expect(
-      findingPrompt(rule, "Ciprofloxacin", { ...base, scope: { symptoms: [], differentials: [], diagnosis: "acute gastroenteritis" } }),
+      findingPrompt(rule, "Ciprofloxacin", {
+        ...base,
+        scope: { symptoms: [], differentials: [], diagnosis: "acute gastroenteritis" },
+      }),
     ).toMatch(/replace it with Zinc/);
   });
 

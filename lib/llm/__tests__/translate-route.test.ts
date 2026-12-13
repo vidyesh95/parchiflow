@@ -32,7 +32,12 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("POST /api/translate", () => {
   it("rejects bad input with 200 + invalid", async () => {
-    for (const b of ["{nope", { text: "", from: "en-IN", to: "hi-IN" }, { text: "hi", from: "xx", to: "hi-IN" }, { text: "a".repeat(401), from: "en-IN", to: "hi-IN" }]) {
+    for (const b of [
+      "{nope",
+      { text: "", from: "en-IN", to: "hi-IN" },
+      { text: "hi", from: "xx", to: "hi-IN" },
+      { text: "a".repeat(401), from: "en-IN", to: "hi-IN" },
+    ]) {
       const res = await POST(req(b));
       expect(res.status).toBe(200);
       expect(await res.json()).toEqual({ text: null, reason: "invalid" });
@@ -55,7 +60,9 @@ describe("POST /api/translate", () => {
     const b = await POST(req(body));
     expect(await b.json()).toEqual({ text: "क्या आपको बुखार है?" });
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    const sent = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as { generationConfig: { temperature: number } };
+    const sent = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as {
+      generationConfig: { temperature: number };
+    };
     expect(sent.generationConfig.temperature).toBe(0.2);
   });
 

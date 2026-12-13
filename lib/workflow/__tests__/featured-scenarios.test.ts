@@ -22,7 +22,14 @@ describe("featured simulator scenarios", () => {
       "malayalam-diabetic",
     ]);
     expect(more.every((s) => !s.featured)).toBe(true);
-    expect(more.map((s) => s.patient.lang)).toEqual(["en-IN", "kn-IN", "ta-IN", "te-IN", "gu-IN", "ml-IN"]);
+    expect(more.map((s) => s.patient.lang)).toEqual([
+      "en-IN",
+      "kn-IN",
+      "ta-IN",
+      "te-IN",
+      "gu-IN",
+      "ml-IN",
+    ]);
   });
 
   it("keeps the fixture scenarios (not featured)", () => {
@@ -52,7 +59,8 @@ describe("featured simulator scenarios", () => {
     for (const s of SCENARIOS.filter((x) => x.featured || x.more)) {
       const spoken = s.lines.filter((l) => !l.noise);
       for (const l of spoken) {
-        if (l.speaker === "patient" && s.patient.lang !== "en-IN") expect(l.en, `${s.id}: ${l.text}`).toBeTruthy();
+        if (l.speaker === "patient" && s.patient.lang !== "en-IN")
+          expect(l.en, `${s.id}: ${l.text}`).toBeTruthy();
         if (l.interp) {
           expect(l.speaker).toBe("doctor");
           expect(detectLang(l.text).lang, `${s.id}: ${l.text}`).toBe("en-IN");
@@ -60,7 +68,11 @@ describe("featured simulator scenarios", () => {
         }
       }
       // A non-English consult interprets at least one doctor question.
-      if (s.patient.lang !== "en-IN") expect(spoken.some((l) => l.interp), s.id).toBe(true);
+      if (s.patient.lang !== "en-IN")
+        expect(
+          spoken.some((l) => l.interp),
+          s.id,
+        ).toBe(true);
     }
   });
 });

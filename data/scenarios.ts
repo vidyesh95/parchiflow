@@ -300,8 +300,7 @@ export const SCENARIOS: Scenario[] = [
   {
     id: "fever-hinglish",
     title: "Fever - Hinglish",
-    subtitle:
-      "Dengue nudges, regional instructions, generic savings, review then confirm",
+    subtitle: "Dengue nudges, regional instructions, generic savings, review then confirm",
     patient: {
       name: "Ramesh Kumar",
       age: 34,
@@ -353,8 +352,7 @@ export const SCENARIOS: Scenario[] = [
   {
     id: "gastric-marathi",
     title: "Gastric - Marathi",
-    subtitle:
-      "Marathi symptom idioms, red-flag nudges, H. pylori lab, Marathi instructions",
+    subtitle: "Marathi symptom idioms, red-flag nudges, H. pylori lab, Marathi instructions",
     patient: {
       name: "Sunita Patil",
       age: 46,
@@ -400,8 +398,7 @@ export const SCENARIOS: Scenario[] = [
   {
     id: "noisy-lasa",
     title: "Noisy clinic - LASA + overdose",
-    subtitle:
-      "Noise gate, look-alike azithromycin prompt, paracetamol overdose, voice fixes",
+    subtitle: "Noise gate, look-alike azithromycin prompt, paracetamol overdose, voice fixes",
     patient: {
       name: "Anita Sharma",
       age: 41,
@@ -664,8 +661,7 @@ export const SCENARIOS: Scenario[] = [
     id: "tamil-child",
     more: true,
     title: "தமிழ் Tamil · child",
-    subtitle:
-      "Mother explains in Tamil; Ciprofloxacin for a 6-year-old swapped for Zinc by voice",
+    subtitle: "Mother explains in Tamil; Ciprofloxacin for a 6-year-old swapped for Zinc by voice",
     patient: {
       name: "Kavin Murugan",
       age: 6,

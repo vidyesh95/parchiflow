@@ -87,7 +87,8 @@ export function applicableAlternative(
 ): ResolvedAlternative | null {
   const alt = rule?.alternative;
   if (!alt) return null;
-  if (typeof age === "number" && alt.minAgeYears !== undefined && age < alt.minAgeYears) return null;
+  if (typeof age === "number" && alt.minAgeYears !== undefined && age < alt.minAgeYears)
+    return null;
   if (alt.whenConditions && !anyConditionActive(alt.whenConditions, scope)) return null;
   const drug = getDrugById(alt.drugId);
   if (!drug) return null;
@@ -161,7 +162,8 @@ export function findingPrompt(
     case "fq-child":
     case "aspirin-child": {
       const an = typeof ctx.age === "number" && /^(8|11|18)/.test(String(ctx.age));
-      const who = typeof ctx.age === "number" ? `${an ? "an" : "a"} ${ctx.age}-year-old` : "a child";
+      const who =
+        typeof ctx.age === "number" ? `${an ? "an" : "a"} ${ctx.age}-year-old` : "a child";
       const base = `Doctor, ${drug} is not recommended for ${who}.`;
       const alt = applicableAlternative(getContraRule(f.ruleId), ctx.age, ctx.scope);
       if (alt && !ctx.rxMolecules?.includes(alt.drug.molecule)) {
@@ -220,14 +222,19 @@ function resolveRows(rows: PrescriptionRow[]): ResolvedRow[] {
   const out: ResolvedRow[] = [];
   for (const row of rows) {
     const drug =
-      getDrugById(row.drugId) ?? (row.drugId ? undefined : matchDrug(row.rawText || row.brand).drug);
+      getDrugById(row.drugId) ??
+      (row.drugId ? undefined : matchDrug(row.rawText || row.brand).drug);
     if (drug) out.push({ row, drug, molecule: drug.molecule });
   }
   return out.toSorted((a, b) => a.row.line - b.row.line || a.row.id.localeCompare(b.row.id));
 }
 
 const norm = normalizeForCommand;
-const keyOf = (s: string): string => s.trim().toLowerCase().replace(/[\s_]+/g, "-");
+const keyOf = (s: string): string =>
+  s
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, "-");
 const wordsOf = (s: string): string => s.toLowerCase().replace(/[_-]+/g, " ");
 const rowLabel = (r: ResolvedRow): string => `${r.row.brand || r.drug.brand} (${r.molecule})`;
 
@@ -266,7 +273,11 @@ interface ConditionHit {
   diagnosis: string | null;
 }
 
-function conditionHit(conditions: string[], input: SecondOpinionInput, active: SymptomChip[]): ConditionHit {
+function conditionHit(
+  conditions: string[],
+  input: SecondOpinionInput,
+  active: SymptomChip[],
+): ConditionHit {
   const chips = active.filter((s) => conditions.includes(s.key));
   const differentials = input.differentials.filter((d) => conditions.includes(d.id));
   const dx = input.diagnosis ? wordsOf(input.diagnosis) : "";
@@ -287,7 +298,9 @@ function chipsForDifferential(d: Differential, active: SymptomChip[]): SymptomCh
 function isExcluded(rule: ContraRule, input: SecondOpinionInput, active: SymptomChip[]): boolean {
   const { excludes, excludeFeverMinDays } = rule.trigger;
   const dx = input.diagnosis ? wordsOf(input.diagnosis) : "";
-  if (excludes?.some((e) => active.some((s) => s.key === e) || (dx !== "" && dx.includes(wordsOf(e))))) {
+  if (
+    excludes?.some((e) => active.some((s) => s.key === e) || (dx !== "" && dx.includes(wordsOf(e))))
+  ) {
     return true;
   }
   if (excludeFeverMinDays !== undefined) {
@@ -299,7 +312,9 @@ function isExcluded(rule: ContraRule, input: SecondOpinionInput, active: Symptom
 function reasonFromHit(hit: ConditionHit): string[] {
   const steps: string[] = [];
   if (hit.differentials.length > 0) {
-    steps.push(`Differential: ${hit.differentials.map((d) => `${d.name} (${d.likelihood})`).join(", ")}.`);
+    steps.push(
+      `Differential: ${hit.differentials.map((d) => `${d.name} (${d.likelihood})`).join(", ")}.`,
+    );
   }
   if (hit.diagnosis) steps.push(`Diagnosis recorded: ${hit.diagnosis}.`);
   if (hit.chips.length > 0) {
@@ -325,7 +340,11 @@ function finding(
     severity: rule.severity,
     title: rule.title,
     reasoning: [...reasoning.slice(0, 3), rule.rationale],
-    citations: { transcriptLineIds: uniq(transcriptLineIds), rowIds: uniq(rowIds), ruleIds: [rule.id] },
+    citations: {
+      transcriptLineIds: uniq(transcriptLineIds),
+      rowIds: uniq(rowIds),
+      ruleIds: [rule.id],
+    },
     suggestion: rule.suggestion,
     source: rule.source,
     status: "open",
@@ -371,25 +390,25 @@ function evalConditionDrug(rule: ContraRule, ctx: Ctx): SecondOpinionFinding[] {
 function evalAge(rule: ContraRule, ctx: Ctx): SecondOpinionFinding[] {
   const { molecules = [], maxAgeYears } = rule.trigger;
   const age = ctx.input.patient.age;
-  if (age === null || age === undefined || maxAgeYears === undefined || age >= maxAgeYears) return [];
+  if (age === null || age === undefined || maxAgeYears === undefined || age >= maxAgeYears)
+    return [];
   return ctx.rows
     .filter((r) => molecules.includes(r.molecule))
     .map((r) =>
       finding(
         rule,
         r.row.id,
-        [`Patient age is ${age} years (rule applies under ${maxAgeYears}).`, `Prescribed: ${rowLabel(r)} on line ${r.row.line}.`],
+        [
+          `Patient age is ${age} years (rule applies under ${maxAgeYears}).`,
+          `Prescribed: ${rowLabel(r)} on line ${r.row.line}.`,
+        ],
         lineIdsForRow(r, ctx.input.transcript),
         [r.row.id],
       ),
     );
 }
 
-function evalAllergy(
-  rule: ContraRule,
-  ctx: Ctx,
-  coveredRows: Set<string>,
-): SecondOpinionFinding[] {
+function evalAllergy(rule: ContraRule, ctx: Ctx, coveredRows: Set<string>): SecondOpinionFinding[] {
   const allergies = (ctx.input.patient.allergies ?? []).map(keyOf).filter(Boolean);
   if (allergies.length === 0) return [];
   const { conditions = [], molecules = [] } = rule.trigger;
@@ -411,8 +430,14 @@ function evalAllergy(
       finding(
         rule,
         r.row.id,
-        [`Recorded allergy: ${matched.replace(/-/g, " ")}.`, `Prescribed: ${rowLabel(r)} on line ${r.row.line}.`],
-        [...lineHit(ctx.input.transcript, matched.replace(/-/g, " ")).map((l) => l.id), ...lineIdsForRow(r, ctx.input.transcript)],
+        [
+          `Recorded allergy: ${matched.replace(/-/g, " ")}.`,
+          `Prescribed: ${rowLabel(r)} on line ${r.row.line}.`,
+        ],
+        [
+          ...lineHit(ctx.input.transcript, matched.replace(/-/g, " ")).map((l) => l.id),
+          ...lineIdsForRow(r, ctx.input.transcript),
+        ],
         [r.row.id],
       ),
     );
@@ -453,7 +478,10 @@ function evalMissingDrug(rule: ContraRule, ctx: Ctx): SecondOpinionFinding[] {
     finding(
       rule,
       null,
-      [...reasonFromHit(hit), `No ${expects.join(" / ").toUpperCase()} on the prescription (${ctx.rows.length} line(s)).`],
+      [
+        ...reasonFromHit(hit),
+        `No ${expects.join(" / ").toUpperCase()} on the prescription (${ctx.rows.length} line(s)).`,
+      ],
       conditionLines(hit, ctx),
       [],
     ),
@@ -482,9 +510,7 @@ function evalDrugDrug(rule: ContraRule, ctx: Ctx): SecondOpinionFinding[] {
     return finding(
       rule,
       anchor.row.id,
-      [
-        `Prescribed together: ${all.map((r) => `${rowLabel(r)} line ${r.row.line}`).join(" + ")}.`,
-      ],
+      [`Prescribed together: ${all.map((r) => `${rowLabel(r)} line ${r.row.line}`).join(" + ")}.`],
       all.flatMap((r) => lineIdsForRow(r, ctx.input.transcript)),
       all.map((r) => r.row.id),
     );

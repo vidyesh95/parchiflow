@@ -4,14 +4,22 @@ import { parseDictation } from "@/lib/clinical/rx-parser";
 
 describe("stripEchoPrefixOf: prompt + reply merged into one final", () => {
   it("keeps the doctor's command after our own prompt", () => {
-    expect(stripEchoPrefixOf("Listening doctor new patient", "Listening, doctor.")).toBe("new patient");
+    expect(stripEchoPrefixOf("Listening doctor new patient", "Listening, doctor.")).toBe(
+      "new patient",
+    );
     expect(
-      stripEchoPrefixOf("prescription ready for your review doctor done parchi", "Prescription ready for your review, doctor."),
+      stripEchoPrefixOf(
+        "prescription ready for your review doctor done parchi",
+        "Prescription ready for your review, doctor.",
+      ),
     ).toBe("done parchi");
     // Chrome caught only the tail of a long prompt.
-    expect(stripEchoPrefixOf("for your review doctor done parchi", "Prescription ready for your review, doctor.")).toBe(
-      "done parchi",
-    );
+    expect(
+      stripEchoPrefixOf(
+        "for your review doctor done parchi",
+        "Prescription ready for your review, doctor.",
+      ),
+    ).toBe("done parchi");
   });
 
   it("never cuts a real reply that repeats part of the question", () => {
@@ -20,15 +28,20 @@ describe("stripEchoPrefixOf: prompt + reply merged into one final", () => {
     expect(stripEchoPrefixOf("Dolo 650", q)).toBeNull();
     expect(stripEchoPrefixOf("Yes, Dolo 650", q)).toBeNull();
     expect(stripEchoPrefixOf("Doctor, mala taap aahe", "Listening, doctor.")).toBeNull();
-    expect(stripEchoPrefixOf("Azithromycin", "Doctor, did you mean Azithromycin 500mg or Erythromycin?")).toBeNull();
+    expect(
+      stripEchoPrefixOf("Azithromycin", "Doctor, did you mean Azithromycin 500mg or Erythromycin?"),
+    ).toBeNull();
   });
 
   it("never cuts replies that echo the middle of a prompt (review findings)", () => {
     const lasa = "Doctor, did you mean Azithromycin 500mg or Erythromycin?";
     expect(stripEchoPrefixOf("Azithromycin 500mg or Erythromycin 250 OD", lasa)).toBeNull();
     expect(stripEchoPrefixOf("Azithromycin 500mg OD for 3 days", lasa)).toBeNull();
-    const allergy = "Doctor, Amoxicillin clavulanate conflicts with the recorded allergy. Shall I drop it from the prescription?";
-    expect(stripEchoPrefixOf("Drop it from the prescription and add paracetamol", allergy)).toBeNull();
+    const allergy =
+      "Doctor, Amoxicillin clavulanate conflicts with the recorded allergy. Shall I drop it from the prescription?";
+    expect(
+      stripEchoPrefixOf("Drop it from the prescription and add paracetamol", allergy),
+    ).toBeNull();
     expect(stripEchoPrefixOf("Amoxicillin clavulanate 625mg BD", allergy)).toBeNull();
     expect(stripEchoPrefixOf("Ordered CBC and NS1", "Ordered.")).toBeNull();
   });

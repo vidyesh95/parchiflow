@@ -22,7 +22,14 @@ import type { PreviousVisit } from "@/lib/visit/types";
  * SAFETY_HOLD → ring frozen, amber row(s), TTS prompt; needs voice/tap resolve
  * COMMITTED   → finalized; print / WhatsApp / ABDM outputs shown
  */
-export type Stage = "IDLE" | "LISTENING" | "DICTATING" | "COUNTDOWN" | "REVIEW" | "SAFETY_HOLD" | "COMMITTED";
+export type Stage =
+  | "IDLE"
+  | "LISTENING"
+  | "DICTATING"
+  | "COUNTDOWN"
+  | "REVIEW"
+  | "SAFETY_HOLD"
+  | "COMMITTED";
 
 export type InputSource = "mic" | "simulator" | "text" | "hotkey";
 
@@ -130,7 +137,11 @@ export type WorkflowAction =
       speakerFixed?: boolean;
     }
   /** Display-only: sets the translation sub-line of an existing transcript line. No re-analysis. */
-  | { type: "ATTACH_TRANSLATION"; id: string; translation: NonNullable<TranscriptLine["translation"]> }
+  | {
+      type: "ATTACH_TRANSLATION";
+      id: string;
+      translation: NonNullable<TranscriptLine["translation"]>;
+    }
   | { type: "FILTERED"; line: TranscriptLine }
   | { type: "RESOLVE_FLAG"; flagId: string; optionIndex: number; now: number }
   | {

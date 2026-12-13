@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { detectCommand } from "@/lib/clinical/commands";
 
-const CTXS = [{}, { stage: "LISTENING", symptomCount: 1 }, { stage: "REVIEW", itemCount: 2 }] as const;
+const CTXS = [
+  {},
+  { stage: "LISTENING", symptomCount: 1 },
+  { stage: "REVIEW", itemCount: 2 },
+] as const;
 
 describe("repeat_previous command", () => {
   it.each([

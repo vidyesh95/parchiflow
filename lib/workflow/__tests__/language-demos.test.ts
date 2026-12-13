@@ -27,7 +27,9 @@ describe("kannada-dengue", () => {
   it("reads the Kannada patient: fever x4 days, body ache, then headache and eye pain", () => {
     const afterAnswer = snaps[lineIndex(texts, "ಹೌದು")]!;
     expect(symptom(afterAnswer, "fever")?.durationDays).toBe(4);
-    expect(afterAnswer.symptoms.map((x) => x.key)).toEqual(expect.arrayContaining(["myalgia", "headache", "retro_orbital"]));
+    expect(afterAnswer.symptoms.map((x) => x.key)).toEqual(
+      expect.arrayContaining(["myalgia", "headache", "retro_orbital"]),
+    );
     expect(afterAnswer.differentials[0]?.id).toBe("dengue");
     expect(afterAnswer.patient.lang).toBe("kn-IN");
   });
@@ -95,7 +97,9 @@ describe("telugu-throat", () => {
     expect(symptom(s, "sore_throat")?.durationDays).toBe(2);
     expect(s.symptoms.map((x) => x.key)).toEqual(expect.arrayContaining(["cough", "fever"]));
     expect(symptom(s, "fever")?.negated).toBe(false);
-    expect(askedNudges(snaps[lineIndex(texts, "Any fever")]!)).toEqual(expect.arrayContaining(["urti.fever"]));
+    expect(askedNudges(snaps[lineIndex(texts, "Any fever")]!)).toEqual(
+      expect.arrayContaining(["urti.fever"]),
+    );
     expect(s.patient.lang).toBe("te-IN");
   });
 
@@ -149,8 +153,12 @@ describe("malayalam-diabetic", () => {
   it("reads the Malayalam patient: fever x5 days, body ache, headache, eye pain", () => {
     const s = snaps[lineIndex(texts, "ഉണ്ട്")]!;
     expect(symptom(s, "fever")?.durationDays).toBe(5);
-    expect(s.symptoms.map((x) => x.key)).toEqual(expect.arrayContaining(["myalgia", "headache", "retro_orbital"]));
-    expect(askedNudges(snaps[lineIndex(texts, "Any headache")]!)).toEqual(expect.arrayContaining(["dengue.retro_orbital"]));
+    expect(s.symptoms.map((x) => x.key)).toEqual(
+      expect.arrayContaining(["myalgia", "headache", "retro_orbital"]),
+    );
+    expect(askedNudges(snaps[lineIndex(texts, "Any headache")]!)).toEqual(
+      expect.arrayContaining(["dengue.retro_orbital"]),
+    );
     expect(s.patient.lang).toBe("ml-IN");
   });
 

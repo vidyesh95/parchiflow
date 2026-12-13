@@ -33,7 +33,14 @@ export function unlockChime(): void {
   }
 }
 
-function tone(ctx: AudioContext, freq: number, type: OscillatorType, start: number, dur: number, peak: number): void {
+function tone(
+  ctx: AudioContext,
+  freq: number,
+  type: OscillatorType,
+  start: number,
+  dur: number,
+  peak: number,
+): void {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = type;

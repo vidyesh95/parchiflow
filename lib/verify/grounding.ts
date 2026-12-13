@@ -201,7 +201,8 @@ function analyseTokens(spoken: string[]): Omit<Segment, "lineId"> {
     const n = Number(tok);
     strengths.push(unit === "mcg" ? n / 1000 : unit === "gm" || unit === "g" ? n * 1000 : n);
   }
-  for (const m of text.matchAll(/(\d+) (?:month|months|mahina|mahine)(?: |$)/g)) durations.push(Number(m[1]) * 30);
+  for (const m of text.matchAll(/(\d+) (?:month|months|mahina|mahine)(?: |$)/g))
+    durations.push(Number(m[1]) * 30);
   return { tokens: spoken, strengths, frequencies, durations };
 }
 
@@ -351,7 +352,8 @@ export function verifyGrounding(input: VerifyInput): VerifierResult {
   const sentences = sentencesOf(lines);
   const checks: VerifierCheck[] = [];
 
-  for (const row of input.rows) checks.push(...rowChecks(row, input.rows, sentences, input.findings));
+  for (const row of input.rows)
+    checks.push(...rowChecks(row, input.rows, sentences, input.findings));
 
   if (input.diagnosis) checks.push(diagnosisCheck(input.diagnosis, sentences));
 

@@ -15,7 +15,11 @@ describe("suggestedTestsForTop", () => {
   });
 
   it("uses only the top differential", () => {
-    const viral: Differential = { id: "viral_pyrexia", name: "Viral Pyrexia", likelihood: "medium" };
+    const viral: Differential = {
+      id: "viral_pyrexia",
+      name: "Viral Pyrexia",
+      likelihood: "medium",
+    };
     expect(suggestedTestsForTop([viral, dengue], []).map((t) => t.name)).toEqual(["CBC"]);
   });
 
@@ -28,7 +32,10 @@ describe("suggestedTestsForTop", () => {
   });
 
   it("matches the real stored names from 'Advise CBC and Dengue NS1 test.'", () => {
-    const labs = parseDictation("Advise CBC and Dengue NS1 test.", "en-IN").labs.map((l, i) => ({ ...l, id: `l${i}` }));
+    const labs = parseDictation("Advise CBC and Dengue NS1 test.", "en-IN").labs.map((l, i) => ({
+      ...l,
+      id: `l${i}`,
+    }));
     expect(labs.map((l) => l.name)).toEqual(["CBC", "Dengue NS1 Antigen"]);
     expect(suggestedTestsForTop([dengue], labs).every((t) => t.ordered)).toBe(true);
   });

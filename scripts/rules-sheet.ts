@@ -15,7 +15,8 @@ const rules = JSON.parse(
 
 const SEVERITY_ORDER = { critical: 0, major: 1, minor: 2 } as const;
 
-const list = (xs: string[] | undefined): string => (xs ?? []).map((x) => x.replace(/_/g, " ")).join(", ");
+const list = (xs: string[] | undefined): string =>
+  (xs ?? []).map((x) => x.replace(/_/g, " ")).join(", ");
 const cell = (s: string): string => s.replace(/\|/g, "\\|").replace(/\n/g, " ");
 
 function triggerInWords(r: ContraRule): string {

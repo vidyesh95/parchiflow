@@ -24,7 +24,11 @@ function openDb(): Promise<IDBDatabase | null> {
   });
 }
 
-async function withStore<T>(mode: IDBTransactionMode, fallback: T, run: (s: IDBObjectStore) => IDBRequest): Promise<T> {
+async function withStore<T>(
+  mode: IDBTransactionMode,
+  fallback: T,
+  run: (s: IDBObjectStore) => IDBRequest,
+): Promise<T> {
   const db = await openDb();
   if (!db) return fallback;
   return new Promise<T>((resolve) => {
@@ -51,7 +55,9 @@ export async function saveRecord(rec: ConsultRecord): Promise<void> {
 }
 
 export async function getRecord(consultId: string): Promise<ConsultRecord | null> {
-  const r = await withStore<ConsultRecord | undefined>("readonly", undefined, (s) => s.get(consultId));
+  const r = await withStore<ConsultRecord | undefined>("readonly", undefined, (s) =>
+    s.get(consultId),
+  );
   return r ?? null;
 }
 

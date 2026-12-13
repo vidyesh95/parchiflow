@@ -25,7 +25,10 @@ export function fromBase64Url(s: string): Uint8Array {
   return out;
 }
 
-async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
+async function pipe(
+  bytes: Uint8Array,
+  stream: CompressionStream | DecompressionStream,
+): Promise<Uint8Array> {
   const writer = stream.writable.getWriter();
   void writer.write(bytes as BufferSource).catch(() => undefined);
   void writer.close().catch(() => undefined);
@@ -36,7 +39,10 @@ async function pipe(bytes: Uint8Array, stream: CompressionStream | Decompression
 const hasCompression = () => typeof CompressionStream !== "undefined";
 const hasDecompression = () => typeof DecompressionStream !== "undefined";
 
-export async function encodeRecordFragment(rec: ConsultRecord, opts?: { forcePlain?: boolean }): Promise<string> {
+export async function encodeRecordFragment(
+  rec: ConsultRecord,
+  opts?: { forcePlain?: boolean },
+): Promise<string> {
   const bytes = new TextEncoder().encode(canonicalJson(rec));
   if (opts?.forcePlain || !hasCompression()) return PLAIN_PREFIX + toBase64Url(bytes);
   return toBase64Url(await pipe(bytes, new CompressionStream("deflate-raw")));
@@ -48,7 +54,8 @@ export async function decodeRecordFragment(fragment: string): Promise<ConsultRec
   if (fragment.startsWith(PLAIN_PREFIX)) {
     bytes = fromBase64Url(fragment.slice(PLAIN_PREFIX.length));
   } else {
-    if (!hasDecompression()) throw new Error("This browser cannot decompress verify links (DecompressionStream missing).");
+    if (!hasDecompression())
+      throw new Error("This browser cannot decompress verify links (DecompressionStream missing).");
     bytes = await pipe(fromBase64Url(fragment), new DecompressionStream("deflate-raw"));
   }
   const parsed: unknown = JSON.parse(new TextDecoder().decode(bytes));

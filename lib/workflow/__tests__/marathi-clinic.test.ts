@@ -5,7 +5,8 @@ const LASA_QUESTION = "Doctor, did you mean Azithromycin 500mg or Erythromycin?"
 
 describe("marathi-clinic demo through the reducer", () => {
   const { scenario, snaps } = playScenario("marathi-clinic");
-  const at = (pred: (l: (typeof scenario.lines)[number]) => boolean) => snaps[scenario.lines.findIndex(pred)]!;
+  const at = (pred: (l: (typeof scenario.lines)[number]) => boolean) =>
+    snaps[scenario.lines.findIndex(pred)]!;
   const afterDictation = at((l) => l.text.startsWith("Diagnosis"));
   const afterAnswer = at((l) => l.text === "Azithromycin.");
   const afterDone = at((l) => l.text === "Done parchi");
@@ -24,7 +25,9 @@ describe("marathi-clinic demo through the reducer", () => {
 
   it("Marathi symptoms are understood", () => {
     expect(afterDone.transcript.some((l) => l.lang === "mr-IN" || l.gloss)).toBe(true);
-    expect(afterDone.symptoms.map((s) => s.key)).toEqual(expect.arrayContaining(["fever", "cough"]));
+    expect(afterDone.symptoms.map((s) => s.key)).toEqual(
+      expect.arrayContaining(["fever", "cough"]),
+    );
   });
 
   it("dictation: Azithromycin row with a LASA flag, the question is asked, SAFETY_HOLD", () => {
@@ -36,17 +39,21 @@ describe("marathi-clinic demo through the reducer", () => {
 
   it("no low_confidence flag at any point; exactly one assistant question (the LASA one)", () => {
     for (const snap of snaps) {
-      expect(snap.rows.flatMap((r) => r.flags).filter((f) => f.kind === "low_confidence")).toEqual([]);
+      expect(snap.rows.flatMap((r) => r.flags).filter((f) => f.kind === "low_confidence")).toEqual(
+        [],
+      );
     }
-    const asked = snaps.flatMap((s) => spokenTexts(s)).filter((x) => x.startsWith("Doctor, ") && x.endsWith("?"));
+    const asked = snaps
+      .flatMap((s) => spokenTexts(s))
+      .filter((x) => x.startsWith("Doctor, ") && x.endsWith("?"));
     expect(asked).toEqual([LASA_QUESTION]);
   });
 
   it("patient is 68 and that raises no finding (age-independent stewardship note aside) or flag beyond the LASA look-alike", () => {
     expect(scenario.patient).toMatchObject({ name: "Sunita Patil", age: 68, sex: "F" });
     for (const snap of snaps) {
-      expect(snap.findings.filter((f) => f.status === "open").map((f) => f.ruleId)).toSatisfy((ids: string[]) =>
-        ids.every((id) => id === "urti-antibiotic"),
+      expect(snap.findings.filter((f) => f.status === "open").map((f) => f.ruleId)).toSatisfy(
+        (ids: string[]) => ids.every((id) => id === "urti-antibiotic"),
       );
     }
     expect(afterDictation.rows.flatMap((r) => r.flags.map((f) => f.kind))).toEqual(["lasa"]);

@@ -40,7 +40,7 @@ export function Differentials({ items, labs = [] }: DifferentialsProps) {
                 {d.likelihood}
               </span>
               {i === 0 && tests.length > 0 ? (
-                <p className="basis-full flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted">
+                <p className="flex basis-full flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted">
                   <span className="font-semibold text-ink">Suggested tests:</span>
                   {tests.map((t, j) => (
                     <span key={t.name} className="inline-flex items-center gap-1.5">

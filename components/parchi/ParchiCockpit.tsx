@@ -76,7 +76,13 @@ function Toggle({
  * is English in both modes.
  */
 /** Workflow commands are never the interpreter's echo, so they get through its mic lock. */
-const LOCK_BYPASS = new Set(["start_dictation", "done", "confirm", "new_patient", "repeat_previous"]);
+const LOCK_BYPASS = new Set([
+  "start_dictation",
+  "done",
+  "confirm",
+  "new_patient",
+  "repeat_previous",
+]);
 function bypassesInterpreterLock(text: string): boolean {
   const cmd = detectCommand(text);
   return cmd !== null && LOCK_BYPASS.has(cmd.type);
@@ -131,12 +137,10 @@ export function ParchiCockpit() {
   const manualLang = state.patientLangSource === "manual";
   // Per-utterance text detection in auto mode; the picked language in manual mode.
   const ingestLang: LangCode | "auto" = manualLang ? state.patient.lang : "auto";
-  const lang = recognizerLang(
-    state.patientLangSource,
-    state.patient.lang,
-    state.stage,
-    { active: interp.active, turn: interp.turn },
-  );
+  const lang = recognizerLang(state.patientLangSource, state.patient.lang, state.stage, {
+    active: interp.active,
+    turn: interp.turn,
+  });
 
   // Fires "write parchi" / "done parchi" from interim speech so the chime is
   // immediate instead of waiting for Chrome's end-of-phrase silence.
@@ -151,7 +155,12 @@ export function ParchiCockpit() {
       // The interpreter is (or just was) speaking: what the mic heard is its own echo. Checked even
       // after the stage leaves LISTENING (its voice can outlast a "Write parchi"); commands still pass.
       if (!meta.filtered && interp.isLocked() && !bypassesInterpreterLock(toIngest)) {
-        ingest(toIngest, { source: "mic", lang: ingestLang, filtered: "tts-echo", peakDb: meta.peakDb });
+        ingest(toIngest, {
+          source: "mic",
+          lang: ingestLang,
+          filtered: "tts-echo",
+          peakDb: meta.peakDb,
+        });
         return;
       }
       if (interp.active && !meta.filtered) {
@@ -236,7 +245,8 @@ export function ParchiCockpit() {
 
   // While ParchiFlow is asking a safety question ("Shall I drop X?"), the chips answer that question
   // (Yes / No, because…), not a lower-priority flag on the same line.
-  const openLine = state.askedFindingId === null ? state.rows.find((r) => r.flags.length > 0) : undefined;
+  const openLine =
+    state.askedFindingId === null ? state.rows.find((r) => r.flags.length > 0) : undefined;
   const holdHint = openLine
     ? {
         line: openLine.line,
@@ -259,7 +269,8 @@ export function ParchiCockpit() {
   };
   /** Command-bar path (USB scanner): returns the refusal reason shown under the bar. */
   const loadVisitFromBar = (visit: PreviousVisit): string | void => {
-    if (!canLoadPreviousVisit(state)) return "Finish this patient first (Done or Next patient), then scan.";
+    if (!canLoadPreviousVisit(state))
+      return "Finish this patient first (Done or Next patient), then scan.";
     loadVisit(visit);
   };
 
@@ -323,7 +334,12 @@ export function ParchiCockpit() {
               busy={interp.busy}
             />
           </div>
-          <TrySaying stage={state.stage} rowCount={state.rows.length} hold={holdHint} onSay={sendText} />
+          <TrySaying
+            stage={state.stage}
+            rowCount={state.rows.length}
+            hold={holdHint}
+            onSay={sendText}
+          />
           <DictatingBanner stage={state.stage} />
           <MicBanner variant={micBanner} />
           <fieldset className="flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -390,7 +406,9 @@ export function ParchiCockpit() {
           record={consult.record}
           commitHash={consult.commitHash}
           verifyUrl={consult.verifyUrl}
-          followUpCode={state.stage === "COMMITTED" ? followUpCodeFor(state, consult.commitHash) : ""}
+          followUpCode={
+            state.stage === "COMMITTED" ? followUpCodeFor(state, consult.commitHash) : ""
+          }
           showGeneric={showGeneric}
         />
       </main>

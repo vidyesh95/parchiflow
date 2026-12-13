@@ -51,7 +51,24 @@ function optionFor(drug: DrugRecord, strengthMg?: number | null): SafetyOption {
 const DELETE_OPTION: SafetyOption = { label: "Delete this line", action: "delete" };
 const KEEP_OPTION: SafetyOption = { label: "Keep as dictated", action: "keep" };
 
-const LEAD_WORDS = new Set(["tab", "tablet", "tabs", "cap", "capsule", "syrup", "syp", "inj", "injection", "give", "prescribe", "start", "add", "also", "take", "continue"]);
+const LEAD_WORDS = new Set([
+  "tab",
+  "tablet",
+  "tabs",
+  "cap",
+  "capsule",
+  "syrup",
+  "syp",
+  "inj",
+  "injection",
+  "give",
+  "prescribe",
+  "start",
+  "add",
+  "also",
+  "take",
+  "continue",
+]);
 
 /** The medicine name as the doctor said it: words before the first number, minus "Tab" / "give". */
 export function dictatedName(rawText: string): string {
@@ -79,14 +96,24 @@ function limitPhrase(mg: number): string {
   return mg >= 1000 && mg % 1000 === 0 ? `${mg / 1000} gram` : `${mg} milligram`;
 }
 
-function flag(row: PrescriptionRow, kind: SafetyFlagKind, message: string, prompt: string, options: SafetyOption[]): SafetyFlag {
+function flag(
+  row: PrescriptionRow,
+  kind: SafetyFlagKind,
+  message: string,
+  prompt: string,
+  options: SafetyOption[],
+): SafetyFlag {
   return { id: `${row.id}:${kind}`, rowId: row.id, kind, message, prompt, options };
 }
 
 /** Spoken question for a fuzzy-matched medicine. Must stay free of command / answer words. */
 export function misheardPrompt(line: number, names: string[]): string {
-  if (names.length === 0) return `Doctor, I didn't catch the medicine on line ${line}. Please say it again.`;
-  const list = names.length > 2 ? `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}` : names.join(" or ");
+  if (names.length === 0)
+    return `Doctor, I didn't catch the medicine on line ${line}. Please say it again.`;
+  const list =
+    names.length > 2
+      ? `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`
+      : names.join(" or ");
   return `Doctor, I may have misheard line ${line}. Did you mean ${list}?`;
 }
 
@@ -171,7 +198,9 @@ export function validateRows(
         : null;
     const fixedMax = isPeds ? drug.maxDailyMgPeds : drug.maxDailyMgAdult;
     const max =
-      weightMax !== null && fixedMax !== null ? Math.min(weightMax, fixedMax) : (weightMax ?? fixedMax);
+      weightMax !== null && fixedMax !== null
+        ? Math.min(weightMax, fixedMax)
+        : (weightMax ?? fixedMax);
     const weightBased = weightMax !== null && max === weightMax;
     if (perDay !== null && max !== null && perDay > max) {
       const standard =
@@ -184,7 +213,11 @@ export function validateRows(
           row,
           "overdose",
           `${name} ${perDay} mg/day exceeds the ${max} mg/day limit${
-            weightBased ? ` (${drug.maxMgPerKgDayPeds} mg/kg/day × ${weightKg} kg)` : isPeds ? " (paediatric)" : ""
+            weightBased
+              ? ` (${drug.maxMgPerKgDayPeds} mg/kg/day × ${weightKg} kg)`
+              : isPeds
+                ? " (paediatric)"
+                : ""
           }`,
           `Doctor, ${name} ${perDay} milligrams a day is above the ${limitPhrase(max)} limit. What dose should it be?`,
           [...(standard ? [standard] : []), DELETE_OPTION, KEEP_OPTION],
@@ -204,7 +237,10 @@ export function validateRows(
           row,
           "low_confidence",
           `Low-confidence match for "${row.brand}"`,
-          misheardPrompt(row.line, opts.map((o) => o.label)),
+          misheardPrompt(
+            row.line,
+            opts.map((o) => o.label),
+          ),
           [...opts, DELETE_OPTION, KEEP_OPTION],
         ),
       );
@@ -264,7 +300,8 @@ export function applyFlagOption(
   if (option.action === "keep") {
     // "Keep as dictated" on a guessed match keeps the doctor's own words, never the guess:
     // "Vitamin D3 60000" must not become "Neurobion Forte 60000 mg".
-    const guessed = row.drugId !== null && row.flags.some((f) => f.id === flagId && f.kind === "low_confidence");
+    const guessed =
+      row.drugId !== null && row.flags.some((f) => f.id === flagId && f.kind === "low_confidence");
     const kept: PrescriptionRow = guessed
       ? {
           ...row,

@@ -46,9 +46,14 @@ const CLINIC_PHONE = "Ph: 020-2553 0000";
 const DOCTOR_REG = "MMC 2011/04/1234";
 const DEPARTMENT = "General OPD";
 const DAY_SLOTS = "10:00 AM - 01:00 PM, 06:00 PM - 09:00 PM";
-const OPD_TIMING: ReadonlyArray<{ day: string; slots: string }> = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
-  (day) => ({ day, slots: DAY_SLOTS }),
-);
+const OPD_TIMING: ReadonlyArray<{ day: string; slots: string }> = [
+  "Mon",
+  "Tue",
+  "Wed",
+  "Thu",
+  "Fri",
+  "Sat",
+].map((day) => ({ day, slots: DAY_SLOTS }));
 
 const DAY_MS = 86_400_000;
 
@@ -146,13 +151,18 @@ export function PrintParchi({
   const prev = state.previousVisit;
   const prevTs = prev ? Date.parse(prev.date) : NaN;
 
-  const sexAge = [patient.sex ? SEX_LABEL[patient.sex] : "", patient.age !== null ? `${patient.age}y` : ""]
+  const sexAge = [
+    patient.sex ? SEX_LABEL[patient.sex] : "",
+    patient.age !== null ? `${patient.age}y` : "",
+  ]
     .filter(Boolean)
     .join("/");
 
   const longestDuration = activeSymptoms.reduce((m, s) => Math.max(m, s.durationDays ?? 0), 0);
   const onset =
-    consultTs !== null && longestDuration > 0 ? `≈ ${fmtDate(consultTs - longestDuration * DAY_MS)}` : "—";
+    consultTs !== null && longestDuration > 0
+      ? `≈ ${fmtDate(consultTs - longestDuration * DAY_MS)}`
+      : "—";
 
   const dxRows: Array<{ name: string; type: string }> = [
     ...(diagnosis ? [{ name: diagnosis, type: "Provisional" }] : []),
@@ -409,7 +419,10 @@ export function PrintParchi({
           </div>
         </div>
         <div className="parchi-foot-row">
-          <p suppressHydrationWarning>Printed On: {printedAt ?? consultTs ? fmtDateTime((printedAt ?? consultTs) as number) : "—"}</p>
+          <p suppressHydrationWarning>
+            Printed On:{" "}
+            {(printedAt ?? consultTs) ? fmtDateTime((printedAt ?? consultTs) as number) : "—"}
+          </p>
           <p style={{ textAlign: "center" }}>Printed By: {doctorName}</p>
           <div style={{ textAlign: "right" }}>
             {recordHash ? (

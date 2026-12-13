@@ -7,7 +7,9 @@ describe("detectLang", () => {
     for (const s of SCENARIOS) {
       for (const l of s.lines) {
         if (l.noise || l.speaker !== "patient" || l.lang === "en-IN") continue;
-        expect(`${s.id}: ${l.text} => ${detectLang(l.text).lang}`).toBe(`${s.id}: ${l.text} => ${l.lang}`);
+        expect(`${s.id}: ${l.text} => ${detectLang(l.text).lang}`).toBe(
+          `${s.id}: ${l.text} => ${l.lang}`,
+        );
       }
     }
   });

@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 import { createInitialState } from "@/lib/workflow/initial";
 import type { LabTest, PatientInfo, PrescriptionRow, SymptomChip } from "@/lib/clinical/types";
 import type { WorkflowState } from "@/lib/workflow/types";
-import { decodeVisit, encodeVisit, previousVisitFromState, visitCodeFromVisit, VISIT_PREFIX } from "../codec";
+import {
+  decodeVisit,
+  encodeVisit,
+  previousVisitFromState,
+  visitCodeFromVisit,
+  VISIT_PREFIX,
+} from "../codec";
 import { uhidFor, visitNoFor } from "../ids";
 import type { PreviousVisit } from "../types";
 
@@ -32,7 +38,15 @@ function row(drugId: string | null, over: Partial<PrescriptionRow> = {}): Prescr
 }
 
 function chip(term: string, over: Partial<SymptomChip> = {}): SymptomChip {
-  return { id: `s-${term}`, key: term, term, source: term, negated: false, firstSeenTs: START, ...over };
+  return {
+    id: `s-${term}`,
+    key: term,
+    term,
+    source: term,
+    negated: false,
+    firstSeenTs: START,
+    ...over,
+  };
 }
 
 const lab = (name: string): LabTest => ({ id: `l-${name}`, name, rawText: name });
@@ -43,7 +57,15 @@ function fiveMedState(): WorkflowState {
     stage: "COMMITTED",
     consultStartedAt: START,
     committedAt: START + 600_000,
-    patient: { name: "Rahul Deshmukh", age: 34, sex: "M", abhaId: null, phone: null, weightKg: 70, lang: "mr-IN" },
+    patient: {
+      name: "Rahul Deshmukh",
+      age: 34,
+      sex: "M",
+      abhaId: null,
+      phone: null,
+      weightKg: 70,
+      lang: "mr-IN",
+    },
     diagnosis: "Dengue Fever (suspected)",
     symptoms: [
       chip("High-grade fever", { durationDays: 3 }),
@@ -74,7 +96,14 @@ describe("visitNoFor", () => {
 });
 
 describe("uhidFor", () => {
-  const p: PatientInfo = { name: " Rahul Deshmukh ", age: 34, sex: "M", abhaId: "91-1", phone: null, lang: "en-IN" };
+  const p: PatientInfo = {
+    name: " Rahul Deshmukh ",
+    age: 34,
+    sex: "M",
+    abhaId: "91-1",
+    phone: null,
+    lang: "en-IN",
+  };
   it("is deterministic, PF + 10 digits", () => {
     expect(uhidFor(p)).toMatch(/^PF\d{10}$/);
     expect(uhidFor({ ...p })).toBe(uhidFor(p));
@@ -104,7 +133,11 @@ describe("visit code", () => {
       lang: "mr-IN",
       diagnosis: "Dengue Fever (suspected)",
       icd10: "A90",
-      complaints: [{ term: "High-grade fever", days: 3 }, { term: "Headache", days: 2 }, { term: "Body ache" }],
+      complaints: [
+        { term: "High-grade fever", days: 3 },
+        { term: "Headache", days: 2 },
+        { term: "Body ache" },
+      ],
       meds: [
         { drugId: "dolo-650", frequency: "TDS", durationDays: 5, meal: "after_food" },
         { drugId: "pan-40", frequency: "OD", durationDays: 5, meal: "before_food" },
@@ -115,7 +148,9 @@ describe("visit code", () => {
       labs: ["CBC", "Dengue NS1 Antigen"],
       recordHash8: "abcdef01",
     };
-    expect(previousVisitFromState({ state, recordHash: "ABCDEF0123456789", icd10: "A90" })).toEqual(expected);
+    expect(previousVisitFromState({ state, recordHash: "ABCDEF0123456789", icd10: "A90" })).toEqual(
+      expected,
+    );
     expect(decodeVisit(code)).toEqual(expected);
     expect(decodeVisit(visitCodeFromVisit(expected))).toEqual(expected);
   });
@@ -207,7 +242,13 @@ describe("visit code", () => {
     const f = code.slice(VISIT_PREFIX.length).split("|");
     f[7] = `nope-999:od:3:af,${f[7]}`;
     const v = decodeVisit(VISIT_PREFIX + f.join("|"));
-    expect(v?.meds.map((m) => m.drugId)).toEqual(["dolo-650", "pan-40", "azithral-500", "crocin-500", "augmentin-625"]);
+    expect(v?.meds.map((m) => m.drugId)).toEqual([
+      "dolo-650",
+      "pan-40",
+      "azithral-500",
+      "crocin-500",
+      "augmentin-625",
+    ]);
   });
 
   it("caps lengths and counts", () => {

@@ -30,7 +30,8 @@ describe("trackReducer", () => {
   it("bounds the log", () => {
     let t = initTracked(createInitialState);
     t = reduce(t, { type: "START_CONSULT", now: 5 });
-    for (let i = 0; i < 100; i++) t = reduce(t, { type: "SET_PATIENT", patch: { age: i }, now: 6 + i });
+    for (let i = 0; i < 100; i++)
+      t = reduce(t, { type: "SET_PATIENT", patch: { age: i }, now: 6 + i });
     expect(t.log.length).toBeLessThanOrEqual(32);
     expect(t.log[t.log.length - 1]!.seq).toBe(t.seq);
   });

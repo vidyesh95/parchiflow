@@ -13,7 +13,13 @@ import {
   validateRows,
 } from "@/lib/clinical";
 import type { PrescriptionRow, SafetyFlag } from "@/lib/clinical";
-import { COMMIT_PROMPT, REVIEW_PROMPT, START_PROMPT, commitPrompt, reminderPrompt } from "../reducer";
+import {
+  COMMIT_PROMPT,
+  REVIEW_PROMPT,
+  START_PROMPT,
+  commitPrompt,
+  reminderPrompt,
+} from "../reducer";
 
 /**
  * Anything the app speaks can be heard back by the mic (PA, speakers). A spoken
@@ -61,17 +67,27 @@ function allFlags(): SafetyFlag[] {
 
 const FLAGS = allFlags();
 // Second Opinion prompts: every critical rule, with a range of drug names.
-const CRITICAL_RULES = (contraData as unknown as ContraRule[]).filter((r) => r.severity === "critical");
+const CRITICAL_RULES = (contraData as unknown as ContraRule[]).filter(
+  (r) => r.severity === "critical",
+);
 const FINDING_PROMPTS = CRITICAL_RULES.flatMap((r) =>
-  ["Ibuprofen", "Aspirin", "Amoxicillin clavulanate", "Mefenamic acid", "Ciprofloxacin", "Azithromycin"].map((d) =>
-    findingPrompt({ ruleId: r.id, title: r.title }, d),
-  ),
+  [
+    "Ibuprofen",
+    "Aspirin",
+    "Amoxicillin clavulanate",
+    "Mefenamic acid",
+    "Ciprofloxacin",
+    "Azithromycin",
+  ].map((d) => findingPrompt({ ruleId: r.id, title: r.title }, d)),
 ).concat(findingPrompt({ ruleId: "unknown-rule", title: "x" }, "Ibuprofen"));
 // Every other string the assistant speaks: findings with context, acknowledgements, reminder, commit per language.
 const CONSULT_PROMPTS = [
   findingPrompt({ ruleId: "fq-child", title: "" }, "Ciprofloxacin", { age: 8 }),
   findingPrompt({ ruleId: "aspirin-child", title: "" }, "Aspirin", { age: 11 }),
-  findingPrompt({ ruleId: "fever-no-workup", title: "" }, "", { days: 4, labs: ["CBC", "Dengue NS1 Antigen", "Malaria parasite (MP) smear / RDT"] }),
+  findingPrompt({ ruleId: "fever-no-workup", title: "" }, "", {
+    days: 4,
+    labs: ["CBC", "Dengue NS1 Antigen", "Malaria parasite (MP) smear / RDT"],
+  }),
   findingPrompt({ ruleId: "fever-no-workup", title: "" }, ""),
   findingPrompt({ ruleId: "gastroenteritis-no-ors", title: "" }, ""),
 ];
@@ -88,7 +104,9 @@ const ASSISTANT: string[] = [
   START_PROMPT,
   reminderPrompt("Ibuprofen"),
   reminderPrompt(null),
-  ...(["en-IN", "hi-IN", "mr-IN", "ta-IN", "gu-IN", "te-IN", "kn-IN", "ml-IN"] as const).map(commitPrompt),
+  ...(["en-IN", "hi-IN", "mr-IN", "ta-IN", "gu-IN", "te-IN", "kn-IN", "ml-IN"] as const).map(
+    commitPrompt,
+  ),
   ...CONSULT_PROMPTS,
   ...ACKS,
 ];
@@ -149,19 +167,24 @@ describe("Second Opinion prompts", () => {
 });
 
 describe("assistant speech is free of command and answer words", () => {
-  it.each([...new Set([REVIEW_PROMPT, COMMIT_PROMPT, ...ASSISTANT, ...CONSULT_PROMPTS])])("%s", (text) => {
-    expect(text).not.toMatch(BANNED);
-    expect(detectCommand(text)).toBeNull();
-    expect(resolveFindingByVoice(text)).toBeNull();
-    expect(resolveFindingAnswer(text)).toBeNull();
-  });
+  it.each([...new Set([REVIEW_PROMPT, COMMIT_PROMPT, ...ASSISTANT, ...CONSULT_PROMPTS])])(
+    "%s",
+    (text) => {
+      expect(text).not.toMatch(BANNED);
+      expect(detectCommand(text)).toBeNull();
+      expect(resolveFindingByVoice(text)).toBeNull();
+      expect(resolveFindingAnswer(text)).toBeNull();
+    },
+  );
 
   it("LASA and overdose questions keep the information and pass the banned list", () => {
     const lasa = FLAGS.find((f) => f.kind === "lasa");
     const od = FLAGS.find((f) => f.kind === "overdose");
     expect(lasa?.prompt).toMatch(/^Doctor, did you mean .+ or .+\?$/);
     expect(lasa?.prompt).not.toMatch(BANNED);
-    expect(od?.prompt).toMatch(/^Doctor, .+ \d+ milligrams a day is above the .+ limit\. What dose should it be\?$/);
+    expect(od?.prompt).toMatch(
+      /^Doctor, .+ \d+ milligrams a day is above the .+ limit\. What dose should it be\?$/,
+    );
     expect(od?.prompt).not.toMatch(BANNED);
   });
 });

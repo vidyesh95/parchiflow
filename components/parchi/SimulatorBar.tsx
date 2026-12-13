@@ -21,7 +21,11 @@ const CARDS = SCENARIOS.filter((s) => s.featured).map((s, n) => ({
 }));
 
 /** Language demos behind the "More languages" toggle (patient speaks in their own script). */
-const MORE = SCENARIOS.filter((s) => s.more).map((s) => ({ id: s.id, title: s.title, blurb: s.subtitle }));
+const MORE = SCENARIOS.filter((s) => s.more).map((s) => ({
+  id: s.id,
+  title: s.title,
+  blurb: s.subtitle,
+}));
 
 export function SimulatorBar({
   runningId,
@@ -112,8 +116,14 @@ export function SimulatorBar({
                 )}
                 {running ? "Running…" : "Play"}
               </span>
-              <span className={`text-base font-bold ${c.n === 0 && !running ? "text-white" : "text-ink"}`}>{c.title}</span>
-              <span className={`text-sm ${c.n === 0 && !running ? "text-teal-50" : "text-muted"}`}>{c.blurb}</span>
+              <span
+                className={`text-base font-bold ${c.n === 0 && !running ? "text-white" : "text-ink"}`}
+              >
+                {c.title}
+              </span>
+              <span className={`text-sm ${c.n === 0 && !running ? "text-teal-50" : "text-muted"}`}>
+                {c.blurb}
+              </span>
             </button>
           );
         })}
@@ -145,7 +155,9 @@ export function SimulatorBar({
                   aria-label={`Run simulator: ${c.title}`}
                   aria-pressed={running}
                   className={`flex flex-col items-start gap-1 rounded-xl border-2 p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                    running ? "border-teal-700 bg-teal-50" : "border-line bg-paper hover:border-teal-500 hover:bg-teal-50"
+                    running
+                      ? "border-teal-700 bg-teal-50"
+                      : "border-line bg-paper hover:border-teal-500 hover:bg-teal-50"
                   }`}
                 >
                   <span className="text-xs font-semibold tracking-wider text-teal-700 uppercase">

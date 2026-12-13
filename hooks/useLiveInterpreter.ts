@@ -4,7 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { LangCode } from "@/lib/clinical/types";
 import { cancelSpeech, speak } from "@/lib/audio/tts";
 import { translateText, warmTranslate } from "@/lib/interpreter/client";
-import { otherTurn, shouldInterpretDoctor, shouldTranslatePatient, type InterpreterTurn } from "@/lib/interpreter/policy";
+import {
+  otherTurn,
+  shouldInterpretDoctor,
+  shouldTranslatePatient,
+  type InterpreterTurn,
+} from "@/lib/interpreter/policy";
 import type { InputSource, WorkflowAction, WorkflowState } from "@/lib/workflow/types";
 import type { VoiceWorkflow } from "@/hooks/useVoiceWorkflow";
 
@@ -35,7 +40,10 @@ export interface LiveInterpreter {
   /** True from a doctor final until the interpreter's voice ended + tail: mic input must be dropped. */
   isLocked(): boolean;
   /** Routes one live/typed utterance by turn: ingest, then translate (and speak for the doctor). */
-  handle(text: string, o: { source: InputSource; filtered?: "noise-gate" | "tts-echo"; peakDb?: number }): void;
+  handle(
+    text: string,
+    o: { source: InputSource; filtered?: "noise-gate" | "tts-echo"; peakDb?: number },
+  ): void;
 }
 
 function epochOf(s: WorkflowState): string {
@@ -47,13 +55,19 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 export function useLiveInterpreter({ state, ingest, dispatch, muted }: Opts): LiveInterpreter {
   // On by default: it only acts once the doctor picks a non-English patient language by hand.
   const [enabled, setEnabledState] = useState(true);
-  const [turnState, setTurnState] = useState<{ turn: InterpreterTurn; epoch: string }>({ turn: "doctor", epoch: "" });
+  const [turnState, setTurnState] = useState<{ turn: InterpreterTurn; epoch: string }>({
+    turn: "doctor",
+    epoch: "",
+  });
   const [doctorBusy, setDoctorBusy] = useState<InterpreterBusy>(null);
   const [patientPending, setPatientPending] = useState(0);
 
   // Manual pick only: Auto mode keeps today's flow (one en-IN recognizer, speaker read from the text).
   const active =
-    enabled && state.patientLangSource === "manual" && state.patient.lang !== "en-IN" && state.stage === "LISTENING";
+    enabled &&
+    state.patientLangSource === "manual" &&
+    state.patient.lang !== "en-IN" &&
+    state.stage === "LISTENING";
   // The turn belongs to one consult's conversation stage: a new patient, or leaving LISTENING, is back to the doctor.
   const epoch = epochOf(state);
   const turn: InterpreterTurn = turnState.epoch === epoch ? turnState.turn : "doctor";
@@ -115,7 +129,13 @@ export function useLiveInterpreter({ state, ingest, dispatch, muted }: Opts): Li
 
   const toggleTurn = useCallback((): boolean => {
     const s = stateRef.current;
-    if (!enabledRef.current || s.stage !== "LISTENING" || s.patientLangSource !== "manual" || s.patient.lang === "en-IN") return false;
+    if (
+      !enabledRef.current ||
+      s.stage !== "LISTENING" ||
+      s.patientLangSource !== "manual" ||
+      s.patient.lang === "en-IN"
+    )
+      return false;
     setTurn(otherTurn(turnRef.current));
     return true;
   }, [setTurn]);
@@ -133,7 +153,11 @@ export function useLiveInterpreter({ state, ingest, dispatch, muted }: Opts): Li
       try {
         const en = await translateText(text, lang, "en-IN");
         if (en && gen === genRef.current) {
-          dispatchRef.current({ type: "ATTACH_TRANSLATION", id, translation: { lang: "en-IN", text: en, by: "gemini" } });
+          dispatchRef.current({
+            type: "ATTACH_TRANSLATION",
+            id,
+            translation: { lang: "en-IN", text: en, by: "gemini" },
+          });
         }
       } finally {
         setPatientPending((n) => Math.max(0, n - 1));
@@ -156,7 +180,11 @@ export function useLiveInterpreter({ state, ingest, dispatch, muted }: Opts): Li
         const t = await translateText(text, "en-IN", patientLang);
         if (gen !== genRef.current) return release(0);
         if (!t) return release(0); // silent failure: stay on the doctor's turn
-        dispatchRef.current({ type: "ATTACH_TRANSLATION", id, translation: { lang: patientLang, text: t, by: "gemini" } });
+        dispatchRef.current({
+          type: "ATTACH_TRANSLATION",
+          id,
+          translation: { lang: patientLang, text: t, by: "gemini" },
+        });
         if (!mutedRef.current) {
           setDoctorBusy("speaking");
           speakingRef.current = true;
@@ -182,7 +210,12 @@ export function useLiveInterpreter({ state, ingest, dispatch, muted }: Opts): Li
       const patientLang = s.patient.lang;
       const gen = genRef.current;
       if (o.filtered) {
-        ingestRef.current(text, { source: o.source, lang: "auto", filtered: o.filtered, peakDb: o.peakDb });
+        ingestRef.current(text, {
+          source: o.source,
+          lang: "auto",
+          filtered: o.filtered,
+          peakDb: o.peakDb,
+        });
         return;
       }
       if (turnRef.current === "patient") {
@@ -193,7 +226,8 @@ export function useLiveInterpreter({ state, ingest, dispatch, muted }: Opts): Li
           speakerFixed: true,
           peakDb: o.peakDb,
         });
-        if (id && shouldTranslatePatient({ text, lang: patientLang })) void handlePatient(id, text, patientLang, gen);
+        if (id && shouldTranslatePatient({ text, lang: patientLang }))
+          void handlePatient(id, text, patientLang, gen);
         return;
       }
       const id = ingestRef.current(text, {

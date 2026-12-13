@@ -153,7 +153,8 @@ export async function gnaniSynthesize(req: GnaniRequest): Promise<ArrayBuffer> {
         signal: controller.signal,
       });
     } catch (err) {
-      const aborted = err instanceof Error && (err.name === "AbortError" || err.name === "TimeoutError");
+      const aborted =
+        err instanceof Error && (err.name === "AbortError" || err.name === "TimeoutError");
       throw new GnaniError(aborted ? "timeout" : "network");
     }
     if (res.status === 429) throw new GnaniError("rate_limited", 429);
@@ -164,7 +165,8 @@ export async function gnaniSynthesize(req: GnaniRequest): Promise<ArrayBuffer> {
     try {
       audio = await res.arrayBuffer();
     } catch (err) {
-      const aborted = err instanceof Error && (err.name === "AbortError" || err.name === "TimeoutError");
+      const aborted =
+        err instanceof Error && (err.name === "AbortError" || err.name === "TimeoutError");
       throw new GnaniError(aborted ? "timeout" : "network");
     }
     if (audio.byteLength < 256) throw new GnaniError("bad_audio", res.status);

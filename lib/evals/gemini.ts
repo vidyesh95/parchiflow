@@ -12,9 +12,7 @@ import type { ClinicalCase, EvalCase, EvalReport } from "./types";
  * engine still re-validates), then measures how many Gemini-sourced checks the
  * grounding verifier could NOT trace to doctor speech.
  */
-export async function runGemini(
-  cases: EvalCase[],
-): Promise<
+export async function runGemini(cases: EvalCase[]): Promise<
   EvalReport["gemini"] & {
     geminiRows?: number;
     ungroundedGeminiChecks?: number;

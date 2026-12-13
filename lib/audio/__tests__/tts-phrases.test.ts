@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { TTS_PHRASES, simulatorPhrases } from "@/data/tts-phrases";
-import { COMMIT_PROMPT, REVIEW_PROMPT, START_PROMPT, commitPrompt, reminderPrompt } from "@/lib/workflow/reducer";
+import {
+  COMMIT_PROMPT,
+  REVIEW_PROMPT,
+  START_PROMPT,
+  commitPrompt,
+  reminderPrompt,
+} from "@/lib/workflow/reducer";
 import { normalizeTtsText, ttsCacheKey } from "@/lib/audio/tts-key";
 
 const assistant = TTS_PHRASES.filter((p) => p.role === "assistant").map((p) => p.text);

@@ -5,10 +5,20 @@ import type { LangCode, Speaker, TranscriptLine } from "@/lib/clinical/types";
 import { AnalyzeResponseSchema } from "@/lib/clinical/schemas";
 import { detectLang } from "@/lib/clinical/lang-detect";
 import { playChime } from "@/lib/audio/chime";
-import { emitSyntheticSpeechEnd, prewarmSpeech, setCloudTtsEnabled, speakDetailed } from "@/lib/audio/tts";
+import {
+  emitSyntheticSpeechEnd,
+  prewarmSpeech,
+  setCloudTtsEnabled,
+  speakDetailed,
+} from "@/lib/audio/tts";
 import { COMMIT_PROMPT, REVIEW_PROMPT, workflowReducer } from "@/lib/workflow/reducer";
 import { createInitialState } from "@/lib/workflow/initial";
-import type { InputSource, WorkflowAction, WorkflowEffect, WorkflowState } from "@/lib/workflow/types";
+import type {
+  InputSource,
+  WorkflowAction,
+  WorkflowEffect,
+  WorkflowState,
+} from "@/lib/workflow/types";
 import { VISIT_PREFIX } from "@/lib/visit/codec";
 import { initTracked, trackReducer } from "@/lib/record/tracked";
 
@@ -44,7 +54,11 @@ let lineCounter = 0;
 const ANALYZE_DEBOUNCE_MS = 1200;
 
 /** Called once per state-changing dispatch, after commit, with the exact (action, prev, next) the reducer saw. */
-export type OnTransition = (action: WorkflowAction, prev: WorkflowState, next: WorkflowState) => void;
+export type OnTransition = (
+  action: WorkflowAction,
+  prev: WorkflowState,
+  next: WorkflowState,
+) => void;
 
 export function useVoiceWorkflow(opts: {
   autoPrint: boolean;
@@ -57,7 +71,9 @@ export function useVoiceWorkflow(opts: {
    */
   onSpeechEnd?: (effectId: string, completed: boolean) => void;
 }): VoiceWorkflow {
-  const [tracked, dispatch] = useReducer(trackedReducer, undefined, () => initTracked(createInitialState));
+  const [tracked, dispatch] = useReducer(trackedReducer, undefined, () =>
+    initTracked(createInitialState),
+  );
   const state = tracked.wf;
   const [geminiAvailable, setGeminiAvailable] = useState(false);
 
@@ -98,7 +114,11 @@ export function useVoiceWorkflow(opts: {
           prewarmSpeech(COMMIT_PROMPT, "en-IN", "assistant");
           prewarmSpeech(REVIEW_PROMPT, "en-IN", "assistant");
         }
-        dispatch({ type: "SET_ENGINE", engine: on ? "gemini" : "local", model: on ? j?.model : undefined });
+        dispatch({
+          type: "SET_ENGINE",
+          engine: on ? "gemini" : "local",
+          model: on ? j?.model : undefined,
+        });
       })
       .catch(() => {});
     return () => {
@@ -111,7 +131,10 @@ export function useVoiceWorkflow(opts: {
   const questionOpen = state.askedFindingId !== null;
   useEffect(() => {
     if (state.stage !== "COUNTDOWN" && !questionOpen) return;
-    const id = setInterval(() => dispatch({ type: "TICK", now: Date.now() }), questionOpen ? 250 : 100);
+    const id = setInterval(
+      () => dispatch({ type: "TICK", now: Date.now() }),
+      questionOpen ? 250 : 100,
+    );
     return () => clearInterval(id);
   }, [state.stage, questionOpen]);
 
@@ -129,7 +152,12 @@ export function useVoiceWorkflow(opts: {
         .then((json: unknown) => {
           const parsed = AnalyzeResponseSchema.safeParse(json);
           if (parsed.success && parsed.data.source === "gemini") {
-            dispatch({ type: "APPLY_LLM", analysis: parsed.data.analysis, mode: effect.mode, now: Date.now() });
+            dispatch({
+              type: "APPLY_LLM",
+              analysis: parsed.data.analysis,
+              mode: effect.mode,
+              now: Date.now(),
+            });
           }
         })
         .catch(() => {});
@@ -146,7 +174,9 @@ export function useVoiceWorkflow(opts: {
     (async () => {
       for (const e of effects) {
         if (e.type === "chime") {
-          playChime(stage === "COMMITTED" ? "confirm" : stage === "SAFETY_HOLD" ? "alert" : "enter");
+          playChime(
+            stage === "COMMITTED" ? "confirm" : stage === "SAFETY_HOLD" ? "alert" : "enter",
+          );
         } else if (e.type === "speak") {
           // Enqueued synchronously in effect order, so the scheduler's assistant FIFO serializes
           // speak effects across batches (a later prompt never cuts an earlier one).
@@ -155,7 +185,11 @@ export function useVoiceWorkflow(opts: {
             dispatch({ type: "ANSWER_WINDOW_OPEN", effectId: e.id, now: Date.now() });
             optsRef.current.onSpeechEnd?.(e.id, false);
           } else {
-            const r = await speakDetailed(e.text, e.lang, { role: "assistant", priority: "assistant", id: e.id });
+            const r = await speakDetailed(e.text, e.lang, {
+              role: "assistant",
+              priority: "assistant",
+              id: e.id,
+            });
             dispatch({ type: "ANSWER_WINDOW_OPEN", effectId: e.id, now: Date.now() });
             optsRef.current.onSpeechEnd?.(e.id, r.completed);
           }
@@ -190,7 +224,13 @@ export function useVoiceWorkflow(opts: {
       ...(o.translation ? { translation: o.translation } : {}),
     };
     if (o.filtered) dispatch({ type: "FILTERED", line });
-    else dispatch({ type: "UTTERANCE", line, source: o.source, ...(o.speakerFixed ? { speakerFixed: true } : {}) });
+    else
+      dispatch({
+        type: "UTTERANCE",
+        line,
+        source: o.source,
+        ...(o.speakerFixed ? { speakerFixed: true } : {}),
+      });
     return line.id;
   }, []);
 

@@ -151,7 +151,12 @@ describe("conversation analysis", () => {
     );
     expect(a.speaker).toBe("patient");
     expect(a.symptoms).toHaveLength(2);
-    expect(a.symptoms[0]).toMatchObject({ key: "fever", term: "High-grade fever", durationDays: 3, negated: false });
+    expect(a.symptoms[0]).toMatchObject({
+      key: "fever",
+      term: "High-grade fever",
+      durationDays: 3,
+      negated: false,
+    });
     expect(a.symptoms[1]).toMatchObject({ key: "myalgia", negated: false });
     expect(a.symptoms[1]!.durationDays).toBeUndefined();
     expect(a.gloss).toBe("Fever ×3 days (high-grade), myalgia");
@@ -173,7 +178,11 @@ describe("conversation analysis", () => {
 
   it("Devanagari symptom idioms", () => {
     const a = analyzeConversation("मुझे तेज़ बुखार है, तीन दिन से", "hi-IN");
-    expect(a.symptoms[0]).toMatchObject({ key: "fever", term: "High-grade fever", durationDays: 3 });
+    expect(a.symptoms[0]).toMatchObject({
+      key: "fever",
+      term: "High-grade fever",
+      durationDays: 3,
+    });
   });
 
   it("Marathi gastric symptoms", () => {
@@ -279,9 +288,23 @@ describe("drug matching & safety", () => {
 
   it("gemini-sourced rows still go through the validator", () => {
     const row: PrescriptionRow = {
-      id: "g1", line: 1, drugId: "azithral-500", rawText: "azithro", form: "Tab", brand: "Azithral 500",
-      generic: "Azithromycin 500mg", strengthMg: 500, frequency: "OD", durationDays: 3, meal: "any",
-      brandPriceInr: 119, genericPriceInr: 55, confidence: 1, source: "gemini", flags: [], confirmed: false,
+      id: "g1",
+      line: 1,
+      drugId: "azithral-500",
+      rawText: "azithro",
+      form: "Tab",
+      brand: "Azithral 500",
+      generic: "Azithromycin 500mg",
+      strengthMg: 500,
+      frequency: "OD",
+      durationDays: 3,
+      meal: "any",
+      brandPriceInr: 119,
+      genericPriceInr: 55,
+      confidence: 1,
+      source: "gemini",
+      flags: [],
+      confirmed: false,
     };
     expect(validateRows([row], PATIENT)[0]!.flags.map((f) => f.kind)).toContain("lasa");
   });
@@ -309,7 +332,9 @@ describe("commands", () => {
 });
 
 describe("regional, savings, FHIR", () => {
-  const rows = toRows("Tab Dolo 650 TDS for 5 days khane ke baad. Cap Pan-D 40 OD subah khali pet for 5 days");
+  const rows = toRows(
+    "Tab Dolo 650 TDS for 5 days khane ke baad. Cap Pan-D 40 OD subah khali pet for 5 days",
+  );
 
   it("localised instructions", () => {
     expect(instructionFor(rows[0]!, "hi-IN").text).toContain("सुबह-दोपहर-रात");
@@ -330,9 +355,19 @@ describe("regional, savings, FHIR", () => {
   });
 
   it("FHIR bundle has one MedicationRequest per row", () => {
-    const labs = parseDictation("Advise CBC and Dengue NS1 test", "en-IN").labs.map((l, i) => ({ ...l, id: `l${i}` }));
+    const labs = parseDictation("Advise CBC and Dengue NS1 test", "en-IN").labs.map((l, i) => ({
+      ...l,
+      id: `l${i}`,
+    }));
     const input = {
-      patient: { name: "Ramesh Kumar", age: 34, sex: "M" as const, abhaId: "91-4417-2093-5581", phone: null, lang: "hi-IN" as const },
+      patient: {
+        name: "Ramesh Kumar",
+        age: 34,
+        sex: "M" as const,
+        abhaId: "91-4417-2093-5581",
+        phone: null,
+        lang: "hi-IN" as const,
+      },
       diagnosis: "Viral fever",
       symptoms: [],
       rows,
@@ -344,7 +379,13 @@ describe("regional, savings, FHIR", () => {
     const bundle = buildFhirBundle(input) as {
       resourceType: string;
       type: string;
-      entry: { resource: { resourceType: string; type?: { coding: { code: string }[] }; identifier?: { system: string }[] } }[];
+      entry: {
+        resource: {
+          resourceType: string;
+          type?: { coding: { code: string }[] };
+          identifier?: { system: string }[];
+        };
+      }[];
     };
     expect(bundle.resourceType).toBe("Bundle");
     expect(bundle.type).toBe("document");
@@ -369,9 +410,23 @@ import type { PrescriptionRow as _Row } from "../types";
 
 describe("paediatric safety", () => {
   const row = (brand: string, strengthMg: number): _Row => ({
-    id: "r1", line: 1, drugId: null, rawText: `Tab ${brand}`, form: "Tab", brand, generic: null,
-    strengthMg, frequency: "TDS", durationDays: 3, meal: "after_food", brandPriceInr: null,
-    genericPriceInr: null, confidence: 1, source: "local", flags: [], confirmed: false,
+    id: "r1",
+    line: 1,
+    drugId: null,
+    rawText: `Tab ${brand}`,
+    form: "Tab",
+    brand,
+    generic: null,
+    strengthMg,
+    frequency: "TDS",
+    durationDays: 3,
+    meal: "after_food",
+    brandPriceInr: null,
+    genericPriceInr: null,
+    confidence: 1,
+    source: "local",
+    flags: [],
+    confirmed: false,
   });
   it("flags a child Rx when the drug has no paediatric ceiling", () => {
     const [r] = _validate([row("Telma 40", 40)], { age: 6 });
@@ -385,9 +440,23 @@ describe("paediatric safety", () => {
 
 describe("weight-based paediatric ceiling", () => {
   const dolo = (): _Row => ({
-    id: "r1", line: 1, drugId: null, rawText: "Tab Dolo 650", form: "Tab", brand: "Dolo 650", generic: null,
-    strengthMg: 650, frequency: "TDS", durationDays: 3, meal: "after_food", brandPriceInr: null,
-    genericPriceInr: null, confidence: 1, source: "local", flags: [], confirmed: false,
+    id: "r1",
+    line: 1,
+    drugId: null,
+    rawText: "Tab Dolo 650",
+    form: "Tab",
+    brand: "Dolo 650",
+    generic: null,
+    strengthMg: 650,
+    frequency: "TDS",
+    durationDays: 3,
+    meal: "after_food",
+    brandPriceInr: null,
+    genericPriceInr: null,
+    confidence: 1,
+    source: "local",
+    flags: [],
+    confirmed: false,
   });
   it("Dolo 650 TDS for a 20 kg child exceeds 60 mg/kg/day", () => {
     const [r] = _validate([dolo()], { age: 6, weightKg: 20 });
@@ -428,7 +497,9 @@ describe("en-IN mis-hearings of dictation commands", () => {
 
   it("'write party' is a loose START: only while LISTENING with a symptom", () => {
     expect(detectCommandDeva("write party")).toBeNull();
-    expect(detectCommandDeva("write party", { stage: "LISTENING", symptomCount: 1 })?.type).toBe("start_dictation");
+    expect(detectCommandDeva("write party", { stage: "LISTENING", symptomCount: 1 })?.type).toBe(
+      "start_dictation",
+    );
   });
 });
 

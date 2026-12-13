@@ -45,7 +45,15 @@ describe("tight START / DONE (any stage, no ctx)", () => {
 });
 
 describe("loose START (only LISTENING with >= 1 symptom)", () => {
-  const phrases = ["white party", "ride party", "write party", "write patchy", "light party", "right parcel", "राइट पार्टी"];
+  const phrases = [
+    "white party",
+    "ride party",
+    "write party",
+    "write patchy",
+    "light party",
+    "right parcel",
+    "राइट पार्टी",
+  ];
 
   it.each(phrases)("%s fires with LISTENING + symptom", (text) => {
     expect(detectCommand(text, LISTENING)?.type).toBe("start_dictation");
@@ -56,15 +64,21 @@ describe("loose START (only LISTENING with >= 1 symptom)", () => {
   });
 
   it.each(phrases)("%s does NOT fire with symptomCount 0", (text) => {
-    expect(detectCommand(text, { stage: "LISTENING", symptomCount: 0 })?.type).not.toBe("start_dictation");
+    expect(detectCommand(text, { stage: "LISTENING", symptomCount: 0 })?.type).not.toBe(
+      "start_dictation",
+    );
   });
 
   it.each(phrases)("%s does NOT fire while DICTATING", (text) => {
-    expect(detectCommand(text, { stage: "DICTATING", symptomCount: 3 })?.type).not.toBe("start_dictation");
+    expect(detectCommand(text, { stage: "DICTATING", symptomCount: 3 })?.type).not.toBe(
+      "start_dictation",
+    );
   });
 
   it.each(["IDLE", "REVIEW", "COUNTDOWN"] as const)("does NOT fire in %s", (stage) => {
-    expect(detectCommand("write party", { stage, symptomCount: 2 })?.type).not.toBe("start_dictation");
+    expect(detectCommand("write party", { stage, symptomCount: 2 })?.type).not.toBe(
+      "start_dictation",
+    );
   });
 });
 
@@ -98,9 +112,12 @@ describe("negatives: crowd chatter and look-alikes", () => {
     expect(detectCommand(text)).toBeNull();
   });
 
-  it.each(["don't write that", "I am done", "do not write that"])("%s is never DONE/START with LISTENING ctx", (text) => {
-    expect(detectCommand(text, LISTENING)).toBeNull();
-  });
+  it.each(["don't write that", "I am done", "do not write that"])(
+    "%s is never DONE/START with LISTENING ctx",
+    (text) => {
+      expect(detectCommand(text, LISTENING)).toBeNull();
+    },
+  );
 
   it("loose-gated phrases in chatter stay null without ctx", () => {
     expect(detectCommand("light party tonight")).toBeNull();

@@ -168,7 +168,9 @@ describe("language plumbing", () => {
       stage: "COMMITTED",
       committedAt: 1_700_000_000_000,
       rows: [ROW],
-      symptoms: [{ id: "s1", key: "fever", term: "Fever", source: "x", negated: false, firstSeenTs: 0 }],
+      symptoms: [
+        { id: "s1", key: "fever", term: "Fever", source: "x", negated: false, firstSeenTs: 0 },
+      ],
       patient: { ...base.patient, name: "Sunita Patil", lang },
     };
   };
@@ -179,7 +181,9 @@ describe("language plumbing", () => {
       expect(explainLangFor(l)).not.toBe("en");
       expect(EXPLAIN_LANG[explainLangFor(l)]).toBe(l);
     }
-    expect(commitPrompt("kn-IN")).toBe("Prescription synced. Family instructions are ready in Kannada.");
+    expect(commitPrompt("kn-IN")).toBe(
+      "Prescription synced. Family instructions are ready in Kannada.",
+    );
     expect(commitPrompt("gu-IN")).toContain("Gujarati");
     expect(commitPrompt("te-IN")).toContain("Telugu");
     expect(commitPrompt("ml-IN")).toContain("Malayalam");
@@ -198,7 +202,10 @@ describe("language plumbing", () => {
     expect(msg).toContain(greeting);
     expect(msg).toContain("Follow up if fever persists");
     expect(msg.match(script)?.length).toBeGreaterThan(20);
-    const layout = buildWhatsAppLayout(state(lang), { ...ctx, explainUrl: "https://x/explain#p=a" });
+    const layout = buildWhatsAppLayout(state(lang), {
+      ...ctx,
+      explainUrl: "https://x/explain#p=a",
+    });
     expect(layout.bilingual).toBe(true);
     expect(layout.rows.every((r) => r.regional !== null)).toBe(true);
   });

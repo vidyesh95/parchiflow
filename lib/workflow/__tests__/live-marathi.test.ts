@@ -40,14 +40,22 @@ const CONSULT_B = [
 function play(lines: string[]): WorkflowState[] {
   let now = 2_000_000;
   let state = workflowReducer(createInitialState(), { type: "NEW_PATIENT", now });
-  state = workflowReducer(state, { type: "SET_PATIENT", patch: { name: "Sunita Patil", age: 68, sex: "F", weightKg: 58 } });
+  state = workflowReducer(state, {
+    type: "SET_PATIENT",
+    patch: { name: "Sunita Patil", age: 68, sex: "F", weightKg: 58 },
+  });
   state = workflowReducer(state, { type: "SET_LANG_MODE", mode: "manual", lang: "mr-IN" });
   const snaps: WorkflowState[] = [];
   lines.forEach((text, i) => {
     now += 4000;
-    if (state.effects.length > 0) state = workflowReducer(state, { type: "ACK_EFFECTS", ids: state.effects.map((e) => e.id) });
+    if (state.effects.length > 0)
+      state = workflowReducer(state, { type: "ACK_EFFECTS", ids: state.effects.map((e) => e.id) });
     if (state.askedEffectId && state.answerOpenAt === null) {
-      state = workflowReducer(state, { type: "ANSWER_WINDOW_OPEN", effectId: state.askedEffectId, now });
+      state = workflowReducer(state, {
+        type: "ANSWER_WINDOW_OPEN",
+        effectId: state.askedEffectId,
+        now,
+      });
     }
     const line: TranscriptLine = { id: `mic${i}`, speaker: "doctor", text, lang: "mr-IN", ts: now };
     state = workflowReducer(state, { type: "UTTERANCE", line, source: "mic" });
@@ -80,20 +88,34 @@ describe("live Marathi consult A: dengue, nudges, misheard drug, swap", () => {
   const s = play(CONSULT_A);
 
   it("tells patient and doctor apart and builds the dengue picture", () => {
-    expect(s.map((x) => x.transcript.at(-1)?.speaker).slice(0, 5)).toEqual(["patient", "doctor", "patient", "doctor", "patient"]);
+    expect(s.map((x) => x.transcript.at(-1)?.speaker).slice(0, 5)).toEqual([
+      "patient",
+      "doctor",
+      "patient",
+      "doctor",
+      "patient",
+    ]);
     const sym = s[2]!.symptoms;
     expect(sym.find((x) => x.key === "fever")?.durationDays).toBe(4);
-    expect(sym.map((x) => x.key)).toEqual(expect.arrayContaining(["myalgia", "headache", "retro_orbital"]));
+    expect(sym.map((x) => x.key)).toEqual(
+      expect.arrayContaining(["myalgia", "headache", "retro_orbital"]),
+    );
     expect(s[2]!.differentials[0]).toMatchObject({ id: "dengue", likelihood: "high" });
   });
 
   it("the doctor's questions close the dengue nudges", () => {
-    expect(asked(s[4]!)).toEqual(expect.arrayContaining(["dengue.retro_orbital", "dengue.bleeding", "dengue.rash"]));
+    expect(asked(s[4]!)).toEqual(
+      expect.arrayContaining(["dengue.retro_orbital", "dengue.bleeding", "dengue.rash"]),
+    );
   });
 
   it("confirms the misheard Panto first, then offers the paracetamol swap", () => {
-    expect(said(s[6]!)).toEqual(["Doctor, I may have misheard line 2. Did you mean Pan 40 or Pan-D 40?"]);
-    expect(said(s[7]!)).toEqual(["Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I replace it with Paracetamol 650?"]);
+    expect(said(s[6]!)).toEqual([
+      "Doctor, I may have misheard line 2. Did you mean Pan 40 or Pan-D 40?",
+    ]);
+    expect(said(s[7]!)).toEqual([
+      "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Shall I replace it with Paracetamol 650?",
+    ]);
     expect(said(s[8]!)).toEqual(["Swapped. Paracetamol 650, three times a day."]);
     expect(s[8]!.rows.map((r) => r.drugId)).toEqual(["dolo-650", "pan-40"]);
   });
@@ -101,7 +123,9 @@ describe("live Marathi consult A: dengue, nudges, misheard drug, swap", () => {
   it("records the labs and syncs in Marathi", () => {
     expect(s[9]!.labs.map((l) => l.name)).toEqual(["CBC", "Dengue NS1 Antigen"]);
     expect(s[10]!.stage).toBe("COMMITTED");
-    expect(said(s[10]!)).toEqual(["Prescription synced. Family instructions are ready in Marathi."]);
+    expect(said(s[10]!)).toEqual([
+      "Prescription synced. Family instructions are ready in Marathi.",
+    ]);
   });
 });
 
@@ -116,7 +140,10 @@ describe("live Marathi consult B: look-alike, delete line, voice override", () =
 
   it("deletes a line, overrides the stewardship warning with a reason, and syncs", () => {
     expect(s[6]!.rows.map((r) => r.drugId)).toEqual(["azithral-500"]);
-    expect(s[7]!.findings.find((f) => f.ruleId === "urti-antibiotic")).toMatchObject({ status: "overridden", overrideReason: "tonsils have pus" });
+    expect(s[7]!.findings.find((f) => f.ruleId === "urti-antibiotic")).toMatchObject({
+      status: "overridden",
+      overrideReason: "tonsils have pus",
+    });
     expect(said(s[7]!)).toEqual(["Understood. Azithromycin stays; your reason is logged."]);
     expect(s[8]!.stage).toBe("COMMITTED");
   });
@@ -126,7 +153,13 @@ describe("voice 'naya patient' in a Marathi OPD", () => {
   it("keeps the doctor's manual language (the button still resets to Auto)", () => {
     let s = workflowReducer(createInitialState(), { type: "NEW_PATIENT", now: 1 });
     s = workflowReducer(s, { type: "SET_LANG_MODE", mode: "manual", lang: "mr-IN" });
-    const line: TranscriptLine = { id: "np", speaker: "doctor", text: "ParchiFlow naya patient", lang: "mr-IN", ts: 2 };
+    const line: TranscriptLine = {
+      id: "np",
+      speaker: "doctor",
+      text: "ParchiFlow naya patient",
+      lang: "mr-IN",
+      ts: 2,
+    };
     const voice = workflowReducer(s, { type: "UTTERANCE", line, source: "mic" });
     expect(voice.lastCommand).toBe("naya patient");
     expect(voice.patientLangSource).toBe("manual");
@@ -138,10 +171,22 @@ describe("voice 'naya patient' in a Marathi OPD", () => {
 
   it("an auto-detected language still resets for the next patient", () => {
     let s = workflowReducer(createInitialState(), { type: "NEW_PATIENT", now: 1 });
-    const mr: TranscriptLine = { id: "p", speaker: "patient", text: "मला ताप आहे", lang: "mr-IN", ts: 2 };
+    const mr: TranscriptLine = {
+      id: "p",
+      speaker: "patient",
+      text: "मला ताप आहे",
+      lang: "mr-IN",
+      ts: 2,
+    };
     s = workflowReducer(s, { type: "UTTERANCE", line: mr, source: "mic" });
     expect(s.patient.lang).toBe("mr-IN");
-    const line: TranscriptLine = { id: "np", speaker: "doctor", text: "naya patient", lang: "en-IN", ts: 3 };
+    const line: TranscriptLine = {
+      id: "np",
+      speaker: "doctor",
+      text: "naya patient",
+      lang: "en-IN",
+      ts: 3,
+    };
     const next = workflowReducer(s, { type: "UTTERANCE", line, source: "mic" });
     expect(next.patientLangSource).toBe("auto");
     expect(next.patientLangLocked).toBe(false);

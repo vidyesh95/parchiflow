@@ -52,13 +52,19 @@ export function evaluateProtocols(
       (rule.id !== "typhoid" || feverDays >= 5);
     const ratio = matched.length / rule.triggers.length;
     const likelihood: Differential["likelihood"] =
-      matched.length >= 3 || ratio >= 0.6 ? "high" : matched.length >= 2 || ratio >= 0.35 ? "medium" : "low";
+      matched.length >= 3 || ratio >= 0.6
+        ? "high"
+        : matched.length >= 2 || ratio >= 0.35
+          ? "medium"
+          : "low";
     return { rule, order, ok, ratio, likelihood };
   })
     .filter((p) => p.ok)
     .toSorted(
       (a, b) =>
-        LIKELIHOOD_RANK[b.likelihood] - LIKELIHOOD_RANK[a.likelihood] || b.ratio - a.ratio || a.order - b.order,
+        LIKELIHOOD_RANK[b.likelihood] - LIKELIHOOD_RANK[a.likelihood] ||
+        b.ratio - a.ratio ||
+        a.order - b.order,
     );
 
   const differentials: Differential[] = active.map(({ rule, likelihood }) => ({

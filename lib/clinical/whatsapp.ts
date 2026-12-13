@@ -47,7 +47,10 @@ export function formatConsultDate(ts: number | null): string {
 }
 
 export function parchiFileName(name: string): string {
-  const slug = name.trim().replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  const slug = name
+    .trim()
+    .replace(/[^A-Za-z0-9]+/g, "_")
+    .replace(/^_|_$/g, "");
   return `Parchi_${slug || "Patient"}.pdf`;
 }
 
@@ -80,7 +83,10 @@ const EXPLAIN_LINE: Record<LangCode, string> = {
   "ml-IN": "കുടുംബത്തിനുള്ള മരുന്ന് നിർദ്ദേശങ്ങൾ (വായിക്കുക അല്ലെങ്കിൽ കേൾക്കുക):",
 };
 
-const GREETING: Record<LangCode, { withMeds: (n: string) => string; plain: (n: string) => string }> = {
+const GREETING: Record<
+  LangCode,
+  { withMeds: (n: string) => string; plain: (n: string) => string }
+> = {
   "en-IN": { withMeds: (n) => `Namaste ${n}, your medicines:`, plain: (n) => `Namaste ${n},` },
   "hi-IN": { withMeds: (n) => `नमस्ते ${n}, आपकी दवाइयाँ:`, plain: (n) => `नमस्ते ${n},` },
   "mr-IN": { withMeds: (n) => `नमस्कार ${n}, तुमची औषधे:`, plain: (n) => `नमस्कार ${n},` },
@@ -94,14 +100,26 @@ const GREETING: Record<LangCode, { withMeds: (n: string) => string; plain: (n: s
 /** Patient-language labels. Clinical values (diagnosis, test names) stay English in both columns. */
 // "below", not "attached": a wa.me link can only carry text, so nothing is attached.
 const LABELS: Record<LangCode, { below: string; diagnosis: string; tests: string }> = {
-  "en-IN": { below: "Your prescription (parchi) is below.", diagnosis: "Diagnosis", tests: "Tests advised" },
+  "en-IN": {
+    below: "Your prescription (parchi) is below.",
+    diagnosis: "Diagnosis",
+    tests: "Tests advised",
+  },
   "hi-IN": { below: "आपकी पर्ची नीचे लिखी है।", diagnosis: "निदान", tests: "जाँच करवाएँ" },
   "mr-IN": { below: "तुमची चिठ्ठी (पर्ची) खाली दिली आहे.", diagnosis: "निदान", tests: "तपासण्या करा" },
   "ta-IN": { below: "உங்கள் மருந்துச் சீட்டு கீழே உள்ளது.", diagnosis: "நோய் கண்டறிதல்", tests: "பரிசோதனைகள்" },
   "gu-IN": { below: "તમારી ચિઠ્ઠી (પર્ચી) નીચે આપેલી છે.", diagnosis: "નિદાન", tests: "તપાસ કરાવો" },
-  "te-IN": { below: "మీ ప్రిస్క్రిప్షన్ (పర్చి) కింద ఉంది.", diagnosis: "రోగ నిర్ధారణ", tests: "చేయించుకోవాల్సిన పరీక్షలు" },
+  "te-IN": {
+    below: "మీ ప్రిస్క్రిప్షన్ (పర్చి) కింద ఉంది.",
+    diagnosis: "రోగ నిర్ధారణ",
+    tests: "చేయించుకోవాల్సిన పరీక్షలు",
+  },
   "kn-IN": { below: "ನಿಮ್ಮ ಚೀಟಿ (ಪರ್ಚಿ) ಕೆಳಗೆ ಇದೆ.", diagnosis: "ರೋಗನಿರ್ಣಯ", tests: "ಮಾಡಿಸಬೇಕಾದ ಪರೀಕ್ಷೆಗಳು" },
-  "ml-IN": { below: "നിങ്ങളുടെ കുറിപ്പടി (പർച്ചി) താഴെ നൽകിയിരിക്കുന്നു.", diagnosis: "രോഗനിർണയം", tests: "ചെയ്യേണ്ട പരിശോധനകൾ" },
+  "ml-IN": {
+    below: "നിങ്ങളുടെ കുറിപ്പടി (പർച്ചി) താഴെ നൽകിയിരിക്കുന്നു.",
+    diagnosis: "രോഗനിർണയം",
+    tests: "ചെയ്യേണ്ട പരിശോധനകൾ",
+  },
 };
 
 /** Paired English | patient-language lines. Clinical content (names, diagnosis, tests) stays English. */
@@ -131,7 +149,8 @@ export function buildWhatsAppLayout(state: WorkflowState, ctx: WhatsAppContext):
   rows.forEach((row, i) => {
     // The generic name goes on both lines, in English like the diagnosis and tests: the
     // patient-language line is the one the family shows at the Jan Aushadhi Kendra.
-    const generic = row.generic && ctx.showGeneric !== false ? ` _(Jan Aushadhi: ${row.generic})_` : "";
+    const generic =
+      row.generic && ctx.showGeneric !== false ? ` _(Jan Aushadhi: ${row.generic})_` : "";
     out.push({
       en: `${i + 1}. *${instructionFor(row, "en-IN").text}*${generic}`,
       regional: regional ? `${i + 1}. ${instructionFor(row, lang).text}${generic}` : null,

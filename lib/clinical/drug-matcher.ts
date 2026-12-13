@@ -39,14 +39,49 @@ export function representativeForMolecule(
 }
 
 const FORM_WORDS = new Set([
-  "tab", "tabs", "tablet", "tablets", "cap", "caps", "capsule", "capsules", "syp", "syrup",
-  "goli", "inj", "injection", "inhaler", "drops", "sachet", "cream", "add",
-  "टैब", "टैबलेट", "कैप", "कैप्सूल", "सिरप", "गोली",
+  "tab",
+  "tabs",
+  "tablet",
+  "tablets",
+  "cap",
+  "caps",
+  "capsule",
+  "capsules",
+  "syp",
+  "syrup",
+  "goli",
+  "inj",
+  "injection",
+  "inhaler",
+  "drops",
+  "sachet",
+  "cream",
+  "add",
+  "टैब",
+  "टैबलेट",
+  "कैप",
+  "कैप्सूल",
+  "सिरप",
+  "गोली",
 ]);
 const UNIT_TOKENS = new Set(["mg", "mcg", "gm", "ml", "मिग्रा"]);
 const STOP_TOKENS = new Set([
-  "od", "bd", "tds", "qid", "hs", "sos", "stat", "for", "daily", "once", "twice", "thrice", "bid",
-  "tid", "prn", "x",
+  "od",
+  "bd",
+  "tds",
+  "qid",
+  "hs",
+  "sos",
+  "stat",
+  "for",
+  "daily",
+  "once",
+  "twice",
+  "thrice",
+  "bid",
+  "tid",
+  "prn",
+  "x",
 ]);
 
 /** Splits dictated drug text into a name part and a strength number. */
@@ -134,7 +169,9 @@ function namesFor(drug: DrugRecord): DrugNames {
   if (cached) return cached;
   const brandName = extractNameAndStrength(drug.brand).name;
   const genericFirst = extractNameAndStrength(drug.generic.split("+")[0] ?? drug.generic).name;
-  const genericNames = [...new Set([drug.molecule.replace(/-/g, " "), genericFirst])].filter(Boolean);
+  const genericNames = [...new Set([drug.molecule.replace(/-/g, " "), genericFirst])].filter(
+    Boolean,
+  );
   const strict = new Set<string>([brandName, ...genericNames]);
   const looseAliases: string[] = [];
   const strictAliases: string[] = [];
@@ -174,7 +211,11 @@ function scoreName(name: string, drug: DrugRecord): Scored {
   const consider = (candidate: string, by: MatchedBy) => {
     if (!candidate) return;
     let s = 0;
-    if (name.length >= 4 && candidate.length >= 4 && (candidate.startsWith(name) || name.startsWith(candidate))) {
+    if (
+      name.length >= 4 &&
+      candidate.length >= 4 &&
+      (candidate.startsWith(name) || name.startsWith(candidate))
+    ) {
       s = 0.8;
     }
     const ratio = levRatio(name, candidate);
@@ -205,7 +246,8 @@ export function matchDrug(spoken: string, options: MatchOptions = {}): DrugMatch
   };
   if (!name) return empty;
 
-  const scored: { drug: DrugRecord; score: number; by: MatchedBy; order: number; tie: number }[] = [];
+  const scored: { drug: DrugRecord; score: number; by: MatchedBy; order: number; tie: number }[] =
+    [];
   DRUGS.forEach((drug, order) => {
     const s = scoreName(name, drug);
     if (s.score < 0.45) return;

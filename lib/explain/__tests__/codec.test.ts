@@ -45,7 +45,11 @@ describe("explain codec", () => {
   });
 
   it("round-trips", () => {
-    const p = buildExplainPayload({ rows: ROWS, differentials: [{ id: "dengue", name: "x" }], patientLang: "mr-IN" });
+    const p = buildExplainPayload({
+      rows: ROWS,
+      differentials: [{ id: "dengue", name: "x" }],
+      patientLang: "mr-IN",
+    });
     expect(p.meds.length).toBe(4);
     expect(decodeExplain(encodeExplain(p))).toEqual(p);
     expect(decodeExplain(`#${encodeExplain(p)}`)).toEqual(p);
@@ -59,10 +63,14 @@ describe("explain codec", () => {
   });
 
   it("falls back to the diagnosis text, then null, for protocolId", () => {
-    expect(buildExplainPayload({ rows: [], diagnosis: "Acute Gastroenteritis", patientLang: "en-IN" }).protocolId).toBe(
-      "gastroenteritis",
-    );
-    expect(buildExplainPayload({ rows: [], diagnosis: "Something else", patientLang: "en-IN" }).protocolId).toBeNull();
+    expect(
+      buildExplainPayload({ rows: [], diagnosis: "Acute Gastroenteritis", patientLang: "en-IN" })
+        .protocolId,
+    ).toBe("gastroenteritis");
+    expect(
+      buildExplainPayload({ rows: [], diagnosis: "Something else", patientLang: "en-IN" })
+        .protocolId,
+    ).toBeNull();
   });
 
   it("skips rows without a drugId and null days round-trip", () => {
@@ -75,7 +83,19 @@ describe("explain codec", () => {
   });
 
   it("returns null for garbage and never throws", () => {
-    for (const g of ["", "#", "garbage", "l=xx", "%%%", "m=dolo-650:tds:5:af", "=&=", "l=hi&m=:::", null, undefined, 42 as never]) {
+    for (const g of [
+      "",
+      "#",
+      "garbage",
+      "l=xx",
+      "%%%",
+      "m=dolo-650:tds:5:af",
+      "=&=",
+      "l=hi&m=:::",
+      null,
+      undefined,
+      42 as never,
+    ]) {
       expect(() => decodeExplain(g as never)).not.toThrow();
       if (g !== "l=hi&m=:::") expect(decodeExplain(g as never)).toBeNull();
     }
@@ -84,7 +104,13 @@ describe("explain codec", () => {
   });
 
   it("drops unknown drug ids and rows with bad freq/meal/days", () => {
-    const p = decodeExplain("p=nope&l=hi&m=zzz-1:tds:5:af,dolo-650:xx:5:af,dolo-650:tds:5:zz,dolo-650:tds:abc:af,pan-40:od:5:bf");
-    expect(p).toEqual({ protocolId: null, lang: "hi", meds: [{ id: "pan-40", freq: "OD", days: 5, meal: "bf" }] });
+    const p = decodeExplain(
+      "p=nope&l=hi&m=zzz-1:tds:5:af,dolo-650:xx:5:af,dolo-650:tds:5:zz,dolo-650:tds:abc:af,pan-40:od:5:bf",
+    );
+    expect(p).toEqual({
+      protocolId: null,
+      lang: "hi",
+      meds: [{ id: "pan-40", freq: "OD", days: 5, meal: "bf" }],
+    });
   });
 });

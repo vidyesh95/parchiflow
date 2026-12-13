@@ -22,7 +22,11 @@ function run(
     now += l.delayMs;
     // The audio side opens the answer window once the spoken question ends.
     if (state.askedEffectId && state.answerOpenAt === null) {
-      state = workflowReducer(state, { type: "ANSWER_WINDOW_OPEN", effectId: state.askedEffectId, now });
+      state = workflowReducer(state, {
+        type: "ANSWER_WINDOW_OPEN",
+        effectId: state.askedEffectId,
+        now,
+      });
     }
     const line = { id: `l${i}`, speaker: l.speaker, text: l.text, lang: l.lang, ts: now };
     state = l.noise
@@ -56,7 +60,9 @@ describe("workflow reducer — scenarios", () => {
     expect(full.state.stage).toBe("COMMITTED");
     expect(
       full.state.effects.some(
-        (e) => e.type === "speak" && e.text === "Prescription synced. Family instructions are ready in Hindi.",
+        (e) =>
+          e.type === "speak" &&
+          e.text === "Prescription synced. Family instructions are ready in Hindi.",
       ),
     ).toBe(true);
     expect(full.state.effects.some((e) => e.type === "print")).toBe(true);
@@ -238,7 +244,11 @@ describe("implicit write parchi", () => {
     const { createInitialState: init } = await import("@/lib/workflow/initial");
     let s = r(init(), { type: "START_CONSULT", now: 1 });
     const speak = (text: string, ts: number) =>
-      (s = r(s, { type: "UTTERANCE", source: "mic", line: { id: `l${ts}`, speaker: "doctor", text, lang: "en-IN", ts } }));
+      (s = r(s, {
+        type: "UTTERANCE",
+        source: "mic",
+        line: { id: `l${ts}`, speaker: "doctor", text, lang: "en-IN", ts },
+      }));
     speak("Do you have fever any flame or breathing difficulty", 10);
     expect(s.stage).toBe("LISTENING");
     speak("Diagnosis acute bronchitis with lumbar muscle strain", 20);
@@ -252,7 +262,17 @@ describe("implicit write parchi", () => {
     const { workflowReducer: r } = await import("@/lib/workflow/reducer");
     const { createInitialState: init } = await import("@/lib/workflow/initial");
     let s = r(init(), { type: "START_CONSULT", now: 1 });
-    s = r(s, { type: "UTTERANCE", source: "mic", line: { id: "a", speaker: "patient", text: "I took a tablet yesterday for fever", lang: "en-IN", ts: 5 } });
+    s = r(s, {
+      type: "UTTERANCE",
+      source: "mic",
+      line: {
+        id: "a",
+        speaker: "patient",
+        text: "I took a tablet yesterday for fever",
+        lang: "en-IN",
+        ts: 5,
+      },
+    });
     expect(s.stage).toBe("LISTENING");
   });
 });

@@ -7,7 +7,11 @@ import type { WorkflowAction, WorkflowState } from "../types";
 let t = 1_000_000;
 let n = 0;
 
-function say(state: WorkflowState, text: string, speaker: "doctor" | "patient" = "doctor"): WorkflowState {
+function say(
+  state: WorkflowState,
+  text: string,
+  speaker: "doctor" | "patient" = "doctor",
+): WorkflowState {
   t += 1000;
   const line = { id: `so${n++}`, speaker, text, lang: "en-IN" as const, ts: t };
   return workflowReducer(state, { type: "UTTERANCE", line, source: "simulator" });
@@ -89,7 +93,11 @@ describe("Second Opinion in the workflow", () => {
   it("tap equivalent: RESOLVE_FINDING accept / override with empty reason", () => {
     const base = withIbuprofen();
     const id = base.findings[0]!.id;
-    expect(act(base, { type: "RESOLVE_FINDING", findingId: id, decision: "accept", now: t }).rows.map((r) => r.brand)).toEqual(["Dolo 650"]);
+    expect(
+      act(base, { type: "RESOLVE_FINDING", findingId: id, decision: "accept", now: t }).rows.map(
+        (r) => r.brand,
+      ),
+    ).toEqual(["Dolo 650"]);
     const o = act(base, { type: "RESOLVE_FINDING", findingId: id, decision: "override", now: t });
     expect(o.findings[0]).toMatchObject({ status: "overridden", overrideReason: "" });
   });
@@ -108,7 +116,9 @@ describe("Second Opinion in the workflow", () => {
     // major never blocks, so confirm would commit; accept instead:
     s = say(s, "accept");
     expect(s.stage).toBe("REVIEW");
-    expect(s.labs.map((l) => l.name)).toEqual(expect.arrayContaining(["CBC", "Dengue NS1 Antigen"]));
+    expect(s.labs.map((l) => l.name)).toEqual(
+      expect.arrayContaining(["CBC", "Dengue NS1 Antigen"]),
+    );
     expect(s.findings.find((x) => x.ruleId === "fever-no-workup")?.status).toBe("accepted");
   });
 

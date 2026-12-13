@@ -12,9 +12,7 @@ const fetchMock = vi.fn<typeof fetch>();
 const analysis = {
   speaker: "patient",
   gloss: "Fever for 3 days.",
-  symptoms: [
-    { key: "fever", term: "fever", source: "bukhar", durationDays: 3, negated: false },
-  ],
+  symptoms: [{ key: "fever", term: "fever", source: "bukhar", durationDays: 3, negated: false }],
   askedKeys: [],
   diagnosis: null,
   rxRows: [],

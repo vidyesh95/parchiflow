@@ -170,27 +170,27 @@ export function PrescriptionTable({
                         ) : null}
                       </td>
                       {showGeneric ? (
-                      <td className="py-3 pr-3">
-                        {r.generic ? (
-                          <>
-                            <p className="text-base font-semibold text-ink">{r.generic}</p>
-                            <p className="flex flex-wrap items-center gap-2 text-sm">
-                              {r.genericPriceInr !== null ? (
-                                <span className="font-semibold text-ok-700 tabular-nums">
-                                  {inr(r.genericPriceInr)}
-                                </span>
-                              ) : null}
-                              {pct !== null ? (
-                                <span className="rounded-full bg-ok-100 px-2 py-0.5 text-xs font-bold text-ok-700">
-                                  Save {pct}%
-                                </span>
-                              ) : null}
-                            </p>
-                          </>
-                        ) : (
-                          <span className="text-sm text-muted">—</span>
-                        )}
-                      </td>
+                        <td className="py-3 pr-3">
+                          {r.generic ? (
+                            <>
+                              <p className="text-base font-semibold text-ink">{r.generic}</p>
+                              <p className="flex flex-wrap items-center gap-2 text-sm">
+                                {r.genericPriceInr !== null ? (
+                                  <span className="font-semibold text-ok-700 tabular-nums">
+                                    {inr(r.genericPriceInr)}
+                                  </span>
+                                ) : null}
+                                {pct !== null ? (
+                                  <span className="rounded-full bg-ok-100 px-2 py-0.5 text-xs font-bold text-ok-700">
+                                    Save {pct}%
+                                  </span>
+                                ) : null}
+                              </p>
+                            </>
+                          ) : (
+                            <span className="text-sm text-muted">—</span>
+                          )}
+                        </td>
                       ) : null}
                       <td className="py-3 pr-3">
                         <p className="text-base font-bold text-ink">

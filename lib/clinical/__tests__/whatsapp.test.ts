@@ -119,14 +119,19 @@ describe("explain link", () => {
   const URL = "https://parchiflow.vercel.app/explain#p=dengue&l=hi&m=dolo-650:tds:3:af";
 
   it("appends the family-explainer link once, with a Hindi lead-in", () => {
-    const msg = buildWhatsAppMessage(withLang("hi-IN", { rows: [ROW] }), { ...CTX, explainUrl: URL });
+    const msg = buildWhatsAppMessage(withLang("hi-IN", { rows: [ROW] }), {
+      ...CTX,
+      explainUrl: URL,
+    });
     expect(msg.split(URL).length - 1).toBe(1);
     expect(msg).toContain("दवाइयों की जानकारी");
   });
 
   it("omits the link when no url is given or there are no medicines", () => {
     expect(buildWhatsAppMessage(withLang("hi-IN", { rows: [ROW] }), CTX)).not.toContain("/explain");
-    expect(buildWhatsAppMessage(withLang("en-IN", { rows: [] }), { ...CTX, explainUrl: URL })).not.toContain("/explain");
+    expect(
+      buildWhatsAppMessage(withLang("en-IN", { rows: [] }), { ...CTX, explainUrl: URL }),
+    ).not.toContain("/explain");
   });
 });
 
@@ -152,7 +157,9 @@ describe("English-only clinical record", () => {
 
 describe("waMeUrl", () => {
   it("builds a wa.me link with digits and encoded text", () => {
-    expect(waMeUrl("+91 98765-43210", "hi there")).toBe("https://wa.me/919876543210?text=hi%20there");
+    expect(waMeUrl("+91 98765-43210", "hi there")).toBe(
+      "https://wa.me/919876543210?text=hi%20there",
+    );
   });
   it("falls back to the share-picker URL without a phone", () => {
     expect(waMeUrl(null, "x")).toBe("https://wa.me/?text=x");
@@ -164,7 +171,9 @@ describe("Jan Aushadhi toggle", () => {
     const state = withLang("en-IN", { rows: [ROW] });
     expect(buildWhatsAppMessage(state, CTX)).toContain("Jan Aushadhi: Paracetamol 650mg");
     expect(buildWhatsAppMessage(state, { ...CTX, showGeneric: true })).toContain("Jan Aushadhi");
-    expect(buildWhatsAppMessage(state, { ...CTX, showGeneric: false })).not.toContain("Jan Aushadhi");
+    expect(buildWhatsAppMessage(state, { ...CTX, showGeneric: false })).not.toContain(
+      "Jan Aushadhi",
+    );
   });
 });
 
@@ -173,10 +182,16 @@ describe("WhatsApp follow-up code and honesty", () => {
     const { buildWhatsAppMessage } = await import("../whatsapp");
     const { createInitialState } = await import("@/lib/workflow/initial");
     const state = createInitialState();
-    const msg = buildWhatsAppMessage(state, { clinicName: "C", doctorName: "D", followUpCode: "PFV1.abc|def" });
+    const msg = buildWhatsAppMessage(state, {
+      clinicName: "C",
+      doctorName: "D",
+      followUpCode: "PFV1.abc|def",
+    });
     expect(msg).not.toMatch(/attached/i);
     expect(msg.split("\n")).toContain("PFV1.abc|def");
-    expect(buildWhatsAppMessage(state, { clinicName: "C", doctorName: "D" })).not.toContain("PFV1.");
+    expect(buildWhatsAppMessage(state, { clinicName: "C", doctorName: "D" })).not.toContain(
+      "PFV1.",
+    );
   });
 });
 
@@ -210,7 +225,11 @@ describe("Jan Aushadhi generic in every language", () => {
     expect(med?.en).toContain("Jan Aushadhi: Paracetamol 650mg");
     expect(med?.regional).toContain("Jan Aushadhi: Paracetamol 650mg");
     expect(med?.regional).toMatch(/[ऀ-ॿ]/);
-    const off = buildWhatsAppLayout(state, { clinicName: "C", doctorName: "D", showGeneric: false });
+    const off = buildWhatsAppLayout(state, {
+      clinicName: "C",
+      doctorName: "D",
+      showGeneric: false,
+    });
     const medOff = off.rows.find((r) => r.en.includes("Dolo 650"));
     expect(medOff?.en).not.toContain("Jan Aushadhi");
     expect(medOff?.regional).not.toContain("Jan Aushadhi");

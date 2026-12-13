@@ -50,15 +50,23 @@ describe("WEEKLY frequency", () => {
       frequency: "WEEKLY",
       durationDays: 28,
     });
-    expect(parseDictation("Tab Dolo 650 once daily for 4 weeks", "en-IN").rows[0]?.frequency).toBe("OD");
+    expect(parseDictation("Tab Dolo 650 once daily for 4 weeks", "en-IN").rows[0]?.frequency).toBe(
+      "OD",
+    );
     expect(parseDictation("Tab Dolo 650 once for 4 days", "en-IN").rows[0]?.frequency).toBe("OD");
   });
 
   it("daily-dose math uses 1/7: no false overdose, real overdose still caught", () => {
     expect(FREQ_PER_DAY.WEEKLY).toBeCloseTo(1 / 7);
     // 7000 mg paracetamol once a week = 1000 mg/day; the same dose daily is an overdose.
-    const weekly = validateRows([row({ drugId: "dolo-650", brand: "Dolo 650", strengthMg: 7000 })], { age: 40 });
-    const daily = validateRows([row({ drugId: "dolo-650", brand: "Dolo 650", strengthMg: 7000, frequency: "OD" })], { age: 40 });
+    const weekly = validateRows(
+      [row({ drugId: "dolo-650", brand: "Dolo 650", strengthMg: 7000 })],
+      { age: 40 },
+    );
+    const daily = validateRows(
+      [row({ drugId: "dolo-650", brand: "Dolo 650", strengthMg: 7000, frequency: "OD" })],
+      { age: 40 },
+    );
     expect(daily[0]?.flags.map((f) => f.kind)).toContain("overdose");
     expect(weekly[0]?.flags.map((f) => f.kind)).not.toContain("overdose");
     // a weekly row is not an overdose just because it is spoken as weekly
@@ -73,14 +81,24 @@ describe("WEEKLY frequency", () => {
   it("schema, FHIR and regional text accept it", () => {
     expect(FrequencySchema.parse("WEEKLY")).toBe("WEEKLY");
     const bundle = JSON.stringify(
-      buildFhirBundle({ patient: { name: "T", age: 40, sex: "M", abhaId: null, phone: null, lang: "en-IN" }, rows: [row()], labs: [], symptoms: [], diagnosis: null, committedAt: 1_700_000_000_000, doctorName: "Dr T", clinicName: "Clinic" }),
+      buildFhirBundle({
+        patient: { name: "T", age: 40, sex: "M", abhaId: null, phone: null, lang: "en-IN" },
+        rows: [row()],
+        labs: [],
+        symptoms: [],
+        diagnosis: null,
+        committedAt: 1_700_000_000_000,
+        doctorName: "Dr T",
+        clinicName: "Clinic",
+      }),
     );
     expect(bundle).toContain('"periodUnit":"wk"');
     expect(bundle).toContain("once a week");
   });
 
   it.each(LANGS)("regional instruction exists in %s", (lang) => {
-    const freq = (regionalData as unknown as { frequency: Record<string, Record<string, string>> }).frequency.WEEKLY;
+    const freq = (regionalData as unknown as { frequency: Record<string, Record<string, string>> })
+      .frequency.WEEKLY;
     expect(freq?.[lang]?.length).toBeGreaterThan(0);
     const text = instructionFor(row(), lang).text;
     expect(text).toContain(freq?.[lang] ?? "MISSING");
@@ -89,9 +107,14 @@ describe("WEEKLY frequency", () => {
 
 describe("explain codec with WEEKLY", () => {
   it("round-trips WEEKLY and still decodes old links", () => {
-    const p = { protocolId: null, lang: "en" as const, meds: [{ id: "dolo-650", freq: "WEEKLY" as const, days: 56, meal: "an" as const }] };
+    const p = {
+      protocolId: null,
+      lang: "en" as const,
+      meds: [{ id: "dolo-650", freq: "WEEKLY" as const, days: 56, meal: "an" as const }],
+    };
     expect(decodeExplain(encodeExplain(p))).toEqual(p);
-    const old = "l=hi&m=dolo-650:tds:5:af,pan-40:od:5:bf,ors-electral:qid:3:an,azithral-500:hs:3:es,dolo-650:sos::an,dolo-650:stat::an";
+    const old =
+      "l=hi&m=dolo-650:tds:5:af,pan-40:od:5:bf,ors-electral:qid:3:an,azithral-500:hs:3:es,dolo-650:sos::an,dolo-650:stat::an";
     const decoded = decodeExplain(old);
     expect(decoded?.meds.map((m) => m.freq)).toEqual(["TDS", "OD", "QID", "HS", "SOS", "STAT"]);
   });

@@ -7,7 +7,13 @@ import type { InputSource, WorkflowState } from "../types";
 let n = 0;
 function say(state: WorkflowState, text: string, source: InputSource = "text"): WorkflowState {
   n += 1;
-  const line = { id: `t${n}`, speaker: "doctor" as const, text, lang: detectLang(text).lang, ts: 1_000_000 + n * 1000 };
+  const line = {
+    id: `t${n}`,
+    speaker: "doctor" as const,
+    text,
+    lang: detectLang(text).lang,
+    ts: 1_000_000 + n * 1000,
+  };
   return workflowReducer(state, { type: "UTTERANCE", line, source });
 }
 const brands = (s: WorkflowState) => s.rows.map((r) => r.brand);
@@ -19,8 +25,15 @@ describe("medicines typed in the command bar (or dictated into it with Wispr Flo
     s = say(s, "Done");
     expect(s.stage).toBe("COMMITTED");
     s = workflowReducer(s, { type: "REOPEN", now: 2_000_000 });
-    for (const t of ["Azithromycin 500", "Cetirizine 10 mg", "Pan 40 before breakfast", "ORS"]) s = say(s, t);
-    expect(brands(s)).toEqual(["Dolo 650", "Azithromycin 500", "Cetirizine 10", "Pan 40", expect.stringMatching(/ORS/i)]);
+    for (const t of ["Azithromycin 500", "Cetirizine 10 mg", "Pan 40 before breakfast", "ORS"])
+      s = say(s, t);
+    expect(brands(s)).toEqual([
+      "Dolo 650",
+      "Azithromycin 500",
+      "Cetirizine 10",
+      "Pan 40",
+      expect.stringMatching(/ORS/i),
+    ]);
     expect(s.rows.find((r) => r.brand === "Pan 40")?.meal).toBe("before_food");
   });
 
@@ -50,7 +63,12 @@ describe("medicines typed in the command bar (or dictated into it with Wispr Flo
 
   it("chatter that mentions a medicine is never an order", () => {
     let s = say(fresh(), "Write prescription");
-    for (const t of ["Dolo 650 se aaram nahi hua", "I took paracetamol yesterday", "Should I take Dolo 650?"]) s = say(s, t);
+    for (const t of [
+      "Dolo 650 se aaram nahi hua",
+      "I took paracetamol yesterday",
+      "Should I take Dolo 650?",
+    ])
+      s = say(s, t);
     expect(brands(s)).toEqual([]);
     expect(brands(say(fresh(), "I took Dolo 650"))).toEqual([]);
   });

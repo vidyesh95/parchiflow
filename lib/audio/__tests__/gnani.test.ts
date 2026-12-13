@@ -89,10 +89,17 @@ describe("gnaniSynthesize", () => {
   it("maps 429 to rate_limited without leaking provider text or the key", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => Response.json({ detail: { error_code: "RATE_LIMITED", msg: "secret detail" } }, { status: 429 })),
+      vi.fn(async () =>
+        Response.json(
+          { detail: { error_code: "RATE_LIMITED", msg: "secret detail" } },
+          { status: 429 },
+        ),
+      ),
     );
     const { gnaniSynthesize } = await load();
-    const err = await gnaniSynthesize({ text: "hi", lang: "en-IN" }).catch((e: Error & { kind: string }) => e);
+    const err = await gnaniSynthesize({ text: "hi", lang: "en-IN" }).catch(
+      (e: Error & { kind: string }) => e,
+    );
     expect((err as { kind: string }).kind).toBe("rate_limited");
     expect((err as Error).message).not.toContain("secret");
     expect((err as Error).message).not.toContain("test-key-not-real");
@@ -100,8 +107,12 @@ describe("gnaniSynthesize", () => {
 
   it("throws no_key when unset and invalid for over-long text", async () => {
     const { gnaniSynthesize } = await load();
-    await expect(gnaniSynthesize({ text: "x".repeat(2049), lang: "en-IN" })).rejects.toMatchObject({ kind: "invalid" });
+    await expect(gnaniSynthesize({ text: "x".repeat(2049), lang: "en-IN" })).rejects.toMatchObject({
+      kind: "invalid",
+    });
     vi.stubEnv("GNANI_API_KEY", "");
-    await expect(gnaniSynthesize({ text: "hi", lang: "en-IN" })).rejects.toMatchObject({ kind: "no_key" });
+    await expect(gnaniSynthesize({ text: "hi", lang: "en-IN" })).rejects.toMatchObject({
+      kind: "no_key",
+    });
   });
 });

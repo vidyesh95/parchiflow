@@ -70,7 +70,9 @@ export function DebugPanel({ rows, currentDb }: DebugPanelProps) {
             <tr key={`${r.at}-${i}`} className="align-top">
               <td className="pr-2 whitespace-nowrap text-slate-400">{clock(r.at)}</td>
               <td className="pr-2">{r.text}</td>
-              <td className="pr-2 whitespace-nowrap">{r.db === undefined ? "-" : r.db.toFixed(1)}</td>
+              <td className="pr-2 whitespace-nowrap">
+                {r.db === undefined ? "-" : r.db.toFixed(1)}
+              </td>
               <td className="pr-2 whitespace-nowrap">{r.filter ?? "-"}</td>
               <td className="whitespace-nowrap">{r.lang ?? "-"}</td>
             </tr>

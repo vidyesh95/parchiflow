@@ -39,23 +39,49 @@ export const VOICE_CAST: Record<VoiceRole, VoiceCast> = {
     voice: "Charon",
     style:
       "Speak in a calm, precise, warm British English accent, like a composed AI assistant helping a doctor. Measured pace, clear diction:",
-    browser: { lang: "en-GB", nameHints: ["Daniel", "Google UK English Male", "Arthur", "Oliver"], pitch: 0.9, rate: 1.0 },
+    browser: {
+      lang: "en-GB",
+      nameHints: ["Daniel", "Google UK English Male", "Arthur", "Oliver"],
+      pitch: 0.9,
+      rate: 1.0,
+    },
   },
-  doctor: { provider: "gnani", voice: "Rajeev", browser: { lang: "en-IN", nameHints: EN_IN_MALE, pitch: 1.0, rate: 1.0 } },
-  patient_m: { provider: "gnani", voice: "Rakesh", browser: { lang: "hi-IN", nameHints: HI_MALE, pitch: 0.95, rate: 0.95 } },
-  patient_f: { provider: "gnani", voice: "Neelam", browser: { lang: "hi-IN", nameHints: HI_FEMALE, pitch: 1.0, rate: 0.95 } },
+  doctor: {
+    provider: "gnani",
+    voice: "Rajeev",
+    browser: { lang: "en-IN", nameHints: EN_IN_MALE, pitch: 1.0, rate: 1.0 },
+  },
+  patient_m: {
+    provider: "gnani",
+    voice: "Rakesh",
+    browser: { lang: "hi-IN", nameHints: HI_MALE, pitch: 0.95, rate: 0.95 },
+  },
+  patient_f: {
+    provider: "gnani",
+    voice: "Neelam",
+    browser: { lang: "hi-IN", nameHints: HI_FEMALE, pitch: 1.0, rate: 0.95 },
+  },
   elder_m: {
     provider: "gnani",
     voice: "Mahendra",
     speed: 0.8,
     browser: { lang: "hi-IN", nameHints: HI_MALE, pitch: 0.8, rate: 0.85 },
   },
-  parent_f: { provider: "gnani", voice: "Sneha", browser: { lang: "hi-IN", nameHints: HI_FEMALE, pitch: 1.05, rate: 1.0 } },
-  parent_m: { provider: "gnani", voice: "Vinod", browser: { lang: "hi-IN", nameHints: HI_MALE, pitch: 0.95, rate: 1.0 } },
+  parent_f: {
+    provider: "gnani",
+    voice: "Sneha",
+    browser: { lang: "hi-IN", nameHints: HI_FEMALE, pitch: 1.05, rate: 1.0 },
+  },
+  parent_m: {
+    provider: "gnani",
+    voice: "Vinod",
+    browser: { lang: "hi-IN", nameHints: HI_MALE, pitch: 0.95, rate: 1.0 },
+  },
   child: {
     provider: "gemini",
     voice: "Leda",
-    style: "Speak like a shy six-year-old Indian girl talking to her doctor, small soft voice, in Hindi:",
+    style:
+      "Speak like a shy six-year-old Indian girl talking to her doctor, small soft voice, in Hindi:",
     browser: { lang: "hi-IN", nameHints: HI_FEMALE, pitch: 1.6, rate: 1.05 },
   },
   // Female interpreter: speaks the doctor's English question in the patient's language. The

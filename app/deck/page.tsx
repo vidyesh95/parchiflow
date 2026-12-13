@@ -42,44 +42,47 @@ export default function DeckPage() {
         <h1>ParchiFlow</h1>
         <p className="tagline">&ldquo;Speak the consult. Skip the typing.&rdquo;</p>
         <p className="lede">
-          A voice-first clinical copilot and smart prescription engine for Indian OPDs. Hindi, Marathi,
-          Kannada, Tamil, Telugu, Gujarati, Malayalam, English and Hinglish in, a safety-checked parchi out.
+          A voice-first clinical copilot and smart prescription engine for Indian OPDs. Hindi,
+          Marathi, Kannada, Tamil, Telugu, Gujarati, Malayalam, English and Hinglish in, a
+          safety-checked parchi out.
         </p>
         <p className="lede">Vidyesh Churi</p>
-        <p className="lede">
-          Live: parchiflow.vercel.app · Code: github.com/vidyesh95/parchiflow
-        </p>
+        <p className="lede">Live: parchiflow.vercel.app · Code: github.com/vidyesh95/parchiflow</p>
         <div className="footer">
           <span>Hackathon prototype. Not for clinical use.</span>
-          <span>
-            ParchiFlow · 1/{TOTAL}
-          </span>
+          <span>ParchiFlow · 1/{TOTAL}</span>
         </div>
       </section>
 
       {/* 2. Problem */}
-      <Slide n={2} kicker="The problem" title="About 2 minutes per patient. 60–100+ a day in busy clinics.">
+      <Slide
+        n={2}
+        kicker="The problem"
+        title="About 2 minutes per patient. 60–100+ a day in busy clinics."
+      >
         <ul>
           <li>
-            <strong>Two bad choices:</strong> a slow EMR that breaks eye contact, or an illegible handwritten parchi.
+            <strong>Two bad choices:</strong> a slow EMR that breaks eye contact, or an illegible
+            handwritten parchi.
           </li>
           <li>
             <strong>Skipped history:</strong> no time to type it, so it is never recorded.
           </li>
           <li>
-            <strong>Dispensing errors</strong> from unreadable handwriting; patients lose the paper slip.
+            <strong>Dispensing errors</strong> from unreadable handwriting; patients lose the paper
+            slip.
           </li>
           <li>
             <strong>Zero ABDM history:</strong> nothing reaches the patient&rsquo;s health record.
           </li>
           <li>
-            <strong>Multilingual code-switching:</strong> Hindi / Marathi / Hinglish speech plus shorthand such as OD,
-            BD, TDS breaks generic dictation tools.
+            <strong>Multilingual code-switching:</strong> Hindi / Marathi / Hinglish speech plus
+            shorthand such as OD, BD, TDS breaks generic dictation tools.
           </li>
         </ul>
         <p className="note">
-          Average consultation in India ≈ 2 minutes (Irving et al., BMJ Open 2017). Daily load: what busy OPD
-          clinics report; no national figure.
+          Average consultation in India ≈ 2 minutes (Irving et al., BMJ Open 2017). Daily load: what
+          busy OPD clinics report; no national figure.
         </p>
       </Slide>
 
@@ -90,30 +93,32 @@ export default function DeckPage() {
             <div className="tag">Stage 1</div>
             <h2>Ambient listening</h2>
             <p>
-              Silent during the consult. Builds a diarized timeline, symptom chips and clinical nudges (for example,
-              dengue red flags).
+              Silent during the consult. Builds a diarized timeline, symptom chips and clinical
+              nudges (for example, dengue red flags).
             </p>
           </div>
           <div className="stage">
             <div className="tag">Stage 2</div>
             <h2>Dictate the parchi</h2>
             <p>
-              Say &ldquo;Write parchi&rdquo; or &ldquo;Prescription likho&rdquo;. Speech becomes a structured
-              prescription line by line.
+              Say &ldquo;Write parchi&rdquo; or &ldquo;Prescription likho&rdquo;. Speech becomes a
+              structured prescription line by line.
             </p>
           </div>
           <div className="stage">
             <div className="tag">Stage 3</div>
             <h2>Review, then confirm</h2>
             <p>
-              "Done parchi" syncs; 10 seconds of silence only asks the doctor to confirm. Sync happens
-              <strong> only if there are zero safety flags</strong>. Then print, WhatsApp or ABDM FHIR.
+              "Done parchi" syncs; 10 seconds of silence only asks the doctor to confirm. Sync
+              happens
+              <strong> only if there are zero safety flags</strong>. Then print, WhatsApp or ABDM
+              FHIR.
             </p>
           </div>
         </div>
         <p className="lede" style={{ marginTop: 28 }}>
-          Corrections are spoken too: &ldquo;Azithromycin 500&rdquo;, &ldquo;Line 2 hatao&rdquo;, &ldquo;Done
-          parchi&rdquo;.
+          Corrections are spoken too: &ldquo;Azithromycin 500&rdquo;, &ldquo;Line 2 hatao&rdquo;,
+          &ldquo;Done parchi&rdquo;.
         </p>
       </Slide>
 
@@ -129,15 +134,24 @@ export default function DeckPage() {
           <tbody>
             <tr>
               <td>Simulator: Fever, Hinglish</td>
-              <td>Symptom timeline, dengue nudges, Dolo / Pan-D dictation, generic savings, Done parchi to sync</td>
+              <td>
+                Symptom timeline, dengue nudges, Dolo / Pan-D dictation, generic savings, Done
+                parchi to sync
+              </td>
             </tr>
             <tr>
               <td>Simulator: Gastric, Marathi</td>
-              <td>Marathi idioms, red-flag nudges, H. pylori lab suggestion, Marathi Devanagari instructions</td>
+              <td>
+                Marathi idioms, red-flag nudges, H. pylori lab suggestion, Marathi Devanagari
+                instructions
+              </td>
             </tr>
             <tr>
               <td>Simulator: Noisy clinic</td>
-              <td>Noise gate, azithromycin LASA prompt, paracetamol 2000 TDS overdose hold, voice fixes</td>
+              <td>
+                Noise gate, azithromycin LASA prompt, paracetamol 2000 TDS overdose hold, voice
+                fixes
+              </td>
             </tr>
             <tr>
               <td>Patient context switcher</td>
@@ -149,28 +163,39 @@ export default function DeckPage() {
             </tr>
             <tr>
               <td>Scan old parchi → Try sample paper</td>
-              <td>Follow-up from the paper&rsquo;s QR, no database; &ldquo;Repeat medicines&rdquo; is re-checked (a toddler&rsquo;s cough syrup is held)</td>
+              <td>
+                Follow-up from the paper&rsquo;s QR, no database; &ldquo;Repeat medicines&rdquo; is
+                re-checked (a toddler&rsquo;s cough syrup is held)
+              </td>
             </tr>
           </tbody>
         </table>
         <p className="lede" style={{ marginTop: 22 }}>
-          Try it: <strong>parchiflow.vercel.app</strong> (or <strong>docker compose up --build</strong>, then localhost:3000).
+          Try it: <strong>parchiflow.vercel.app</strong> (or{" "}
+          <strong>docker compose up --build</strong>, then localhost:3000).
         </p>
       </Slide>
 
       {/* 5. Safety */}
-      <Slide n={5} className="safety" kicker="The differentiator" title="Safety by design: a deterministic gate">
+      <Slide
+        n={5}
+        className="safety"
+        kicker="The differentiator"
+        title="Safety by design: a deterministic gate"
+      >
         <div className="cols" style={{ gap: 32 }}>
           <ul style={{ fontSize: 22, gap: 10 }}>
             <li>
-              <strong>The validator is the sole authority.</strong> Every row, local or LLM, is re-checked.
+              <strong>The validator is the sole authority.</strong> Every row, local or LLM, is
+              re-checked.
             </li>
             <li>
-              <strong>LASA pairs:</strong> Azithromycin / Erythromycin, Metformin / Metronidazole, Glimepiride /
-              Glipizide, Losartan / Valsartan.
+              <strong>LASA pairs:</strong> Azithromycin / Erythromycin, Metformin / Metronidazole,
+              Glimepiride / Glipizide, Losartan / Valsartan.
             </li>
             <li>
-              <strong>Daily dose ceilings</strong> plus paediatric mg/kg/day ceilings. Never an adult fallback.
+              <strong>Daily dose ceilings</strong> plus paediatric mg/kg/day ceilings. Never an
+              adult fallback.
             </li>
             <li>
               <strong>Also flagged:</strong> unknown drug, low-confidence match, duplicates.
@@ -178,16 +203,17 @@ export default function DeckPage() {
           </ul>
           <div className="col">
             <div className="flag">
-              <strong>Any flag freezes the countdown ring</strong>, turns the row amber and speaks a prompt. Resolve
-              by voice (&ldquo;Azithromycin 500&rdquo;, &ldquo;Line 2 hatao&rdquo;) or by tap.
+              <strong>Any flag freezes the countdown ring</strong>, turns the row amber and speaks a
+              prompt. Resolve by voice (&ldquo;Azithromycin 500&rdquo;, &ldquo;Line 2 hatao&rdquo;)
+              or by tap.
             </div>
             <div className="flag">
-              <strong>LLM output is capped</strong> below the LASA confidence floor, so an AI suggestion can never
-              silently pass a look-alike check.
+              <strong>LLM output is capped</strong> below the LASA confidence floor, so an AI
+              suggestion can never silently pass a look-alike check.
             </div>
             <div className="flag">
-              <strong>Round-1 risk: blind auto-sync is dangerous.</strong> Answer: a confirmation gate. Commit is
-              impossible while a flag is open.
+              <strong>Round-1 risk: blind auto-sync is dangerous.</strong> Answer: a confirmation
+              gate. Commit is impossible while a flag is open.
             </div>
           </div>
         </div>
@@ -199,7 +225,8 @@ export default function DeckPage() {
           <div className="col">
             <div className="box">
               <h3>Mic input</h3>
-              Web Audio analyser + noise gate. Web Speech with automatic en / hi / mr detection; English record, bilingual WhatsApp.
+              Web Audio analyser + noise gate. Web Speech with automatic en / hi / mr detection;
+              English record, bilingual WhatsApp.
             </div>
             <div className="box">
               <h3>Simulators</h3>9 scripted consults
@@ -221,7 +248,8 @@ export default function DeckPage() {
             </div>
             <div className="box">
               <h3>Local Clinical Engine</h3>
-              Lexicon (87 OPD symptoms, en / hi / mr / Hinglish), Rx parser, 55-drug Jan Aushadhi DB, 26 safety rules.
+              Lexicon (87 OPD symptoms, en / hi / mr / Hinglish), Rx parser, 55-drug Jan Aushadhi
+              DB, 26 safety rules.
             </div>
             <div className="box dashed">
               <h3>Gemini 3.5 Flash-Lite (cloud)</h3>
@@ -251,7 +279,11 @@ export default function DeckPage() {
       </Slide>
 
       {/* 7. Jan Aushadhi */}
-      <Slide n={7} kicker="Patient impact" title="Jan Aushadhi: show the generic saving on every parchi">
+      <Slide
+        n={7}
+        kicker="Patient impact"
+        title="Jan Aushadhi: show the generic saving on every parchi"
+      >
         <div className="stat-grid" style={{ marginBottom: 24 }}>
           <div className="stat">
             <div className="big">₹136</div>
@@ -268,10 +300,12 @@ export default function DeckPage() {
         </div>
         <ul>
           <li>
-            <strong>Dual-column parchi:</strong> branded medicine beside its generic equivalent, course-scaled cost.
+            <strong>Dual-column parchi:</strong> branded medicine beside its generic equivalent,
+            course-scaled cost.
           </li>
           <li>
-            <strong>Bilingual instructions</strong> in Devanagari (Hindi and Marathi) printed on the parchi.
+            <strong>Bilingual instructions</strong> in Devanagari (Hindi and Marathi) printed on the
+            parchi.
           </li>
           <li>Demo figures come from the built-in simulator scenarios.</li>
         </ul>
@@ -306,12 +340,17 @@ export default function DeckPage() {
           </tbody>
         </table>
         <p className="note">
-          All figures are our own estimates for pitch purposes, not audited market data. 50K × ₹999–1,499 × 12 months.
+          All figures are our own estimates for pitch purposes, not audited market data. 50K ×
+          ₹999–1,499 × 12 months.
         </p>
       </Slide>
 
       {/* 9. Competition */}
-      <Slide n={9} kicker="Competition and moat" title="Doctors already want voice. We add the gate that asks.">
+      <Slide
+        n={9}
+        kicker="Competition and moat"
+        title="Doctors already want voice. We add the gate that asks."
+      >
         <table className="compact" style={{ fontSize: 15 }}>
           <thead>
             <tr>
@@ -368,23 +407,28 @@ export default function DeckPage() {
         </table>
         <ul style={{ fontSize: 17, gap: 4, marginTop: 12 }}>
           <li>
-            <strong>Moat:</strong> a safety layer tuned to how Indian OPDs speak (misheard brands, Hinglish dosing,
-            1-0-1, look-alikes), regression-tested on every release; doctor trust from a gate that asks and logs every
-            override; low-cost channels (IMA, pharma reps, compounders).
+            <strong>Moat:</strong> a safety layer tuned to how Indian OPDs speak (misheard brands,
+            Hinglish dosing, 1-0-1, look-alikes), regression-tested on every release; doctor trust
+            from a gate that asks and logs every override; low-cost channels (IMA, pharma reps,
+            compounders).
           </li>
           <li>
-            <strong>Honest view:</strong> incumbents could copy the gate. Our bet is to be the safety layer, for solo
-            clinics directly and for EMRs as an API.
+            <strong>Honest view:</strong> incumbents could copy the gate. Our bet is to be the
+            safety layer, for solo clinics directly and for EMRs as an API.
           </li>
         </ul>
         <p className="note" style={{ fontSize: 13 }}>
-          Public sources checked 12 Dec 2026. &ldquo;Not found / not described&rdquo; means no public claim we could
-          find, not proof of absence.
+          Public sources checked 12 Dec 2026. &ldquo;Not found / not described&rdquo; means no
+          public claim we could find, not proof of absence.
         </p>
       </Slide>
 
       {/* 10. Dependencies */}
-      <Slide n={10} kicker="Dependencies and unit economics" title="Every third party has a fallback">
+      <Slide
+        n={10}
+        kicker="Dependencies and unit economics"
+        title="Every third party has a fallback"
+      >
         <table style={{ fontSize: 18 }}>
           <thead>
             <tr>
@@ -406,7 +450,10 @@ export default function DeckPage() {
             </tr>
             <tr>
               <td>TTS</td>
-              <td>Gnani voices (doctor, patient, interpreter) and Gemini TTS (ParchiFlow&rsquo;s voice); demo lines pre-recorded</td>
+              <td>
+                Gnani voices (doctor, patient, interpreter) and Gemini TTS (ParchiFlow&rsquo;s
+                voice); demo lines pre-recorded
+              </td>
               <td>Browser speechSynthesis voice, then on-screen amber prompt and tap</td>
             </tr>
             <tr>
@@ -426,14 +473,18 @@ export default function DeckPage() {
             <strong>Unit cost:</strong> ~₹0.35–0.60 per 3-minute consult (estimate).
           </li>
           <li>
-            <strong>Offline:</strong> the clinical engine, safety gate, simulators and pre-recorded voices run with no
-            internet and no API key.
+            <strong>Offline:</strong> the clinical engine, safety gate, simulators and pre-recorded
+            voices run with no internet and no API key.
           </li>
         </ul>
       </Slide>
 
       {/* 11. Risks */}
-      <Slide n={11} kicker="Risks and challenges" title="What could go wrong, and what we do about it">
+      <Slide
+        n={11}
+        kicker="Risks and challenges"
+        title="What could go wrong, and what we do about it"
+      >
         <table className="compact" style={{ fontSize: 17.5 }}>
           <thead>
             <tr>
@@ -445,22 +496,32 @@ export default function DeckPage() {
           <tbody>
             <tr>
               <td>Speech errors in noisy, multilingual OPDs</td>
-              <td>Misheard or look-alike drugs are confirmed out loud before the safety check; noise gate; echo filter</td>
+              <td>
+                Misheard or look-alike drugs are confirmed out loud before the safety check; noise
+                gate; echo filter
+              </td>
               <td>Working today; Indic ASR partner next</td>
             </tr>
             <tr>
               <td>A missed or wrong safety warning</td>
-              <td>Deterministic rules, doctor decides, every override logged in a tamper-evident record; 37-case regression gate</td>
+              <td>
+                Deterministic rules, doctor decides, every override logged in a tamper-evident
+                record; 37-case regression gate
+              </td>
               <td>Rules cite ICMR, NVBDCP, drug labels; clinician sign-off next</td>
             </tr>
             <tr>
               <td>Incumbents add the same (Eka, HealthPlix)</td>
-              <td>Focus on solo high-volume clinics with a free tier; offer the gate to EMRs as an API</td>
+              <td>
+                Focus on solo high-volume clinics with a free tier; offer the gate to EMRs as an API
+              </td>
               <td>Pilot tests conversion</td>
             </tr>
             <tr>
               <td>Doctors don&rsquo;t change habits</td>
-              <td>Zero keystrokes, same printed parchi, compounder-led onboarding in under a day</td>
+              <td>
+                Zero keystrokes, same printed parchi, compounder-led onboarding in under a day
+              </td>
               <td>Pilot KPI: ≥70% consults with zero typing</td>
             </tr>
             <tr>
@@ -470,7 +531,9 @@ export default function DeckPage() {
             </tr>
             <tr>
               <td>Drug coverage (55 drugs, 26 rules)</td>
-              <td>Unknown drugs are flagged, never guessed; a new drug or rule is data plus a test</td>
+              <td>
+                Unknown drugs are flagged, never guessed; a new drug or rule is data plus a test
+              </td>
               <td>OPD core covered; grow with pilot data</td>
             </tr>
           </tbody>
@@ -481,17 +544,19 @@ export default function DeckPage() {
       <Slide n={12} kicker="Go-to-market" title="Land through trusted channels">
         <ul>
           <li>
-            <strong>IMA chapters and clinic associations:</strong> demos at CME events and chapter meetings.
+            <strong>IMA chapters and clinic associations:</strong> demos at CME events and chapter
+            meetings.
           </li>
           <li>
             <strong>Pharma medical reps and diagnostic labs</strong> as distribution channels.
           </li>
           <li>
-            <strong>Compounder-assisted onboarding:</strong> the clinic&rsquo;s own staff set up the doctor in under a
-            day.
+            <strong>Compounder-assisted onboarding:</strong> the clinic&rsquo;s own staff set up the
+            doctor in under a day.
           </li>
           <li>
-            <strong>Freemium:</strong> ₹0 for up to 30 consults a day, paid ₹999–1,499 per month above that.
+            <strong>Freemium:</strong> ₹0 for up to 30 consults a day, paid ₹999–1,499 per month
+            above that.
           </li>
         </ul>
       </Slide>
@@ -500,31 +565,45 @@ export default function DeckPage() {
       <Slide n={13} kicker="90-day pilot" title="How we will prove it: 100 clinics, 7 KPIs">
         <div className="stat-grid" style={{ gridTemplateColumns: "repeat(4, 1fr)", gap: 16 }}>
           <div className="stat">
-            <div className="big" style={{ fontSize: 48 }}>100</div>
+            <div className="big" style={{ fontSize: 48 }}>
+              100
+            </div>
             <div className="label">pilot clinics</div>
           </div>
           <div className="stat">
-            <div className="big" style={{ fontSize: 48 }}>≥70%</div>
+            <div className="big" style={{ fontSize: 48 }}>
+              ≥70%
+            </div>
             <div className="label">consultations with zero typing</div>
           </div>
           <div className="stat">
-            <div className="big" style={{ fontSize: 48 }}>&lt;20 s</div>
+            <div className="big" style={{ fontSize: 48 }}>
+              &lt;20 s
+            </div>
             <div className="label">dictation to print</div>
           </div>
           <div className="stat">
-            <div className="big" style={{ fontSize: 48 }}>&lt;5%</div>
+            <div className="big" style={{ fontSize: 48 }}>
+              &lt;5%
+            </div>
             <div className="label">manual edit rate on drug or dose</div>
           </div>
           <div className="stat">
-            <div className="big" style={{ fontSize: 48 }}>&gt;60%</div>
+            <div className="big" style={{ fontSize: 48 }}>
+              &gt;60%
+            </div>
             <div className="label">ABHA-linked and WhatsApp delivered</div>
           </div>
           <div className="stat">
-            <div className="big" style={{ fontSize: 48 }}>80%</div>
+            <div className="big" style={{ fontSize: 48 }}>
+              80%
+            </div>
             <div className="label">drop in pharmacy clarification calls</div>
           </div>
           <div className="stat">
-            <div className="big" style={{ fontSize: 48 }}>≥30%</div>
+            <div className="big" style={{ fontSize: 48 }}>
+              ≥30%
+            </div>
             <div className="label">generic uptake</div>
           </div>
         </div>
@@ -534,23 +613,24 @@ export default function DeckPage() {
       <Slide n={14} kicker="Roadmap" title="Round 3: from prototype to a Pune pilot">
         <ul>
           <li>
-            <strong>Production STT: Gemini 3.5 Transcribe Live</strong>, streaming with Indic code-switching
-            and drug-name biasing (Dolo 650, Pan-D, Azithral), replacing browser Web Speech.
+            <strong>Production STT: Gemini 3.5 Transcribe Live</strong>, streaming with Indic
+            code-switching and drug-name biasing (Dolo 650, Pan-D, Azithral), replacing browser Web
+            Speech.
           </li>
           <li>
             <strong>Compounder-desk vitals pre-fill</strong> for weight-based dosing, and{" "}
             <strong>chemist strip check</strong> against the parchi.
           </li>
           <li>
-            <strong>Hybrid clinic box</strong> for low connectivity: offline Indic speech and an open Gemma model
-            on one shared box per PHC cluster, cloud only for hard cases.
+            <strong>Hybrid clinic box</strong> for low connectivity: offline Indic speech and an
+            open Gemma model on one shared box per PHC cluster, cloud only for hard cases.
           </li>
           <li>
             <strong>True speaker diarization</strong>, replacing today&rsquo;s heuristic.
           </li>
           <li>
-            <strong>ABDM M1 / M2 / M3 certification</strong> and <strong>real WhatsApp Business API</strong>{" "}
-            delivery, replacing the simulations.
+            <strong>ABDM M1 / M2 / M3 certification</strong> and{" "}
+            <strong>real WhatsApp Business API</strong> delivery, replacing the simulations.
           </li>
           <li>
             <strong>Live clinic pilot in Pune.</strong>

@@ -98,7 +98,10 @@ export function previousVisitFromState(input: EncodeVisitInput): PreviousVisit |
   if (typeof p.weightKg === "number" && p.weightKg > 0) visit.weightKg = p.weightKg;
   if (state.diagnosis?.trim()) visit.diagnosis = state.diagnosis.trim();
   if (input.icd10) visit.icd10 = input.icd10;
-  const hash = input.recordHash?.toLowerCase().replace(/[^0-9a-f]/g, "").slice(0, 8);
+  const hash = input.recordHash
+    ?.toLowerCase()
+    .replace(/[^0-9a-f]/g, "")
+    .slice(0, 8);
   if (hash && hash.length === 8) visit.recordHash8 = hash;
   return visit;
 }
@@ -140,7 +143,8 @@ export function visitCodeFromVisit(visit: PreviousVisit): string {
     .map((l) => esc(clip(l, MAX_TERM)))
     .join(",");
   const lang = Math.max(0, LANGS.indexOf(visit.lang));
-  const weight = visit.weightKg && visit.weightKg > 0 ? String(Math.round(visit.weightKg * 10) / 10) : "";
+  const weight =
+    visit.weightKg && visit.weightKg > 0 ? String(Math.round(visit.weightKg * 10) / 10) : "";
   const demo = `${visit.age === null ? "" : Math.round(visit.age)}${visit.sex ?? "-"}${lang}${weight}`;
   const fields = [
     epoch,
@@ -168,7 +172,9 @@ function decodeMed(raw: string): PreviousVisitMed | null {
   const f = raw.split(":");
   if (f.length !== 3 && f.length !== 4) throw new Error("bad med");
   const [id, freqRaw, daysRaw, mealCode = MEAL_TO_CODE.after_food] = f;
-  const frequency: FrequencyCode | undefined = FREQS.find((x) => x.toLowerCase() === freqRaw.toLowerCase());
+  const frequency: FrequencyCode | undefined = FREQS.find(
+    (x) => x.toLowerCase() === freqRaw.toLowerCase(),
+  );
   const meal = MEAL_CODES.has(mealCode) ? MEAL_FROM_CODE.get(mealCode) : undefined;
   if (!frequency || !meal) throw new Error("bad freq/meal");
   let durationDays: number | null = null;
@@ -264,7 +270,18 @@ export function decodeVisit(text: string | null | undefined): PreviousVisit | nu
 
     if (hash !== "" && !/^[0-9a-f]{8}$/.test(hash)) return null;
 
-    const visit: PreviousVisit = { visitNo, date, uhid, name, age, sex, lang, complaints, meds, labs };
+    const visit: PreviousVisit = {
+      visitNo,
+      date,
+      uhid,
+      name,
+      age,
+      sex,
+      lang,
+      complaints,
+      meds,
+      labs,
+    };
     if (weightKg !== undefined) visit.weightKg = weightKg;
     const diagnosis = dxRaw === "" ? "" : decodeText(dxRaw, MAX_DIAGNOSIS).trim();
     if (diagnosis) visit.diagnosis = diagnosis;

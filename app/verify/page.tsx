@@ -15,9 +15,13 @@ interface Checked {
 /** Flips one character of the first event's text-like value in a copy; never touches the original. */
 function tamperedCopy(rec: ConsultRecord): ConsultRecord {
   const copy: ConsultRecord = JSON.parse(JSON.stringify(rec));
-  const target = copy.events.find((e) => e.type === "transcript") ?? copy.events[Math.min(1, copy.events.length - 1)];
+  const target =
+    copy.events.find((e) => e.type === "transcript") ??
+    copy.events[Math.min(1, copy.events.length - 1)];
   if (!target) return copy;
-  const key = Object.keys(target.data).find((k) => typeof target.data[k] === "string" && (target.data[k] as string).length > 0);
+  const key = Object.keys(target.data).find(
+    (k) => typeof target.data[k] === "string" && (target.data[k] as string).length > 0,
+  );
   if (key) {
     const v = target.data[key] as string;
     target.data[key] = (v[0] === "x" ? "y" : "x") + v.slice(1);
@@ -41,7 +45,10 @@ function Banner({ ok, rec, result }: { ok: boolean; rec: ConsultRecord; result: 
   ) : (
     <div role="alert" className="rounded-2xl border-2 border-danger-500 bg-danger-50 p-5">
       <p className="text-3xl font-bold text-danger-700">
-        &#10007; Tampered{result.badSeq !== null ? ` at event #${result.badSeq}` : " (record does not match its hash)"}
+        &#10007; Tampered
+        {result.badSeq !== null
+          ? ` at event #${result.badSeq}`
+          : " (record does not match its hash)"}
       </p>
       <p className="mt-1 text-base text-ink">This record does not match its hash chain.</p>
     </div>
@@ -85,7 +92,7 @@ function Timeline({ rec, badSeq }: { rec: ConsultRecord; badSeq: number | null }
                 <td className="px-3 py-1.5 font-mono whitespace-nowrap">{time(e.at)}</td>
                 <td className="px-3 py-1.5 font-medium whitespace-nowrap">{e.type}</td>
                 <td className="px-3 py-1.5 whitespace-nowrap">{e.source}</td>
-                <td className="font-deva px-3 py-1.5">{summarizeEvent(e)}</td>
+                <td className="px-3 py-1.5 font-deva">{summarizeEvent(e)}</td>
               </tr>
             ))}
           </tbody>
@@ -120,7 +127,9 @@ export default function VerifyPage() {
     }
     setShared(null);
     const recs = await listRecords();
-    setLocal(await Promise.all(recs.map(async (rec) => ({ rec, result: await verifyRecord(rec) }))));
+    setLocal(
+      await Promise.all(recs.map(async (rec) => ({ rec, result: await verifyRecord(rec) }))),
+    );
     setReady(true);
   }, []);
 
@@ -145,8 +154,9 @@ export default function VerifyPage() {
       <header>
         <h1 className="text-2xl font-bold text-ink">Verify a consult record</h1>
         <p className="text-sm text-muted">
-          Every step of the consult (what was heard, which safety flags were shown, how the doctor resolved each one)
-          is hash-chained. Any edit breaks the chain. Verified entirely in this browser.
+          Every step of the consult (what was heard, which safety flags were shown, how the doctor
+          resolved each one) is hash-chained. Any edit breaks the chain. Verified entirely in this
+          browser.
         </p>
       </header>
 
@@ -170,7 +180,9 @@ export default function VerifyPage() {
         <section className="flex flex-col gap-4">
           <h2 className="text-lg font-semibold">Records in this browser</h2>
           {local.length === 0 ? (
-            <p className="text-sm text-muted">No consult records saved here yet. Finish a consult first.</p>
+            <p className="text-sm text-muted">
+              No consult records saved here yet. Finish a consult first.
+            </p>
           ) : (
             <ul className="flex flex-col gap-2">
               {local.map(({ rec, result }) => (
@@ -180,8 +192,12 @@ export default function VerifyPage() {
                     onClick={() => setOpen(open === rec.consultId ? null : rec.consultId)}
                     className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-left"
                   >
-                    <span className={result.ok ? "font-bold text-ok-700" : "font-bold text-danger-700"}>
-                      {result.ok ? "✓ intact" : `✗ tampered${result.badSeq !== null ? ` at #${result.badSeq}` : ""}`}
+                    <span
+                      className={result.ok ? "font-bold text-ok-700" : "font-bold text-danger-700"}
+                    >
+                      {result.ok
+                        ? "✓ intact"
+                        : `✗ tampered${result.badSeq !== null ? ` at #${result.badSeq}` : ""}`}
                     </span>
                     <span className="text-sm">{new Date(rec.startedAt).toLocaleString()}</span>
                     <span className="text-sm text-muted">{rec.events.length} events</span>
@@ -209,7 +225,8 @@ export default function VerifyPage() {
               {tamper ? (
                 <>
                   <p className="text-xs text-muted">
-                    One character flipped in a copy of the latest record. The stored record is untouched.
+                    One character flipped in a copy of the latest record. The stored record is
+                    untouched.
                   </p>
                   <Banner ok={tamper.result.ok} rec={tamper.rec} result={tamper.result} />
                 </>

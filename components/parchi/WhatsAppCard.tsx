@@ -2,11 +2,7 @@
 
 import { Fragment } from "react";
 import { ExplainQr } from "./ExplainQr";
-import {
-  buildWhatsAppLayout,
-  buildWhatsAppMessage,
-  waMeUrl,
-} from "@/lib/clinical/whatsapp";
+import { buildWhatsAppLayout, buildWhatsAppMessage, waMeUrl } from "@/lib/clinical/whatsapp";
 import { buildExplainPayload } from "@/lib/explain/codec";
 import { explainCaption } from "@/lib/explain/compose";
 import { explainUrlFor } from "@/lib/explain/url";
@@ -51,7 +47,13 @@ function renderParts(line: string) {
   );
 }
 
-export function WhatsAppCard({ state, clinicName, doctorName, showGeneric, followUpCode }: WhatsAppCardProps) {
+export function WhatsAppCard({
+  state,
+  clinicName,
+  doctorName,
+  showGeneric,
+  followUpCode,
+}: WhatsAppCardProps) {
   const explainUrl = explainUrlFor(state);
   const explain = buildExplainPayload({
     rows: state.rows,
@@ -72,9 +74,11 @@ export function WhatsAppCard({ state, clinicName, doctorName, showGeneric, follo
       </p>
       <div className="ml-auto max-w-[92%] rounded-lg rounded-tr-none bg-[#DCF8C6] p-2.5 text-[13px] leading-snug text-ink shadow-sm">
         <div className="@container max-h-64 overflow-y-auto font-deva break-words">
-          <div className="whitespace-pre-wrap">{layout.header.map((l, i) => (
+          <div className="whitespace-pre-wrap">
+            {layout.header.map((l, i) => (
               <div key={i}>{renderParts(l)}</div>
-            ))}</div>
+            ))}
+          </div>
           {layout.bilingual && (
             <div
               aria-hidden="true"
@@ -96,10 +100,7 @@ export function WhatsAppCard({ state, clinicName, doctorName, showGeneric, follo
               }
               return (
                 <Fragment key={i}>
-                  <div
-                    lang={layout.lang.slice(0, 2)}
-                    className={`${gap} whitespace-pre-wrap`}
-                  >
+                  <div lang={layout.lang.slice(0, 2)} className={`${gap} whitespace-pre-wrap`}>
                     {renderParts(r.regional)}
                   </div>
                   <div
@@ -112,9 +113,11 @@ export function WhatsAppCard({ state, clinicName, doctorName, showGeneric, follo
               );
             })}
           </div>
-          <div className="mt-2 whitespace-pre-wrap">{layout.footer.map((l, i) => (
+          <div className="mt-2 whitespace-pre-wrap">
+            {layout.footer.map((l, i) => (
               <div key={i}>{renderParts(l)}</div>
-            ))}</div>
+            ))}
+          </div>
         </div>
       </div>
       <a
