@@ -81,6 +81,7 @@ export function useLiveInterpreter({ state, ingest, dispatch, muted }: Opts): Li
   const genRef = useRef(0);
   const flowRef = useRef(0);
   const lockOwnerRef = useRef(0);
+  const patientFlowRef = useRef(0);
   const lockUntilRef = useRef(0);
   const consultRef = useRef(state.consultStartedAt);
 
@@ -158,6 +159,24 @@ export function useLiveInterpreter({ state, ingest, dispatch, muted }: Opts): Li
             id,
             translation: { lang: "en-IN", text: en, by: "gemini" },
           });
+          // The doctor's eyes stay on the patient: say the English aloud too. The mic is locked
+          // while it plays (own lock owner, so the doctor's flow is untouched), so ParchiFlow's
+          // English is never heard back as the doctor speaking.
+          if (!mutedRef.current) {
+            const owner = -++patientFlowRef.current;
+            lockOwnerRef.current = owner;
+            lockUntilRef.current = Number.POSITIVE_INFINITY;
+            speakingRef.current = true;
+            try {
+              await Promise.race([
+                speak(en, "en-IN", { role: "interpreter", priority: "line" }).catch(() => {}),
+                sleep(SPEAK_CAP_MS),
+              ]);
+            } finally {
+              speakingRef.current = false;
+              if (lockOwnerRef.current === owner) lockUntilRef.current = Date.now() + LOCK_TAIL_MS;
+            }
+          }
         }
       } finally {
         setPatientPending((n) => Math.max(0, n - 1));
