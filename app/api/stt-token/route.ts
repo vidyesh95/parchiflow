@@ -9,7 +9,28 @@ const MAX_VOCAB = 120;
 const EXPIRE_MS = 30 * 60_000;
 const NEW_SESSION_MS = 60_000;
 
-const EXTRA_TERMS = ["Dolo 650", "Pan-D", "Azithral", "TDS", "BD", "OD", "SOS", "HS"];
+// Rx shorthand and command words first: they bias English dictation towards Latin script after
+// Marathi or Hindi speech (Gemini otherwise writes "Tab" as "टॅब", and hears it as "Tap").
+const EXTRA_TERMS = [
+  "Tab",
+  "Tablet",
+  "Cap",
+  "Capsule",
+  "Syrup",
+  "Diagnosis",
+  "Prescription",
+  "Parchi",
+  "CBC",
+  "NS1",
+  "Dolo 650",
+  "Pan-D",
+  "Azithral",
+  "TDS",
+  "BD",
+  "OD",
+  "SOS",
+  "HS",
+];
 
 function titleCase(s: string): string {
   return s ? s[0].toUpperCase() + s.slice(1) : s;

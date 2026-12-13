@@ -17,6 +17,7 @@ import {
 } from "@/lib/audio/speech-recognition";
 import { createGeminiRecognizer } from "@/lib/audio/gemini-recognizer";
 import { isAudioPlaying, isEchoUtterance, stripEchoPrefix } from "@/lib/audio/tts";
+import { fixSpokenText } from "@/lib/audio/spoken-fixups";
 
 export type MicStatus = "idle" | "starting" | "live" | "unsupported" | "denied" | "error";
 
@@ -233,7 +234,8 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
 
     const handlers: RecognizerOptions = {
       lang: optsRef.current.lang,
-      onInterim: (text) => {
+      onInterim: (raw) => {
+        const text = fixSpokenText(raw).text;
         const t = nowMs();
         if (utteranceStartRef.current === null) utteranceStartRef.current = t;
         // Only while the speaker is actually emitting audio; echo of finals is judged by text below.
@@ -243,7 +245,12 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
           : 0;
         optsRef.current.onInterim(text, { recentPeakDb, echo: false });
       },
-      onFinal: (text, confidence, detectedLang) => {
+      onFinal: (raw, confidence, heardLang) => {
+        // English the recogniser wrote in Devanagari after Marathi speech ("टॅब डोलो 650"), or "Tap"
+        // for "Tab": fixed once here so the interpreter, commands and parser all see plain English.
+        const fix = fixSpokenText(raw);
+        let text = fix.text;
+        const detectedLang = fix.lang ?? heardLang;
         const t = nowMs();
         // Judge the whole utterance: from just before the first interim result
         // (speech starts ~0.5 s before Chrome reports it) up to now. The final
