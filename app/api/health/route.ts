@@ -12,10 +12,13 @@ export async function GET() {
   const engine = getEngine();
   const gemini = getGeminiConfig();
 
+  const stt = gemini.available && (process.env.GEMINI_STT ?? "").trim().toLowerCase() !== "off";
+
   return Response.json({
     ok: true,
     app: getAppName(),
     engine,
+    stt,
     ...(gemini.available ? { model: gemini.model } : {}),
   });
 }

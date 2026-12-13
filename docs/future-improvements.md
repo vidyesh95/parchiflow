@@ -156,9 +156,30 @@ patient's language by itself, so the doctor doesn't even pick it."
 
 ## 3. Gemini speech recognition (opt-in, Chrome fallback)
 
-**Status: designed, not built.** Chrome Web Speech stays the default. It needs no key, costs
-nothing per minute, and is what judges and mentors run. Build this only after the finale, or in a
-sprint if speech accuracy becomes the blocker.
+**Status: built 13 Dec (finale day).** In **Auto**, when the server has a Gemini key
+(`/api/health` → `stt: true`), the mic listens with `gemini-transcribe-live-1`. It detects Hindi,
+Marathi and English by itself, primed with the drug names. A hand-picked language and the
+interpreter's turns stay on Chrome. Any failure other than a refused microphone falls back to Chrome
+within the same consult. Chrome is tried for 2 minutes before Gemini is tried again. The top bar
+shows "Speech: ✦ Gemini" or "Speech: Chrome". Kill switch: `GEMINI_STT=off` on the server.
+
+Probe (13 Dec, real API):
+
+- **Token:** `POST v1beta/auth_tokens` with `bidiGenerateContentSetup` returns `{name}` in about
+  0.5 s.
+- **Setup:** `setupComplete` arrives about 1.3 s after the socket opens.
+- **Speed:** each final arrives about 1.1 s after speech ends.
+- **Hindi:** written in Devanagari with `languageCode: "hi"`.
+- **Marathi:** "डॉक्टर, दोन दिवस पासून खूप ताप आहे…" with `languageCode: "mr"`.
+- **English Rx:** in Latin script with punctuation ("Tab. Azithro 500 OD…"). The vocabulary turned a
+  spoken "Dola 650" into "Dolo 650".
+
+**Speaker separation is not available live** (Google's live-transcribe guide: diarization isn't
+supported in Live sessions). Roles come from content instead. The local rule labels each line,
+Gemini's `/api/analyze` speaker corrects it (✦ on the chip), and the doctor can tap the chip.
+After the finale: run batch `gemini-transcribe-1` with diarization on the whole consult after "Done
+parchi". It gives anonymous speaker ids that content maps to roles. It costs about ₹2.3 a
+consult, and it can't separate one person speaking both roles.
 
 ### Why Chrome today
 

@@ -10,10 +10,21 @@ import { detectCommand } from "@/lib/clinical/commands";
 const UTTERANCE_LEAD_MS = 1000;
 /** Used when a final result arrives without any interim (rare). */
 const FALLBACK_WINDOW_MS = 4000;
-import { createRecognizer, type Recognizer } from "@/lib/audio/speech-recognition";
+import {
+  createRecognizer,
+  type Recognizer,
+  type RecognizerOptions,
+} from "@/lib/audio/speech-recognition";
+import { createGeminiRecognizer } from "@/lib/audio/gemini-recognizer";
 import { isAudioPlaying, isEchoUtterance, stripEchoPrefix } from "@/lib/audio/tts";
 
 export type MicStatus = "idle" | "starting" | "live" | "unsupported" | "denied" | "error";
+
+/** Which speech-to-text engine is listening: Gemini Live (auto language) or Chrome Web Speech. */
+export type SpeechEngine = "chrome" | "gemini";
+
+/** After Gemini speech fails, stay on Chrome this long before a new mic start tries Gemini again. */
+const GEMINI_RETRY_MS = 120_000;
 
 export interface UtteranceMeta {
   /** Loudest mic level (dB) while the utterance was spoken. */
@@ -29,6 +40,8 @@ export interface UtteranceMeta {
   commandRescued: boolean;
   /** performance.now() of the utterance's first interim result (null if none). */
   utteranceStartMs: number | null;
+  /** Language the recogniser detected for this utterance (Gemini only; Chrome listens in one). */
+  lang?: LangCode;
 }
 
 /** Live info passed with each interim result. */
@@ -53,6 +66,11 @@ function isRescuableCommand(text: string): boolean {
 export interface UseMicPipelineOptions {
   lang: LangCode;
   thresholdDb: number;
+  /**
+   * Preferred engine. "gemini" (auto language detection) falls back to Chrome by itself on any
+   * failure other than a refused microphone, and listening carries on.
+   */
+  speechEngine?: SpeechEngine;
   onUtterance(text: string, meta: UtteranceMeta): void;
   onInterim(text: string, info: InterimInfo): void;
 }
@@ -64,14 +82,47 @@ export interface MicPipeline {
   status: MicStatus;
   getLevels: () => Uint8Array | null;
   currentDb: number | null;
+  /** Engine listening right now (null while the mic is off). */
+  engine: SpeechEngine | null;
 }
 
 const nowMs = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+
+/**
+ * Build a recogniser whose callbacks only reach the pipeline while it is the current one, so a
+ * recogniser being swapped out (Gemini → Chrome) can't flip the mic to "off" or deliver a late final.
+ */
+function makeRecognizer(
+  engine: SpeechEngine,
+  handlers: RecognizerOptions,
+  current: { readonly current: Recognizer | null },
+): Recognizer {
+  let self: Recognizer | null = null;
+  const live = () => self !== null && current.current === self;
+  const guarded: RecognizerOptions = {
+    lang: handlers.lang,
+    onInterim: (text) => {
+      if (live()) handlers.onInterim(text);
+    },
+    onFinal: (text, confidence, lang) => {
+      if (live()) handlers.onFinal(text, confidence, lang);
+    },
+    onError: (code) => {
+      if (live()) handlers.onError(code);
+    },
+    onStateChange: (running) => {
+      if (live()) handlers.onStateChange?.(running);
+    },
+  };
+  self = engine === "gemini" ? createGeminiRecognizer(guarded) : createRecognizer(guarded);
+  return self;
+}
 
 export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState<MicStatus>("idle");
   const [currentDb, setCurrentDb] = useState<number | null>(null);
+  const [engine, setEngine] = useState<SpeechEngine | null>(null);
 
   const optsRef = useRef(options);
   useEffect(() => {
@@ -80,6 +131,9 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
 
   const analyserRef = useRef<MicAnalyser | null>(null);
   const recognizerRef = useRef<Recognizer | null>(null);
+  const engineRef = useRef<SpeechEngine | null>(null);
+  const handlersRef = useRef<RecognizerOptions | null>(null);
+  const geminiFailedAtRef = useRef(-Infinity);
   const gateRef = useRef<NoiseGate>(new NoiseGate(800));
   const gateEnabledRef = useRef(false);
   /** Time of the first interim result of the utterance in progress (null between utterances). */
@@ -121,6 +175,8 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
     stopLoop();
     recognizerRef.current?.stop();
     recognizerRef.current = null;
+    engineRef.current = null;
+    if (mountedRef.current) setEngine(null);
     analyserRef.current?.stop();
     analyserRef.current = null;
     gateEnabledRef.current = false;
@@ -137,12 +193,45 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
     }
   }, [teardown]);
 
+  /** Gemini when asked for and it hasn't just failed; Chrome otherwise. */
+  const preferredEngine = useCallback((): SpeechEngine => {
+    if (optsRef.current.speechEngine !== "gemini") return "chrome";
+    return Date.now() - geminiFailedAtRef.current > GEMINI_RETRY_MS ? "gemini" : "chrome";
+  }, []);
+
+  /** Replace the running recogniser with the other engine; the analyser and noise gate stay. */
+  const swapEngine = useCallback((next: SpeechEngine) => {
+    const handlers = handlersRef.current;
+    if (!handlers || !recognizerRef.current) return;
+    const old = recognizerRef.current;
+    let recognizer = makeRecognizer(
+      next,
+      { ...handlers, lang: optsRef.current.lang },
+      recognizerRef,
+    );
+    let chosen = next;
+    if (!recognizer.isSupported && next === "gemini") {
+      recognizer = makeRecognizer(
+        "chrome",
+        { ...handlers, lang: optsRef.current.lang },
+        recognizerRef,
+      );
+      chosen = "chrome";
+    }
+    recognizerRef.current = recognizer;
+    engineRef.current = chosen;
+    utteranceStartRef.current = null;
+    old.stop();
+    if (mountedRef.current) setEngine(chosen);
+    recognizer.start();
+  }, []);
+
   const start = useCallback(async () => {
     if (startingRef.current || recognizerRef.current) return;
     startingRef.current = true;
     setStatus("starting");
 
-    const recognizer = createRecognizer({
+    const handlers: RecognizerOptions = {
       lang: optsRef.current.lang,
       onInterim: (text) => {
         const t = nowMs();
@@ -154,7 +243,7 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
           : 0;
         optsRef.current.onInterim(text, { recentPeakDb, echo: false });
       },
-      onFinal: (text, confidence) => {
+      onFinal: (text, confidence, detectedLang) => {
         const t = nowMs();
         // Judge the whole utterance: from just before the first interim result
         // (speech starts ~0.5 s before Chrome reports it) up to now. The final
@@ -187,10 +276,17 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
           commandFloorDb: COMMAND_FLOOR_DB,
           commandRescued,
           utteranceStartMs: startMs,
+          ...(detectedLang ? { lang: detectedLang } : {}),
         });
       },
       onError: (code) => {
         if (!mountedRef.current) return;
+        // Gemini speech failed (token, network, quota): carry on with Chrome, silently.
+        if (engineRef.current === "gemini" && code !== "denied" && code !== "unsupported") {
+          geminiFailedAtRef.current = Date.now();
+          swapEngine("chrome");
+          return;
+        }
         if (code === "denied") {
           teardown();
           startingRef.current = false;
@@ -205,7 +301,15 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
         setRunning(r);
         if (r) setStatus("live");
       },
-    });
+    };
+    handlersRef.current = handlers;
+    const eng = preferredEngine();
+    let recognizer = makeRecognizer(eng, handlers, recognizerRef);
+    let chosen: SpeechEngine = eng;
+    if (eng === "gemini" && !recognizer.isSupported) {
+      recognizer = makeRecognizer("chrome", handlers, recognizerRef);
+      chosen = "chrome";
+    }
 
     if (!recognizer.isSupported) {
       startingRef.current = false;
@@ -238,15 +342,24 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
       return;
     }
     recognizerRef.current = recognizer;
+    engineRef.current = chosen;
+    setEngine(chosen);
     recognizer.start();
     startingRef.current = false;
     setStatus("live");
-  }, [startLoop, teardown]);
+  }, [startLoop, teardown, preferredEngine, swapEngine]);
 
-  // Language change restarts recognition.
+  // Language change restarts recognition (Chrome; Gemini detects the language itself).
   useEffect(() => {
     recognizerRef.current?.setLang(options.lang);
   }, [options.lang]);
+
+  // Switching between Auto (Gemini) and a hand-picked language (Chrome) while the mic is on.
+  useEffect(() => {
+    if (!recognizerRef.current || !engineRef.current) return;
+    const want = options.speechEngine === "gemini" ? preferredEngine() : "chrome";
+    if (want !== engineRef.current) swapEngine(want);
+  }, [options.speechEngine, preferredEngine, swapEngine]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -267,5 +380,5 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
     }
   }, []);
 
-  return { start, stop, running, status, getLevels, currentDb };
+  return { start, stop, running, status, getLevels, currentDb, engine };
 }

@@ -18,6 +18,7 @@ import { useHotkeys } from "@/hooks/useHotkeys";
 import { useLiveInterpreter } from "@/hooks/useLiveInterpreter";
 import { useKeystrokeCounter } from "@/hooks/useKeystrokeCounter";
 import { useMicPipeline } from "@/hooks/useMicPipeline";
+import { useSttAvailable } from "@/hooks/useSttAvailable";
 import { useShowGeneric } from "@/hooks/useShowGeneric";
 import { useSimulator } from "@/hooks/useSimulator";
 import { useSpeechSupport } from "@/hooks/useSpeechSupport";
@@ -119,6 +120,9 @@ export function ParchiCockpit() {
   const [ttsReadout, setTtsReadout] = useState(true); // simulator demos are heard by default
   const [muted, setMuted] = useState(false);
   const [autoPrint, setAutoPrint] = useState(false);
+  // Gemini speech: on by default in Auto (detects Hindi / Marathi / English by itself).
+  const [geminiSpeech, setGeminiSpeech] = useState(true);
+  const sttAvailable = useSttAvailable();
   const [showGeneric, setShowGeneric] = useShowGeneric();
   const [scanOpen, setScanOpen] = useState(false);
 
@@ -146,10 +150,17 @@ export function ParchiCockpit() {
   // immediate instead of waiting for Chrome's end-of-phrase silence.
   const [earlyCommands] = useState(createEarlyCommandTracker);
 
+  // Auto only: a hand-picked language and the interpreter's turns keep Chrome, which listens in one.
+  const speechEngine =
+    sttAvailable && geminiSpeech && !manualLang && !interp.active ? "gemini" : "chrome";
+
   const mic = useMicPipeline({
     lang,
     thresholdDb: noiseGateDb,
+    speechEngine,
     onUtterance: (text, meta) => {
+      // Gemini names the language it heard; Chrome leaves it to text detection ("auto").
+      const lineLang: LangCode | "auto" = !manualLang && meta.lang ? meta.lang : ingestLang;
       const toIngest = earlyCommands.onFinal(text, Date.now());
       if (toIngest === null) return; // duplicate of a command already fired
       // The interpreter is (or just was) speaking: what the mic heard is its own echo. Checked even
@@ -157,7 +168,7 @@ export function ParchiCockpit() {
       if (!meta.filtered && interp.isLocked() && !bypassesInterpreterLock(toIngest)) {
         ingest(toIngest, {
           source: "mic",
-          lang: ingestLang,
+          lang: lineLang,
           filtered: "tts-echo",
           peakDb: meta.peakDb,
         });
@@ -169,7 +180,7 @@ export function ParchiCockpit() {
       }
       ingest(toIngest, {
         source: "mic",
-        lang: ingestLang,
+        lang: lineLang,
         filtered: meta.filtered ?? undefined,
         peakDb: meta.peakDb,
       });
@@ -291,6 +302,7 @@ export function ParchiCockpit() {
         thresholdDb={noiseGateDb}
         currentDb={mic.currentDb}
         getLevels={mic.getLevels}
+        speech={mic.engine}
         simulated={sim.runningId !== null}
         onNewPatient={newPatient}
       />
@@ -346,6 +358,13 @@ export function ParchiCockpit() {
             <legend className="sr-only">Voice settings</legend>
             <Toggle checked={muted} onChange={changeMuted} label="Mute voice prompts" />
             <Toggle checked={autoPrint} onChange={setAutoPrint} label="Auto-print on commit" />
+            {sttAvailable ? (
+              <Toggle
+                checked={geminiSpeech}
+                onChange={setGeminiSpeech}
+                label="✦ Gemini speech (Auto: Hindi, Marathi, English)"
+              />
+            ) : null}
           </fieldset>
         </div>
 

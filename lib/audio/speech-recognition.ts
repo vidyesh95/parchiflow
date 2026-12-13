@@ -12,7 +12,7 @@ export type RecognizerErrorCode =
 export interface RecognizerOptions {
   lang: LangCode;
   onInterim(text: string): void;
-  onFinal(text: string, confidence: number): void;
+  onFinal(text: string, confidence: number, lang?: LangCode): void;
   onError(code: RecognizerErrorCode): void;
   onStateChange?(running: boolean): void;
 }

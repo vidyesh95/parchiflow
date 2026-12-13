@@ -22,6 +22,8 @@ interface TopBarProps {
   thresholdDb: number;
   currentDb: number | null;
   getLevels?: () => Uint8Array | null;
+  /** Speech-to-text engine listening now (null while the mic is off). */
+  speech?: "gemini" | "chrome" | null;
   simulated?: boolean;
   onNewPatient: () => void;
 }
@@ -112,6 +114,7 @@ export function TopBar({
   thresholdDb,
   currentDb,
   getLevels,
+  speech = null,
   simulated,
   onNewPatient,
 }: TopBarProps) {
@@ -143,6 +146,28 @@ export function TopBar({
           <div className="flex flex-wrap items-center gap-2">
             <StagePill stage={stage} secondsLeft={secondsLeft} />
             <EnginePills engine={engine} model={geminiModel} uses={geminiUses} />
+            {speech ? (
+              <span
+                className={`rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
+                  speech === "gemini"
+                    ? "border-teal-100 bg-teal-50 text-teal-700"
+                    : "border-line bg-paper text-muted"
+                }`}
+                title={
+                  speech === "gemini"
+                    ? "Gemini speech recognition: detects Hindi, Marathi and English by itself"
+                    : "Chrome speech recognition"
+                }
+              >
+                {speech === "gemini" ? (
+                  <>
+                    <span aria-hidden="true">✦ </span>Speech: Gemini
+                  </>
+                ) : (
+                  "Speech: Chrome"
+                )}
+              </span>
+            ) : null}
           </div>
 
           <div className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2 sm:gap-x-5">
