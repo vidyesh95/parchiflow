@@ -361,3 +361,10 @@
   color: var(--color-teal-200);
   border-top-color: var(--color-teal-700);
 }
+
+.slide.title-slide a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-teal-400);
+  text-underline-offset: 4px;
+}

@@ -44,3 +44,6 @@ if [ -z "$PAGES" ] || [ "$PAGES" = "(null)" ] || [ "$PAGES" = "0" ]; then
   PAGES="$(python3 -c 'import re,sys; print(len(re.findall(rb"/Type\s*/Page[^s]", open(sys.argv[1],"rb").read())))' "$OUT")"
 fi
 echo "Pages: $PAGES"
+
+echo "Converting PDF to PowerPoint..."
+uv run --with python-pptx --with pymupdf scripts/export-pptx.py "$OUT" "docs/ParchiFlow-Deck.pptx"
