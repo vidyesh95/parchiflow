@@ -22,12 +22,12 @@ Rule of thumb: let the app talk. When ParchiFlow speaks, stop talking until it f
 
 Rule: "complete your core task live, then show your strongest feature". Use the live mic, not the simulator. Noise gate **Stage**; headset if you have one.
 
-| Time      | Say                                                                                                                                                                    | Do (live mic)                                                                                                                                                                                                                                                                                   |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0:00–0:15 | "My user is a solo GP seeing 60 to 100 patients a day, about two minutes each. The task: speak the consult, get a safety-checked parchi, zero typing. Live."           | Cockpit, Ready. Point at **Keystrokes: 0**.                                                                                                                                                                                                                                                     |
-| 0:15–1:10 | _(core task, let the app talk)_                                                                                                                                        | **Start listening** → "Write parchi" → "Tab Azithro 500 OD for 3 days khane ke baad" → wait for _"did you mean Azithromycin 500mg or Erythromycin?"_ → "Azithromycin" → "Paracetamol 650 three times a day for 3 days" → "Done parchi" (→ "Confirm" if asked). Show the parchi / WhatsApp card. |
-| 1:10–2:05 | "Now the strongest part: it checks before it prints, and asks."                                                                                                        | "Next patient" → pick **Toddler 1½ y** → "Chlorpheniramine phenylephrine drops three times a day for 3 days" → safety hold, spoken (no cough/cold medicine under 2, DGHS Oct 2025). Answer it by voice.                                                                                         |
-| 2:05–2:30 | "The rules, parser and record run on this laptop. Gemini only helps with messy speech; if it or the mic fails, I type in the Wispr Flow bar and the check still runs." | Point at **Safety: on-device rules** and **✦ Gemini · used N×** in the top bar. "Want to try it yourself?"                                                                                                                                                                                      |
+| Time      | Say                                                                                                                                                                     | Do (live mic)                                                                                                                                                                                                                                                                                   |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0:00–0:15 | "My user is a solo family doctor seeing 60 to 100 patients a day, about two minutes each. The task: speak the consult, get a safety-checked parchi, zero typing. Live." | Cockpit, Ready. Point at **Keystrokes: 0**.                                                                                                                                                                                                                                                     |
+| 0:15–1:10 | _(core task, let the app talk)_                                                                                                                                         | **Start listening** → "Write parchi" → "Tab Azithro 500 OD for 3 days khane ke baad" → wait for _"did you mean Azithromycin 500mg or Erythromycin?"_ → "Azithromycin" → "Paracetamol 650 three times a day for 3 days" → "Done parchi" (→ "Confirm" if asked). Show the parchi / WhatsApp card. |
+| 1:10–2:05 | "Now the strongest part: it checks before it prints, and asks."                                                                                                         | "Next patient" → pick **Toddler 1½ y** → "Chlorpheniramine phenylephrine drops three times a day for 3 days" → safety hold, spoken (no cough/cold medicine under 2, DGHS Oct 2025). Answer it by voice.                                                                                         |
+| 2:05–2:30 | "The rules, parser and record run on this laptop. Gemini only helps with messy speech; if it or the mic fails, I type in the Wispr Flow bar and the check still runs."  | Point at **Safety: on-device rules** and **✦ Gemini · used N×** in the top bar. "Want to try it yourself?"                                                                                                                                                                                      |
 
 Fallback: if the mic fails twice, say "same flow with our simulator" → **▶ Stage demo**, and offer them the keyboard.
 
@@ -35,7 +35,7 @@ Short answers to the three likely questions:
 
 - **Built yourselves?** Everything except speech-to-text and voices: the voice state machine, 87-symptom lexicon, Rx parser for Hinglish and shorthand, 55-drug database, 26 cited safety rules, echo guard, tamper-evident record, FHIR bundle, 37-case regression gate. Deck slide 9.
 - **Voice or AI service fails?** Safety and parsing are local and need no key. Mic fails → Wispr Flow bar or typing. TTS fails → on-screen prompt and tap. No provider error ever shows. Deck slide 15.
-- **Who's the user?** Solo GP, private OPD, tier-1/2 city, 60–100 patients a day, writes by hand today. Honest: only I have tested it so far; doctor interviews come first. Deck slide 3.
+- **Who's the user?** Solo family doctor, private OPD, tier-1/2 city, 60–100 patients a day, writes by hand today. Honest: only I have tested it so far; the pilot is how we find out. Deck slide 3.
 
 ## 1b. Round 2 (jury, 6 min including Q&A)
 
@@ -43,12 +43,12 @@ Aim to stop talking at **4:30** so there's 90 s for questions.
 
 | Time      | Slide / screen | Say                                                                                                                                                                                                                                                                                    |
 | --------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0:00–0:45 | Deck 2 → 3     | The §2a opener, first two paragraphs only. Then: "Our user is a solo GP with a full waiting room. Honestly, only I have tested it so far; our first job is ten doctor interviews in Pune."                                                                                             |
-| 0:45–1:15 | Deck 4 → 5     | "Bottom-up, 50K clinics is ₹60–90 Cr ARR. Realistically, ~3,000 paying clinics in three years. They pay because the free tier stops at 30 consults a day and our user sees 60 to 100."                                                                                                 |
+| 0:00–0:45 | Deck 2 → 3     | The §2a opener, first two paragraphs only. Then: "Our user is a solo family doctor with a full waiting room. Honestly, only I have tested it so far; the pilot is how we find out."                                                                                                    |
+| 0:45–1:15 | Deck 4 → 5     | "Bottom-up, 50K clinics is ₹60–90 Cr a year. Realistically, ~3,000 paying clinics in three years. They pay because the free tier stops at 30 consults a day and our user sees 60 to 100."                                                                                              |
 | 1:15–1:30 | Deck 6 → 7     | "Today it's handwriting or an EMR. Voice fits because the doctor is already talking. Eka and HealthPlix prove doctors want voice; we add the gate that asks before it prints."                                                                                                         |
 | 1:30–3:45 | App            | **▶ Stage demo** from §2 (0:20–2:15: interpreter, misheard Dolo, Ibuprofen in dengue, family QR to a judge), then one live-mic line (§4) so they see it's real.                                                                                                                        |
 | 3:45–4:20 | Deck 15 → 16   | "API cost is real: ~₹0.35–0.60 a consult with cloud speech, close to our price at 80 consults a day, so parsing and safety stay on the laptop and only hard lines go to the cloud. What we don't know: whether doctors pay, and real accuracy in a loud OPD. The pilot measures both." |
-| 4:20–4:30 | Deck 17        | "100 clinics in Pune, 7 KPIs. ParchiFlow: speak the consult, skip the typing."                                                                                                                                                                                                         |
+| 4:20–4:30 | Deck 17        | "100 clinics in Virar and Mumbai, 7 KPIs. ParchiFlow: speak the consult, skip the typing."                                                                                                                                                                                             |
 | 4:30–6:00 | —              | Q&A (§6).                                                                                                                                                                                                                                                                              |
 
 ---
@@ -70,6 +70,7 @@ Aim to stop talking at **4:30** so there's 90 s for questions.
 - [ ] Speed **1x**
 - [ ] Noise gate: **Stage** (−45 dB) if you will use the live mic, otherwise leave it on **Clinic**.
 - [ ] No `?debug=1` in the URL.
+- [ ] Start the mic once: the top bar should show **Speech: ✦ Gemini** (Auto language). If it says **Speech: Chrome**, Gemini speech is off or failed; everything still works, but speak Hinglish (Chrome can't write Marathi in Auto).
 
 **Other tabs to have open:** `/verify`, `/evals`, `/deck` (in case they ask for numbers).
 **Phone:** camera ready to scan the family QR. Hand it to a judge.
@@ -91,7 +92,7 @@ Aim to stop talking at **4:30** so there's 90 s for questions.
 | 1:40–2:15 | "One consult produces everything: the printed parchi, a WhatsApp copy, and **instructions for the family in their language**." Hand the phone to a judge: "Scan that."                                                                                                                               | Point at the WhatsApp card and QR in the commit drawer. Optionally **Print parchi** (A5 preview). | Phone opens `/explain` in Hindi ("डेंगू की आशंका…") with **Listen** and the danger signs to watch for.                                                                                                                                                           |
 | 2:15–2:30 | "Every consult is sealed in a hash-chained record. If anyone edits it, it shows."                                                                                                                                                                                                                    | Click **Open /verify** → **Tamper demo**.                                                         | "✓ intact" → "✗ Tampered at #N".                                                                                                                                                                                                                             |
 | 2:30–2:45 | "Safety isn't an LLM's opinion. A deterministic engine with 26 contraindication rules is the gate, and it runs with no API key. On our golden set: 100% critical-flag recall, 2.9 milliseconds."                                                                                                     | Switch to the `/evals` tab.                                                                       | Scorecard tiles.                                                                                                                                                                                                                                             |
-| 2:45–3:00 | "We're starting with a Pune pilot: 100 clinics, 7 KPIs. Bottom-up, 50K clinics is a ₹60–90 Cr ARR market. ParchiFlow: speak the consult, skip the typing."                                                                                                                                           | (Optional) switch to `/deck` slide 4 or 18.                                                       | —                                                                                                                                                                                                                                                            |
+| 2:45–3:00 | "We're starting with a Mumbai pilot: 100 clinics, 7 KPIs. Bottom-up, 50K clinics is ₹60–90 Cr a year. ParchiFlow: speak the consult, skip the typing."                                                                                                                                               | (Optional) switch to `/deck` slide 4 or 18.                                                       | —                                                                                                                                                                                                                                                            |
 
 > KPI strip: after simulator demos it reads **"Today: N patients (N demo) · DEMO Pace & ₹ impact: from live consults only"**, which is fine to leave on screen. After the live-mic segment it projects from that ~1-minute consult and looks inflated, so don't point at it. Use the deck's numbers.
 
@@ -199,6 +200,8 @@ Plain English works too, for mentors who don't know these phrases (the **Try say
 | Problem                                       | Do this (don't apologise, keep talking)                                                                                          |
 | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | No sound                                      | The captions carry it; read the caption aloud. Check the output device afterwards.                                               |
+| Speech chip flips to Chrome mid-consult       | Gemini speech failed (Wi-Fi, quota). Keep going: Chrome took over and listening continues. Don't mention it unless asked.        |
+| A line has the wrong speaker                  | Tap the **Doctor/Patient** chip on that line to flip it: "the doctor can always correct it with one tap".                        |
 | Live mic doesn't hear you                     | "Let me show you the same flow with our simulator" → **▶ Stage demo**.                                                           |
 | Question asked but the answer isn't picked up | Tap **Accept** on the Second Opinion card: "the doctor can always tap".                                                          |
 | Wi-Fi is down                                 | You're on localhost: simulators, voices and safety all work offline. Skip the live mic and the phone scan.                       |
@@ -220,10 +223,10 @@ Plain English works too, for mentors who don't know these phrases (the **Try say
 - **"The doctor doesn't speak the patient's language?"** That's the interpreter: the doctor asks in English, ParchiFlow asks the patient in Hindi or Kannada, and the answer shows in English. "A Mumbai doctor posted in Bengaluru hits a language wall on day one." Click **More languages → ಕನ್ನಡ**.
 - **"Patient data / privacy?"** Consult records stay on the device. Share links carry the data in the URL fragment, which never reaches our server. Today's prototype uses the browser's speech recognition; production moves to an Indic ASR partner. The ABHA sync shown is an ABDM sandbox simulation.
 - **"No database? How do you see the previous visit?"** The paper is the record. The QR at the top right of the case paper carries the visit: patient, complaints, diagnosis with ICD-10 code, and medicines. Scanning the old paper, a WhatsApp photo of it, or a USB scanner restores it on any device with no server. The WhatsApp message carries the same code as text, so a patient who loses the paper forwards the message and the clinic pastes it in. "Repeat medicines" re-checks them against today's patient. Production adds clinic-owned encrypted backup and ABHA sync for patients who lose the paper.
-- **"Validation?"** A 37-case golden set (command, clinical and adversarial): 100% critical-flag recall, 0 false alarms, p50 5.5 ms. Honestly, no doctor has used it yet; I've tested it end to end playing both doctor and patient. First job: 10 GP interviews and a week of OPD shadowing in Pune, then the pilot: 100 clinics, 7 KPIs. Never present a persona or a made-up quote as a real doctor.
+- **"Validation?"** A 37-case golden set (command, clinical and adversarial): 100% critical-flag recall, 0 false alarms, p50 5.5 ms. Honestly, no doctor has used it yet; I've tested it end to end playing both doctor and patient. The pilot is how we find out: 100 clinics, 7 KPIs. Never present a persona or a made-up quote as a real doctor.
 - **"Cost to run?"** The core engine runs locally for free. The LLM is optional per consult, and scripted voice prompts are pre-recorded static files. Be straight about the margin: with cloud speech on every consult our estimate is ~₹0.35–0.60 a consult, about ₹730–1,250 a month at 80 consults a day, close to the ₹999–1,499 price. So only hard lines go to the cloud, and the pilot measures the real figure (deck slide 15).
 - **"Regulation?"** It's positioned as clinical decision support with the doctor in the loop. Efficacy claims come only after pilot data.
-- **"Business?"** Deck slides 4 and 5: ₹60–90 Cr ARR bottom-up from 50K clinics; realistically ~200 paying clinics in year 1 and ~3,000 by year 3 (assumptions, not traction), landing through IMA, pharma reps and compounders.
+- **"Business?"** Deck slides 4 and 5: ₹60–90 Cr a year bottom-up from 50K clinics; realistically ~200 paying clinics in year 1 and ~3,000 by year 3 (assumptions, not traction), landing through IMA, pharma reps and compounders.
 - **"How many will adopt?"** Deck slide 5: 100 pilot clinics → ~1,000 active and ~200 paying by month 12 → ~10,000 active and ~3,000 paying by year 3, assuming 20–30% convert after the free cap. The pilot tests that conversion.
 - **"Which parts did you build?"** Deck slide 9: see §1a.
 - **"Competition?"** Deck slides 6 and 7. Eka Care and HealthPlix already offer voice prescriptions, which proves doctors want voice. Eka's interaction check is an alert in the doctor's view; ParchiFlow stops the parchi and asks before it prints, and gives the family instructions in their own language. Incumbents could copy the gate, so we'd also offer it to EMRs as an API. Never say "first" or "only" (sources checked 12 Dec 2026).
@@ -239,9 +242,47 @@ Plain English works too, for mentors who don't know these phrases (the **Try say
 - 55 drugs, 26 contraindication rules, 6 safety-flag types
 - Eval: 37 cases, 100% critical-flag recall (13/13), 100% command accuracy, 0% false alarms, p50 5.5 ms / p95 18 ms
 - Keystrokes: 0
-- ₹60–90 Cr ARR from 50K clinics (bottom-up estimate); realistic adoption ~200 paying clinics in year 1, ~3,000 by year 3 (assumptions); pilot: 100 clinics, 7 KPIs
+- ₹60–90 Cr a year from 50K clinics (bottom-up estimate); realistic adoption ~200 paying clinics in year 1, ~3,000 by year 3 (assumptions); pilot: 100 clinics, 7 KPIs
 
 **Don't say:** the KPI strip's +N/day or ₹/mo after a short live consult; "certified" or "approved"; that ABHA sync is live (it's a sandbox simulation); that speech never leaves the device.
+
+---
+
+## 7a. Words on the deck, in plain English
+
+**Business words (investors use these)**
+
+- **TAM / SAM / SOM** (slide 4): three sizes of market, from biggest to smallest.
+    - TAM (total addressable market): everyone who could ever use it, here 1.3M doctors.
+    - SAM (serviceable available market): the part we can actually serve, here 450K busy private clinics.
+    - SOM (serviceable obtainable market): the share we can realistically win, here 50K clinics.
+- **ARR** (annual recurring revenue): subscription money coming in each year. The deck now says "a year".
+- **SaaS** (software as a service): software paid for monthly, like a subscription. The deck now says "subscription".
+- **GTM** (go-to-market): how we reach clinics and sell to them (slide 5).
+- **KPI** (key performance indicator): a number that tells us whether the pilot works (slide 17).
+- **Moat**: what stops a competitor from simply copying us (trust, data, distribution).
+- **Cr / L**: crore (1 crore = 10 million) / lakh (1 lakh = 100,000).
+
+**Clinic words**
+
+- **GP / family doctor / general physician**: a doctor who sees every kind of everyday patient (fever, cough, BP) rather than one speciality. Our user.
+- **OPD** (outpatient department): walk-in consults where the patient goes home the same day.
+- **EMR** (electronic medical record): clinic software where the doctor types notes and prescriptions (Eka Care, HealthPlix).
+- **OD / BD / TDS**: once / twice / three times a day. **1-0-1**: morning, none at noon, night.
+- **LASA** (look-alike, sound-alike): drug names easily confused, e.g. Metformin and Metronidazole.
+- **Jan Aushadhi**: government stores selling cheap generic medicines.
+- **IMA** (Indian Medical Association): the doctors' association. **CME** (continuing medical education): training events doctors attend, a place to demo.
+- **PHC** (primary health centre): a government clinic serving a cluster of villages.
+
+**Government and standards**
+
+- **ABDM** (Ayushman Bharat Digital Mission): India's digital health programme. **ABHA**: the patient's ABDM health ID. **FHIR R4**: the standard file format health records travel in.
+- **DPDP**: the Digital Personal Data Protection Act, 2023 (India's privacy law).
+- **ICMR** (Indian Council of Medical Research) and **NVBDCP** (National Vector Borne Disease Control Programme, which publishes the dengue guidelines): sources our safety rules cite.
+
+**Tech words**
+
+- **STT / ASR**: speech to text. **TTS**: text to speech (ParchiFlow's voice). **LLM**: large language model (Gemini).
 
 ---
 
