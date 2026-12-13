@@ -407,8 +407,10 @@ const DELETE_DRUG_POST = new RegExp(
 function drugNameOf(raw: string | undefined): string | null {
   const name = (raw ?? "").trim();
   const tokens = tokenize(name);
-  if (tokens.length === 0 || tokens.length > 3) return null;
-  if (tokens.some((t) => NAMELESS.has(t) || /^\d+$/.test(t) || LINE_WORD_SET.has(t))) return null;
+  if (tokens.length === 0 || tokens.length > 4) return null;
+  if (tokens.some((t) => NAMELESS.has(t) || LINE_WORD_SET.has(t))) return null;
+  // A strength may follow the name ("Pan 40", "Dolo 650"); a bare number is a line ("delete 2").
+  if (/^\d+$/.test(tokens[0]!) || tokens.filter((t) => !/^\d+$/.test(t)).length === 0) return null;
   return name;
 }
 const LINE_WORD_SET = new Set(["line", "lines", "number", "no", "लाइन", "ओळ"]);
@@ -607,6 +609,9 @@ const LEADING_YES = new RegExp(
   String.raw`^(?:(?:(?:haanji|haan|haa|han|ha|yes|ji)\b|${NATIVE_YES})[\s,.!?;:-]*)+`,
   "iu",
 );
+const SWAP_TO = /\b(?:replace|change|switch|swap|badlo|badal)\b.*?\b(?:with|to|into|se)\s+(.+)$/i;
+const ANSWER_LEAD =
+  /^(?:(?:no|nahi|nahin|not that)[\s,.]+)?(?:(?:i\s+)?(?:meant|mean)|use|give|go with|make it|select|choose|take|it(?:'s|\s+is)|that(?:'s|\s+is)|i said|correct is)\s+(?:the\s+)?/i;
 const YES_ONLY = new RegExp(
   String.raw`^(?:(?:(?:haanji|haan|haa|han|ha|yes|yeah|ji)\b|${NATIVE_YES})[\s,.!?;:-]*)+$`,
   "iu",
@@ -628,6 +633,11 @@ export function resolveByVoice(
   }
   const stripped = trimmed.replace(LEADING_YES, "").trim();
   text = stripped || trimmed;
+  // "Replace Pan 40 with Pan-D 40" / "change it to Pan-D 40": the answer is what comes after.
+  const swap = SWAP_TO.exec(text);
+  if (swap?.[1]) text = swap[1].trim();
+  // "use Pan-D 40", "I meant Pan-D 40", "go with Pan-D 40": drop the lead-in.
+  text = text.replace(ANSWER_LEAD, "").trim() || text;
   const n = normalizeForCommand(text);
   if (!n || flags.length === 0) return null;
 

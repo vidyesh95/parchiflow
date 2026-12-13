@@ -49,6 +49,15 @@ function synced(): { s: WorkflowState; now: number } {
 }
 const last = (s: WorkflowState) => s.transcript[s.transcript.length - 1];
 
+function asked(): { s: WorkflowState; now: number } {
+  let now = 8_000_000;
+  let s = workflowReducer(createInitialState(), { type: "NEW_PATIENT", now });
+  s = say(s, "Write parchi", (now += 3000));
+  s = say(s, "Tab Dolo 650 TDS for 3 days after food.", (now += 3000));
+  s = say(s, "Tab Panto 40 OD for 5 days before food.", (now += 3000));
+  return { s, now };
+}
+
 describe("voice delete", () => {
   it("starts from three lines", () => {
     expect(drugs(threeLines().s)).toEqual(["dolo-650", "brufen-400", "pan-40"]);
@@ -168,5 +177,39 @@ describe("voice delete", () => {
       expect(next.stage).toBe("COMMITTED");
       expect(last(next)?.speaker).toBe("patient");
     });
+  });
+
+  describe("the Pan 40 / Pan-D 40 question", () => {
+    it("asks", () => {
+      const { s } = asked();
+      expect(s.stage).toBe("SAFETY_HOLD");
+      expect(said(s).join(" ")).toMatch(/Pan-D 40/);
+    });
+
+    it.each([
+      "Yes, use Pan-D 40.",
+      "Pan-D 40.",
+      "Replace Pan 40 with Pan-D 40.",
+      "Change it to Pan-D 40.",
+      "I meant Pan-D 40.",
+    ])("takes '%s' as the answer", (t) => {
+      const { s, now } = asked();
+      const next = say(s, t, now + 3000);
+      expect(next.rows.map((r) => r.brand)).toEqual(["Dolo 650", "Pan-D 40"]);
+      expect(next.stage).not.toBe("SAFETY_HOLD");
+    });
+
+    it("'Delete Pan 40.' deletes it instead of answering 'Pan 40'", () => {
+      const { s, now } = asked();
+      const next = say(s, "Delete Pan 40.", now + 3000);
+      expect(next.rows.map((r) => r.brand)).toEqual(["Dolo 650"]);
+      expect(said(next)).toEqual(["Removed Pan 40."]);
+    });
+  });
+
+  it("'Remove Dolo 650' removes it by name; 'Delete 2' is still a line", () => {
+    const { s, now } = threeLines();
+    expect(drugs(say(s, "Remove Dolo 650.", now + 3000))).toEqual(["brufen-400", "pan-40"]);
+    expect(drugs(say(s, "Delete 2.", now + 3000))).toEqual(["dolo-650", "pan-40"]);
   });
 });

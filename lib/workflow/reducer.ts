@@ -1136,7 +1136,10 @@ function onUtterance(
   // Stage A of the hold: an unidentified medicine is resolved by voice BEFORE any finding
   // answer, so "Haan, Dolo 650." can never be read as a yes to a Second Opinion question.
   const identity = openIdentityFlags(state);
+  // "Delete Pan 40" / "delete line 2" during a question is a delete, never an answer naming Pan 40.
+  const deleting = command?.type === "delete_drug" || command?.type === "delete_line";
   const resolveFlagByVoice = (flags: SafetyFlag[]): WorkflowState | null => {
+    if (deleting) return null;
     const resolution = resolveByVoice(line.text, flags);
     if (!resolution) return null;
     const rows = applyFlagOption(
