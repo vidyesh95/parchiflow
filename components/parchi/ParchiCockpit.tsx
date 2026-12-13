@@ -375,6 +375,7 @@ export function ParchiCockpit() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
           <ClinicalCopilotPanel
             state={state}
+            onRelabel={(id, speaker) => dispatch({ type: "RELABEL_LINE", id, speaker })}
             onResolveFinding={(findingId, decision, reason) =>
               dispatch({ type: "RESOLVE_FINDING", findingId, decision, reason, now: Date.now() })
             }

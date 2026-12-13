@@ -84,6 +84,11 @@ const DOCTOR_PHRASES: [RegExp, number][] = [
   [/(^|\s)(diagnosis|prescription likho|parchi likho|write parchi)(\s|$)/, 3],
   [/(^|\s)(tab|cap|syp)\s/, 2],
   [/(^|\s)(bp check|bp)(\s|$)/, 1],
+  // English instructions and examination requests (the doctor). "since when" must outweigh a
+  // patient "since", so it carries 3 against the patient's 1.
+  [/(^|\s)(since when|how many days|how long)(\s|$)/, 3],
+  [/(^|\s)(open your|lie down|show me|let me)(\s|$)/, 3],
+  [/(^|\s)(take|any other)(\s|$)/, 2],
 ];
 
 const PATIENT_PHRASES: [RegExp, number][] = [
@@ -94,6 +99,12 @@ const PATIENT_PHRASES: [RegExp, number][] = [
   // "doctor" in Tamil / Telugu / Kannada / Malayalam / Gujarati script, and first-person words
   [/(^|\s)(டாக்டர்|டாக்டரே|டாக்டர்க்கு|డాక్టర్|ಡಾಕ್ಟರ್|ಡಾಕ್ಟ್ರೇ|ഡോക്ടർ|ഡോക്ടറേ|ડૉક્ટર|ડોક્ટર|ડોક્ટરસાહેબ)(\s|$)/, 2],
   [/(^|\s)(எனக்கு|నాకు|ನನಗೆ|എനിക്ക്|എനിക്ക|મને)(\s|$)/, 2],
+  // English self-report. normalize() turns apostrophes into spaces ("i'm" -> "i m", "i've" -> "i ve").
+  [/(^|\s)(i have|i am|i m|i ve|i was|i took|i m taking|it hurts|my)(\s|$)/, 2],
+  [/(^|\s)since(\s|$)/, 1],
+  // Hindi / Marathi self-report ("maine dolo li thi", "mi goli ghetli"); "khaya" alone can be the doctor's "kya khaya".
+  [/(^|\s)(maine|li thi|le raha|le rahi)(\s|$)/, 2],
+  [/(^|\s)(ghetli|ghetla|khaya|khayi)(\s|$)/, 1],
 ];
 
 const NEGATION_WORDS =

@@ -30,6 +30,13 @@ export interface TranscriptLine {
   /** Display-only speaker label ("Mother", "Child"); the engine still treats the line by `speaker`. */
   speakerLabel?: string;
   /**
+   * How `speaker` was decided on a live line: "rule" (local content heuristic, still open to
+   * Gemini's second opinion), "gemini" (re-stamped from the analysis) or "doctor-tap" (the doctor
+   * flipped the chip; final). Unset on simulator, interpreter, command and dictation lines,
+   * which are never re-labelled.
+   */
+  speakerBy?: "rule" | "gemini" | "doctor-tap";
+  /**
    * Display-only translation, never read by the clinical engine. Patient line: English. Doctor line:
    * the question in the patient's language, spoken by the interpreter voice.
    */

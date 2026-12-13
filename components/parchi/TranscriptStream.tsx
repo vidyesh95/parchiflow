@@ -10,6 +10,8 @@ interface TranscriptStreamProps {
   lines: TranscriptLine[];
   interim: string;
   filtered: TranscriptLine[];
+  /** Doctor taps a speaker chip: the line takes the other speaker. */
+  onRelabel?: (id: string, speaker: "doctor" | "patient") => void;
 }
 
 const CHIP: Record<Speaker, { label: string; cls: string }> = {
@@ -28,7 +30,7 @@ const LABEL_FALLBACK_CLS = "bg-violet-100 text-violet-900";
 
 const isDeva = (l: TranscriptLine) => l.lang === "hi-IN" || l.lang === "mr-IN";
 
-export function TranscriptStream({ lines, interim, filtered }: TranscriptStreamProps) {
+export function TranscriptStream({ lines, interim, filtered, onRelabel }: TranscriptStreamProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   // Text of the interpreter utterance currently playing (matches a doctor line's translation).
   const [interpSpeaking, setInterpSpeaking] = useState<string | null>(null);
@@ -71,11 +73,7 @@ export function TranscriptStream({ lines, interim, filtered }: TranscriptStreamP
             : base;
           return (
             <div key={l.id} className="flex items-start gap-2">
-              <span
-                className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[11px] font-semibold ${chip.cls}`}
-              >
-                {chip.label}
-              </span>
+              <SpeakerChip line={l} label={chip.label} cls={chip.cls} onRelabel={onRelabel} />
               <div className="min-w-0">
                 <p
                   lang={l.lang.slice(0, 2)}
@@ -155,5 +153,49 @@ function TranslationLine({ line, speaking }: { line: TranscriptLine; speaking: s
       </span>
       {tag}
     </p>
+  );
+}
+
+/** Speaker chip. A doctor/patient line is a button: one tap flips the label. "✦" marks Gemini's call. */
+function SpeakerChip({
+  line,
+  label,
+  cls,
+  onRelabel,
+}: {
+  line: TranscriptLine;
+  label: string;
+  cls: string;
+  onRelabel?: (id: string, speaker: "doctor" | "patient") => void;
+}) {
+  const base = `mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[11px] font-semibold ${cls}`;
+  const byGemini =
+    line.speakerBy === "gemini" ? (
+      <span title="Speaker set by Gemini">
+        <span aria-hidden="true">✦ </span>
+        <span className="sr-only">Speaker set by Gemini. </span>
+      </span>
+    ) : null;
+  if (!onRelabel || line.filtered || (line.speaker !== "doctor" && line.speaker !== "patient")) {
+    return (
+      <span className={base}>
+        {byGemini}
+        {label}
+      </span>
+    );
+  }
+  const other = line.speaker === "doctor" ? "patient" : "doctor";
+  const otherLabel = other === "doctor" ? "Doctor" : "Patient";
+  return (
+    <button
+      type="button"
+      onClick={() => onRelabel(line.id, other)}
+      aria-label={`${line.speakerBy === "gemini" ? "Speaker set by Gemini. " : ""}Change speaker to ${otherLabel}`}
+      title={`Change speaker to ${otherLabel}`}
+      className={`${base} cursor-pointer hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700`}
+    >
+      {byGemini}
+      {label}
+    </button>
   );
 }

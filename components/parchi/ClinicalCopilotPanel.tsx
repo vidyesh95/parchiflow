@@ -8,9 +8,14 @@ import { TranscriptStream } from "./TranscriptStream";
 interface ClinicalCopilotPanelProps {
   state: WorkflowState;
   onResolveFinding: (findingId: string, decision: "accept" | "override", reason?: string) => void;
+  onRelabel?: (id: string, speaker: "doctor" | "patient") => void;
 }
 
-export function ClinicalCopilotPanel({ state, onResolveFinding }: ClinicalCopilotPanelProps) {
+export function ClinicalCopilotPanel({
+  state,
+  onResolveFinding,
+  onRelabel,
+}: ClinicalCopilotPanelProps) {
   return (
     <section aria-labelledby="copilot-heading" className="flex min-w-0 flex-col gap-4">
       <h2 id="copilot-heading" className="text-lg font-bold text-ink">
@@ -20,6 +25,7 @@ export function ClinicalCopilotPanel({ state, onResolveFinding }: ClinicalCopilo
         lines={state.transcript}
         interim={state.interim}
         filtered={state.filteredLog}
+        onRelabel={onRelabel}
       />
       <SymptomTimeline symptoms={state.symptoms} />
       <NudgeCards nudges={state.nudges} />

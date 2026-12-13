@@ -2,6 +2,7 @@ import {
   allFlags,
   analyzeConversation,
   applyFlagOption,
+  detectSpeaker,
   deleteLine,
   detectCommand,
   evaluateProtocols,
@@ -26,6 +27,7 @@ import {
   getDrugById,
   representativeForMolecule,
 } from "@/lib/clinical/drug-matcher";
+import { normalize } from "@/lib/clinical/normalize";
 import { describeRx } from "@/lib/clinical/rx-parser";
 import type { FindingSeverity, SecondOpinionFinding } from "@/lib/contracts";
 import type {
@@ -87,7 +89,13 @@ type EffectInput =
   | { type: "chime" }
   | { type: "speak"; text: string; lang: LangCode }
   | { type: "print" }
-  | { type: "analyze"; mode: "conversation" | "dictation"; text: string; lang: LangCode };
+  | {
+      type: "analyze";
+      mode: "conversation" | "dictation";
+      text: string;
+      lang: LangCode;
+      lineId?: string;
+    };
 
 function withEffects(state: WorkflowState, ...effects: EffectInput[]): WorkflowState {
   if (effects.length === 0) return state;
@@ -902,7 +910,14 @@ function onUtterance(
   if (state.stage === "COMMITTED") {
     // Speech after commit is logged but does not mutate a finalized parchi. A medicine TYPED after
     // sync is a deliberate change: reopen (as the Reopen button does) and add it.
-    if (!typedOrder) return { ...state, transcript: [...state.transcript, line], interim: "" };
+    if (!typedOrder) {
+      // Label by content so the log reads as a conversation; simulator / fixed / typed lines keep theirs.
+      const labelled: TranscriptLine =
+        source.source === "simulator" || source.speakerFixed || source.source === "text"
+          ? line
+          : { ...line, speaker: detectSpeaker(line.text), speakerBy: "rule" };
+      return { ...state, transcript: [...state.transcript, labelled], interim: "" };
+    }
     state = {
       ...state,
       stage: "DICTATING",
@@ -958,6 +973,7 @@ function onUtterance(
         mode: "dictation",
         text: line.text,
         lang: line.lang,
+        lineId: line.id,
       }),
       now,
     );
@@ -970,6 +986,8 @@ function onUtterance(
       ...line,
       speaker: parse.speaker,
       gloss: parse.gloss ?? undefined,
+      // Only a content-decided speaker (live mic / typed) may later be corrected by Gemini.
+      ...(hint === undefined ? { speakerBy: "rule" as const } : {}),
     };
     const next = applyConversation(
       lockPatientLang({ ...state, transcript: [...state.transcript, stamped] }, line),
@@ -981,6 +999,7 @@ function onUtterance(
       mode: "conversation",
       text: line.text,
       lang: line.lang,
+      lineId: line.id,
     });
   }
 
@@ -1104,8 +1123,72 @@ function onUtterance(
     now,
   );
   return changed
-    ? withEffects(settled, { type: "analyze", mode: "dictation", text: line.text, lang: line.lang })
+    ? withEffects(settled, {
+        type: "analyze",
+        mode: "dictation",
+        text: line.text,
+        lang: line.lang,
+        lineId: line.id,
+      })
     : settled;
+}
+
+/* ------------------------------------------------------------------ */
+/* Speaker re-labelling (Gemini second opinion, doctor tap)            */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Remove the symptom chips the local pass extracted from `line` when that line turns out to be the
+ * doctor's. A chip carries no line id, so it is matched conservatively: it must have been FIRST seen
+ * at the line's timestamp (mergeSymptoms stamps firstSeenTs with the line's ts), its `source` words
+ * must occur in the line text, and no other non-doctor line may contain them (a later patient
+ * mention keeps the chip). Chips merged into an earlier chip are left alone.
+ */
+function dropLineSymptoms(state: WorkflowState, line: TranscriptLine): WorkflowState {
+  const lineNorm = normalize(line.text);
+  const others = state.transcript
+    .filter((l) => l.id !== line.id && l.speaker !== "doctor")
+    .map((l) => normalize(l.text));
+  const symptoms = state.symptoms.filter((c) => {
+    if (c.firstSeenTs !== line.ts) return true;
+    const src = normalize(c.source);
+    if (!src || !lineNorm.includes(src)) return true;
+    return others.some((o) => o.includes(src));
+  });
+  if (symptoms.length === state.symptoms.length) return state;
+  const evaluation = evaluateProtocols(symptoms, new Set(state.askedKeys));
+  return {
+    ...state,
+    symptoms,
+    nudges: evaluation.nudges,
+    differentials: evaluation.differentials,
+  };
+}
+
+/** The doctor taps a speaker chip: relabel the line and move its symptoms in or out of the chart. */
+function relabelLine(
+  state: WorkflowState,
+  id: string,
+  speaker: "doctor" | "patient",
+): WorkflowState {
+  const line = state.transcript.find((l) => l.id === id);
+  if (!line || line.filtered || line.speaker === "system") return state;
+  const tapped: TranscriptLine = { ...line, speaker, speakerBy: "doctor-tap" };
+  let next: WorkflowState = {
+    ...state,
+    transcript: state.transcript.map((l) => (l.id === id ? tapped : l)),
+  };
+  if (speaker === line.speaker) return next;
+  if (speaker === "patient") {
+    if (next.stage === "COMMITTED" || next.stage === "IDLE") return next;
+    return applyConversation(next, analyzeConversation(line.text, line.lang, "patient"), line.ts);
+  }
+  // now the doctor's: its symptoms leave the chart, the questions it asked count as asked
+  next = dropLineSymptoms(next, line);
+  const parse = analyzeConversation(line.text, line.lang, "doctor");
+  return next.stage === "COMMITTED" || next.stage === "IDLE"
+    ? next
+    : applyConversation(next, { ...parse, symptoms: [] }, line.ts);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1117,11 +1200,31 @@ function applyLlm(
   analysis: LlmAnalysis,
   mode: "conversation" | "dictation",
   now: number,
+  lineId?: string,
 ): WorkflowState {
   if (state.stage === "COMMITTED" || state.stage === "IDLE") return state;
   let next: WorkflowState = { ...state, engine: "gemini", geminiUses: state.geminiUses + 1 };
 
   if (mode === "conversation") {
+    // Gemini's second opinion on WHO spoke: only for a line the local rule labelled.
+    const target = lineId ? next.transcript.find((l) => l.id === lineId) : undefined;
+    if (
+      target &&
+      target.speakerBy === "rule" &&
+      !target.filtered &&
+      analysis.speaker !== target.speaker
+    ) {
+      const restamped: TranscriptLine = {
+        ...target,
+        speaker: analysis.speaker,
+        speakerBy: "gemini",
+      };
+      next = {
+        ...next,
+        transcript: next.transcript.map((l) => (l.id === target.id ? restamped : l)),
+      };
+      if (analysis.speaker === "doctor") next = dropLineSymptoms(next, target);
+    }
     const known = new Set(next.symptoms.map((s) => s.key));
     const extra = analysis.symptoms
       .filter((s) => !known.has(s.key))
@@ -1310,7 +1413,10 @@ function reduce(state: WorkflowState, action: WorkflowAction): WorkflowState {
     }
 
     case "APPLY_LLM":
-      return applyLlm(state, action.analysis, action.mode, action.now);
+      return applyLlm(state, action.analysis, action.mode, action.now, action.lineId);
+
+    case "RELABEL_LINE":
+      return relabelLine(state, action.id, action.speaker);
 
     case "REOPEN":
       if (state.stage !== "COMMITTED") return state;

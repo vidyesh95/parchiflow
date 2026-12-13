@@ -50,6 +50,8 @@ export type WorkflowEffect =
       mode: "conversation" | "dictation";
       text: string;
       lang: LangCode;
+      /** Transcript line being analysed; lets the Gemini speaker be applied back to that line. */
+      lineId?: string;
     };
 
 export interface WorkflowState {
@@ -160,7 +162,16 @@ export type WorkflowAction =
    * the asked question, otherwise the action is ignored (stale audio). Omitted: always matches.
    */
   | { type: "ANSWER_WINDOW_OPEN"; effectId?: string; now: number }
-  | { type: "APPLY_LLM"; analysis: LlmAnalysis; mode: "conversation" | "dictation"; now: number }
+  | {
+      type: "APPLY_LLM";
+      analysis: LlmAnalysis;
+      mode: "conversation" | "dictation";
+      now: number;
+      /** The analysed transcript line (conversation mode); its rule-set speaker may be corrected. */
+      lineId?: string;
+    }
+  /** The doctor taps a speaker chip: the line takes that speaker for good. */
+  | { type: "RELABEL_LINE"; id: string; speaker: "doctor" | "patient" }
   | { type: "REOPEN"; now: number }
   | { type: "SET_PATIENT"; patch: Partial<PatientInfo>; now?: number }
   | { type: "SET_LANG_MODE"; mode: "auto" }

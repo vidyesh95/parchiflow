@@ -48,6 +48,8 @@ export interface VoiceWorkflow {
   geminiAvailable: boolean;
   /** When true, analyze effects are not sent to /api/analyze (e.g. 2× simulator). */
   setLlmPaused(paused: boolean): void;
+  /** Doctor tap on a speaker chip: the transcript line takes that speaker. */
+  relabelLine(id: string, speaker: "doctor" | "patient"): void;
 }
 
 let lineCounter = 0;
@@ -159,6 +161,7 @@ export function useVoiceWorkflow(opts: {
               analysis: parsed.data.analysis,
               mode: effect.mode,
               now: Date.now(),
+              ...(effect.lineId ? { lineId: effect.lineId } : {}),
             });
           }
         })
@@ -244,5 +247,9 @@ export function useVoiceWorkflow(opts: {
     llmPausedRef.current = paused;
   }, []);
 
-  return { state, dispatch, ingest, interim, geminiAvailable, setLlmPaused };
+  const relabelLine = useCallback((id: string, speaker: "doctor" | "patient") => {
+    dispatch({ type: "RELABEL_LINE", id, speaker });
+  }, []);
+
+  return { state, dispatch, ingest, interim, geminiAvailable, setLlmPaused, relabelLine };
 }
