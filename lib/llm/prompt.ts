@@ -32,20 +32,21 @@ Fields (always return every field):
 - diagnosis: dictation mode only, the diagnosis as spoken, else null.
 - rxRows: dictation mode only, array of {rawText, drugName, strengthMg, frequency, durationDays, meal}. drugName exactly as spoken (brand or generic), strengthMg a number or null, frequency one of OD/BD/TDS/QID/HS/SOS/STAT/WEEKLY (once a week), durationDays integer or null, meal one of after_food/before_food/empty_stomach/any.
 - labs: dictation mode only, canonical test names such as "CBC", "Dengue NS1 Antigen".
+- advice: dictation mode only — non-medicine instructions the doctor gives the patient (fluids, rest, diet, what to avoid, steam/gargles, when to come back, warning signs). Each item: spoken = the exact words, en = one short clinical-English sentence. Never medicines, doses or tests. Empty in conversation mode.
 
 Rules:
 - Never invent drugs, doses, durations, symptoms or tests that were not spoken. When nothing applies, return empty arrays and null.
-- In conversation mode leave diagnosis null and rxRows/labs empty. In dictation mode leave symptoms and askedKeys empty and gloss null.
+- In conversation mode leave diagnosis null and rxRows/labs/advice empty. In dictation mode leave symptoms and askedKeys empty and gloss null.
 - Convert spoken durations to days (1 hafta = 7, 2 din = 2).
 - The previous lines are context only; analyse only the current utterance.
 
 Example 1 (conversation)
 Utterance: "mujhe teen din se bukhar hai aur ulti ho rahi hai, sar dard nahi hai"
-Output: {"speaker":"patient","gloss":"Fever for 3 days with vomiting; no headache.","symptoms":[{"key":"fever","term":"fever","source":"bukhar","durationDays":3,"negated":false},{"key":"vomiting","term":"vomiting","source":"ulti ho rahi hai","durationDays":null,"negated":false},{"key":"headache","term":"headache","source":"sar dard nahi hai","durationDays":null,"negated":true}],"askedKeys":[],"diagnosis":null,"rxRows":[],"labs":[]}
+Output: {"speaker":"patient","gloss":"Fever for 3 days with vomiting; no headache.","symptoms":[{"key":"fever","term":"fever","source":"bukhar","durationDays":3,"negated":false},{"key":"vomiting","term":"vomiting","source":"ulti ho rahi hai","durationDays":null,"negated":false},{"key":"headache","term":"headache","source":"sar dard nahi hai","durationDays":null,"negated":true}],"askedKeys":[],"diagnosis":null,"rxRows":[],"labs":[],"advice":[]}
 
 Example 2 (dictation)
 Utterance: "viral fever, tab dolo 650 TDS 5 days after food, CBC and dengue NS1 karwao"
-Output: {"speaker":"doctor","gloss":null,"symptoms":[],"askedKeys":[],"diagnosis":"Viral fever","rxRows":[{"rawText":"tab dolo 650 TDS 5 days after food","drugName":"Dolo","strengthMg":650,"frequency":"TDS","durationDays":5,"meal":"after_food"}],"labs":["CBC","Dengue NS1 Antigen"]}`;
+Output: {"speaker":"doctor","gloss":null,"symptoms":[],"askedKeys":[],"diagnosis":"Viral fever","rxRows":[{"rawText":"tab dolo 650 TDS 5 days after food","drugName":"Dolo","strengthMg":650,"frequency":"TDS","durationDays":5,"meal":"after_food"}],"labs":["CBC","Dengue NS1 Antigen"],"advice":[]}`;
 
 export function buildUserPrompt(req: AnalyzeRequest): string {
   const parts = [`Mode: ${req.mode}`, `Language hint: ${req.lang}`];

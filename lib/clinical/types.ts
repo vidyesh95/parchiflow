@@ -242,6 +242,19 @@ export interface DictationParse {
   diagnosis: string | null;
   rows: Omit<PrescriptionRow, "id" | "line" | "flags" | "confirmed">[];
   labs: Omit<LabTest, "id">[];
+  /** Patient instructions (fluids, rest, diet, follow-up) spoken as plain text; never medicines or tests. */
+  advice?: string[];
+}
+
+/** One patient instruction on the parchi (not a medicine, never safety-checked). */
+export interface AdviceItem {
+  id: string;
+  /** As spoken, cleaned. */
+  text: string;
+  /** Short clinical-English gloss, from Gemini. */
+  en?: string;
+  lineId?: string;
+  source: "voice" | "gemini" | "typed";
 }
 
 /** Result of analysing one conversational utterance (Stage 1). */

@@ -1,4 +1,8 @@
-import { LlmAnalysisSchema, type AnalyzeRequest, type LlmAnalysis } from "@/lib/clinical/schemas";
+import {
+  LlmAnalysisSchema,
+  type AnalyzeRequest,
+  type LlmAnalysisParsed,
+} from "@/lib/clinical/schemas";
 import { SYSTEM_PROMPT, buildUserPrompt } from "./prompt";
 
 export type GeminiCfg = { apiKey: string; model: string };
@@ -58,8 +62,16 @@ export const GEMINI_RESPONSE_SCHEMA = {
       },
     },
     labs: { type: "ARRAY", items: str },
+    advice: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: { spoken: str, en: str },
+        required: ["spoken", "en"],
+      },
+    },
   },
-  required: ["speaker", "gloss", "symptoms", "askedKeys", "diagnosis", "rxRows", "labs"],
+  required: ["speaker", "gloss", "symptoms", "askedKeys", "diagnosis", "rxRows", "labs", "advice"],
 } as const;
 
 type GeminiResponseBody = {
@@ -70,7 +82,7 @@ export async function analyzeWithGemini(
   req: AnalyzeRequest,
   cfg: GeminiCfg,
   signal: AbortSignal,
-): Promise<LlmAnalysis> {
+): Promise<LlmAnalysisParsed> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`;
   const res = await fetch(url, {
     method: "POST",

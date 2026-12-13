@@ -1,6 +1,7 @@
 import { instructionFor } from "@/lib/clinical";
 import { repeatableMeds } from "@/lib/workflow/reducer";
 import type { WorkflowState } from "@/lib/workflow/types";
+import { AdviceList } from "./AdviceList";
 import { CountdownRing } from "./CountdownRing";
 import { DiagnosisCard } from "./DiagnosisCard";
 import { LabList } from "./LabList";
@@ -16,6 +17,7 @@ interface SmartParchiPanelProps {
   state: WorkflowState;
   onResolve: (flagId: string, optionIndex: number) => void;
   onDelete: (line: number) => void;
+  onRemoveAdvice: (id: string) => void;
   onConfirm: () => void;
   onDone: () => void;
   onSetPatient: (patch: PresetPatch) => void;
@@ -58,6 +60,7 @@ export function SmartParchiPanel({
   state,
   onResolve,
   onDelete,
+  onRemoveAdvice,
   onConfirm,
   onDone,
   onSetPatient,
@@ -129,6 +132,11 @@ export function SmartParchiPanel({
         onShowGenericChange={onShowGenericChange}
       />
       <LabList labs={state.labs} />
+      <AdviceList
+        advice={state.advice}
+        locked={state.stage === "COMMITTED"}
+        onRemove={onRemoveAdvice}
+      />
       <RegionalInstructions rows={instructions} english={english} lang={lang} />
       {state.stage === "REVIEW" ? <ReviewBanner /> : null}
       <SmartActions

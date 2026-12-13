@@ -57,7 +57,7 @@ export function parchiFileName(name: string): string {
 /** One message line in English plus (for non-English patients) the same line in their language. */
 export interface WhatsAppRow {
   en: string;
-  /** null only for English-only (en-IN) patients; the card then spans the row across both columns. */
+  /** null for English-only (en-IN) patients and for the Advice block (already in the doctor's words); the card spans the row. */
   regional: string | null;
   /** Insert a blank line before this row (plain-text message / card spacing). */
   gapBefore?: boolean;
@@ -124,7 +124,7 @@ const LABELS: Record<LangCode, { below: string; diagnosis: string; tests: string
 
 /** Paired English | patient-language lines. Clinical content (names, diagnosis, tests) stays English. */
 export function buildWhatsAppLayout(state: WorkflowState, ctx: WhatsAppContext): WhatsAppLayout {
-  const { patient, rows, labs, diagnosis, symptoms } = state;
+  const { patient, rows, labs, advice, diagnosis, symptoms } = state;
   const lang = patient.lang;
   const regional = lang !== "en-IN";
   const out: WhatsAppRow[] = [];
@@ -165,6 +165,15 @@ export function buildWhatsAppLayout(state: WorkflowState, ctx: WhatsAppContext):
       regional: regional ? `*${loc.tests}:* ${tests}` : null,
       gapBefore: true,
     });
+  }
+
+  if (advice.length > 0) {
+    // Advice is as the doctor spoke it (patient's language); the English gloss follows when it differs.
+    out.push({ en: "*Advice:*", regional: null, gapBefore: true });
+    for (const a of advice) {
+      const gloss = a.en && a.en.trim().toLowerCase() !== a.text.trim().toLowerCase() ? a.en : null;
+      out.push({ en: `- ${a.text}${gloss ? ` — ${gloss}` : ""}`, regional: null });
+    }
   }
 
   if (symptoms.some((s) => s.key === "fever" && !s.negated)) {

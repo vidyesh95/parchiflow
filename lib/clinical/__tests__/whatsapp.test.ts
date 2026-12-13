@@ -231,3 +231,27 @@ describe("Jan Aushadhi generic in every language", () => {
     expect(medOff?.regional).not.toContain("Jan Aushadhi");
   });
 });
+
+describe("WhatsApp advice block", () => {
+  const advice = [
+    { id: "a1", text: "Paani zyada piyo", en: "Drink plenty of fluids.", source: "voice" as const },
+    { id: "a2", text: "Take rest", en: "take rest", source: "voice" as const },
+    { id: "a3", text: "तीन दिवसांनी परत या", source: "voice" as const },
+  ];
+
+  it("lists advice after the tests, with the English gloss when it differs", () => {
+    const msg = buildWhatsAppMessage(
+      withLang("mr-IN", { rows: [ROW], labs: [{ id: "l1", name: "CBC", rawText: "cbc" }], advice }),
+      CTX,
+    );
+    expect(msg).toContain("*Advice:*");
+    expect(msg).toContain("- Paani zyada piyo — Drink plenty of fluids.");
+    expect(msg).toContain("- Take rest\n");
+    expect(msg).toContain("- तीन दिवसांनी परत या");
+    expect(msg.indexOf("*Advice:*")).toBeGreaterThan(msg.indexOf("CBC"));
+  });
+
+  it("omits the block when there is no advice", () => {
+    expect(buildWhatsAppMessage(withLang("en-IN", { rows: [ROW] }), CTX)).not.toContain("Advice");
+  });
+});

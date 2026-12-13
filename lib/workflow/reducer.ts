@@ -31,6 +31,7 @@ import { normalize } from "@/lib/clinical/normalize";
 import { describeRx } from "@/lib/clinical/rx-parser";
 import type { FindingSeverity, SecondOpinionFinding } from "@/lib/contracts";
 import type {
+  AdviceItem,
   ConversationParse,
   DictationParse,
   LabTest,
@@ -187,7 +188,29 @@ function applyConversation(
 /* Stage 2/3 helpers                                                   */
 /* ------------------------------------------------------------------ */
 
-function appendDictation(state: WorkflowState, parse: DictationParse): WorkflowState {
+const normAdvice = (t: string): string => normalize(t);
+
+/** Add advice strings, skipping ones the parchi already has (case / punctuation-insensitive). */
+function appendAdvice(
+  state: WorkflowState,
+  texts: string[],
+  lineId: string | undefined,
+  source: AdviceItem["source"],
+): AdviceItem[] {
+  const advice = [...state.advice];
+  for (const text of texts) {
+    const key = normAdvice(text);
+    if (!key || advice.some((a) => normAdvice(a.text) === key)) continue;
+    advice.push({ id: makeId("adv"), text, ...(lineId ? { lineId } : {}), source });
+  }
+  return advice;
+}
+
+function appendDictation(
+  state: WorkflowState,
+  parse: DictationParse,
+  ctx: { lineId?: string; source?: AdviceItem["source"] } = {},
+): WorkflowState {
   const base = state.rows.length;
   const newRows: PrescriptionRow[] = parse.rows.map((r, i) => ({
     ...r,
@@ -205,8 +228,18 @@ function appendDictation(state: WorkflowState, parse: DictationParse): WorkflowS
     diagnosis: parse.diagnosis ?? state.diagnosis,
     rows: validateRows([...state.rows, ...newRows], state.patient),
     labs,
+    advice: parse.advice?.length
+      ? appendAdvice(state, parse.advice, ctx.lineId, ctx.source ?? "voice")
+      : state.advice,
   };
 }
+
+/** Does a parse add anything to the parchi (advice counts like a lab-only line)? */
+const parseHasContent = (parse: DictationParse): boolean =>
+  parse.rows.length > 0 ||
+  parse.labs.length > 0 ||
+  parse.diagnosis !== null ||
+  (parse.advice?.length ?? 0) > 0;
 
 /* ------------------------------------------------------------------ */
 /* Follow-up: restore a scanned visit, repeat its medicines            */
@@ -867,6 +900,7 @@ function onUtterance(
     questionOpen: prev.askedFindingId !== null,
   });
   let state: WorkflowState = prev;
+  const adviceSource: AdviceItem["source"] = source.source === "text" ? "typed" : "voice";
 
   // Implicit "write parchi": live speech recognition often drops the short
   // command, so a doctor line that starts like a prescription line
@@ -966,9 +1000,9 @@ function onUtterance(
       command.mid && command.rest !== undefined ? command.rest : line.text,
       line.lang,
     );
-    if (parse.rows.length === 0 && parse.labs.length === 0 && !parse.diagnosis) return withLine;
+    if (!parseHasContent(parse)) return withLine;
     return settle(
-      withEffects(appendDictation(withLine, parse), {
+      withEffects(appendDictation(withLine, parse, { lineId: line.id, source: adviceSource }), {
         type: "analyze",
         mode: "dictation",
         text: line.text,
@@ -1115,8 +1149,10 @@ function onUtterance(
   }
 
   const parse = parseDictation(line.text, line.lang);
-  const changed = parse.rows.length > 0 || parse.labs.length > 0 || parse.diagnosis !== null;
-  const next = changed ? appendDictation(state, parse) : state;
+  const changed = parseHasContent(parse);
+  const next = changed
+    ? appendDictation(state, parse, { lineId: line.id, source: adviceSource })
+    : state;
   // Chatter that adds nothing must not knock a parchi out of REVIEW.
   const settled = (changed ? settle : settleKeepReview)(
     { ...next, lastCommand: command?.type === "add" ? "add" : next.lastCommand },
@@ -1189,6 +1225,47 @@ function relabelLine(
   return next.stage === "COMMITTED" || next.stage === "IDLE"
     ? next
     : applyConversation(next, { ...parse, symptoms: [] }, line.ts);
+}
+
+/**
+ * Gemini's advice items: a local item whose words contain / are contained in `spoken` just gets its
+ * English gloss (same line preferred); anything else is appended as a Gemini item. Never removes.
+ */
+function mergeLlmAdvice(
+  existing: AdviceItem[],
+  items: { spoken: string; en: string }[],
+  lineId: string | undefined,
+): AdviceItem[] {
+  let advice = existing;
+  for (const { spoken, en } of items) {
+    const key = normAdvice(spoken);
+    const gloss = en.trim();
+    if (!key) continue;
+    const overlaps = (a: AdviceItem) => {
+      const t = normAdvice(a.text);
+      return t.length > 0 && (t.includes(key) || key.includes(t));
+    };
+    const hit =
+      (lineId ? advice.find((a) => a.lineId === lineId && overlaps(a)) : undefined) ??
+      advice.find(overlaps);
+    if (hit) {
+      if (!hit.en && gloss) {
+        advice = advice.map((a) => (a.id === hit.id ? { ...a, en: gloss } : a));
+      }
+      continue;
+    }
+    advice = [
+      ...advice,
+      {
+        id: makeId("adv"),
+        text: spoken.trim(),
+        ...(gloss ? { en: gloss } : {}),
+        ...(lineId ? { lineId } : {}),
+        source: "gemini",
+      },
+    ];
+  }
+  return advice;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1281,8 +1358,12 @@ function applyLlm(
       parse.labs.push({ name, rawText: name });
     }
   }
-  if (parse.rows.length === 0 && parse.labs.length === 0 && !parse.diagnosis) return next;
+  const advice = mergeLlmAdvice(next.advice, analysis.advice ?? [], lineId);
+  const adviceChanged = advice !== next.advice;
+  if (parse.rows.length === 0 && parse.labs.length === 0 && !parse.diagnosis)
+    return adviceChanged ? { ...next, advice } : next;
   next = appendDictation(next, parse);
+  if (adviceChanged) next = { ...next, advice };
   return parse.rows.length > 0 ? settle(next, now) : reconcile(next, now);
 }
 
@@ -1385,6 +1466,11 @@ function reduce(state: WorkflowState, action: WorkflowAction): WorkflowState {
         { ...state, rows: deleteLine(state.rows, action.line, state.patient) },
         action.now,
       );
+
+    case "REMOVE_ADVICE":
+      return state.advice.some((a) => a.id === action.id)
+        ? { ...state, advice: state.advice.filter((a) => a.id !== action.id) }
+        : state;
 
     case "CONFIRM":
       return tryCommit(state, action.now);

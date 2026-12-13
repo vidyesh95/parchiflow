@@ -126,7 +126,7 @@ export function PrintParchi({
   verifyOrigin,
   showGeneric,
 }: PrintParchiProps) {
-  const { patient, rows, labs, symptoms, diagnosis } = state;
+  const { patient, rows, labs, advice, symptoms, diagnosis } = state;
   // "Printed On" is stamped right before the print dialog opens (never during render: Next.js
   // prerenders this component). Until then it shows the consult time.
   const [printedAt, setPrintedAt] = useState<number | null>(null);
@@ -349,6 +349,22 @@ export function PrintParchi({
         <p className="parchi-keep parchi-line">
           <strong>Labs advised:</strong> {labs.map((l) => l.name).join(", ")}
         </p>
+      ) : null}
+
+      {advice.length > 0 ? (
+        <div className="parchi-keep parchi-line">
+          <strong>Advice:</strong>
+          <ul style={{ margin: "2px 0 0", paddingLeft: 18 }}>
+            {advice.map((a) => (
+              <li key={a.id}>
+                {a.text}
+                {a.en && a.en.trim().toLowerCase() !== a.text.trim().toLowerCase() ? (
+                  <span style={{ fontSize: "0.85em", opacity: 0.75 }}> ({a.en})</span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
 
       {showGeneric && save.saved > 0 ? (

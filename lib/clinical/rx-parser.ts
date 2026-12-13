@@ -1,6 +1,8 @@
 import { matchDrug } from "./drug-matcher";
 import { findMatches } from "./lexicon";
 import type { LexMatch } from "./lexicon";
+import { extractAdvice } from "./advice";
+import { extractLabs } from "./labs";
 import { capitalize, isNumberToken, normalize, tokenize } from "./normalize";
 import { canonicalizeSchedule, findDuration } from "./schedule";
 import type {
@@ -20,61 +22,6 @@ const FORM_CUT_RE = /\b(?:tab|tablet|cap|capsule|syp|syrup|inj)\b/i;
 const ADVISE_RE = /\b(?:advise|advice|suggest|investigations?)\b/i;
 const TEST_SUFFIX_RE =
   /(?:test|tests|jaanch|jach|karwao|karao|karwana|karwa|kijiye|करवाओ|करवा|जांच)/;
-
-/* ------------------------------------------------------------------ */
-/* Labs                                                                */
-/* ------------------------------------------------------------------ */
-
-const LAB_RULES: [RegExp, string][] = [
-  [/\bcbc\b|complete blood count|hemogram/, "CBC"],
-  [/dengue|\bns ?1\b/, "Dengue NS1 Antigen"],
-  [/pylori|pylory/, "H. pylori stool antigen"],
-  [/widal/, "Widal test"],
-  [/typhidot/, "Typhidot IgM"],
-  [/\bmp\b|malaria|\bmprdt\b/, "Malaria parasite (MP) smear / RDT"],
-  [/\blft\b|liver function/, "LFT"],
-  [/\bkft\b|\brft\b|renal|kidney|creatinine/, "Kidney function test (KFT)"],
-  [/urine/, "Urine routine & microscopy"],
-  [/stool/, "Stool routine"],
-  [/hba1c|\ba1c\b/, "HbA1c"],
-  [/\bfbs\b|\bppbs\b|\brbs\b|blood sugar|\bsugar\b/, "Blood glucose (fasting / PP)"],
-  [/\btsh\b|thyroid/, "TSH"],
-  [/\becg\b|\bekg\b/, "ECG"],
-  [/chest x ?ray|chest xray/, "Chest X-ray"],
-  [/x ?ray/, "X-ray"],
-  [/\busg\b|ultrasound|sonography/, "USG abdomen"],
-  [/lipid/, "Lipid profile"],
-  [/\besr\b/, "ESR"],
-  [/\bcrp\b/, "CRP"],
-  [/electrolyte/, "Serum electrolytes"],
-  [/blood culture/, "Blood culture"],
-  [/throat swab/, "Throat swab culture"],
-];
-
-function canonicalLab(chunk: string): string | null {
-  const norm = normalize(chunk);
-  if (!norm) return null;
-  for (const [re, name] of LAB_RULES) if (re.test(norm)) return name;
-  const tokens = tokenize(norm);
-  const last = tokens[tokens.length - 1];
-  if (last && (last === "test" || last === "profile") && tokens.length >= 2) {
-    return capitalize(tokens.slice(0, -1).join(" ")) + " test";
-  }
-  return null;
-}
-
-function extractLabs(fragment: string): Omit<LabTest, "id">[] {
-  const chunks = fragment
-    .split(/,|&|\+|\band\b|\baur\b|\bani\b|और|आणि/i)
-    .map((c) => c.trim())
-    .filter(Boolean);
-  const out: Omit<LabTest, "id">[] = [];
-  for (const chunk of chunks) {
-    const name = canonicalLab(chunk);
-    if (name && !out.some((l) => l.name === name)) out.push({ name, rawText: chunk });
-  }
-  return out;
-}
 
 /* ------------------------------------------------------------------ */
 /* Rows                                                                */
@@ -481,7 +428,10 @@ export function extractSchedule(text: string): {
 /* ------------------------------------------------------------------ */
 
 export function parseDictation(text: string, _lang: LangCode): DictationParse {
-  const cleaned = text.replace(/\bh\.\s*pylori/gi, "H pylori");
+  // Patient advice ("paani zyada piyo", "teen din baad aana") is pulled out first; rows, labs and the
+  // diagnosis are parsed from what is left, so they never see it.
+  const { advice, rest: withoutAdvice } = extractAdvice(text);
+  const cleaned = withoutAdvice.replace(/\bh\.\s*pylori/gi, "H pylori");
   const sentences = cleaned
     .split(/[.?!।\n]+/)
     .map((s) => s.trim())
@@ -528,5 +478,5 @@ export function parseDictation(text: string, _lang: LangCode): DictationParse {
     if (labFragment) addLabs(extractLabs(labFragment));
   }
 
-  return { diagnosis, rows, labs };
+  return { diagnosis, rows, labs, advice };
 }

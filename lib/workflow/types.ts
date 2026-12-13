@@ -1,4 +1,5 @@
 import type {
+  AdviceItem,
   Differential,
   EngineSource,
   LabTest,
@@ -73,6 +74,8 @@ export interface WorkflowState {
   diagnosis: string | null;
   rows: PrescriptionRow[];
   labs: LabTest[];
+  /** Patient instructions (fluids, rest, diet, follow-up). Never safety-checked, never blocks commit. */
+  advice: AdviceItem[];
   /** Earlier visit restored from a scanned case-paper QR; null when none. Reset by every fresh consult. */
   previousVisit: PreviousVisit | null;
   /** Epoch ms when the 5s ring completes; null when not counting. */
@@ -154,6 +157,7 @@ export type WorkflowAction =
       now: number;
     }
   | { type: "DELETE_LINE"; line: number; now: number }
+  | { type: "REMOVE_ADVICE"; id: string }
   | { type: "CONFIRM"; now: number }
   | { type: "TICK"; now: number }
   /**

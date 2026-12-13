@@ -53,8 +53,13 @@ export const LlmAnalysisSchema = z.object({
   diagnosis: z.string().nullable(),
   rxRows: z.array(LlmRxRowSchema),
   labs: z.array(z.string()),
+  /** Dictation only: patient instructions, as spoken and as a short English gloss. */
+  advice: z.array(z.object({ spoken: z.string(), en: z.string() })).default([]),
 });
-export type LlmAnalysis = z.infer<typeof LlmAnalysisSchema>;
+/** Input side: `advice` is optional so older fixtures / responses without it still type-check. */
+export type LlmAnalysis = z.input<typeof LlmAnalysisSchema>;
+/** Parsed side: `advice` always present. */
+export type LlmAnalysisParsed = z.output<typeof LlmAnalysisSchema>;
 
 export const AnalyzeResponseSchema = z.discriminatedUnion("source", [
   z.object({ source: z.literal("gemini"), analysis: LlmAnalysisSchema, latencyMs: z.number() }),

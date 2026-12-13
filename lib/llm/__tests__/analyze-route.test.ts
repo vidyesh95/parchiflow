@@ -17,6 +17,7 @@ const analysis = {
   diagnosis: null,
   rxRows: [],
   labs: [],
+  advice: [],
 };
 
 function geminiOk(text: string): Response {
@@ -91,6 +92,14 @@ describe("POST /api/analyze", () => {
       source: "local",
       reason: "timeout",
     });
+  });
+
+  it("accepts an older response without advice (defaults to [])", async () => {
+    const { advice: _a, ...legacy } = analysis;
+    fetchMock.mockResolvedValueOnce(geminiOk(JSON.stringify(legacy)));
+    const json = await (await POST(req(validBody))).json();
+    expect(json.source).toBe("gemini");
+    expect(json.analysis.advice).toEqual([]);
   });
 
   it("returns gemini analysis on success and sends key in header only", async () => {

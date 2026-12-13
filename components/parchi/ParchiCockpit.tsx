@@ -405,6 +405,7 @@ export function ParchiCockpit() {
               dispatch({ type: "RESOLVE_FLAG", flagId, optionIndex, now: Date.now() })
             }
             onDelete={(line) => dispatch({ type: "DELETE_LINE", line, now: Date.now() })}
+            onRemoveAdvice={(id) => dispatch({ type: "REMOVE_ADVICE", id })}
             onConfirm={confirm}
             onDone={done}
             onSetPatient={(patch) => dispatch({ type: "SET_PATIENT", patch, now: Date.now() })}

@@ -25,6 +25,7 @@ export function createInitialState(): WorkflowState {
     diagnosis: null,
     rows: [],
     labs: [],
+    advice: [],
     previousVisit: null,
     countdownDeadline: null,
     frozenRemainingMs: null,
