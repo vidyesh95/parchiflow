@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { useNow } from "@/hooks/useNow";
 import { CLINIC_NAME, DOCTOR_NAME } from "@/lib/ui/clinic";
@@ -48,6 +49,17 @@ export function ClinicHeader({
             <span>{elapsed ?? "00:00"}</span>
           </p>
         ) : null}
+        {running ? null : (
+          // For anyone opening the link without a mic or a second speaker: the scripted simulator.
+          <Link
+            href="/demo"
+            className="inline-flex min-h-11 items-center rounded-lg border border-teal-700 px-3 text-sm font-semibold whitespace-nowrap text-teal-800 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+          >
+            <span className="sm:hidden">Demo</span>
+            <span className="hidden sm:inline">Try the demo</span>
+            <span className="hidden font-normal md:inline">&nbsp;· no mic needed</span>
+          </Link>
+        )}
         <button
           type="button"
           onClick={onNextPatient}
