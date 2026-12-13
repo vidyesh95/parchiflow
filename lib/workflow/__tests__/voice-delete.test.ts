@@ -5,13 +5,18 @@ import { workflowReducer } from "../reducer";
 import type { WorkflowState } from "../types";
 
 /** Live-mic lines, as the cockpit feeds them (no speaker hint). */
-function say(state: WorkflowState, text: string, now: number): WorkflowState {
+function say(
+  state: WorkflowState,
+  text: string,
+  now: number,
+  lang: TranscriptLine["lang"] = "en-IN",
+): WorkflowState {
   let s = state;
   if (s.effects.length > 0)
     s = workflowReducer(s, { type: "ACK_EFFECTS", ids: s.effects.map((e) => e.id) });
   if (s.askedEffectId && s.answerOpenAt === null)
     s = workflowReducer(s, { type: "ANSWER_WINDOW_OPEN", effectId: s.askedEffectId, now });
-  const line: TranscriptLine = { id: `l${now}`, speaker: "doctor", text, lang: "en-IN", ts: now };
+  const line: TranscriptLine = { id: `l${now}`, speaker: "doctor", text, lang, ts: now };
   return workflowReducer(s, { type: "UTTERANCE", line, source: "mic" });
 }
 
@@ -30,6 +35,19 @@ function threeLines(): { s: WorkflowState; now: number } {
   );
   return { s, now };
 }
+
+/** Marathi patient, English doctor, parchi synced. */
+function synced(): { s: WorkflowState; now: number } {
+  let now = 7_000_000;
+  let s = workflowReducer(createInitialState(), { type: "NEW_PATIENT", now });
+  s = say(s, "डॉक्टर, मला चार दिवसांपासून खूप ताप आहे.", (now += 3000), "mr-IN");
+  s = say(s, "Write parchi", (now += 3000));
+  s = say(s, "Tab Dolo 650 TDS for 3 days after food.", (now += 3000));
+  s = say(s, "Done parchi", (now += 3000));
+  if (s.stage === "REVIEW") s = say(s, "Confirm", (now += 3000));
+  return { s, now };
+}
+const last = (s: WorkflowState) => s.transcript[s.transcript.length - 1];
 
 describe("voice delete", () => {
   it("starts from three lines", () => {
@@ -110,5 +128,45 @@ describe("voice delete", () => {
     expect(drugs(s)).toContain("brufen-400");
     const next = say(s, "Remove ibuprofen.", (now += 3000));
     expect(drugs(next)).not.toContain("brufen-400");
+  });
+
+  describe("after Done", () => {
+    it("starts synced with a Marathi patient", () => {
+      const { s } = synced();
+      expect(s.stage).toBe("COMMITTED");
+      expect(s.patient.lang).toBe("mr-IN");
+    });
+
+    it("'Reopen parchi.' reopens, says so, and is the doctor's line", () => {
+      const { s, now } = synced();
+      const next = say(s, "Reopen parchi.", now + 3000);
+      expect(next.stage).toBe("DICTATING");
+      expect(said(next)).toEqual(["Parchi reopened. Go ahead, doctor."]);
+      expect(last(next)?.speaker).toBe("doctor");
+      expect(drugs(next)).toEqual(["dolo-650"]);
+    });
+
+    it("'Suggest CBC and dengue NS1 test' reopens and adds both tests", () => {
+      const { s, now } = synced();
+      const next = say(s, "suggest CBC and dengue NS1 test", now + 3000);
+      expect(next.stage).not.toBe("COMMITTED");
+      expect(next.labs.map((l) => l.name).join(" ")).toMatch(/CBC/);
+      expect(next.labs.map((l) => l.name).join(" ")).toMatch(/NS1/);
+      expect(last(next)?.speaker).toBe("doctor");
+    });
+
+    it("labels other English lines as the doctor's, and keeps the parchi synced", () => {
+      const { s, now } = synced();
+      const next = say(s, "Drink water and come back if it gets worse.", now + 3000);
+      expect(next.stage).toBe("COMMITTED");
+      expect(last(next)?.speaker).toBe("doctor");
+    });
+
+    it("logs the patient's Marathi as the patient's, still synced", () => {
+      const { s, now } = synced();
+      const next = say(s, "धन्यवाद डॉक्टर, मी तीन दिवसांनी परत येतो.", now + 3000, "mr-IN");
+      expect(next.stage).toBe("COMMITTED");
+      expect(last(next)?.speaker).toBe("patient");
+    });
   });
 });

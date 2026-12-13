@@ -813,7 +813,7 @@ function tryCommit(prev: WorkflowState, now: number): WorkflowState {
 /* ------------------------------------------------------------------ */
 
 const RX_LEAD =
-  /^(?:diagnosis|provisional diagnosis|dx|tab|tablet|tabs|cap|capsule|syrup|syp|inj|injection|advise|advice|investigations|rx|prescribe)\b/;
+  /^(?:diagnosis|provisional diagnosis|dx|tab|tablet|tabs|cap|capsule|syrup|syp|inj|injection|advise|advice|suggest|investigations|rx|prescribe)\b/;
 
 /** First-person / past-tense history ("I took Dolo", "was given", "kha raha tha"): the patient's, never an order. */
 const HISTORY_RE =
@@ -886,6 +886,7 @@ function rowsNamed(rows: PrescriptionRow[], name: string): PrescriptionRow[] {
 }
 
 const WHICH_LINE_PROMPT = "Which line? Say, delete line 2.";
+const REOPENED_PROMPT = "Parchi reopened. Go ahead, doctor.";
 
 const capitalizeFirst = (t: string): string => (t ? t[0]!.toUpperCase() + t.slice(1) : t);
 
@@ -1001,12 +1002,31 @@ function onUtterance(
     const voiceEdit =
       command?.type === "delete_drug" ||
       (command?.type === "delete_line" && (command.lines ?? [command.line]).length > 0);
-    if (!typedOrder && !voiceEdit) {
+    // "Reopen parchi" / "Write parchi", or a spoken English order that opens with an order word
+    // ("Suggest CBC and dengue NS1 test", "Tab Dolo 650 ..."): reopen and take it, as a typed
+    // order does. A bare spoken name ("Cetirizine 10 mg at night") still changes nothing.
+    const reopenAsked = command?.type === "reopen" || command?.type === "start_dictation";
+    const spokenOrder =
+      !command &&
+      source.source !== "simulator" &&
+      !patientFixed &&
+      line.lang === "en-IN" &&
+      !QUESTION_RE.test(line.text.trim().toLowerCase()) &&
+      // patientFixed: true = order words only, no implicit (bare-name) orders.
+      looksLikeRxLine(line.text, line.lang, { patientFixed: true });
+    if (!typedOrder && !voiceEdit && !reopenAsked && !spokenOrder) {
       // Label by content so the log reads as a conversation; simulator / fixed / typed lines keep theirs.
+      // With a non-English patient, an English line is the doctor's.
+      const doctorByLang =
+        line.lang === "en-IN" && state.patientLangLocked && state.patient.lang !== "en-IN";
       const labelled: TranscriptLine =
         source.source === "simulator" || source.speakerFixed || source.source === "text"
           ? line
-          : { ...line, speaker: detectSpeaker(line.text), speakerBy: "rule" };
+          : {
+              ...line,
+              speaker: doctorByLang ? "doctor" : detectSpeaker(line.text),
+              speakerBy: "rule",
+            };
       return { ...state, transcript: [...state.transcript, labelled], interim: "" };
     }
     state = {
@@ -1016,6 +1036,17 @@ function onUtterance(
       countdownDeadline: null,
       lastCommand: "reopen",
     };
+    if (command?.type === "reopen") {
+      return withEffects(
+        {
+          ...state,
+          interim: "",
+          transcript: [...state.transcript, { ...line, speaker: "doctor" as const }],
+        },
+        { type: "speak", text: REOPENED_PROMPT, lang: "en-IN" },
+      );
+    }
+    if (spokenOrder) command = { type: "start_dictation" };
   }
 
   state = { ...state, interim: "", detectedLangs: addLang(state.detectedLangs, line.lang) };

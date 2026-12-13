@@ -27,7 +27,9 @@ export type Command =
   /** "remove azithral", "azithral hatao": resolved against the rows by the reducer. */
   | { type: "delete_drug"; name: string }
   /** "make it 5 days", "change Dolo to twice a day": name absent = the last row. */
-  | { type: "edit_row"; name?: string; frequency?: FrequencyCode; durationDays?: number };
+  | { type: "edit_row"; name?: string; frequency?: FrequencyCode; durationDays?: number }
+  /** "reopen parchi", "parchi phir se kholo": after sync only (the Reopen button, by voice). */
+  | { type: "reopen" };
 
 const NEW_PATIENT = [
   "naya patient",
@@ -481,6 +483,25 @@ function detectDeleteDrug(n: string): Command | null {
  * Without `ctx` only the tight matchers run (safe anywhere). Pass the workflow
  * stage and symptom count to also enable the context-gated loose matchers.
  */
+const REOPEN_LEAD = new Set(["ok", "okay", "please", "doctor", "haan", "yes", "so", "now", "and"]);
+const PARCHI_WORDS = "parchi|parchee|parchy|perchi|prescription|rx|पर्ची|परची|प्रिस्क्रिप्शन";
+/** Whole utterance: "reopen", "reopen the parchi", "open parchi again", "edit prescription",
+ *  "parchi phir se kholo", "पर्ची खोलो", "parchi parat ughda". */
+const REOPEN_RE = new RegExp(
+  `^(?:re ?open(?: it| the (?:${PARCHI_WORDS})| (?:${PARCHI_WORDS}))?(?: again)?` +
+    `|(?:open|edit) (?:the )?(?:${PARCHI_WORDS})(?: again)?` +
+    `|(?:${PARCHI_WORDS}) (?:(?:phir|fir|phirse|firse|phir se|fir se|parat|punha|again|फिर|फिर से|परत|पुन्हा) )?` +
+    `(?:kholo|khol do|kholiye|ughda|ughad|open|reopen|खोलो|खोल दो|उघडा))$`,
+);
+function isReopen(n: string): boolean {
+  const toks = tokenize(n);
+  let lo = 0;
+  let hi = toks.length;
+  while (lo < hi && REOPEN_LEAD.has(toks[lo]!)) lo++;
+  while (hi > lo && (toks[hi - 1] === "please" || toks[hi - 1] === "now")) hi--;
+  return hi - lo <= 6 && REOPEN_RE.test(toks.slice(lo, hi).join(" "));
+}
+
 export function detectCommand(text: string, ctx: CommandContext = {}): Command | null {
   // No number-word mapping here: "don parchi" must stay "don parchi", not "2 parchi".
   const n = normalizeForCommand(text);
@@ -505,6 +526,7 @@ export function detectCommand(text: string, ctx: CommandContext = {}): Command |
     const del = detectDeleteDrug(n);
     if (del) return del;
   }
+  if (ctx.stage === "COMMITTED" && isReopen(n)) return { type: "reopen" };
 
   // Before the new-patient / dictation matchers: "repeat previous prescription" is not "write prescription".
   const repeat = detectRepeatPrevious(n);

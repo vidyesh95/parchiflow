@@ -18,6 +18,8 @@ import {
 import { createGeminiRecognizer } from "@/lib/audio/gemini-recognizer";
 import { isAudioPlaying, isEchoUtterance, stripEchoPrefix } from "@/lib/audio/tts";
 import { fixSpokenText } from "@/lib/audio/spoken-fixups";
+import { translateText } from "@/lib/interpreter/client";
+import { needsNativeScript } from "@/lib/interpreter/translate";
 
 export type MicStatus = "idle" | "starting" | "live" | "unsupported" | "denied" | "error";
 
@@ -87,6 +89,29 @@ export interface MicPipeline {
   engine: SpeechEngine | null;
 }
 
+/** Longest we hold a line back while Gemini rewrites it into the native script. */
+const NATIVE_SCRIPT_CAP_MS = 1200;
+
+const INDIC_RE = /[\u0900-\u0DFF]/;
+
+/** Latin-letter text in a non-Latin language -> native script, or the original on any miss. */
+async function toNativeScript(text: string, lang: LangCode): Promise<string> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const out = await Promise.race([
+      translateText(text, lang, lang),
+      new Promise<null>((resolve) => {
+        timer = setTimeout(() => resolve(null), NATIVE_SCRIPT_CAP_MS);
+      }),
+    ]);
+    return out && INDIC_RE.test(out) ? out.trim() : text;
+  } catch {
+    return text;
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
 const nowMs = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
 /**
@@ -142,6 +167,10 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
   const rafRef = useRef<number | null>(null);
   const startingRef = useRef(false);
   const mountedRef = useRef(true);
+  /** Finals are emitted strictly in order: a line being rewritten holds back the ones after it. */
+  const emitQueueRef = useRef<Promise<void>>(Promise.resolve());
+  /** Lines queued and not yet emitted; 0 means the queue is idle (no added delay). */
+  const pendingRef = useRef(0);
 
   const stopLoop = useCallback(() => {
     if (rafRef.current !== null && typeof cancelAnimationFrame !== "undefined") {
@@ -275,7 +304,7 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
           if (peakDb >= COMMAND_FLOOR_DB && isRescuableCommand(text)) commandRescued = true;
           else filtered = "noise-gate";
         }
-        optsRef.current.onUtterance(text, {
+        const meta: UtteranceMeta = {
           peakDb,
           filtered,
           confidence,
@@ -284,6 +313,29 @@ export function useMicPipeline(options: UseMicPipelineOptions): MicPipeline {
           commandRescued,
           utteranceStartMs: startMs,
           ...(detectedLang ? { lang: detectedLang } : {}),
+        };
+        const emit = (out: string) => optsRef.current.onUtterance(out, meta);
+        // Dropped lines are never shown, so they are not worth a Gemini call.
+        const rewrite =
+          filtered === null && detectedLang !== undefined && needsNativeScript(text, detectedLang);
+        if (!rewrite && pendingRef.current === 0) {
+          emit(text);
+          return;
+        }
+        // A line still being rewritten is ahead of us (or this one needs it): queue to keep order.
+        pendingRef.current += 1;
+        const lineText = text;
+        // oxlint-disable-next-line promise/always-return -- queue link; the result is unused
+        emitQueueRef.current = emitQueueRef.current.then(async () => {
+          try {
+            const out =
+              rewrite && detectedLang ? await toNativeScript(lineText, detectedLang) : lineText;
+            emit(out);
+          } catch {
+            /* a failing consumer must not block the lines behind it */
+          } finally {
+            pendingRef.current -= 1;
+          }
         });
       },
       onError: (code) => {

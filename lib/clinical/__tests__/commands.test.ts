@@ -194,3 +194,34 @@ describe("delete_line with a leading yes", () => {
     expect(detectCommand("Yes, delete line 3.")).toMatchObject({ type: "delete_line", lines: [3] });
   });
 });
+
+describe("reopen by voice (after sync only)", () => {
+  const C = { stage: "COMMITTED" as const, itemCount: 2 };
+  it.each([
+    "Reopen parchi",
+    "reopen parchi.",
+    "Reopen the prescription.",
+    "Reopen.",
+    "Ok, reopen the parchi please",
+    "Open parchi again",
+    "Edit the prescription",
+    "Parchi phir se kholo",
+    "parchi kholo",
+    "पर्ची खोलो",
+    "Parchi parat ughda",
+  ])("%s", (t) => {
+    expect(detectCommand(t, C)).toEqual({ type: "reopen" });
+  });
+  it.each([
+    "Open your mouth",
+    "Reopen the wound dressing",
+    "The parchi is ready, reopen it tomorrow",
+  ])("not: %s", (t) => {
+    expect(detectCommand(t, C)?.type).not.toBe("reopen");
+  });
+  it("only after sync", () => {
+    expect(detectCommand("Reopen parchi", { stage: "DICTATING", itemCount: 2 })?.type).not.toBe(
+      "reopen",
+    );
+  });
+});

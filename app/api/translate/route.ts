@@ -4,8 +4,10 @@ import { getGeminiConfig } from "@/lib/env";
 import { checkRateLimit, getClientIp } from "@/lib/llm/rate-limit";
 import {
   buildTranslatePrompt,
+  buildTransliteratePrompt,
   cleanTranslation,
   MAX_TRANSLATE_CHARS,
+  needsNativeScript,
 } from "@/lib/interpreter/translate";
 
 const TIMEOUT_MS = 4500;
@@ -68,12 +70,14 @@ export async function POST(request: Request): Promise<Response> {
   const parsed = RequestSchema.safeParse(json);
   if (!parsed.success) return respond({ text: null, reason: "invalid" });
   const { text, from, to } = parsed.data;
-  if (from === to) return respond({ text });
+  // Same language: nothing to do, unless a non-Latin language was written in Latin letters.
+  const translit = from === to;
+  if (translit && !needsNativeScript(text, to)) return respond({ text });
 
   const cfg = getGeminiConfig();
   if (!cfg.available) return respond({ text: null, reason: "no_key" });
 
-  const key = `${from}|${to}|${text}`;
+  const key = translit ? `translit|${to}|${text}` : `${from}|${to}|${text}`;
   const cached = cacheGet(key);
   if (cached !== undefined) return respond({ text: cached });
 
@@ -82,7 +86,9 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   try {
-    const prompt = buildTranslatePrompt(text, from, to);
+    const prompt = translit
+      ? buildTransliteratePrompt(text, to)
+      : buildTranslatePrompt(text, from, to);
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`;
     const res = await fetch(url, {
       method: "POST",

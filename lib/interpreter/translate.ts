@@ -46,6 +46,32 @@ export function buildTranslatePrompt(
   return { system, user: text.trim().slice(0, MAX_TRANSLATE_CHARS) };
 }
 
+/** Indic scripts: Devanagari through Malayalam (U+0900-U+0DFF). */
+const INDIC_CHAR = /[\u0900-\u0DFF]/;
+
+/** True when a line reported in a non-Latin-script language came back written in Latin letters only. */
+export function needsNativeScript(text: string, lang: LangCode): boolean {
+  if (lang === "en-IN" || SCRIPT_NAME[lang] === "Latin") return false;
+  if (INDIC_CHAR.test(text)) return false;
+  const latin = text.match(/[A-Za-z]/g);
+  return latin !== null && latin.length >= 2;
+}
+
+/** Rewrites speech that was written in Latin letters into the language's own script, word for word. */
+export function buildTransliteratePrompt(
+  text: string,
+  lang: LangCode,
+): { system: string; user: string } {
+  const system = [
+    `Rewrite this ${LANG_NAME[lang]} speech, which was written in English (Latin) letters, in the ${SCRIPT_NAME[lang]} script, word for word.`,
+    "Do not translate, correct or add anything.",
+    "Keep numbers as 0-9 digits.",
+    `Keep medicine names and English words like Doctor as they are spoken, in the ${SCRIPT_NAME[lang]} script is fine.`,
+    "Output only the rewritten text.",
+  ].join(" ");
+  return { system, user: text.trim().slice(0, MAX_TRANSLATE_CHARS) };
+}
+
 /** Strips quotes, markdown, "Translation:" prefixes; trims and caps. Returns null when nothing usable is left. */
 export function cleanTranslation(raw: string): string | null {
   let t = raw.replace(/```[a-z]*\n?/gi, "").replace(/```/g, "");

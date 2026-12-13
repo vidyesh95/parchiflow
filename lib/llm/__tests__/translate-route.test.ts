@@ -75,4 +75,32 @@ describe("POST /api/translate", () => {
     const b = await POST(req({ text: "failure two", from: "en-IN", to: "ta-IN" }));
     expect(await b.json()).toEqual({ text: null, reason: "timeout" });
   });
+
+  it("rewrites Latin-letter Marathi into Devanagari on same-language requests (cached)", async () => {
+    fetchMock.mockResolvedValue(gem("डॉक्टर, मला 4 दिवसांपासून खूप ताप आहे"));
+    const body = {
+      text: "Doctor, mala 4 divsanpasun khup taap ahe",
+      from: "mr-IN",
+      to: "mr-IN",
+    };
+    const a = await POST(req(body));
+    expect(await a.json()).toEqual({ text: "डॉक्टर, मला 4 दिवसांपासून खूप ताप आहे" });
+    const sent = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as {
+      systemInstruction: { parts: { text: string }[] };
+    };
+    expect(sent.systemInstruction.parts[0]?.text).toContain("Devanagari");
+    await POST(req(body));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns same-language Devanagari and English unchanged without calling Gemini", async () => {
+    for (const body of [
+      { text: "मला ताप आहे", from: "mr-IN", to: "mr-IN" },
+      { text: "I have fever", from: "en-IN", to: "en-IN" },
+    ]) {
+      const res = await POST(req(body));
+      expect(await res.json()).toEqual({ text: body.text });
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });
