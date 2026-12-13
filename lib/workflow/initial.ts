@@ -6,9 +6,11 @@ export function createInitialState(): WorkflowState {
     consultStartedAt: null,
     committedAt: null,
     patient: {
+      // Matches the "Adult 34M" patient-context preset, so the switcher starts with a selection.
+      // No default weight: a child set by age alone must not inherit an adult's.
       name: "Rahul Deshmukh",
-      age: null,
-      sex: null,
+      age: 34,
+      sex: "M",
       abhaId: "91-1234-5678-9012",
       phone: "+91 90000 00001",
       // Auto mode: stays English until the first non-English utterance locks it.
