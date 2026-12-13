@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { GnaniRequest } from "@/lib/audio/gnani";
 
 const gnani = vi.hoisted(() => ({
-  gnaniAvailable: vi.fn(() => true),
-  gnaniSynthesize: vi.fn(),
+  gnaniAvailable: vi.fn<() => boolean>(() => true),
+  gnaniSynthesize: vi.fn<(req: GnaniRequest) => Promise<ArrayBuffer>>(),
 }));
 vi.mock("@/lib/audio/gnani", () => gnani);
 
@@ -155,14 +156,14 @@ describe("POST /api/tts (existing JSON contract)", () => {
   });
 });
 
-describe("GET /api/tts role resolution", () => {
-  const rurl = (t: string, role: string) =>
-    `http://localhost/api/tts?t=${encodeURIComponent(t)}&l=en-IN&r=${role}`;
-  const geminiBody = () => {
-    const call = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.at(-1)!;
-    return { url: String(call[0]), body: JSON.parse(String(call[1].body)) };
-  };
+const rurl = (t: string, role: string) =>
+  `http://localhost/api/tts?t=${encodeURIComponent(t)}&l=en-IN&r=${role}`;
+const geminiBody = () => {
+  const call = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.at(-1)!;
+  return { url: String(call[0]), body: JSON.parse(String(call[1].body)) };
+};
 
+describe("GET /api/tts role resolution", () => {
   it("gemini role: voice + style prefix in the request, text unchanged after it, publicly cacheable", async () => {
     const { GET } = await route();
     const text = uniq("Doctor, confirm Dolo 650?");
@@ -190,8 +191,8 @@ describe("GET /api/tts role resolution", () => {
       new Request(rurl(text, "assistant"), { headers: { "x-forwarded-for": "10.1.0.9" } }),
     );
     expect(res.status).toBe(200);
-    const { url, body } = geminiBody();
-    expect(url).toContain("gemini-3.8-flash-lite-tts");
+    const { url: calledUrl, body } = geminiBody();
+    expect(calledUrl).toContain("gemini-3.8-flash-lite-tts");
     expect(body.contents[0].parts[0].text).toBe(text);
     expect(body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).toBe(
       "Charon",
@@ -215,7 +216,7 @@ describe("GET /api/tts role resolution", () => {
   });
 
   it("gnani role never crosses to Gemini: 204 so the browser plays the role's voice", async () => {
-    const fetchSpy = vi.fn(async () => new Response("x", { status: 200 }));
+    const fetchSpy = vi.fn<() => Promise<Response>>(async () => new Response("x", { status: 200 }));
     vi.stubGlobal("fetch", fetchSpy);
     gnani.gnaniSynthesize.mockRejectedValue(Object.assign(new Error("x"), { kind: "http" }));
     const { GET } = await route();

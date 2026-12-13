@@ -243,13 +243,13 @@ describe("answer window fallback and reminder", () => {
   });
 });
 
-describe("one question per row", () => {
-  function childWithCipro(): WorkflowState {
-    let s = say(start(8), "Write parchi");
-    s = say(s, "Tab Ciprofloxacin 500 BD for 5 days");
-    return s;
-  }
+function childWithCipro(): WorkflowState {
+  let s = say(start(8), "Write parchi");
+  s = say(s, "Tab Ciprofloxacin 500 BD for 5 days");
+  return s;
+}
 
+describe("one question per row", () => {
   it("fq-child + peds_unverified on the same row: exactly one question", () => {
     const s = childWithCipro();
     expect(s.rows[0]?.flags.map((f) => f.kind)).toContain("peds_unverified");

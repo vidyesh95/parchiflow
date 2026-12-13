@@ -13,6 +13,7 @@ export function useShowGeneric(): [boolean, (on: boolean) => void] {
 
   useEffect(() => {
     try {
+      // oxlint-disable-next-line react/set-state-in-effect -- reads localStorage after mount so SSR and first render stay consistent
       setShowGenericState(window.localStorage.getItem(SHOW_GENERIC_KEY) === "1");
     } catch {
       /* storage unavailable: keep default OFF */

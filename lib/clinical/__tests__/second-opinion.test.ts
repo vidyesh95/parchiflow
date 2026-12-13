@@ -67,6 +67,24 @@ function input(over: Partial<SecondOpinionInput> = {}): SecondOpinionInput {
 
 const ids = (xs: { ruleId: string }[]): string[] => xs.map((f) => f.ruleId);
 
+const pair = (a: string, b: string, rule: string) => {
+  const f = secondOpinion(input({ rows: [row(1, a), row(2, b)] })).find((x) => x.ruleId === rule);
+  return {
+    id: f?.id,
+    rowIds: f?.citations.rowIds.toSorted(),
+    severity: f?.severity,
+  };
+};
+
+const full = (): SecondOpinionInput =>
+  input({
+    symptoms: [chip("fever", "tez bukhar", { durationDays: 5 })],
+    differentials: [DENGUE],
+    patient: { age: 10, allergies: ["penicillin"] },
+    transcript: [line("t1", "tez bukhar 5 din")],
+    rows: [row(1, "brufen-400"), row(2, "zerodol-p"), row(3, "mox-500"), row(4, "ciplox-500")],
+  });
+
 describe("data/contraindications.json", () => {
   const rules = contraData as unknown as ContraRule[];
   it("has 20-30 unique, unreviewed rules", () => {
@@ -265,15 +283,6 @@ describe("allergy", () => {
 });
 
 describe("drug-drug pairs", () => {
-  const pair = (a: string, b: string, rule: string) => {
-    const f = secondOpinion(input({ rows: [row(1, a), row(2, b)] })).find((x) => x.ruleId === rule);
-    return {
-      id: f?.id,
-      rowIds: f?.citations.rowIds.toSorted(),
-      severity: f?.severity,
-    };
-  };
-
   it.each([
     ["brufen-400", "zerodol-p", "nsaid-nsaid", "major"],
     ["brufen-400", "ecosprin-75", "nsaid-aspirin", "major"],
@@ -302,15 +311,6 @@ describe("drug-drug pairs", () => {
 });
 
 describe("ordering and determinism", () => {
-  const full = (): SecondOpinionInput =>
-    input({
-      symptoms: [chip("fever", "tez bukhar", { durationDays: 5 })],
-      differentials: [DENGUE],
-      patient: { age: 10, allergies: ["penicillin"] },
-      transcript: [line("t1", "tez bukhar 5 din")],
-      rows: [row(1, "brufen-400"), row(2, "zerodol-p"), row(3, "mox-500"), row(4, "ciplox-500")],
-    });
-
   it("is sorted critical -> minor, then rule id; stable across calls", () => {
     const a = secondOpinion(full());
     const b = secondOpinion(full());

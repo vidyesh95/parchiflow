@@ -47,7 +47,7 @@ function triggerInWords(r: ContraRule): string {
   }
 }
 
-const sorted = [...rules].sort(
+const sorted = rules.toSorted(
   (a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity], // stable: keeps file order within a severity
 );
 

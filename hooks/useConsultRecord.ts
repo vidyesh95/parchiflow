@@ -42,6 +42,7 @@ export function useConsultRecord(): ConsultRecordApi {
   const persistTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- client-only origin read after mount keeps SSR and first render consistent
     setOrigin(window.location.origin);
   }, []);
 
@@ -75,6 +76,7 @@ export function useConsultRecord(): ConsultRecordApi {
         const committed = events.some((e) => e.type === "committed");
 
         void appendEvents(chain, events)
+          // oxlint-disable-next-line promise/always-return -- side-effect handler; the chain ends in .catch and the value is unused
           .then((rec) => {
             if (chainRef.current !== chain) return; // a newer consult took over
             latestRef.current = rec;
@@ -96,11 +98,13 @@ export function useConsultRecord(): ConsultRecordApi {
   // Share link follows the record. Cancelled when a newer record arrives.
   useEffect(() => {
     if (!record || !origin) {
+      // oxlint-disable-next-line react/set-state-in-effect -- clears the derived share URL when the record is absent; intentional reset
       setVerifyUrl(null);
       return;
     }
     let cancelled = false;
     encodeRecordFragment(record)
+      // oxlint-disable-next-line promise/always-return -- side-effect handler; the chain ends in .catch and the value is unused
       .then((frag) => {
         if (!cancelled) setVerifyUrl(`${origin}/verify#r=${frag}`);
       })
@@ -113,7 +117,7 @@ export function useConsultRecord(): ConsultRecordApi {
   }, [record, origin]);
 
   const commitHash = record
-    ? ([...record.events].reverse().find((e) => e.type === "committed")?.hash ?? null)
+    ? ([...record.events].toReversed().find((e) => e.type === "committed")?.hash ?? null)
     : null;
 
   return {

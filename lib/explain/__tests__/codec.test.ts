@@ -83,7 +83,7 @@ describe("explain codec", () => {
   });
 
   it("returns null for garbage and never throws", () => {
-    for (const g of [
+    const garbage = [
       "",
       "#",
       "garbage",
@@ -95,9 +95,10 @@ describe("explain codec", () => {
       null,
       undefined,
       42 as never,
-    ]) {
-      expect(() => decodeExplain(g as never)).not.toThrow();
-      if (g !== "l=hi&m=:::") expect(decodeExplain(g as never)).toBeNull();
+    ];
+    for (const g of garbage) expect(() => decodeExplain(g as never)).not.toThrow();
+    for (const g of garbage.filter((x) => x !== "l=hi&m=:::")) {
+      expect(decodeExplain(g as never)).toBeNull();
     }
     expect(decodeExplain("x".repeat(5000))).toBeNull();
     expect(decodeExplain("l=hi&m=:::")?.meds).toEqual([]);

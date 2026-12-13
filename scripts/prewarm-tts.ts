@@ -87,19 +87,14 @@ const entryOf = (j: Job): Entry => ({
 
 // ---- build the phrase list -------------------------------------------------------------------
 const jobs = new Map<string, Job>();
-for (const p of [...(TTS_PHRASES as any[]), ...(simulatorPhrases() as any[])] as {
-  text: string;
-  lang: string;
-  role?: string;
-  voice?: string;
-}[]) {
+for (const p of [...TTS_PHRASES, ...simulatorPhrases()]) {
   const text = normalizeTtsText(p.text);
   const key = ttsCacheKey({ text, lang: p.lang, role: p.role, voice: p.voice });
   if (jobs.has(key)) continue;
   const file = resolve(outDir, `${key}.mp3`);
   let job: Job;
   if (p.role) {
-    const cast = (VOICE_CAST as Record<string, any>)[p.role];
+    const cast = VOICE_CAST[p.role];
     if (!cast) throw new Error(`unknown voice role "${p.role}"`);
     job = {
       key,
@@ -107,7 +102,7 @@ for (const p of [...(TTS_PHRASES as any[]), ...(simulatorPhrases() as any[])] as
       lang: p.lang,
       role: p.role,
       provider: cast.provider,
-      voice: castVoiceFor(p.role as any, p.lang),
+      voice: castVoiceFor(p.role, p.lang),
       speed: cast.speed,
       style: cast.style,
       file,
@@ -139,7 +134,7 @@ try {
 const save = () => {
   mkdirSync(outDir, { recursive: true });
   const sorted = Object.fromEntries(
-    Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)),
+    Object.entries(manifest).toSorted(([a], [b]) => a.localeCompare(b)),
   );
   writeFileSync(manifestPath, JSON.stringify(sorted, null, 2) + "\n");
 };
@@ -278,7 +273,7 @@ const gnaniJobs = missing.filter((j) => j.provider === "gnani");
 const LOW_PRIORITY = /still on hold|ready for your review|^Listening, doctor|ready in English/;
 const geminiJobs = missing
   .filter((j) => j.provider === "gemini")
-  .sort((a, b) => Number(LOW_PRIORITY.test(a.text)) - Number(LOW_PRIORITY.test(b.text)));
+  .toSorted((a, b) => Number(LOW_PRIORITY.test(a.text)) - Number(LOW_PRIORITY.test(b.text)));
 if (gnaniJobs.length && !readKey("GNANI_API_KEY"))
   console.warn("GNANI_API_KEY is not set (process env, .env.local, .env).");
 if (geminiJobs.length && !readKey("GEMINI_API_KEY"))

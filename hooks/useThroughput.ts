@@ -44,13 +44,14 @@ function writeLogs(logs: ConsultLog[]): void {
   }
 }
 
+const pick = (v: unknown, fallback: number, ok: (n: number) => boolean) =>
+  typeof v === "number" && Number.isFinite(v) && ok(v) ? v : fallback;
+
 function readSettings(): KpiSettings {
   try {
     const raw = window.localStorage.getItem(SETTINGS_KEY);
     if (!raw) return DEFAULT_KPI_SETTINGS;
     const p = JSON.parse(raw) as Partial<KpiSettings>;
-    const pick = (v: unknown, fallback: number, ok: (n: number) => boolean) =>
-      typeof v === "number" && Number.isFinite(v) && ok(v) ? v : fallback;
     return {
       feeInr: pick(p.feeInr, DEFAULT_KPI_SETTINGS.feeInr, (n) => n > 0),
       baselineMin: pick(p.baselineMin, DEFAULT_KPI_SETTINGS.baselineMin, (n) => n > 0),
@@ -97,6 +98,7 @@ export function useThroughput({
   const lastRecorded = useRef<number | null>(null);
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- reads localStorage after mount so SSR and first render stay consistent
     setLogs(readLogs());
     setSettings(readSettings());
   }, []);

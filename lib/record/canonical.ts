@@ -36,7 +36,7 @@ function write(v: unknown, path: string): string {
   }
   const obj = v as Record<string, unknown>;
   const parts: string[] = [];
-  for (const key of Object.keys(obj).sort()) {
+  for (const key of Object.keys(obj).toSorted()) {
     if (obj[key] === undefined) continue;
     parts.push(`${JSON.stringify(key)}:${write(obj[key], `${path}.${key}`)}`);
   }

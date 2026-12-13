@@ -48,21 +48,23 @@ class FakeUtterance {
 }
 
 const synth = {
-  speak: vi.fn((u: FakeUtterance) => {
+  speak: vi.fn<(u: FakeUtterance) => void>((u) => {
     queueMicrotask(() => {
       u.onstart?.();
       u.onend?.();
     });
   }),
-  cancel: vi.fn(),
-  getVoices: vi.fn(() => [{ name: "Lekha", lang: "hi-IN", localService: true }]),
-  addEventListener: vi.fn(),
-  removeEventListener: vi.fn(),
+  cancel: vi.fn<() => void>(),
+  getVoices: vi.fn<() => { name: string; lang: string; localService: boolean }[]>(() => [
+    { name: "Lekha", lang: "hi-IN", localService: true },
+  ]),
+  addEventListener: vi.fn<(type: string, listener: () => void) => void>(),
+  removeEventListener: vi.fn<(type: string, listener: () => void) => void>(),
 };
 
 const AUDIO_BYTES = new Uint8Array(1024);
 let apiResponse: () => Response;
-const fetchMock = vi.fn(async (input: string) => {
+const fetchMock = vi.fn<(input: string) => Promise<Response>>(async (input) => {
   if (String(input).startsWith("/audio/manifest.json")) return new Response("nf", { status: 404 });
   return apiResponse();
 });

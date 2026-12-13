@@ -58,21 +58,18 @@ describe("featured simulator scenarios", () => {
     };
     for (const s of SCENARIOS.filter((x) => x.featured || x.more)) {
       const spoken = s.lines.filter((l) => !l.noise);
+      const nonEnglishPatientLines =
+        s.patient.lang === "en-IN" ? [] : spoken.filter((l) => l.speaker === "patient");
+      for (const l of nonEnglishPatientLines) expect(l.en, `${s.id}: ${l.text}`).toBeTruthy();
       for (const l of spoken) {
-        if (l.speaker === "patient" && s.patient.lang !== "en-IN")
-          expect(l.en, `${s.id}: ${l.text}`).toBeTruthy();
-        if (l.interp) {
-          expect(l.speaker).toBe("doctor");
-          expect(detectLang(l.text).lang, `${s.id}: ${l.text}`).toBe("en-IN");
-          expect(SCRIPT[s.patient.lang]!.test(l.interp), `${s.id}: ${l.interp}`).toBe(true);
-        }
+        const interp = l.interp;
+        if (!interp) continue;
+        expect(l.speaker).toBe("doctor");
+        expect(detectLang(l.text).lang, `${s.id}: ${l.text}`).toBe("en-IN");
+        expect(SCRIPT[s.patient.lang]!.test(interp), `${s.id}: ${interp}`).toBe(true);
       }
       // A non-English consult interprets at least one doctor question.
-      if (s.patient.lang !== "en-IN")
-        expect(
-          spoken.some((l) => l.interp),
-          s.id,
-        ).toBe(true);
+      expect(s.patient.lang === "en-IN" || spoken.some((l) => l.interp), s.id).toBe(true);
     }
   });
 });

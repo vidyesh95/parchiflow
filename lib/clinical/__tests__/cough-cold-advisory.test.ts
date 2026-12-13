@@ -9,6 +9,9 @@ import type { PrescriptionRow } from "@/lib/clinical/types";
 
 const CPM = "cpm-phenylephrine-drops";
 
+const q = (rule: string, age: number | null) =>
+  findingPrompt({ ruleId: rule, title: "" }, "Chlorpheniramine phenylephrine", { age });
+
 function row(drugId: string): PrescriptionRow {
   const d = getDrugById(drugId);
   if (!d) throw new Error(`unknown drug ${drugId}`);
@@ -83,8 +86,6 @@ describe("India cough and cold advisories (DGHS under 2, CPM + phenylephrine und
   });
 
   it("the spoken question reads naturally and is never a voice command", () => {
-    const q = (rule: string, age: number | null) =>
-      findingPrompt({ ruleId: rule, title: "" }, "Chlorpheniramine phenylephrine", { age });
     expect(q("cough-cold-under-2", 1.5)).toBe(
       "Doctor, cough and cold medicine is not advised under two years, and this patient is an 18-month-old. Shall I drop Chlorpheniramine and phenylephrine?",
     );

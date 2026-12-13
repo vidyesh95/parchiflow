@@ -1,3 +1,4 @@
+/* oxlint-disable unicorn/prefer-add-event-listener -- recognizer handlers rely on r.onX = fn replacing the previous handler and r.onX = null on detach; addEventListener could stack duplicates */
 import type { LangCode } from "@/lib/clinical/types";
 
 export type RecognizerErrorCode =

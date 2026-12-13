@@ -145,9 +145,8 @@ describe("spoken prompts never parse as voice commands", () => {
     }
     // Never an answer to the open question either (checked with the window open).
     expect(resolveFindingAnswer(text)).toBeNull();
-    if (text === REVIEW_PROMPT || text === COMMIT_PROMPT) {
-      for (const f of FLAGS) expect(resolveByVoice(text, [f])).toBeNull();
-    }
+    const flagsToCheck = text === REVIEW_PROMPT || text === COMMIT_PROMPT ? FLAGS : [];
+    for (const f of flagsToCheck) expect(resolveByVoice(text, [f])).toBeNull();
   });
 });
 

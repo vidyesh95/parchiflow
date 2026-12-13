@@ -1,3 +1,4 @@
+/* oxlint-disable unicorn/prefer-add-event-listener -- IndexedDB request/transaction handlers are single-assignment callbacks; keep the on* form */
 import type { ConsultRecord } from "@/lib/contracts";
 
 const DB_NAME = "parchiflow-records";
@@ -64,5 +65,5 @@ export async function getRecord(consultId: string): Promise<ConsultRecord | null
 /** Latest 20 records, newest first. */
 export async function listRecords(): Promise<ConsultRecord[]> {
   const all = await withStore<ConsultRecord[]>("readonly", [], (s) => s.getAll());
-  return all.sort((a, b) => b.startedAt - a.startedAt).slice(0, LIST_LIMIT);
+  return all.toSorted((a, b) => b.startedAt - a.startedAt).slice(0, LIST_LIMIT);
 }

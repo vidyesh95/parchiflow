@@ -35,6 +35,7 @@ const time = (ms: number) => new Date(ms).toLocaleTimeString([], { hour12: false
 
 function Banner({ ok, rec, result }: { ok: boolean; rec: ConsultRecord; result: VerifyResult }) {
   return ok ? (
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- <output> is inline by default; keep the block-level div so layout stays identical
     <div role="status" className="rounded-2xl border-2 border-ok-500 bg-ok-50 p-5">
       <p className="text-3xl font-bold text-ok-700">&#10003; Record intact</p>
       <p className="mt-1 text-base text-ink">
@@ -56,7 +57,7 @@ function Banner({ ok, rec, result }: { ok: boolean; rec: ConsultRecord; result: 
 }
 
 function Timeline({ rec, badSeq }: { rec: ConsultRecord; badSeq: number | null }) {
-  const committedHash = [...rec.events].reverse().find((e) => e.type === "committed")?.hash;
+  const committedHash = [...rec.events].toReversed().find((e) => e.type === "committed")?.hash;
   return (
     <div className="flex flex-col gap-2">
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-muted">
@@ -134,6 +135,7 @@ export default function VerifyPage() {
   }, []);
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- load() is async and also re-runs on hashchange; the fetch-then-set flow is intentional
     void load();
     const onHash = () => void load();
     window.addEventListener("hashchange", onHash);

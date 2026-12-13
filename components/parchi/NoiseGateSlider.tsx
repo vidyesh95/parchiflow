@@ -34,6 +34,7 @@ export function NoiseGateSlider({ value, onChange, min = -70, max = -20 }: Noise
         className="h-2 w-36 cursor-pointer accent-teal-700"
       />
       <span className="w-14 text-sm font-semibold text-ink tabular-nums">{value} dB</span>
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- <fieldset> adds a default border and padding; keep the div to preserve the look */}
       <div className="flex items-center gap-1" role="group" aria-label="Venue presets">
         {PRESETS.map((p) => (
           <button

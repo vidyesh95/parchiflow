@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { visitCodeFromVisit } from "../codec";
+import { findVisitCode, visitCodeFromVisit } from "../codec";
 import { SAMPLE_VISIT } from "../sample";
 import { classifyScan, decodeQrFromSource } from "../scan";
 
@@ -31,9 +31,7 @@ describe("decodeQrFromSource", () => {
 });
 
 describe("a code inside a forwarded WhatsApp message", () => {
-  it("finds and classifies the code in surrounding text", async () => {
-    const { findVisitCode, visitCodeFromVisit } = await import("../codec");
-    const { SAMPLE_VISIT } = await import("../sample");
+  it("finds and classifies the code in surrounding text", () => {
     const code = visitCodeFromVisit(SAMPLE_VISIT);
     const message = `*Shree Sai Clinic*\nNamaste Aarav Joshi,\n\nAt your next visit, show this message (or the paper) to the doctor. Follow-up code:\n${code}\n   पुढच्या भेटीत हा मेसेज दाखवा.\n\n_Generated via ParchiFlow_`;
     expect(findVisitCode(message)).toBe(code);

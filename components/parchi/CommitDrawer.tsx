@@ -139,6 +139,7 @@ export function CommitDrawer({
               if (!verifyUrl) return;
               void navigator.clipboard
                 ?.writeText(verifyUrl)
+                // oxlint-disable-next-line promise/always-return -- fire-and-forget; the chain ends in .catch and the value is unused
                 .then(() => {
                   setLinkCopied(true);
                   setTimeout(() => setLinkCopied(false), 2000);
@@ -181,6 +182,7 @@ export function CommitDrawer({
               onClick={() => {
                 void navigator.clipboard
                   ?.writeText(followUpCode)
+                  // oxlint-disable-next-line promise/always-return -- fire-and-forget; the chain ends in .catch and the value is unused
                   .then(() => {
                     setCodeCopied(true);
                     setTimeout(() => setCodeCopied(false), 2000);

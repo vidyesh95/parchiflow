@@ -178,9 +178,7 @@ describe("Jan Aushadhi toggle", () => {
 });
 
 describe("WhatsApp follow-up code and honesty", () => {
-  it("never says anything is attached, and carries the follow-up code on its own line", async () => {
-    const { buildWhatsAppMessage } = await import("../whatsapp");
-    const { createInitialState } = await import("@/lib/workflow/initial");
+  it("never says anything is attached, and carries the follow-up code on its own line", () => {
     const state = createInitialState();
     const msg = buildWhatsAppMessage(state, {
       clinicName: "C",
@@ -196,9 +194,7 @@ describe("WhatsApp follow-up code and honesty", () => {
 });
 
 describe("Jan Aushadhi generic in every language", () => {
-  it("shows the generic on the patient-language line too, and on neither when the toggle is off", async () => {
-    const { buildWhatsAppLayout } = await import("../whatsapp");
-    const { createInitialState } = await import("@/lib/workflow/initial");
+  it("shows the generic on the patient-language line too, and on neither when the toggle is off", () => {
     const base = createInitialState();
     const row = {
       id: "r1",

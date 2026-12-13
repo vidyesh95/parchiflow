@@ -53,9 +53,9 @@ describe("computeKpi", () => {
   });
 });
 
-describe("computeKpi with simulator demos", () => {
-  const demo = (minutes: number): ConsultLog => ({ ...log(minutes), simulated: true });
+const demo = (minutes: number): ConsultLog => ({ ...log(minutes), simulated: true });
 
+describe("computeKpi with simulator demos", () => {
   it("counts demos as patients but never projects pace or revenue from them", () => {
     const r = computeKpi([demo(0.9), demo(0.8)], DEFAULT_KPI_SETTINGS);
     expect(r).toEqual({

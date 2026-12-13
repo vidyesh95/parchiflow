@@ -25,6 +25,8 @@ const hasAssistantPhrase = (text: string, lang: string) =>
       normalizeTtsText(p.text) === normalizeTtsText(text),
   );
 
+const key = (p: { text: string; lang: string; role?: string }) => `${p.text}|${p.lang}|${p.role}`;
+
 describe("assistant speech coverage", () => {
   it("has three featured demos", () => {
     expect(featured).toHaveLength(3);
@@ -74,8 +76,6 @@ describe("simulator speech coverage", () => {
   );
 
   it("simulatorPhrases covers exactly the spoken lines with the same role logic", () => {
-    const key = (p: { text: string; lang: string; role?: string }) =>
-      `${p.text}|${p.lang}|${p.role}`;
     const got = new Set(simulatorPhrases(SCENARIOS).map(key));
     expect(got).toEqual(new Set(expected.map(key)));
   });
@@ -91,7 +91,7 @@ describe("simulator speech coverage", () => {
       'line.speaker === "doctor" ? "doctor" : patientVoiceRole(scenario.patient, line.role)',
     );
     expect(src).toContain("if (line.noise)");
-    expect(src).toContain("speak(line.text, line.lang, { role: voiceRole");
+    expect(src).toMatch(/speak\(line\.text, line\.lang, \{\s*role: voiceRole/);
     expect(src).toContain("speak(line.interp, scenario.patient.lang, {");
     expect(src).toContain('role: "interpreter"');
   });

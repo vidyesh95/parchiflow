@@ -106,6 +106,7 @@ export function ScanVisitDialog({ open, onClose, onLoadVisit, canLoad }: ScanVis
           if (busy || cancelled || !video || video.readyState < 2) return;
           busy = true;
           decodeQrFromSource(video)
+            // oxlint-disable-next-line promise/always-return -- side-effect handler; the chain ends in .catch/.finally and the value is unused
             .then((text) => {
               if (cancelled || text === null) return;
               if (handleText(text, true)) stop();

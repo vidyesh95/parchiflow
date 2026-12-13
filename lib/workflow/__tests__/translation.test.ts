@@ -67,6 +67,8 @@ describe("display-only translation", () => {
   });
 });
 
+const v = (name: string, lang: string) => ({ name, lang }) as SpeechSynthesisVoice;
+
 describe("interpreter voice", () => {
   it("castVoiceFor resolves Shivani and honours a byLang override", () => {
     expect(VOICE_CAST.interpreter.provider).toBe("gnani");
@@ -83,24 +85,25 @@ describe("interpreter voice", () => {
   });
 
   it("browser fallback picks an installed voice of the line's language", () => {
-    const v = (name: string, lang: string) => ({ name, lang }) as SpeechSynthesisVoice;
     const voices = [v("Lekha", "hi-IN"), v("Soumya", "kn-IN"), v("Daniel", "en-GB")];
     expect(tts.pickRoleVoice(voices, "kn-IN", "interpreter")?.name).toBe("Soumya");
     expect(tts.pickRoleVoice(voices, "hi-IN", "interpreter")?.name).toBe("Lekha");
   });
 });
 
-describe("ATTACH_TRANSLATION", () => {
-  const withLine = () => {
-    let s = workflowReducer(createInitialState(), { type: "START_CONSULT", now: 1 });
-    s = workflowReducer(s, {
-      type: "UTTERANCE",
-      source: "mic",
-      line: { id: "ln_a", speaker: "doctor", text: "Any headache?", lang: "en-IN", ts: 10 },
-    });
-    return s;
-  };
+const withLine = () => {
+  let s = workflowReducer(createInitialState(), { type: "START_CONSULT", now: 1 });
+  s = workflowReducer(s, {
+    type: "UTTERANCE",
+    source: "mic",
+    line: { id: "ln_a", speaker: "doctor", text: "Any headache?", lang: "en-IN", ts: 10 },
+  });
+  return s;
+};
 
+const start = () => workflowReducer(createInitialState(), { type: "START_CONSULT", now: 1 });
+
+describe("ATTACH_TRANSLATION", () => {
   it("sets the translation on the matching line and changes nothing else", () => {
     const s = withLine();
     const next = workflowReducer(s, { type: "ATTACH_TRANSLATION", id: "ln_a", translation });
@@ -116,8 +119,6 @@ describe("ATTACH_TRANSLATION", () => {
 });
 
 describe("speakerFixed", () => {
-  const start = () => workflowReducer(createInitialState(), { type: "START_CONSULT", now: 1 });
-
   it("keeps an explicit patient speaker on a mic line only when opted in", () => {
     const line: TranscriptLine = {
       id: "ln_p",

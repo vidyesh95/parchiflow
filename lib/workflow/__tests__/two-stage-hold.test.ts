@@ -49,10 +49,21 @@ const MISHEARD = "Doctor, I may have misheard line 2. Did you mean Dolo 650?";
 const DROP_COVERED =
   "Doctor, Ibuprofen may worsen bleeding in suspected dengue. Paracetamol already covers the fever. Shall I drop Ibuprofen?";
 
-describe("two-stage hold: misheard medicine first, finding second", () => {
-  const held = () =>
-    dictate(patient(34), "Tab Ibuprofen 400 BD for 3 days. Tab Dola 650 TDS for 5 days.");
+const held = () =>
+  dictate(patient(34), "Tab Ibuprofen 400 BD for 3 days. Tab Dola 650 TDS for 5 days.");
 
+const flagOf = (row: PrescriptionRow) =>
+  validateRows([row], { age: 40 })[0]!.flags.find((f) => f.kind === "low_confidence");
+
+const swapState = () => dictate(patient(34), "Tab Ibuprofen 400 TDS for 3 days");
+
+const scope = (key: string) => ({
+  symptoms: [{ key, negated: false }],
+  differentials: [],
+  diagnosis: null,
+});
+
+describe("two-stage hold: misheard medicine first, finding second", () => {
   it("one utterance with a misheard drug and a dengue NSAID asks only the misheard question", () => {
     const s = held();
     expect(s.stage).toBe("SAFETY_HOLD");
@@ -134,8 +145,6 @@ describe("misheard prompts", () => {
     const r = parseDictation(text, "en-IN").rows[0]!;
     return { ...r, id: nextId("row"), line: 3, flags: [], confirmed: false, ...patch };
   };
-  const flagOf = (row: PrescriptionRow) =>
-    validateRows([row], { age: 40 })[0]!.flags.find((f) => f.kind === "low_confidence");
 
   it("formats the three shapes", () => {
     expect(misheardPrompt(2, ["Dolo 650"])).toBe(
@@ -192,8 +201,6 @@ describe("misheard prompts", () => {
 });
 
 describe("spoken alternative: swap when the safer drug is missing", () => {
-  const swapState = () => dictate(patient(34), "Tab Ibuprofen 400 TDS for 3 days");
-
   it("asks to swap, accept replaces the row with the rule's drug, and says so", () => {
     let s = swapState();
     expect(questions(s)).toEqual([
@@ -307,11 +314,6 @@ describe("spoken alternative: swap when the safer drug is missing", () => {
   });
 
   it("fq-child offers zinc only while diarrhoea / gastroenteritis is active", () => {
-    const scope = (key: string) => ({
-      symptoms: [{ key, negated: false }],
-      differentials: [],
-      diagnosis: null,
-    });
     const base = { age: 6, rxMolecules: ["paracetamol"] };
     const rule = { ruleId: "fq-child", title: "" };
     expect(findingPrompt(rule, "Ciprofloxacin", { ...base, scope: scope("diarrhoea") })).toMatch(

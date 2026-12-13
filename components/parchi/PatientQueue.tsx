@@ -53,8 +53,10 @@ export function PatientQueue({
 }: PatientQueueProps) {
   const [queue, setQueue] = useState<QueuedPatient[]>(INITIAL_QUEUE);
   const queueRef = useRef(queue);
+  // oxlint-disable-next-line react/refs -- latest-value ref mirror read by the effect and handlers; intentional
   queueRef.current = queue;
   const simNameRef = useRef(simulatorPatientName);
+  // oxlint-disable-next-line react/refs -- latest-value ref mirror read by the effect and handlers; intentional
   simNameRef.current = simulatorPatientName;
 
   // Voice "naya patient" starts a consult through the reducer without going through this
@@ -77,6 +79,7 @@ export function PatientQueue({
     onLoadPatient(toPatch(head));
     setQueue((q) => [...q.slice(1), q[0]]);
     // Only a new consult start should trigger this, not prop identity changes.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies -- effect must fire only on a new consultStartedAt, not on prop identity changes
   }, [consultStartedAt]);
 
   const advanceQueue = () => {

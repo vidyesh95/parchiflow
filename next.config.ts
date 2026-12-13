@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   output: "standalone",
   /* config options here */
   experimental: {
+    // TypeScript 7 (the Go-native compiler) does not ship the JavaScript compiler API that
+    // `next build` uses for its type check by default, so the build runs the project's `tsc`
+    // CLI instead. Remove this once TypeScript 7.1 ships that API and Next supports it.
+    useTypeScriptCli: true,
     agentFeedback: true,
     // Runs the React Compiler inside Turbopack (Rust) instead of shelling out to Babel, which
     // avoids generating and reparsing code. Next REFUSES TO START without both `reactCompiler:

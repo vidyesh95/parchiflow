@@ -29,19 +29,51 @@
   },
   "rules": {
     "no-alert": "error",
-    "no-underscore-dangle": ["error", { "allow": ["__filename", "__dirname"] }],
+    "no-underscore-dangle": [
+      "error",
+      {
+        "allow": ["__filename", "__dirname"]
+      }
+    ],
     "no-console": "error",
     "no-plusplus": "off",
     "oxc/approx-constant": "warn",
-    "eslint/prefer-const": ["error", { "destructuring": "any" }],
+    "eslint/prefer-const": [
+      "error",
+      {
+        "destructuring": "any"
+      }
+    ],
     "typescript/no-explicit-any": "error",
-    "react/react-in-jsx-scope": "off"
+    "react/react-in-jsx-scope": "off",
+    "import/no-unassigned-import": [
+      "warn",
+      {
+        "allow": ["**/*.css"]
+      }
+    ]
   },
   "overrides": [
     {
       "files": ["**/*.test.{ts,tsx}", "tests/unit/**"],
       "plugins": ["vitest"],
-      "env": { "vitest": true }
+      "env": {
+        "vitest": true
+      },
+      "rules": {
+        "vitest/valid-expect": [
+          "error",
+          {
+            "maxArgs": 2
+          }
+        ]
+      }
+    },
+    {
+      "files": ["scripts/**"],
+      "rules": {
+        "no-console": "off"
+      }
     }
   ]
 }

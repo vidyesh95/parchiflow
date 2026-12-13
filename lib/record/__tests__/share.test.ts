@@ -119,15 +119,14 @@ describe("share fragment", () => {
     const rec = await bigRecord();
     const frag = await encodeRecordFragment(rec);
     const plain = await encodeRecordFragment(rec, { forcePlain: true });
-    console.log(
-      `events=${rec.events.length} fragment=${frag.length} chars, plain fallback=${plain.length} chars`,
-    );
     expect(frag.length).toBeLessThan(plain.length);
   });
 
   it("rejects garbage", async () => {
     await expect(decodeRecordFragment("!!!")).rejects.toBeDefined();
-    await expect(decodeRecordFragment("j." + btoa("[]"))).rejects.toThrow();
+    await expect(decodeRecordFragment("j." + btoa("[]"))).rejects.toThrow(
+      "Not a ParchiFlow consult record",
+    );
   });
 
   it("extracts the fragment from location.hash", () => {

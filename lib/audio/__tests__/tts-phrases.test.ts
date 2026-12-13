@@ -25,7 +25,7 @@ describe("TTS_PHRASES", () => {
   it("keeps the explainer phrases role-less so /explain keeps its legacy keys", () => {
     const roleless = TTS_PHRASES.filter((p) => !p.role);
     expect(roleless).toHaveLength(3);
-    expect(roleless.map((p) => p.lang).sort()).toEqual(["en-IN", "hi-IN", "mr-IN"]);
+    expect(roleless.map((p) => p.lang).toSorted()).toEqual(["en-IN", "hi-IN", "mr-IN"]);
   });
 
   it("has no duplicate cache keys across assistant, explainer and simulator phrases", () => {

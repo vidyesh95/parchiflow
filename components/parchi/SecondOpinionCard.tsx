@@ -151,6 +151,7 @@ function FindingItem({
       <p className="text-sm font-semibold text-ink">Suggestion: {f.suggestion}</p>
       <p className="text-xs text-muted">Source: {f.source}</p>
       {asked && (
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- <output> is inline by default; keep the block-level <p> so layout stays identical
         <p role="status" className="text-sm font-bold text-danger-700">
           {answerOpen ? 'Waiting for your answer — say "haan" or "no, because…"' : "Asking…"}
         </p>

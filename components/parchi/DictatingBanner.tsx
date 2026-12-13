@@ -15,6 +15,7 @@ export function DictatingBanner({ stage }: DictatingBannerProps) {
       : 'Dictate the prescription. Say "done parchi" or press D to finish.';
   return (
     <div
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- <output> is inline by default; keep the div so the flex layout and styling stay identical
       role="status"
       aria-live="polite"
       className="flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-teal-900 bg-teal-700 px-4 py-4 text-center text-white shadow-md"

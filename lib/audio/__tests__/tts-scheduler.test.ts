@@ -48,21 +48,21 @@ class FakeUtterance {
 
 let synthAutoEnd = true;
 const synth = {
-  speak: vi.fn((u: FakeUtterance) => {
+  speak: vi.fn<(u: FakeUtterance) => void>((u) => {
     if (!synthAutoEnd) return;
     queueMicrotask(() => {
       u.onstart?.();
       u.onend?.();
     });
   }),
-  cancel: vi.fn(),
-  getVoices: vi.fn(() => [
+  cancel: vi.fn<() => void>(),
+  getVoices: vi.fn<() => { name: string; lang: string; localService: boolean }[]>(() => [
     { name: "Lekha", lang: "hi-IN", localService: true },
     { name: "Samantha", lang: "en-GB", localService: true },
     { name: "Daniel", lang: "en-GB", localService: true },
   ]),
-  addEventListener: vi.fn(),
-  removeEventListener: vi.fn(),
+  addEventListener: vi.fn<(type: string, listener: () => void) => void>(),
+  removeEventListener: vi.fn<(type: string, listener: () => void) => void>(),
 };
 
 const AUDIO = new Uint8Array(1024);
@@ -82,7 +82,7 @@ const defaultFetch = (input: string, init?: { signal?: AbortSignal }): Promise<R
   }
   return Promise.resolve(audioRes());
 };
-const fetchMock = vi.fn(defaultFetch);
+const fetchMock = vi.fn<typeof defaultFetch>(defaultFetch);
 const apiTexts = () =>
   fetchMock.mock.calls
     .map((c) => String(c[0]))
@@ -343,9 +343,10 @@ describe("assistant cloud timeout (2500 ms)", () => {
   });
 });
 
+const v = (name: string, lang: string) =>
+  ({ name, lang, localService: true }) as SpeechSynthesisVoice;
+
 describe("pickRoleVoice", () => {
-  const v = (name: string, lang: string) =>
-    ({ name, lang, localService: true }) as SpeechSynthesisVoice;
   it("uses nameHints in order for the role's language", async () => {
     const tts = await load();
     const voices = [v("Samantha", "en-GB"), v("Arthur", "en-GB"), v("Daniel", "en-GB")];

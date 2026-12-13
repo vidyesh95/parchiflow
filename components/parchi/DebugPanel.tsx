@@ -21,8 +21,8 @@ const MAX_ROWS = 20;
 
 /** Maps transcript + filtered lines to debug rows, newest first, capped at 20. */
 export function debugRowsFromLines(lines: TranscriptLine[]): DebugRow[] {
-  return [...lines]
-    .sort((a, b) => b.ts - a.ts)
+  return lines
+    .toSorted((a, b) => b.ts - a.ts)
     .slice(0, MAX_ROWS)
     .map((l) => ({
       at: l.ts,
@@ -33,9 +33,10 @@ export function debugRowsFromLines(lines: TranscriptLine[]): DebugRow[] {
     }));
 }
 
+const pad = (n: number, w = 2) => String(n).padStart(w, "0");
+
 function clock(at: number): string {
   const d = new Date(at);
-  const pad = (n: number, w = 2) => String(n).padStart(w, "0");
   return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`;
 }
 
@@ -44,6 +45,7 @@ export function DebugPanel({ rows, currentDb }: DebugPanelProps) {
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- reads the ?debug flag after mount so SSR and first render stay consistent
     setEnabled(new URLSearchParams(window.location.search).get("debug") === "1");
   }, []);
 

@@ -1,3 +1,4 @@
+/* oxlint-disable unicorn/prefer-add-event-listener -- utterance/audio handlers rely on el.onX = fn replacing the previous handler; addEventListener could stack duplicates */
 import type { LangCode } from "@/lib/clinical/types";
 import type { SpeechEvent, TtsRequest, VoiceRole } from "@/lib/contracts";
 import { VOICE_CAST } from "@/data/voices";

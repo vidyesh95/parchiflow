@@ -1,5 +1,6 @@
 "use client";
 
+/* oxlint-disable unicorn/prefer-add-event-listener -- handlers are assigned with el.onX = fn (replaces the previous one) and cleared with null so narration never stacks duplicate callbacks */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { decodeExplain, encodeExplain, EXPLAIN_LANGS, withExplainLang } from "@/lib/explain/codec";
 import { composeExplain, explainUi } from "@/lib/explain/compose";
@@ -86,6 +87,7 @@ export default function ExplainPage() {
   }, []);
 
   // Stop narration when the language/content changes or the page unmounts.
+  // oxlint-disable-next-line react/exhaustive-effect-dependencies -- hash is deliberately extra: stop narration whenever the content/language changes
   useEffect(() => stop, [stop, hash]);
 
   const listen = () => {

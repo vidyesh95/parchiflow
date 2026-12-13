@@ -23,7 +23,7 @@ afterEach(() => {
 
 describe("gnaniSynthesize", () => {
   it("sends the documented request and returns mp3 bytes", async () => {
-    const fetchMock = vi.fn(async () => okResponse());
+    const fetchMock = vi.fn<() => Promise<Response>>(async () => okResponse());
     vi.stubGlobal("fetch", fetchMock);
     const { gnaniSynthesize } = await load();
     const out = await gnaniSynthesize({ text: "namaste", lang: "hi-IN" });

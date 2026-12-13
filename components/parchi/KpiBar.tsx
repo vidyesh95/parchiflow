@@ -145,6 +145,7 @@ export function KpiBar({ stage, consultStartedAt, committedAt, simulated = false
           </button>
           {open ? (
             <div
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- native <dialog> is display:none until opened and has its own default styling/positioning; this is a custom popover
               role="dialog"
               aria-label="Throughput settings"
               className="absolute right-0 z-20 mt-2 flex w-72 flex-col gap-3 rounded-xl border border-line bg-surface p-4 shadow-lg"

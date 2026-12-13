@@ -18,6 +18,9 @@ const EXPLAIN_FRAGMENTS: { fragment: string; lang: LangCode }[] = [
   { fragment: "p=dengue&l=en&m=dolo-650:tds:5:af", lang: "en-IN" },
 ];
 
+const hasAssistant = (text: string) =>
+  TTS_PHRASES.some((p) => p.role === "assistant" && p.text === text && p.lang === "en-IN");
+
 function expectedPhrases(): { text: string; lang: LangCode }[] {
   const out: { text: string; lang: LangCode }[] = [];
   for (const { fragment, lang } of EXPLAIN_FRAGMENTS) {
@@ -35,9 +38,6 @@ describe("TTS_PHRASES drift guard", () => {
     );
     expect(missing).toEqual([]);
   });
-
-  const hasAssistant = (text: string) =>
-    TTS_PHRASES.some((p) => p.role === "assistant" && p.text === text && p.lang === "en-IN");
 
   it("contains the Second Opinion prompt (alternative already on the Rx) verbatim as an assistant phrase", () => {
     const text = findingPrompt({ ruleId: "dengue-nsaid", title: "" }, "Ibuprofen", {

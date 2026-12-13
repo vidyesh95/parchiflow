@@ -104,6 +104,7 @@ export function useVoiceWorkflow(opts: {
     let cancelled = false;
     fetch("/api/health")
       .then((r) => (r.ok ? r.json() : null))
+      // oxlint-disable-next-line promise/always-return -- side-effect handler; the chain ends in .catch/finally and the value is unused
       .then((j: { engine?: string; model?: string } | null) => {
         if (cancelled) return;
         const on = j?.engine === "gemini";
@@ -149,6 +150,7 @@ export function useVoiceWorkflow(opts: {
         body: JSON.stringify({ mode: effect.mode, text: effect.text, lang: effect.lang, context }),
       })
         .then((r) => (r.ok ? r.json() : null))
+        // oxlint-disable-next-line promise/always-return -- side-effect handler; the chain ends in .catch/finally and the value is unused
         .then((json: unknown) => {
           const parsed = AnalyzeResponseSchema.safeParse(json);
           if (parsed.success && parsed.data.source === "gemini") {

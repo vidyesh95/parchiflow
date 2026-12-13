@@ -54,6 +54,9 @@ describe("ttsCacheKey", () => {
   });
 });
 
+const keyOf = (role: string, text = "Confirm medicine?") =>
+  ttsCacheKey({ text, lang: "en-IN", role });
+
 describe("ttsCacheKey with a role", () => {
   const roles = [
     "assistant",
@@ -65,9 +68,6 @@ describe("ttsCacheKey with a role", () => {
     "parent_m",
     "child",
   ] as const;
-  const keyOf = (role: string, text = "Confirm medicine?") =>
-    ttsCacheKey({ text, lang: "en-IN", role });
-
   it("matches the documented formula and is stable", () => {
     const s = `${normalizeTtsText("Confirm medicine?")}|en-IN|assistant|cast-v${CAST_VERSION}`;
     expect(keyOf("assistant")).toBe(refFnv1a64(s));
