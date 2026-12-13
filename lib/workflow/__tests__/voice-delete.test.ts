@@ -1,0 +1,114 @@
+import { describe, expect, it } from "vitest";
+import type { TranscriptLine } from "@/lib/clinical/types";
+import { createInitialState } from "../initial";
+import { workflowReducer } from "../reducer";
+import type { WorkflowState } from "../types";
+
+/** Live-mic lines, as the cockpit feeds them (no speaker hint). */
+function say(state: WorkflowState, text: string, now: number): WorkflowState {
+  let s = state;
+  if (s.effects.length > 0)
+    s = workflowReducer(s, { type: "ACK_EFFECTS", ids: s.effects.map((e) => e.id) });
+  if (s.askedEffectId && s.answerOpenAt === null)
+    s = workflowReducer(s, { type: "ANSWER_WINDOW_OPEN", effectId: s.askedEffectId, now });
+  const line: TranscriptLine = { id: `l${now}`, speaker: "doctor", text, lang: "en-IN", ts: now };
+  return workflowReducer(s, { type: "UTTERANCE", line, source: "mic" });
+}
+
+const said = (s: WorkflowState) => s.effects.flatMap((e) => (e.type === "speak" ? [e.text] : []));
+const drugs = (s: WorkflowState) => s.rows.map((r) => r.drugId);
+
+/** A three-line parchi: Dolo, Brufen, Pan 40. */
+function threeLines(): { s: WorkflowState; now: number } {
+  let now = 5_000_000;
+  let s = workflowReducer(createInitialState(), { type: "NEW_PATIENT", now });
+  s = say(s, "Write parchi", (now += 3000));
+  s = say(
+    s,
+    "Tab Dolo 650 TDS for 3 days after food. Tab Brufen 400 BD for 3 days after food. Tab Pan 40 OD for 5 days before food.",
+    (now += 3000),
+  );
+  return { s, now };
+}
+
+describe("voice delete", () => {
+  it("starts from three lines", () => {
+    expect(drugs(threeLines().s)).toEqual(["dolo-650", "brufen-400", "pan-40"]);
+  });
+
+  it("deletes every line that exists in 'Delete line 5, 4, 3, and 1' and says so", () => {
+    const { s, now } = threeLines();
+    const next = say(s, "Delete line 5, 4, 3, and 1.", now + 3000);
+    expect(drugs(next)).toEqual(["brufen-400"]);
+    expect(next.rows[0]?.line).toBe(1);
+    expect(said(next)[0]).toBe("Deleted lines 1 and 3. There are no lines 5 and 4.");
+  });
+
+  it("deletes a list without the word 'line'", () => {
+    const { s, now } = threeLines();
+    const next = say(s, "Delete 1 and 3.", now + 3000);
+    expect(drugs(next)).toEqual(["brufen-400"]);
+  });
+
+  it("says when no requested line exists, and changes nothing", () => {
+    const { s, now } = threeLines();
+    const next = say(s, "Delete line 7.", now + 3000);
+    expect(drugs(next)).toEqual(drugs(s));
+    expect(said(next)).toEqual(["There is no line 7. The parchi has 3 lines."]);
+  });
+
+  it("asks which line when no number is given", () => {
+    const { s, now } = threeLines();
+    const next = say(s, "Delete the line.", now + 3000);
+    expect(drugs(next)).toEqual(drugs(s));
+    expect(said(next)).toEqual(["Which line? Say, delete line 2."]);
+  });
+
+  it("removes a medicine by name and says so", () => {
+    const { s, now } = threeLines();
+    const next = say(s, "Remove ibuprofen.", now + 3000);
+    expect(drugs(next)).toEqual(["dolo-650", "pan-40"]);
+    expect(said(next)[0]).toMatch(/^Removed Brufen/);
+  });
+
+  it("says a named medicine is not on the parchi, and never adds it", () => {
+    const { s, now } = threeLines();
+    const next = say(s, "Remove azithromycin.", now + 3000);
+    expect(drugs(next)).toEqual(drugs(s));
+    expect(said(next)).toEqual(["Azithromycin is not on the parchi."]);
+  });
+
+  it("reopens a synced parchi for a spoken delete", () => {
+    const { s, now } = threeLines();
+    let done = say(s, "Done parchi", now + 3000);
+    if (done.stage === "REVIEW") done = say(done, "Confirm", now + 6000);
+    expect(done.stage).toBe("COMMITTED");
+    const next = say(done, "Delete line 2.", now + 9000);
+    expect(next.stage).not.toBe("COMMITTED");
+    expect(drugs(next)).toEqual(["dolo-650", "pan-40"]);
+    expect(said(next)[0]).toBe("Deleted line 2.");
+  });
+
+  it("still only logs ordinary speech after sync", () => {
+    const { s, now } = threeLines();
+    let done = say(s, "Done parchi", now + 3000);
+    if (done.stage === "REVIEW") done = say(done, "Confirm", now + 6000);
+    const next = say(done, "Thank you, take care.", now + 9000);
+    expect(next.stage).toBe("COMMITTED");
+    expect(drugs(next)).toEqual(drugs(done));
+  });
+
+  it("removes Ibuprofen by name while an unknown medicine is on hold", () => {
+    let now = 6_000_000;
+    let s = workflowReducer(createInitialState(), { type: "NEW_PATIENT", now });
+    s = say(s, "Write parchi", (now += 3000));
+    s = say(
+      s,
+      "Tab Dolo 650 TDS for 3 days after food Tab Ibuprofen 400 TDS for 3 days after food Tab Anto 40 OD for 5 days after food",
+      (now += 3000),
+    );
+    expect(drugs(s)).toContain("brufen-400");
+    const next = say(s, "Remove ibuprofen.", (now += 3000));
+    expect(drugs(next)).not.toContain("brufen-400");
+  });
+});

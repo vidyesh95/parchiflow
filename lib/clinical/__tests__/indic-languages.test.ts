@@ -138,7 +138,7 @@ describe("commands: Indic scripts and English answers", () => {
       decision: "override",
       reason: "tonsils have pus",
     });
-    expect(detectCommand("Delete line 2.")).toEqual({ type: "delete_line", line: 2 });
+    expect(detectCommand("Delete line 2.")).toEqual({ type: "delete_line", line: 2, lines: [2] });
     expect(detectCommand("Add Tab Azithral 500 OD for 3 days after food.")?.type).toBe("add");
   });
 });

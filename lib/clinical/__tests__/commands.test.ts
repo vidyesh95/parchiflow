@@ -134,6 +134,63 @@ describe("number words", () => {
     expect(normalizeForCommand("write ek parchi")).toBe("write ek parchi");
   });
   it("delete-line still understands spoken numbers", () => {
-    expect(detectCommand("line two delete")).toEqual({ type: "delete_line", line: 2 });
+    expect(detectCommand("line two delete")).toEqual({ type: "delete_line", line: 2, lines: [2] });
+  });
+});
+
+const ln = (...lines: number[]) => ({ type: "delete_line", line: lines[0], lines });
+
+describe("delete line (multi-number, whole utterance)", () => {
+  it.each([
+    ["Delete line 5, 4, 3, and 1.", [5, 4, 3, 1]],
+    ["delete lines 1 and 3", [1, 3]],
+    ["delete the line 4", [4]],
+    ["Delete line number 2", [2]],
+    ["delete line one", [1]],
+    ["Delete 9, 1, 4, 5 and 6", [9, 1, 4, 5, 6]],
+    ["remove line 2", [2]],
+    ["delete line 2 please", [2]],
+    ["ok delete line 3 and 3", [3]],
+    ["line 2 and 3 hatao", [2, 3]],
+    ["line 2 delete", [2]],
+    ["ओळ 2 काढा", [2]],
+    ["लाइन 2 हटाओ", [2]],
+    ["Delete tab and to line one", [1]],
+  ])("%s", (text, lines) => {
+    expect(detectCommand(text)).toEqual(ln(...lines));
+  });
+
+  it.each(["delete the line", "Delete line.", "line delete karo", "remove the line"])(
+    "no number: %s",
+    (text) => {
+      expect(detectCommand(text)).toEqual({ type: "delete_line", line: 0, lines: [] });
+    },
+  );
+
+  it.each([
+    "Tab Dolo 650 TDS for 3 days",
+    "line 2 tablet dolo",
+    "Done parchi",
+    "advised to delete nothing, Tab Dolo 650",
+    "please remove the line from the report and send it to the lab tomorrow",
+  ])("not a delete-line: %s", (text) => {
+    expect(detectCommand(text)?.type).not.toBe("delete_line");
+  });
+
+  it("remove ibuprofen is delete_drug while editing and after commit", () => {
+    for (const stage of ["SAFETY_HOLD", "COMMITTED"] as const) {
+      expect(detectCommand("remove ibuprofen", { stage, itemCount: 3 })).toEqual({
+        type: "delete_drug",
+        name: "ibuprofen",
+      });
+    }
+    expect(detectCommand("remove ibuprofen", { stage: "COMMITTED", itemCount: 0 })).toBeNull();
+  });
+});
+
+describe("delete_line with a leading yes", () => {
+  it("accepts 'haan, line 2 hatao' and 'yes, delete line 3'", () => {
+    expect(detectCommand("Haan, line 2 hatao")).toMatchObject({ type: "delete_line", lines: [2] });
+    expect(detectCommand("Yes, delete line 3.")).toMatchObject({ type: "delete_line", lines: [3] });
   });
 });

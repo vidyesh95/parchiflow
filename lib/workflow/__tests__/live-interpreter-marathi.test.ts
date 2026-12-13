@@ -152,6 +152,7 @@ describe("live interpreter, Marathi patient + English doctor (docs/live-interpre
     );
     expect(b.said.slice(1)).toEqual([
       "Doctor, did you mean Azithromycin 500mg or Erythromycin?",
+      "Deleted line 2.",
       "Understood. Azithromycin stays; your reason is logged.",
       "Prescription synced. Family instructions are ready in Marathi.",
     ]);

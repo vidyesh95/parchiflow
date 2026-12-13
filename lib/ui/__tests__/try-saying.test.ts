@@ -38,6 +38,7 @@ describe("trySaying", () => {
     expect(detectCommand("Delete line 3", { stage: "SAFETY_HOLD", itemCount: 3 })).toEqual({
       type: "delete_line",
       line: 3,
+      lines: [3],
     });
     expect(detectCommand("Remove cetirizine", { stage: "DICTATING", itemCount: 2 })).toEqual({
       type: "delete_drug",

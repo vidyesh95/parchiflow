@@ -885,6 +885,59 @@ function rowsNamed(rows: PrescriptionRow[], name: string): PrescriptionRow[] {
   });
 }
 
+const WHICH_LINE_PROMPT = "Which line? Say, delete line 2.";
+
+const capitalizeFirst = (t: string): string => (t ? t[0]!.toUpperCase() + t.slice(1) : t);
+
+/** "1", "1 and 3", "1, 3 and 4". */
+function listNumbers(ns: number[]): string {
+  if (ns.length <= 1) return String(ns[0] ?? "");
+  return `${ns.slice(0, -1).join(", ")} and ${ns[ns.length - 1]}`;
+}
+
+/**
+ * "Delete line 5, 4, 3 and 1": delete every line that exists (highest first, so the numbering of
+ * the rest does not shift underneath), and say what happened, including lines that do not exist.
+ * No number at all ("delete the line") asks which one.
+ */
+const spokenResult = (text: string) => ({ type: "speak" as const, text, lang: "en-IN" as const });
+
+function deleteLinesByVoice(
+  state: WorkflowState,
+  wanted: number[],
+  now: number,
+  // Scripted simulator demos play their own recorded audio: they stay silent here.
+  aloud: boolean,
+): WorkflowState {
+  const speak = (text: string) => (aloud ? [spokenResult(text)] : []);
+  const asked = [...new Set(wanted.filter((n) => n >= 1))];
+  if (asked.length === 0) return withEffects(state, ...speak(WHICH_LINE_PROMPT));
+  const existing = new Set(state.rows.map((r) => r.line));
+  const hit = asked.filter((n) => existing.has(n)).toSorted((a, b) => b - a);
+  const miss = asked.filter((n) => !existing.has(n));
+  let rows = state.rows;
+  for (const n of hit) rows = deleteLine(rows, n, state.patient);
+  const said: string[] = [];
+  if (hit.length > 0)
+    said.push(
+      `Deleted ${hit.length === 1 ? "line" : "lines"} ${listNumbers(hit.toSorted((a, b) => a - b))}.`,
+    );
+  if (miss.length > 0)
+    said.push(`There ${miss.length === 1 ? "is no line" : "are no lines"} ${listNumbers(miss)}.`);
+  if (hit.length === 0) {
+    const n = state.rows.length;
+    said.push(`The parchi has ${n} ${n === 1 ? "line" : "lines"}.`);
+    return withEffects(state, ...speak(said.join(" ")));
+  }
+  return settleKeepReview(
+    withEffects(
+      { ...state, rows, lastCommand: `line ${listNumbers(hit)} hatao` },
+      ...speak(said.join(" ")),
+    ),
+    now,
+  );
+}
+
 function onUtterance(
   prev: WorkflowState,
   line: TranscriptLine,
@@ -943,8 +996,12 @@ function onUtterance(
   if (state.stage === "IDLE") state = freshConsult(prev, now);
   if (state.stage === "COMMITTED") {
     // Speech after commit is logged but does not mutate a finalized parchi. A medicine TYPED after
-    // sync is a deliberate change: reopen (as the Reopen button does) and add it.
-    if (!typedOrder) {
+    // sync is a deliberate change: reopen (as the Reopen button does) and add it. So is a spoken
+    // delete ("delete line 2", "remove ibuprofen"): the doctor is correcting the parchi.
+    const voiceEdit =
+      command?.type === "delete_drug" ||
+      (command?.type === "delete_line" && (command.lines ?? [command.line]).length > 0);
+    if (!typedOrder && !voiceEdit) {
       // Label by content so the log reads as a conversation; simulator / fixed / typed lines keep theirs.
       const labelled: TranscriptLine =
         source.source === "simulator" || source.speakerFixed || source.source === "text"
@@ -1091,23 +1148,34 @@ function onUtterance(
 
   switch (command?.type) {
     case "delete_line":
-      return settleKeepReview(
-        {
-          ...state,
-          rows: deleteLine(state.rows, command.line, state.patient),
-          lastCommand: `line ${command.line} hatao`,
-        },
+      return deleteLinesByVoice(
+        state,
+        command.lines ?? [command.line],
         now,
+        source.source !== "simulator",
       );
     case "delete_drug": {
+      const aloud = source.source !== "simulator";
       const hit = rowsNamed(state.rows, command.name);
+      if (hit.length === 0) {
+        // Said aloud so the doctor's eyes stay on the patient; never parsed as a new medicine.
+        return withEffects(
+          state,
+          ...(aloud
+            ? [spokenResult(`${capitalizeFirst(command.name)} is not on the parchi.`)]
+            : []),
+        );
+      }
       if (hit.length !== 1 || !hit[0]) break;
       return settleKeepReview(
-        {
-          ...state,
-          rows: deleteLine(state.rows, hit[0].line, state.patient),
-          lastCommand: `${command.name} hatao`,
-        },
+        withEffects(
+          {
+            ...state,
+            rows: deleteLine(state.rows, hit[0].line, state.patient),
+            lastCommand: `${command.name} hatao`,
+          },
+          ...(aloud ? [spokenResult(`Removed ${hit[0].brand}.`)] : []),
+        ),
         now,
       );
     }

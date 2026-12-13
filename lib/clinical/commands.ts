@@ -17,7 +17,11 @@ export type Command =
   /** "repeat previous medicines", "wahi dawai": re-add the scanned earlier visit's medicines. */
   | { type: "repeat_previous" }
   | { type: "confirm" }
-  | { type: "delete_line"; line: number }
+  /**
+   * `lines` = every requested line, spoken order, de-duplicated, each >= 1; `line` = lines[0].
+   * `lines: []` with `line: 0` = "delete the line" said without a number (the app asks which).
+   */
+  | { type: "delete_line"; line: number; lines: number[] }
   | { type: "add" }
   | { type: "change" }
   /** "remove azithral", "azithral hatao": resolved against the rows by the reducer. */
@@ -121,9 +125,77 @@ const CHANGE = ["change", "badlo", "change karo", "बदलो", "बदल द
 
 const DELETE_WORDS =
   "hatao|hata do|hata dijiye|hata|delete|remove|हटाओ|हटा दो|हटाइए|हटा|काढा|काढून टाका|डिलीट";
-const LINE_WORDS = "line|lines|लाइन|ओळ|number|no";
-const DELETE_AFTER = new RegExp(`(?:${LINE_WORDS})\\s*(\\d+)\\s*(?:${DELETE_WORDS})`);
-const DELETE_BEFORE = new RegExp(`(?:${DELETE_WORDS})\\s*(?:${LINE_WORDS})\\s*(\\d+)`);
+// Edge words around a spoken delete: "haan, line 2 hatao", "ok delete line 3 please".
+const DELETE_FILLERS = new Set([
+  "ok",
+  "okay",
+  "please",
+  "now",
+  "doctor",
+  "and",
+  "then",
+  "so",
+  "also",
+  "yes",
+  "haan",
+  "han",
+  "haa",
+  "ha",
+  "ho",
+  "ab",
+  "हाँ",
+  "हां",
+  "हो",
+]);
+const LINE_NOUN = "line|lines|लाइन|ओळ";
+const NUM_WORD = "number|no";
+const DEL_SEP = "and|aur|ani|आणि|और";
+/** "5", "5 4 3 and 1": numbers with optional separators (commas/& are stripped by normalize). */
+const NUM_LIST = `\\d+(?:\\s+(?:(?:${DEL_SEP})\\s+)?\\d+)*`;
+const DEL_POLITE = "(?:\\s+(?:karo|kar do|kijiye|करो|कर दो|करा))?";
+const DELETE_VERB_FIRST = new RegExp(
+  `^(?:${DELETE_WORDS})\\s+(?:(?:the|this)\\s+)?(?:(?:${LINE_NOUN})\\s+)?(?:(?:${NUM_WORD})\\s+)?(${NUM_LIST})$`,
+);
+/** Garbled "delete tab and to line one": up to 3 junk words before a mandatory line word. */
+const DELETE_VERB_JUNK = new RegExp(
+  `^(?:${DELETE_WORDS})\\s+(?:\\S+\\s+){0,3}?(?:${LINE_NOUN})\\s+(?:(?:${NUM_WORD})\\s+)?(${NUM_LIST})$`,
+);
+const DELETE_NUM_FIRST = new RegExp(
+  `^(?:${LINE_NOUN})\\s+(?:(?:${NUM_WORD})\\s+)?(${NUM_LIST})\\s+(?:the\\s+)?(?:${DELETE_WORDS})${DEL_POLITE}$`,
+);
+const DELETE_NO_NUMBER = new RegExp(
+  `^(?:(?:${DELETE_WORDS})\\s+(?:(?:the|this)\\s+)?(?:${LINE_NOUN})|(?:(?:the|this)\\s+)?(?:${LINE_NOUN})\\s+(?:${DELETE_WORDS})${DEL_POLITE})$`,
+);
+
+/** Whole-utterance delete-line detection on the number-mapped text. */
+function detectDeleteLine(nNum: string): Command | null {
+  const toks = tokenize(nNum);
+  let lo = 0;
+  let hi = toks.length;
+  while (lo < hi && DELETE_FILLERS.has(toks[lo]!)) lo++;
+  while (hi > lo && DELETE_FILLERS.has(toks[hi - 1]!)) hi--;
+  const core = toks.slice(lo, hi);
+  if (core.length === 0) return null;
+  const text = core.join(" ");
+  const m =
+    DELETE_VERB_FIRST.exec(text) ?? DELETE_NUM_FIRST.exec(text) ?? DELETE_VERB_JUNK.exec(text);
+  if (m?.[1]) {
+    const lines = [
+      ...new Set(
+        m[1]
+          .match(/\d+/g)!
+          .map(Number)
+          .filter((x) => x >= 1),
+      ),
+    ];
+    const first = lines[0];
+    return first === undefined ? null : { type: "delete_line", line: first, lines };
+  }
+  if (core.length <= 5 && DELETE_NO_NUMBER.test(text)) {
+    return { type: "delete_line", line: 0, lines: [] };
+  }
+  return null;
+}
 
 const norm = (list: string[]): string[] => list.map((p) => normalizeForCommand(p));
 const NEW_N = norm(NEW_PATIENT);
@@ -416,11 +488,8 @@ export function detectCommand(text: string, ctx: CommandContext = {}): Command |
 
   // Delete-line needs spoken numbers ("line two delete").
   const nNum = normalize(text);
-  const del = DELETE_AFTER.exec(nNum) ?? DELETE_BEFORE.exec(nNum);
-  if (del?.[1]) {
-    const line = Number(del[1]);
-    if (line >= 1) return { type: "delete_line", line };
-  }
+  const delLine = detectDeleteLine(nNum);
+  if (delLine) return delLine;
 
   // Off-script edits of the parchi (only when one exists): "remove azithral", "make it 5 days".
   if (
@@ -430,6 +499,11 @@ export function detectCommand(text: string, ctx: CommandContext = {}): Command |
   ) {
     const edit = detectDeleteDrug(n) ?? detectEdit(n);
     if (edit) return edit;
+  }
+  // After the parchi is committed the doctor can still say "remove ibuprofen" (not other edits).
+  if (ctx.stage === "COMMITTED" && (ctx.itemCount === undefined || ctx.itemCount > 0)) {
+    const del = detectDeleteDrug(n);
+    if (del) return del;
   }
 
   // Before the new-patient / dictation matchers: "repeat previous prescription" is not "write prescription".

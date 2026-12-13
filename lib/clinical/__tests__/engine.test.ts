@@ -119,7 +119,7 @@ describe("scenario dictations", () => {
 
     // "Line 2 hatao"
     const cmd = detectCommand("Line 2 hatao");
-    expect(cmd).toEqual({ type: "delete_line", line: 2 });
+    expect(cmd).toEqual({ type: "delete_line", line: 2, lines: [2] });
     rows = deleteLine(rows, 2, PATIENT);
     expect(rows).toHaveLength(1);
     expect(hasOpenFlags(rows)).toBe(false);
@@ -312,10 +312,10 @@ describe("drug matching & safety", () => {
 
 describe("commands", () => {
   it("detects commands in Latin and Devanagari", () => {
-    expect(detectCommand("Line 2 hatao")).toEqual({ type: "delete_line", line: 2 });
-    expect(detectCommand("line two delete")).toEqual({ type: "delete_line", line: 2 });
-    expect(detectCommand("remove line 2")).toEqual({ type: "delete_line", line: 2 });
-    expect(detectCommand("लाइन 2 हटाओ")).toEqual({ type: "delete_line", line: 2 });
+    expect(detectCommand("Line 2 hatao")).toEqual({ type: "delete_line", line: 2, lines: [2] });
+    expect(detectCommand("line two delete")).toEqual({ type: "delete_line", line: 2, lines: [2] });
+    expect(detectCommand("remove line 2")).toEqual({ type: "delete_line", line: 2, lines: [2] });
+    expect(detectCommand("लाइन 2 हटाओ")).toEqual({ type: "delete_line", line: 2, lines: [2] });
     expect(detectCommand("ParchiFlow, naya patient")).toEqual({ type: "new_patient" });
     expect(detectCommand("Write parchi.")?.type).toBe("start_dictation");
     expect(detectCommand("पर्ची लिखो")?.type).toBe("start_dictation");
